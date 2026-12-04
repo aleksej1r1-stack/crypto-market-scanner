@@ -1,0 +1,35 @@
+name: Crypto market scan
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crypto-market-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run scanner
+        run: python scanner.py
+      - name: Save report
+        if: always() && hashFiles('report.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: crypto-report
+          path: report.md
+          if-no-files-found: warn
+          retention-days: 14
