@@ -128,7 +128,7 @@ def main():
         lines.append(
             f"| {item['symbol']} | {fmt(s['close'], 6)} | {fmt(s['ma20'], 5)} | {fmt(s['ma50'], 5)} | "
             f"{fmt(s['ma100'], 5)} | {fmt(s['ma200'], 5)} | {fmt(s['rsi'], 1)} | "
-            f"{fmt(s['vol_ratio'], 2)}x | {fmt(s['support'], 5)} | {fmt(s['resistance'], 5)} | "
+            f"{fmt(s['volume'], 2)} | {fmt(s['vol_ratio'], 2)}x | {fmt(s['support'], 5)} | {fmt(s['resistance'], 5)} | "
             f"{fmt(s['change20'], 2)}% | {rel_text} | {funding_text} | {oi_text} | "
             f"{'Кандидат' if candidate else 'Немає підтвердження'} |"
         )
