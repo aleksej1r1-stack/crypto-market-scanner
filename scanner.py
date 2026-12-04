@@ -8,7 +8,10 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-BASE_SPOT = "https://api.binance.com"
+# Binance's official public market-data-only endpoint for Spot.
+# It avoids depending on the standard Spot API host, which returned HTTP 451
+# from the GitHub-hosted runner during the first test.
+BASE_SPOT = "https://data-api.binance.vision"
 BASE_FUT = "https://fapi.binance.com"
 COINS = ["TAO", "FET", "RENDER", "VIRTUAL", "GRT", "ETH", "SOL", "INJ",
          "NEAR", "APT", "SEI", "ACE", "ZEC", "IRYS", "APE"]
@@ -42,9 +45,8 @@ def pct_change(old, new):
     return None if not old else (new / old - 1) * 100
 
 def fetch_klines(base, symbol):
-    data = get_json(base, "/api/v3/klines" if base == BASE_SPOT else "/fapi/v1/klines",
-                    {"symbol": symbol, "interval": INTERVAL, "limit": 220})
-    # Binance includes the currently forming candle as the final row.
+    path = "/api/v3/klines" if base == BASE_SPOT else "/fapi/v1/klines"
+    data = get_json(base, path, {"symbol": symbol, "interval": INTERVAL, "limit": 220})
     now_ms = int(time.time() * 1000)
     return [row for row in data if int(row[6]) < now_ms]
 
@@ -116,7 +118,6 @@ def main():
         rel = None
         if item["symbol"] != "BTCUSDT" and btc and btc_change is not None and s["change20"] is not None:
             rel = s["change20"] - btc_change
-        # Conservative informational filter; not a trade instruction.
         candidate = (item["symbol"] != "BTCUSDT" and btc_filter and
                      s["close"] > s["ma20"] and s["close"] > s["ma50"] and
                      s["rsi"] is not None and 50 <= s["rsi"] <= 70 and
@@ -145,7 +146,7 @@ def main():
         "- Це суворий технічний фільтр, а не прогноз і не рекомендація відкривати позицію.",
         "- Funding та Open Interest є поточними значеннями API; вони не є історичним рядом за 4H.",
         "",
-        "Джерело: публічні Binance Spot та USDⓈ-M Futures API. Н/д означає, що Binance не повернула дані для цього символу/ринку."
+        "Джерело: публічні Binance Spot market-data-only та USDⓈ-M Futures API. Н/д означає, що Binance не повернула дані для цього символу/ринку."
     ]
     report = "\n".join(lines) + "\n"
     with open("report.md", "w", encoding="utf-8") as file:
