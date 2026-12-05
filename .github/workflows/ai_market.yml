@@ -32,7 +32,7 @@ jobs:
       - name: Generate 4H scan data
         env:
           CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
-        run: python scanner.py || echo "4H scan incomplete; market brief will use available fallback data"
+        run: python scanner.py
       - name: Generate automatic market brief
         env:
           CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
