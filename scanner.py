@@ -290,6 +290,47 @@ def notify_telegram(signals):
     with open(state_path,"w",encoding="utf-8") as f:
         json.dump(active,f,ensure_ascii=False,indent=2)
 
+def update_whale_history(flow):
+    """Store hourly TOP-100 flow snapshots and detect sustained accumulation/distribution."""
+    path = "whale-history.json"
+    try:
+        with open(path, encoding="utf-8") as f: history = json.load(f)
+        if not isinstance(history, dict): history = {}
+    except Exception: history = {}
+    now = datetime.now(timezone.utc)
+    stamp = now.isoformat()
+    for a in flow.get("assets", []):
+        sym = str(a.get("symbol") or "").upper()
+        if not sym or a.get("buy_score") is None or a.get("sample_trades", 0) < 100: continue
+        rows = history.setdefault(sym, [])
+        sample = {"time": stamp, "buy_score": a.get("buy_score"), "sell_score": a.get("sell_score"), "buy_share_pct": a.get("buy_share_pct"), "sell_share_pct": a.get("sell_share_pct"), "large_buy_quote": a.get("large_buy_quote"), "large_sell_quote": a.get("large_sell_quote"), "price": a.get("price"), "change24": a.get("change24")}
+        hour = now.strftime("%Y-%m-%dT%H")
+        if rows and str(rows[-1].get("time", ""))[:13] == hour: rows[-1] = sample
+        else: rows.append(sample)
+        history[sym] = rows[-72:]
+    signals = []
+    for sym, rows in history.items():
+        recent = [x for x in rows[-6:] if x.get("buy_score") is not None]
+        if len(recent) < 3: continue
+        avg_buy = sum(float(x.get("buy_score", 50)) for x in recent) / len(recent)
+        avg_sell = 100 - avg_buy
+        buy_hits = sum(1 for x in recent if float(x.get("buy_score", 50)) >= 60 and float(x.get("buy_share_pct", 50)) > 52)
+        sell_hits = sum(1 for x in recent if float(x.get("sell_score", 50)) >= 60 and float(x.get("sell_share_pct", 50)) > 52)
+        last = recent[-1]
+        if len(recent) >= 4 and buy_hits >= 4 and avg_buy >= 62: status = "ACCUMULATION"
+        elif len(recent) >= 4 and sell_hits >= 4 and avg_sell >= 62: status = "DISTRIBUTION"
+        elif float(last.get("buy_score", 50)) >= 60: status = "BUYING"
+        elif float(last.get("sell_score", 50)) >= 60: status = "SELLING"
+        else: status = "NEUTRAL"
+        if status != "NEUTRAL":
+            signals.append({"symbol": sym, "status": status, "score": round(avg_buy if status in ("ACCUMULATION", "BUYING") else avg_sell), "samples": len(recent), "buy_share_pct": round(sum(float(x.get("buy_share_pct", 0)) for x in recent) / len(recent), 1), "sell_share_pct": round(sum(float(x.get("sell_share_pct", 0)) for x in recent) / len(recent), 1), "large_buy_quote": last.get("large_buy_quote"), "large_sell_quote": last.get("large_sell_quote"), "price": last.get("price"), "change24": last.get("change24"), "last_seen": last.get("time")})
+    with open(path, "w", encoding="utf-8") as f: json.dump(history, f, ensure_ascii=False, separators=(",", ":"))
+    order = {"ACCUMULATION": 0, "DISTRIBUTION": 1, "BUYING": 2, "SELLING": 3}
+    signals.sort(key=lambda x: (order.get(x["status"], 9), -x["score"]))
+    flow["whale_activity"] = signals[:12]
+    flow["history_updatedAt"] = stamp
+    return flow
+
 def main():
     assets=[]; errors=[]
     btc_closes=None
@@ -339,7 +380,7 @@ def main():
 
     signals=build_signals(assets,btc_change20)
     notify_telegram(signals)
-    top100_flow=fetch_top100_flow()
+    top100_flow=update_whale_history(fetch_top100_flow())
     output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + Binance USD-M Futures", "top100Flow":top100_flow,
         "globalProvider":"CoinMarketCap (ai-market.json)","assets":assets,"signals":signals,"errors":errors}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
