@@ -97,6 +97,78 @@ def fetch_futures(symbol):
         result["oi_error"]=str(e)
     return result
 
+def fetch_top100_flow():
+    """Rank top 100 CMC assets; analyze Binance USDT spot trades where a pair exists."""
+    key=os.environ.get("CMC_API_KEY","").strip()
+    if not key:
+        return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),"assets":[],"error":"CMC_API_KEY не налаштований"}
+    req=urllib.request.Request(
+        "https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/latest?"+urllib.parse.urlencode({"start":1,"limit":100,"convert":"USD","sort":"market_cap","sort_dir":"desc"}),
+        headers={"X-CMC_PRO_API_KEY":key,"Accept":"application/json","User-Agent":"CryptoMarketScanner/3.0"})
+    try:
+        with urllib.request.urlopen(req,timeout=25) as response:
+            listing=json.loads(response.read().decode("utf-8"))
+        coins=listing.get("data",[])
+        exchange=request_json(BASE+"/api/v3/exchangeInfo",timeout=25)
+        symbols={x["symbol"]:x for x in exchange.get("symbols",[]) if x.get("status")=="TRADING" and x.get("isSpotTradingAllowed") and x.get("quoteAsset")=="USDT"}
+        tickers=request_json(BASE+"/api/v3/ticker/24hr",timeout=25)
+        ticker_map={x["symbol"]:x for x in tickers}
+    except Exception as e:
+        return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),"assets":[],"error":str(e)[:220]}
+    stable={"USDT","USDC","DAI","FDUSD","USDE","TUSD","USDD","PYUSD","USDS","USDP","USD1","BUSD","USTC","EURC","EURT","XAUT","PAXG"}
+    candidates=[]
+    seen=set()
+    for coin in coins:
+        sym=str(coin.get("symbol","")).upper()
+        if not sym or sym in stable or sym in seen: continue
+        seen.add(sym)
+        pair=sym+"USDT"
+        if pair not in symbols: continue
+        candidates.append((coin,pair))
+    def analyze(item):
+        coin,pair=item
+        try:
+            rows=request_json(BASE+"/api/v3/aggTrades?"+urllib.parse.urlencode({"symbol":pair,"limit":1000}),timeout=18)
+            buy=sell=large_buy=large_sell=0.0
+            large_buy_count=large_sell_count=0
+            for row in rows:
+                value=float(row["p"])*float(row["q"])
+                if row.get("m",False):
+                    sell+=value
+                    if value>=25000: large_sell+=value; large_sell_count+=1
+                else:
+                    buy+=value
+                    if value>=25000: large_buy+=value; large_buy_count+=1
+            total=buy+sell
+            if not rows or total<=0: raise RuntimeError("Немає даних угод")
+            ticker=ticker_map.get(pair,{})
+            change=float(ticker.get("priceChangePercent",0))
+            cvd_ratio=(buy-sell)/total
+            large_total=large_buy+large_sell
+            large_ratio=(large_buy-large_sell)/large_total if large_total else 0.0
+            price_component=max(-1.0,min(1.0,change/5.0))
+            score=max(0,min(100,round(50+30*cvd_ratio+15*large_ratio+5*price_component)))
+            return {"rank":coin.get("cmc_rank"),"name":coin.get("name"),"symbol":coin.get("symbol"),"pair":pair,
+                "market_cap":(coin.get("quote",{}).get("USD",{}).get("market_cap")),
+                "price":float(ticker.get("lastPrice",0)) or None,"change24":change,
+                "volume24_quote":float(ticker.get("quoteVolume",0)),
+                "buy_quote":buy,"sell_quote":sell,"cvd_quote":buy-sell,
+                "buy_share_pct":buy/total*100,"sell_share_pct":sell/total*100,
+                "large_buy_quote":large_buy,"large_sell_quote":large_sell,
+                "large_buy_count":large_buy_count,"large_sell_count":large_sell_count,
+                "sample_trades":len(rows),"accumulation_score":score,"provider":"Binance Spot aggTrades"}
+        except Exception as e:
+            return {"rank":coin.get("cmc_rank"),"name":coin.get("name"),"symbol":coin.get("symbol"),"pair":pair,
+                "accumulation_score":None,"error":str(e)[:160],"provider":"Binance Spot aggTrades"}
+    results=[]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for result in pool.map(analyze,candidates):
+            results.append(result)
+    results.sort(key=lambda x:(x.get("accumulation_score") is not None,x.get("accumulation_score") or -1),reverse=True)
+    return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),
+        "ranked_count":len(coins),"supported_pairs":len(candidates),"assets":results,
+        "method":"Останні до 1000 aggTrades на пару; CVD 30%, дисбаланс угод ≥$25k 15%, зміна ціни 24H 5%, нейтральна база 50. Евристика, не ідентифікація китів."}
+
 def main():
     assets=[]; errors=[]
     btc_closes=None
@@ -144,7 +216,8 @@ def main():
         s=a["spot"]
         s["relative_btc_20"]=None if s.get("change20") is None or btc_change20 is None else s["change20"]-btc_change20
 
-    output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + Binance USD-M Futures",
+    top100_flow=fetch_top100_flow()
+    output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + Binance USD-M Futures", "top100Flow":top100_flow,
         "globalProvider":"CoinMarketCap (ai-market.json)","assets":assets,"errors":errors}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     def fmt(v,n=4):return "н/д" if v is None else f"{v:.{n}f}"
