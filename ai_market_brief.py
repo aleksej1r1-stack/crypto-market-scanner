@@ -179,10 +179,10 @@ def main():
             cgcap=(cgdata.get("total_market_cap") or {}).get("usd")
             cgvol=(cgdata.get("total_volume") or {}).get("usd")
             cgdom=cgdata.get("market_cap_percentage") or {}
-            if cgcap is not None: global_data.setdefault("totalMarketCapUsd",cgcap)
-            if cgvol is not None: global_data.setdefault("totalVolume24hUsd",cgvol)
-            if cgdom.get("btc") is not None: global_data.setdefault("btcDominancePct",cgdom["btc"])
-            if cgdom.get("eth") is not None: global_data.setdefault("ethDominancePct",cgdom["eth"])
+            if cgcap is not None and global_data.get("totalMarketCapUsd") is None: global_data["totalMarketCapUsd"]=cgcap
+            if cgvol is not None and global_data.get("totalVolume24hUsd") is None: global_data["totalVolume24hUsd"]=cgvol
+            if cgdom.get("btc") is not None and global_data.get("btcDominancePct") is None: global_data["btcDominancePct"]=cgdom["btc"]
+            if cgdom.get("eth") is not None and global_data.get("ethDominancePct") is None: global_data["ethDominancePct"]=cgdom["eth"]
             if cgcap is not None or cgvol is not None:
                 global_data["provider"] = "CoinMarketCap + CoinGecko" if global_data.get("provider") else "CoinGecko · резерв"
                 global_data["volumeProvider"] = "CoinMarketCap" if cmc_volume_available else "CoinGecko"
