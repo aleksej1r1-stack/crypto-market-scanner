@@ -117,13 +117,26 @@ def fetch_top100_flow():
         return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),"assets":[],"error":str(e)[:220]}
     stable={"USDT","USDC","DAI","FDUSD","USDE","TUSD","USDD","PYUSD","USDS","USDP","USD1","BUSD","USTC","EURC","EURT","XAUT","PAXG"}
     candidates=[]
+    results=[]
     seen=set()
+    duplicate_symbols=[]
+    stable_excluded=0
     for coin in coins:
         sym=str(coin.get("symbol","")).upper()
-        if not sym or sym in stable or sym in seen: continue
+        if not sym: continue
+        if sym in stable:
+            stable_excluded+=1
+            continue
+        if sym in seen:
+            duplicate_symbols.append(sym)
+            continue
         seen.add(sym)
         pair=sym+"USDT"
-        if pair not in symbols: continue
+        if pair not in symbols:
+            results.append({"rank":coin.get("cmc_rank"),"name":coin.get("name"),"symbol":coin.get("symbol"),
+                "pair":None,"accumulation_score":None,"error":"Немає відповідної Binance Spot USDT пари",
+                "provider":"Binance Spot aggTrades"})
+            continue
         candidates.append((coin,pair))
     def analyze(item):
         coin,pair=item
@@ -160,14 +173,15 @@ def fetch_top100_flow():
         except Exception as e:
             return {"rank":coin.get("cmc_rank"),"name":coin.get("name"),"symbol":coin.get("symbol"),"pair":pair,
                 "accumulation_score":None,"error":str(e)[:160],"provider":"Binance Spot aggTrades"}
-    results=[]
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for result in pool.map(analyze,candidates):
             results.append(result)
     results.sort(key=lambda x:(x.get("accumulation_score") is not None,x.get("accumulation_score") or -1),reverse=True)
     return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),
-        "ranked_count":len(coins),"supported_pairs":len(candidates),"assets":results,
-        "method":"Останні до 1000 aggTrades на пару; CVD 30%, дисбаланс угод ≥$25k 15%, зміна ціни 24H 5%, нейтральна база 50. Евристика, не ідентифікація китів."}
+        "ranked_count":len(coins),"scanned_assets":len(results),"supported_pairs":len(candidates),
+        "stablecoins_excluded":stable_excluded,"duplicate_symbols_skipped":len(duplicate_symbols),
+        "assets":results,
+        "method":"Не-стейблкоїни з CMC Top 100; усі унікальні символи відображаються, відсутня Binance Spot USDT пара позначається н/д. Останні до 1000 aggTrades на пару; CVD 30%, дисбаланс угод ≥$25k 15%, зміна ціни 24H 5%, нейтральна база 50. Евристика, не ідентифікація китів."}
 
 def main():
     assets=[]; errors=[]
