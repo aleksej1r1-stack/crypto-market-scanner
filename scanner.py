@@ -183,6 +183,101 @@ def fetch_top100_flow():
         "assets":results,
         "method":"Не-стейблкоїни з CMC Top 100; усі унікальні символи відображаються, відсутня Binance Spot USDT пара позначається н/д. Останні до 1000 aggTrades на пару; CVD 30%, дисбаланс угод ≥$25k 15%, зміна ціни 24H 5%, нейтральна база 50. Евристика, не ідентифікація китів."}
 
+def build_signals(assets, btc_change20):
+    """Create strict 4H LONG/SHORT candidates with a minimum 1.5R plan."""
+    btc=next((a for a in assets if a.get("symbol")=="BTC"),None)
+    if not btc:return []
+    b=btc.get("spot") or {}
+    if any(b.get(k) is None for k in ("close","ma20","ma50")):return []
+    signals=[]
+    weights=[20,20,15,20,15,10]
+    for asset in assets:
+        if asset.get("symbol")=="BTC":continue
+        s=asset.get("spot") or {}
+        required=("close","ma20","ma50","rsi","vol_ratio")
+        if any(s.get(k) is None for k in required):continue
+        price=float(s["close"]);ma20=float(s["ma20"]);ma50=float(s["ma50"])
+        rsi_value=float(s["rsi"]);volume_ratio=float(s["vol_ratio"])
+        if price<=0 or ma20<=0:continue
+        distance=(price/ma20-1)*100
+        relative=s.get("relative_btc_20")
+        if relative is None:continue
+        long_checks=[b["close"]>b["ma20"] and b["close"]>b["ma50"],
+            price>ma20 and price>ma50,50<=rsi_value<=68,volume_ratio>=1.2,
+            float(relative)>0,distance<=2.5]
+        long_score=sum(w for w,ok in zip(weights,long_checks) if ok)
+        if distance<=3 and rsi_value<72 and long_score>=80:
+            stops=[float(x) for x in (s.get("support"),ma50,price*.98) if x is not None and 0<float(x)<price]
+            stop=max(stops) if stops else price*.98
+            risk=price-stop
+            resistance=s.get("resistance")
+            target=float(resistance) if resistance is not None and float(resistance)>price else price+2*risk
+            rr=(target-price)/risk if risk>0 else 0
+            if rr>=1.5:
+                signals.append({"symbol":asset["symbol"],"side":"LONG","score":long_score,
+                    "entry":price,"stop":stop,"target":target,"rr":rr,
+                    "reason":"BTC, MA20/50, RSI, обсяг і відносна сила підтверджують висхідний сценарій."})
+        short_checks=[b["close"]<b["ma20"] and b["close"]<b["ma50"],
+            price<ma20 and price<ma50,28<=rsi_value<=50,volume_ratio>=1.2,
+            float(relative)<0,distance>=-3]
+        short_score=sum(w for w,ok in zip(weights,short_checks) if ok)
+        if distance>=-3 and rsi_value>25 and short_score>=80:
+            stops=[float(x) for x in (s.get("resistance"),ma50,price*1.02) if x is not None and float(x)>price]
+            stop=min(stops) if stops else price*1.02
+            risk=stop-price
+            support=s.get("support")
+            target=float(support) if support is not None and float(support)<price else price-2*risk
+            rr=(price-target)/risk if risk>0 else 0
+            if rr>=1.5:
+                signals.append({"symbol":asset["symbol"],"side":"SHORT","score":short_score,
+                    "entry":price,"stop":stop,"target":target,"rr":rr,
+                    "reason":"BTC, MA20/50, RSI, обсяг і відносна слабкість підтверджують низхідний сценарій."})
+    return sorted(signals,key=lambda x:x["score"],reverse=True)
+
+def notify_telegram(signals):
+    """Send only newly appeared candidates; keep deduplication state in the repo."""
+    token=os.environ.get("TELEGRAM_BOT_TOKEN","").strip()
+    chat_id=os.environ.get("TELEGRAM_CHAT_ID","").strip()
+    if not token or not chat_id:
+        print("Telegram alerts disabled: add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets to enable.")
+        return
+    state_path="signal-state.json"
+    try:
+        with open(state_path,encoding="utf-8") as f:
+            previous=json.load(f)
+        if not isinstance(previous,dict):previous={}
+    except Exception:
+        previous={}
+    active={}
+    for signal in signals:
+        key=signal["symbol"]+":"+signal["side"]
+        if key in previous:
+            active[key]=previous[key]
+            continue
+        arrow="🟢" if signal["side"]=="LONG" else "🔴"
+        message=(f"{arrow} НОВИЙ {signal['side']} КАНДИДАТ · {signal['symbol']}/USDT\\n"
+            f"Оцінка: {signal['score']}/100 · R/R: {signal['rr']:.2f}R\\n"
+            f"Вхід: {signal['entry']:.8g}\\nStop Loss: {signal['stop']:.8g}\\n"
+            f"Take Profit: {signal['target']:.8g}\\n{signal['reason']}\\n"
+            "Це автоматичний технічний сигнал, не гарантія результату.")
+        payload=json.dumps({"chat_id":chat_id,"text":message,"disable_web_page_preview":True}).encode("utf-8")
+        request=urllib.request.Request("https://api.telegram.org/bot"+token+"/sendMessage",data=payload,
+            headers={"Content-Type":"application/json","Accept":"application/json"})
+        try:
+            with urllib.request.urlopen(request,timeout=15) as response:
+                result=json.loads(response.read().decode("utf-8"))
+            if result.get("ok"):
+                active[key]={"first_seen":datetime.now(timezone.utc).isoformat(),"score":signal["score"]}
+                print("Telegram alert sent:",signal["symbol"],signal["side"])
+            else:
+                print("Telegram alert was not accepted for",signal["symbol"])
+        except urllib.error.HTTPError as e:
+            print("Telegram API HTTP error:",e.code)
+        except Exception as e:
+            print("Telegram alert warning:",type(e).__name__)
+    with open(state_path,"w",encoding="utf-8") as f:
+        json.dump(active,f,ensure_ascii=False,indent=2)
+
 def main():
     assets=[]; errors=[]
     btc_closes=None
@@ -230,9 +325,11 @@ def main():
         s=a["spot"]
         s["relative_btc_20"]=None if s.get("change20") is None or btc_change20 is None else s["change20"]-btc_change20
 
+    signals=build_signals(assets,btc_change20)
+    notify_telegram(signals)
     top100_flow=fetch_top100_flow()
     output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + Binance USD-M Futures", "top100Flow":top100_flow,
-        "globalProvider":"CoinMarketCap (ai-market.json)","assets":assets,"errors":errors}
+        "globalProvider":"CoinMarketCap (ai-market.json)","assets":assets,"signals":signals,"errors":errors}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     def fmt(v,n=4):return "н/д" if v is None else f"{v:.{n}f}"
     lines=["# Звіт крипторинку — Binance · 4H","",
