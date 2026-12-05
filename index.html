@@ -174,8 +174,8 @@ function entryPlan(d,btc){
  const st=setupStatus(d,btc),price=Number(d.price),ma20=Number(d.ma20),ma50=Number(d.ma50);
  if(st.key==='unknown'||!Number.isFinite(price)||!Number.isFinite(ma20)||!Number.isFinite(ma50))return {...st,entry:null,stop:null,target:null,rr:null};
  let entry=st.key==='late'||st.key==='early'?ma20:price;
- let stopCandidates=[d.support,ma50,entry*0.98].map(Number).filter(x=>Number.isFinite(x)&&x>0&&x<entry);
- let stop=stopCandidates.length?Math.max(...stopCandidates.filter(x=>x<=entry*0.995)):entry*0.98;
+ let stopCandidates=[d.support,ma50,entry*0.98].map(Number).filter(x=>Number.isFinite(x)&&x>0&&x<=entry*0.995);
+ let stop=stopCandidates.length?Math.max(...stopCandidates):entry*0.98;
  if(!(stop<entry))stop=entry*0.98;
  const risk=entry-stop;
  const resistance=Number(d.resistance);
