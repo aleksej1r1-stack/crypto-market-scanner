@@ -222,20 +222,27 @@ def main():
             u=urllib.parse.urlsplit(value)
             host=(u.netloc or "").lower().removeprefix("www.")
             path=re.sub(r"/+$","",u.path)
+            path=re.sub(r"/amp$","",path,flags=re.I)
             return host+path
         except Exception:
             return (value or "").split("?")[0].split("#")[0].lower()
     def headline_key(value):
         value=clean_headline(value).lower()
         value=re.sub(r"[^a-zа-яіїєґ0-9]+"," ",value,flags=re.I)
-        return re.sub(r"\s+"," ",value).strip()
+        return re.sub(r"\\s+"," ",value).strip()
+    def near_duplicate(a,b):
+        if not a or not b: return False
+        if a==b: return True
+        if difflib.SequenceMatcher(None,a,b).ratio()>=0.76: return True
+        wa=set(a.split()); wb=set(b.split())
+        return len(wa & wb)/max(1,len(wa | wb))>=0.68
     unique=[]; seen_urls=set(); seen_titles=[]
     for n in news:
         url_key=canonical_url(n.get("url",""))
-        title_key=headline_key(n.get("title",""))
+        title_key=headline_key(n.get("originalTitle") or n.get("title",""))
         if not title_key or (url_key and url_key in seen_urls):
             continue
-        if any(title_key==old or difflib.SequenceMatcher(None,title_key,old).ratio()>=0.88 for old in seen_titles):
+        if any(near_duplicate(title_key,old) for old in seen_titles):
             continue
         if url_key: seen_urls.add(url_key)
         seen_titles.append(title_key)
