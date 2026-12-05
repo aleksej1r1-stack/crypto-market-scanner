@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a scheduled rule-based crypto-market brief. No API key required."""
-import concurrent.futures, datetime, json, os, re, sys, time, urllib.request, urllib.error, urllib.parse, xml.etree.ElementTree as ET
+import concurrent.futures, datetime, difflib, email.utils, html as html_lib, json, os, re, sys, time, urllib.request, urllib.error, urllib.parse, xml.etree.ElementTree as ET
 
 COINS = ["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
 UA = "CryptoMarketScanner/1.0"
@@ -15,16 +15,26 @@ def get_text(url, timeout=18):
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
+def clean_headline(value):
+    """Remove HTML, control characters and common encoding artifacts."""
+    value = html_lib.unescape(re.sub(r"<[^>]*>", " ", str(value or "")))
+    value = re.sub(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\ufeff\ufffd]", "", value)
+    value = re.sub(r"\s+", " ", value).strip()
+    value = re.sub(r"[\s\-–—|·:;,]+$", "", value).strip()
+    return value
+
 def translate_to_ukrainian(text):
-    """Translate a short news headline to Ukrainian."""
-    text = (text or "").strip()
+    """Translate a short news headline to Ukrainian and sanitize the result."""
+    text = clean_headline(text)
     if not text:
         return text
     try:
         url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=uk&dt=t&q=" + urllib.parse.quote(text)
         data = get_json(url, timeout=12)
-        translated = "".join(part[0] for part in data[0] if part and part[0])
-        return translated.strip() or text
+        translated = clean_headline("".join(part[0] for part in data[0] if part and part[0]))
+        if not translated or len(translated) < max(5, int(len(text) * 0.25)):
+            return text
+        return translated
     except Exception as e:
         print("Headline translation warning:", str(e)[:100], file=sys.stderr)
         return text
@@ -65,7 +75,7 @@ def rss_news(url, source, limit=8):
     try:
         root=ET.fromstring(get_text(url))
         for node in root.findall(".//item")[:limit]:
-            title=(node.findtext("title") or "").strip()
+            title=clean_headline(node.findtext("title") or "")
             link=(node.findtext("link") or "").strip()
             pub=(node.findtext("pubDate") or "").strip()
             desc=re.sub("<[^>]+>"," ",node.findtext("description") or "")
@@ -74,7 +84,7 @@ def rss_news(url, source, limit=8):
         if not items:
             ns={"a":"http://www.w3.org/2005/Atom"}
             for node in root.findall(".//a:entry",ns)[:limit]:
-                title=(node.findtext("a:title",default="",namespaces=ns) or "").strip()
+                title=clean_headline(node.findtext("a:title",default="",namespaces=ns) or "")
                 linknode=node.find("a:link",ns)
                 link=linknode.attrib.get("href","") if linknode is not None else ""
                 if title and link: items.append({"source":source,"title":title[:240],"url":link,"published":"","summary":""})
@@ -206,14 +216,43 @@ def main():
     news=[]
     news += rss_news("https://www.coindesk.com/arc/outboundfeeds/rss/","CoinDesk",8)
     news += rss_news("https://cointelegraph.com/rss","Cointelegraph",8)
-    # Deduplicate by URL and keep only the latest feed entries.
-    seen=set(); unique=[]
+    # Deduplicate syndicated stories by canonical URL and normalized headline.
+    def canonical_url(value):
+        try:
+            u=urllib.parse.urlsplit(value)
+            host=(u.netloc or "").lower().removeprefix("www.")
+            path=re.sub(r"/+$","",u.path)
+            return host+path
+        except Exception:
+            return (value or "").split("?")[0].split("#")[0].lower()
+    def headline_key(value):
+        value=clean_headline(value).lower()
+        value=re.sub(r"[^a-zа-яіїєґ0-9]+"," ",value,flags=re.I)
+        return re.sub(r"\s+"," ",value).strip()
+    unique=[]; seen_urls=set(); seen_titles=[]
     for n in news:
-        if n["url"] not in seen: seen.add(n["url"]); unique.append(n)
-    unique=unique[:12]
-    # Translate headlines to Ukrainian; keep original title and source URL.
+        url_key=canonical_url(n.get("url",""))
+        title_key=headline_key(n.get("title",""))
+        if not title_key or (url_key and url_key in seen_urls):
+            continue
+        if any(title_key==old or difflib.SequenceMatcher(None,title_key,old).ratio()>=0.88 for old in seen_titles):
+            continue
+        if url_key: seen_urls.add(url_key)
+        seen_titles.append(title_key)
+        n["title"]=clean_headline(n.get("title",""))
+        unique.append(n)
+    def news_date(item):
+        try:
+            dt=email.utils.parsedate_to_datetime(item.get("published",""))
+            if dt.tzinfo is None: dt=dt.replace(tzinfo=datetime.timezone.utc)
+            return dt.timestamp()
+        except Exception:
+            return 0
+    unique.sort(key=news_date,reverse=True)
+    unique=unique[:10]
+    # Translate headlines to Ukrainian; retain clean source headline and URL.
     for item in unique:
-        original=item.get("title","")
+        original=clean_headline(item.get("title",""))
         item["originalTitle"]=original
         item["title"]=translate_to_ukrainian(original)
         item["titleLanguage"]="uk" if item["title"] != original else "original"
