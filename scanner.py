@@ -291,7 +291,7 @@ def notify_telegram(signals):
         json.dump(active,f,ensure_ascii=False,indent=2)
 
 def update_whale_history(flow):
-    """Store hourly TOP-100 flow snapshots and detect sustained accumulation/distribution."""
+    """Store hourly TOP-100 flow snapshots and detect current pressure plus sustained trends."""
     path = "whale-history.json"
     try:
         with open(path, encoding="utf-8") as f: history = json.load(f)
@@ -311,19 +311,22 @@ def update_whale_history(flow):
     signals = []
     for sym, rows in history.items():
         recent = [x for x in rows[-6:] if x.get("buy_score") is not None]
-        if len(recent) < 3: continue
+        if not recent: continue
         avg_buy = sum(float(x.get("buy_score", 50)) for x in recent) / len(recent)
-        avg_sell = 100 - avg_buy
+        avg_sell = sum(float(x.get("sell_score", 50)) for x in recent) / len(recent)
         buy_hits = sum(1 for x in recent if float(x.get("buy_score", 50)) >= 60 and float(x.get("buy_share_pct", 50)) > 52)
         sell_hits = sum(1 for x in recent if float(x.get("sell_score", 50)) >= 60 and float(x.get("sell_share_pct", 50)) > 52)
         last = recent[-1]
+        last_buy = float(last.get("buy_score", 50))
+        last_sell = float(last.get("sell_score", 50))
+        last_buy_share = float(last.get("buy_share_pct", 50))
+        last_sell_share = float(last.get("sell_share_pct", 50))
         if len(recent) >= 4 and buy_hits >= 4 and avg_buy >= 62: status = "ACCUMULATION"
         elif len(recent) >= 4 and sell_hits >= 4 and avg_sell >= 62: status = "DISTRIBUTION"
-        elif float(last.get("buy_score", 50)) >= 60: status = "BUYING"
-        elif float(last.get("sell_score", 50)) >= 60: status = "SELLING"
-        else: status = "NEUTRAL"
-        if status != "NEUTRAL":
-            signals.append({"symbol": sym, "status": status, "score": round(avg_buy if status in ("ACCUMULATION", "BUYING") else avg_sell), "samples": len(recent), "buy_share_pct": round(sum(float(x.get("buy_share_pct", 0)) for x in recent) / len(recent), 1), "sell_share_pct": round(sum(float(x.get("sell_share_pct", 0)) for x in recent) / len(recent), 1), "large_buy_quote": last.get("large_buy_quote"), "large_sell_quote": last.get("large_sell_quote"), "price": last.get("price"), "change24": last.get("change24"), "last_seen": last.get("time")})
+        elif last_buy >= 60 and last_buy_share > 52: status = "BUYING"
+        elif last_sell >= 60 and last_sell_share > 52: status = "SELLING"
+        else: continue
+        signals.append({"symbol": sym, "status": status, "score": round(avg_buy if status in ("ACCUMULATION", "BUYING") else avg_sell), "samples": len(recent), "buy_share_pct": round(sum(float(x.get("buy_share_pct", 0)) for x in recent) / len(recent), 1), "sell_share_pct": round(sum(float(x.get("sell_share_pct", 0)) for x in recent) / len(recent), 1), "large_buy_quote": last.get("large_buy_quote"), "large_sell_quote": last.get("large_sell_quote"), "price": last.get("price"), "change24": last.get("change24"), "last_seen": last.get("time")})
     with open(path, "w", encoding="utf-8") as f: json.dump(history, f, ensure_ascii=False, separators=(",", ":"))
     order = {"ACCUMULATION": 0, "DISTRIBUTION": 1, "BUYING": 2, "SELLING": 3}
     signals.sort(key=lambda x: (order.get(x["status"], 9), -x["score"]))
