@@ -43,7 +43,7 @@ jobs:
       - name: Upload website with market brief
         uses: actions/upload-pages-artifact@v3
         with:
-          name: crypto-dashboard-pages-v1
+          name: crypto-dashboard-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: .
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
