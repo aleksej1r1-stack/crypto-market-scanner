@@ -128,8 +128,8 @@ def main():
                 scan_assets.append({"symbol":symbol,"price":sp.get("close"),
                     "ma20":sp.get("ma20"),"ma50":sp.get("ma50"),"ma100":sp.get("ma100"),"ma200":sp.get("ma200"),
                     "rsi14":sp.get("rsi"),"last4hVolumeRatio":sp.get("vol_ratio"),
-                    "aboveMA20":sp.get("close",0)>sp.get("ma20",float("inf")),
-                    "aboveMA50":sp.get("close",0)>sp.get("ma50",float("inf")),
+                    "aboveMA20":sp.get("close") is not None and sp.get("ma20") is not None and sp["close"]>sp["ma20"],
+                    "aboveMA50":sp.get("close") is not None and sp.get("ma50") is not None and sp["close"]>sp["ma50"],
                     "provider":sp.get("provider")})
             else:
                 scan_assets.append({"symbol":symbol,"error":"; ".join(item.get("errors",[]))[:160]})
