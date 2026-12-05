@@ -161,6 +161,8 @@ def fetch_top100_flow():
             large_ratio=(large_buy-large_sell)/large_total if large_total else 0.0
             price_component=max(-1.0,min(1.0,change/5.0))
             score=max(0,min(100,round(50+30*cvd_ratio+15*large_ratio+5*price_component)))
+            buy_score=score
+            sell_score=100-score
             return {"rank":coin.get("cmc_rank"),"name":coin.get("name"),"symbol":coin.get("symbol"),"pair":pair,
                 "market_cap":(coin.get("quote",{}).get("USD",{}).get("market_cap")),
                 "price":float(ticker.get("lastPrice",0)) or None,"change24":change,
@@ -169,7 +171,11 @@ def fetch_top100_flow():
                 "buy_share_pct":buy/total*100,"sell_share_pct":sell/total*100,
                 "large_buy_quote":large_buy,"large_sell_quote":large_sell,
                 "large_buy_count":large_buy_count,"large_sell_count":large_sell_count,
-                "sample_trades":len(rows),"accumulation_score":score,"provider":"Binance Spot aggTrades"}
+                "sample_trades":len(rows),"accumulation_score":buy_score,
+                "buy_score":buy_score,"sell_score":sell_score,
+                "whale_bias":"BUY" if buy_score>=60 else ("SELL" if sell_score>=60 else "NEUTRAL"),
+                "provider":"Binance Spot aggTrades",
+                "note":"Оцінка великих угод/потоку, не ідентифікація конкретних китів."}
         except Exception as e:
             return {"rank":coin.get("cmc_rank"),"name":coin.get("name"),"symbol":coin.get("symbol"),"pair":pair,
                 "accumulation_score":None,"error":str(e)[:160],"provider":"Binance Spot aggTrades"}
@@ -177,11 +183,14 @@ def fetch_top100_flow():
         for result in pool.map(analyze,candidates):
             results.append(result)
     results.sort(key=lambda x:(x.get("accumulation_score") is not None,x.get("accumulation_score") or -1),reverse=True)
+    eligible=[x for x in results if x.get("buy_score") is not None and x.get("sample_trades",0)>=100]
+    top_buy=sorted(eligible,key=lambda x:x["buy_score"],reverse=True)[:10]
+    top_sell=sorted(eligible,key=lambda x:x["sell_score"],reverse=True)[:10]
     return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),
         "ranked_count":len(coins),"scanned_assets":len(results),"supported_pairs":len(candidates),
         "stablecoins_excluded":stable_excluded,"duplicate_symbols_skipped":len(duplicate_symbols),
-        "assets":results,
-        "method":"Не-стейблкоїни з CMC Top 100; усі унікальні символи відображаються, відсутня Binance Spot USDT пара позначається н/д. Останні до 1000 aggTrades на пару; CVD 30%, дисбаланс угод ≥$25k 15%, зміна ціни 24H 5%, нейтральна база 50. Евристика, не ідентифікація китів."}
+        "assets":results,"top10_buy":top_buy,"top10_sell":top_sell,
+        "method":"TOP-100 CMC, Binance Spot aggTrades: до 1000 останніх угод на пару. Рейтинг BUY/SELL — проксі за CVD, дисбалансом великих угод ≥$25k та зміною ціни 24H. Мінімум 100 угод для рейтингу. Це не ончейн-ідентифікація китів; вікно вибірки залежить від ліквідності."}
 
 def build_signals(assets, btc_change20):
     """Create strict 4H LONG/SHORT candidates with a minimum 1.5R plan."""
@@ -359,7 +368,19 @@ def main():
         "- Оцінка накопичення 0–100 — евристика за CVD та дисбалансом великих угод, не доказ купівлі китами.",
         "- Funding та Open Interest показані лише там, де Binance Futures підтримує відповідну пару.",
         "- Дані не є торговою рекомендацією."]
-    report="\n".join(lines)+"\n"
+    whale=top100_flow
+    lines += ["","","## WHALE FLOW — TOP-100"]
+    if whale.get("error"):
+        lines.append("- Дані TOP-100 недоступні: "+str(whale.get("error")))
+    else:
+        lines.append("- Binance Spot: останні до 1000 агрегованих угод на пару. Це проксі потоку великих угод, не ончейн-ідентифікація китів.")
+        lines += ["","### TOP-10 BUY","| Ранг CMC | Актив | Оцінка | Купівлі % | Великі покупки $ | 24H |","|---:|---|---:|---:|---:|---:|"]
+        for x in whale.get("top10_buy",[]):
+            lines.append("| "+str(x.get("rank"))+" | "+str(x.get("symbol"))+" | "+str(x.get("buy_score"))+"/100 | "+fmt(x.get("buy_share_pct"),1)+"% | "+fmt(x.get("large_buy_quote"),0)+" | "+fmt(x.get("change24"),2)+"% |")
+        lines += ["","### TOP-10 SELL","| Ранг CMC | Актив | Оцінка | Продажі % | Великі продажі $ | 24H |","|---:|---|---:|---:|---:|---:|"]
+        for x in whale.get("top10_sell",[]):
+            lines.append("| "+str(x.get("rank"))+" | "+str(x.get("symbol"))+" | "+str(x.get("sell_score"))+"/100 | "+fmt(x.get("sell_share_pct"),1)+"% | "+fmt(x.get("large_sell_quote"),0)+" | "+fmt(x.get("change24"),2)+"% |")
+        report="\n".join(lines)+"\n"
     with open("report.md","w",encoding="utf-8") as f:f.write(report)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
