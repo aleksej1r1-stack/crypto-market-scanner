@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Read-only multi-source crypto market scanner: Bybit, OKX, Kraken fallback."""
+"""Read-only multi-source crypto market scanner: Binance, Bybit, OKX, Kraken fallback."""
 import json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
+BINANCE = "https://api.binance.com"
+BINANCE_FUTURES = "https://fapi.binance.com"
+BINANCE_API_KEY = os.environ.get("BINANCE_API_KEY", "").strip()
 BYBIT = "https://api.bybit.com"
 OKX = "https://www.okx.com"
 KRAKEN = "https://api.kraken.com"
@@ -10,9 +13,11 @@ KRAKEN_PAIRS = {"BTC":"XBTUSD"}
 COINS = ["TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
 INTERVAL_MS = 4 * 60 * 60 * 1000
 
-def get_json(base, path, params=None):
+def get_json(base, path, params=None, headers=None):
     url = base + path + ("?" + urllib.parse.urlencode(params or {}) if params else "")
-    req = urllib.request.Request(url, headers={"User-Agent":"crypto-market-scanner/2.0","Accept":"application/json"})
+    req_headers={"User-Agent":"crypto-market-scanner/2.1","Accept":"application/json"}
+    if headers: req_headers.update(headers)
+    req = urllib.request.Request(url, headers=req_headers)
     with urllib.request.urlopen(req, timeout=25) as response:
         data = json.loads(response.read().decode("utf-8"))
     if isinstance(data, dict):
@@ -39,6 +44,17 @@ def fmt(v, n=4):
 
 def pct(old,new):
     return None if not old else (new/old-1)*100
+
+def binance_klines(symbol):
+    headers={"X-MBX-APIKEY":BINANCE_API_KEY} if BINANCE_API_KEY else None
+    rows=get_json(BINANCE,"/api/v3/klines",{"symbol":symbol,"interval":"4h","limit":220},headers=headers)
+    now=int(time.time()*1000)
+    rows=sorted((r for r in rows if int(r[6]) < now),key=lambda r:int(r[0]))
+    if len(rows)<201:
+        raise RuntimeError("Binance: недостатньо закритих 4H свічок ("+str(len(rows))+")")
+    return {"provider":"Binance","closes":[float(r[4]) for r in rows],
+        "highs":[float(r[2]) for r in rows],"lows":[float(r[3]) for r in rows],
+        "volumes":[float(r[5]) for r in rows],"close_ts":int(rows[-1][6])}
 
 def bybit_klines(symbol):
     d = get_json(BYBIT, "/v5/market/kline", {"category":"spot","symbol":symbol,"interval":"240","limit":220})
@@ -80,10 +96,18 @@ def kraken_klines(symbol):
 
 def candles(symbol):
     errors=[]
-    for fn in (bybit_klines, okx_klines, kraken_klines):
+    for fn in (binance_klines, bybit_klines, okx_klines, kraken_klines):
         try: return fn(symbol), errors
         except Exception as e: errors.append(fn.__name__+": "+str(e))
     raise RuntimeError(" | ".join(errors))
+
+def futures_binance(symbol):
+    headers={"X-MBX-APIKEY":BINANCE_API_KEY} if BINANCE_API_KEY else None
+    ticker=get_json(BINANCE_FUTURES,"/fapi/v1/premiumIndex",{"symbol":symbol},headers=headers)
+    oi=get_json(BINANCE_FUTURES,"/fapi/v1/openInterest",{"symbol":symbol},headers=headers)
+    return {"provider":"Binance Futures",
+        "funding":float(ticker["lastFundingRate"]) if ticker.get("lastFundingRate") is not None else None,
+        "oi":float(oi["openInterest"]) if oi.get("openInterest") is not None else None}
 
 def futures_bybit(symbol):
     t = get_json(BYBIT,"/v5/market/tickers",{"category":"linear","symbol":symbol})["result"]["list"]
@@ -119,7 +143,7 @@ def analyze(symbol):
             "candle_close":datetime.fromtimestamp(c["close_ts"]/1000,timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
         result["errors"].extend(errs)
     except Exception as e: result["errors"].append("Spot: "+str(e))
-    for fn in (futures_bybit,futures_okx):
+    for fn in (futures_binance,futures_bybit,futures_okx):
         try:
             result["futures"]=fn(symbol); break
         except Exception as e: result["errors"].append(fn.__name__+": "+str(e))
@@ -132,10 +156,10 @@ def main():
     btc=results[0]["spot"]
     btc_change=btc["change20"] if btc else None
     btc_filter=bool(btc and btc["close"]>btc["ma20"] and btc["close"]>btc["ma50"])
-    lines=["# Звіт крипторинку — Bybit / OKX / Kraken 4H","",
+    lines=["# Звіт крипторинку — Binance / Bybit / OKX / Kraken 4H","",
         "Оновлено: "+datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "Джерело Spot: Bybit → OKX → Kraken. MA та RSI розраховуються сканером із закритих 4H свічок.",
-        "Funding та Open Interest: Bybit; резерв OKX. Kraken використовується лише для Spot-свічок.","",
+        "Джерело Spot: Binance → Bybit → OKX → Kraken. Ключ Binance використовується лише як заголовок X-MBX-APIKEY для читання; публічні свічки не потребують ключа. MA та RSI розраховуються сканером із закритих 4H свічок.",
+        "Funding та Open Interest: Binance Futures → Bybit → OKX. Kraken використовується лише для Spot-свічок.","",
         "| Актив | Ціна | MA20 | MA50 | MA100 | MA200 | RSI | Обсяг/сер.20 | Підтримка | Опір | Δ20 | Сила до BTC | Funding | OI | Spot джерело | Futures джерело | LONG-фільтр |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|"]
     for x in results:
