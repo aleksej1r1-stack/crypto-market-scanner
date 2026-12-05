@@ -1,5 +1,4 @@
 name: Crypto market scan
-
 on:
   workflow_dispatch:
   push:
@@ -7,14 +6,11 @@ on:
       - main
   schedule:
     - cron: "0 */4 * * *"
-
 permissions:
-  contents: write
-
+  contents: read
 concurrency:
   group: crypto-market-scan
   cancel-in-progress: false
-
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -28,18 +24,6 @@ jobs:
           python-version: "3.12"
       - name: Run scanner
         run: python scanner.py
-      - name: Publish report in repository
-        if: success() && hashFiles('report.md') != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add report.md
-          if git diff --cached --quiet; then
-            echo "Report is unchanged."
-          else
-            git commit -m "Update crypto report"
-            git push
-          fi
       - name: Save report artifact
         if: always() && hashFiles('report.md') != ''
         uses: actions/upload-artifact@v4
