@@ -138,8 +138,19 @@ def main():
             print("Using multi-source 4H scanner data for market commentary")
     except Exception as e:
         print("Scanner data not available; using direct market snapshot:",str(e)[:120],file=sys.stderr)
-    # CMC API does not provide the Fear & Greed index; do not silently substitute another provider.
+    # Fear & Greed is provided by Alternative.me (separate from CoinMarketCap).
     fear=None
+    try:
+        fg=get_json("https://api.alternative.me/fng/?limit=2")
+        raw=fg.get("data",[])
+        fear=[{"value":int(x["value"]),
+               "classification":x.get("value_classification","Unknown"),
+               "timestamp":int(x["timestamp"])} for x in raw if x.get("value") is not None]
+        if not fear:
+            raise RuntimeError("API returned no index values")
+        print("Fear & Greed index loaded from Alternative.me:",fear[0]["value"])
+    except Exception as e:
+        print("Fear & Greed warning:",str(e)[:160],file=sys.stderr)
     global_data={}
     cmc_key=os.environ.get("CMC_API_KEY","").strip()
     if cmc_key:
