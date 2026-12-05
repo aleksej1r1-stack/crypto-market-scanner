@@ -1,6 +1,8 @@
 name: Crypto market scan
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 * * * *"
 permissions:
   contents: read
 concurrency:
@@ -20,6 +22,8 @@ jobs:
       - name: Run scanner
         env:
           CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scanner.py
       - name: Save report artifact
         if: always() && hashFiles('report.md') != ''
