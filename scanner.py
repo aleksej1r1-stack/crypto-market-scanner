@@ -114,22 +114,58 @@ def fetch_period_flow(symbol):
         "hidden_accumulation":bool(hidden),
         "hidden_accumulation_note":"Перевага taker-покупок + ціна майже без змін + підвищений обсяг за останню годину." if hidden else None}
 
+def normalize_timestamp(value):
+    """Normalize exchange timestamps (seconds, milliseconds, or numeric strings) to ms."""
+    if value is None or value == "": return None
+    try:
+        stamp=int(float(value))
+        return stamp*1000 if stamp < 100000000000 else stamp
+    except (TypeError,ValueError):
+        return None
+
 def fetch_oi_history(symbol):
-    """Return percentage changes in futures open interest over 1h/4h/24h."""
+    """Return OI percentage changes over 1h/4h/24h; Binance primary, Bybit fallback."""
+    errors=[]
+    # Binance history endpoint
     try:
         params=urllib.parse.urlencode({"symbol":symbol,"period":"1h","limit":25})
         rows=request_json(FUTURES+"/futures/data/openInterestHist?"+params,timeout=15)
-        if not isinstance(rows,list) or len(rows)<2: return {}
-        rows=sorted(rows,key=lambda x:int(x.get("timestamp",0)))
-        latest=float(rows[-1].get("sumOpenInterest",0))
-        result={}
-        for label,hours in (("1h",1),("4h",4),("24h",24)):
-            if len(rows)>hours:
-                old=float(rows[-1-hours].get("sumOpenInterest",0))
-                result[label]=pct(old,latest) if old else None
-        return result
+        if isinstance(rows,list) and len(rows)>=2:
+            rows=sorted(rows,key=lambda x:int(x.get("timestamp",0)))
+            latest=float(rows[-1].get("sumOpenInterest",0))
+            result={}
+            for label,hours in (("1h",1),("4h",4),("24h",24)):
+                if len(rows)>hours:
+                    old=float(rows[-1-hours].get("sumOpenInterest",0))
+                    result[label]=pct(old,latest) if old else None
+            if any(v is not None for v in result.values()):
+                result["source"]="Binance USD-M Futures"
+                return result
+        errors.append("Binance OI history: insufficient data")
     except Exception as e:
-        return {"error":str(e)[:140]}
+        errors.append("Binance: "+str(e)[:120])
+
+    # Bybit linear perpetual history fallback
+    try:
+        params=urllib.parse.urlencode({"category":"linear","symbol":symbol,"intervalTime":"1h","limit":25})
+        d=request_json("https://api.bybit.com/v5/market/open-interest?"+params,timeout=15)
+        rows=((d.get("result") or {}).get("list") or []) if isinstance(d,dict) else []
+        if rows:
+            rows=sorted(rows,key=lambda x:int(x.get("timestamp",0)))
+            latest=float(rows[-1].get("openInterest",0))
+            result={}
+            for label,hours in (("1h",1),("4h",4),("24h",24)):
+                if len(rows)>hours:
+                    old=float(rows[-1-hours].get("openInterest",0))
+                    result[label]=pct(old,latest) if old else None
+            if any(v is not None for v in result.values()):
+                result["source"]="Bybit Linear Perpetual"
+                return result
+        errors.append("Bybit OI history: insufficient data")
+    except Exception as e:
+        errors.append("Bybit: "+str(e)[:120])
+    return {"error":"; ".join(errors)[:240]}
+
 
 def fetch_futures(symbol):
     """Read funding from Binance USD-M first, then clearly-labelled public fallbacks."""
@@ -166,7 +202,7 @@ def fetch_futures(symbol):
                 result.update({"funding":float(row["fundingRate"]),
                     "funding_source":"Bybit Linear Perpetual",
                     "funding_status":"fallback_live",
-                    "next_funding_time":row.get("nextFundingTime")})
+                    "next_funding_time":normalize_timestamp(row.get("nextFundingTime"))})
         except Exception as e:
             funding_errors.append("Bybit: "+str(e)[:150])
 
@@ -199,8 +235,20 @@ def fetch_futures(symbol):
         d=request_json(FUTURES+"/fapi/v1/openInterest?"+params,timeout=15)
         if d.get("openInterest") is not None:
             result["oi"]=float(d["openInterest"])
+            result["oi_source"]="Binance USD-M Futures"
     except Exception as e:
-        result["oi_error"]=str(e)[:220]
+        result["oi_error"]="Binance: "+str(e)[:140]
+    # Bybit current OI fallback, clearly labelled.
+    if result["oi"] is None:
+        try:
+            d=request_json("https://api.bybit.com/v5/market/open-interest?"+
+                urllib.parse.urlencode({"category":"linear","symbol":symbol,"intervalTime":"1h","limit":1}),timeout=15)
+            rows=((d.get("result") or {}).get("list") or []) if isinstance(d,dict) else []
+            if rows and rows[0].get("openInterest") is not None:
+                result["oi"]=float(rows[0]["openInterest"])
+                result["oi_source"]="Bybit Linear Perpetual"
+        except Exception as e:
+            result["oi_error"]=(result.get("oi_error","")+"; Bybit: "+str(e)[:140])[:240]
     return result
 
 def fetch_top100_flow():
