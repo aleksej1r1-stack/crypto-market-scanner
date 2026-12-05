@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only multi-source crypto scanner: Binance Spot/Futures + CMC global metrics."""
-import json, os, sys, time, urllib.parse, urllib.request, urllib.error
+import concurrent.futures, json, os, sys, time, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
