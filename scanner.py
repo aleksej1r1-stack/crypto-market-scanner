@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """CoinMarketCap-first read-only crypto scanner."""
-import json, os, sys, urllib.parse, urllib.request
+import json, os, sys, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 KEY=os.environ.get("CMC_API_KEY","").strip()
@@ -11,9 +11,17 @@ def cmc(path, params):
     if not KEY: raise RuntimeError("Не задано GitHub Secret CMC_API_KEY")
     url=BASE+path+"?"+urllib.parse.urlencode(params)
     req=urllib.request.Request(url,headers={"X-CMC_PRO_API_KEY":KEY,"Accept":"application/json","User-Agent":"CryptoMarketScanner/2.0"})
-    with urllib.request.urlopen(req,timeout=30) as r: data=json.loads(r.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req,timeout=30) as r:
+            data=json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        detail=e.read().decode("utf-8",errors="replace")
+        raise RuntimeError(f"HTTP {e.code}: {detail[:1200]}") from e
     status=data.get("status",{})
-    if status.get("error_code"): raise RuntimeError("CoinMarketCap "+str(status.get("error_code"))+": "+str(status.get("error_message")))
+    error_code=status.get("error_code")
+    # CMC V3 returns error_code as the string "0" on successful requests.
+    if error_code not in (None, 0, "0", ""):
+        raise RuntimeError("CoinMarketCap "+str(error_code)+": "+str(status.get("error_message")))
     return data.get("data")
 
 def sma(a,n): return sum(a[-n:])/n if len(a)>=n else None
@@ -54,7 +62,7 @@ def main():
     history={}
     try:
         # Basic plans may limit 4H history to roughly one month; ask for 200 and use only what the plan returns.
-        data=cmc("/v3/cryptocurrency/quotes/historical",{"symbol":",".join(COINS),"convert":"USD","interval":"4h","count":200})
+        data=cmc("/v3/cryptocurrency/quotes/historical",{"symbol":",".join(COINS),"convert":"USD","interval":"4h","count":180,"skip_invalid":"true"})
         for sym,items in data.items():
             item=items[0] if isinstance(items,list) else items
             quotes=item.get("quotes",[])
