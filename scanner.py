@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Read-only multi-source crypto market scanner: Bybit primary, OKX fallback."""
+"""Read-only multi-source crypto market scanner: Bybit, OKX, Kraken fallback."""
 import json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 BYBIT = "https://api.bybit.com"
 OKX = "https://www.okx.com"
+KRAKEN = "https://api.kraken.com"
+KRAKEN_PAIRS = {"BTC":"XBTUSD"}
 COINS = ["TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
 INTERVAL_MS = 4 * 60 * 60 * 1000
 
@@ -62,9 +64,23 @@ def okx_klines(symbol):
         "volumes":[float(r[5]) for r in rows],"close_ts":int(rows[-1][0])+INTERVAL_MS-1
     }
 
+def kraken_klines(symbol):
+    coin=symbol[:-4]
+    pair=KRAKEN_PAIRS.get(coin,coin+"USD")
+    d=get_json(KRAKEN,"/0/public/OHLC",{"pair":pair,"interval":"240"})
+    if d.get("error"):
+        raise RuntimeError("Kraken: "+", ".join(d["error"]))
+    result=d.get("result",{})
+    rows=next((v for k,v in result.items() if k!="last"),[])
+    now=int(time.time())
+    rows=sorted((r for r in rows if int(r[0])+4*60*60 <= now),key=lambda r:int(r[0]))
+    if len(rows)<201:
+        raise RuntimeError("Kraken: недостатньо закритих 4H свічок ("+str(len(rows))+")")
+    return {"provider":"Kraken","closes":[float(r[4]) for r in rows],"highs":[float(r[2]) for r in rows],"lows":[float(r[3]) for r in rows],"volumes":[float(r[6]) for r in rows],"close_ts":(int(rows[-1][0])+4*60*60)*1000}
+
 def candles(symbol):
     errors=[]
-    for fn in (bybit_klines, okx_klines):
+    for fn in (bybit_klines, okx_klines, kraken_klines):
         try: return fn(symbol), errors
         except Exception as e: errors.append(fn.__name__+": "+str(e))
     raise RuntimeError(" | ".join(errors))
