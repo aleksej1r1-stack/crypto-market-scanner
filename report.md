@@ -1,94 +1,63 @@
-# Звіт крипторинку — Binance 4H
+# Звіт крипторинку — Bybit / OKX 4H
 
-Оновлено: 2026-12-05 00:03 UTC
+Оновлено: 2026-12-05 00:08 UTC
+Джерело Spot: Bybit; автоматичний резерв: OKX. MA та RSI розраховуються сканером із закритих 4H свічок.
+Funding та Open Interest: Bybit; резерв OKX. Н/д означає, що обидва джерела не надали дані.
 
-У розрахунках використані лише закриті 4H свічки. MA — прості ковзні середні.
-
-| Актив | Ціна закриття | MA20 | MA50 | MA100 | MA200 | RSI | Обсяг | Обсяг / сер.20 | Підтримка | Опір | Δ20 свічок | Δ проти BTC | Funding | Open Interest | LONG-умова |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| BTCUSDT | 45500.000000 | 55253.02850 | 58124.98060 | 59446.88980 | 66087.47465 | 20.0 | 48015.12 | 4.09x | 42000.00000 | 61142.01000 | -25.45% | — | н/д | н/д | Немає підтвердження |
-
-> BTCUSDT Futures funding: HTTP Error 451: 
-
-> BTCUSDT Futures OI: HTTP Error 451: 
-| TAOUSDT | 143.400000 | 174.50000 | 180.36400 | 183.33200 | 199.10400 | 25.4 | 103456.95 | 4.88x | 131.40000 | 188.20000 | -22.99% | +2.47% | н/д | н/д | Немає підтвердження |
-
-> TAOUSDT Futures funding: HTTP Error 451: 
-
-> TAOUSDT Futures OI: HTTP Error 451: 
-| FETUSDT | 0.096200 | 0.11735 | 0.12100 | 0.11741 | 0.13131 | 25.3 | 73767754.00 | 6.12x | 0.08670 | 0.12510 | -22.23% | +3.22% | н/д | н/д | Немає підтвердження |
-
-> FETUSDT Futures funding: HTTP Error 451: 
-
-> FETUSDT Futures OI: HTTP Error 451: 
-| RENDERUSDT | 1.035000 | 1.23390 | 1.29070 | 1.30593 | 1.41065 | 20.5 | 3132233.15 | 5.67x | 0.94500 | 1.33200 | -21.53% | +3.92% | н/д | н/д | Немає підтвердження |
-
-> RENDERUSDT Futures funding: HTTP Error 451: 
-
-> RENDERUSDT Futures OI: HTTP Error 451: 
-| VIRTUALUSDT | 0.266600 | 0.33725 | 0.35100 | 0.36667 | 0.44876 | 23.3 | 4726958.30 | 3.82x | 0.24170 | 0.36650 | -26.13% | -0.68% | н/д | н/д | Немає підтвердження |
-
-> VIRTUALUSDT Futures funding: HTTP Error 451: 
-
-> VIRTUALUSDT Futures OI: HTTP Error 451: 
-| GRTUSDT | 0.013320 | 0.01552 | 0.01605 | 0.01622 | 0.01726 | 24.7 | 42666276.00 | 5.13x | 0.01219 | 0.01669 | -19.90% | +5.55% | н/д | н/д | Немає підтвердження |
-
-> GRTUSDT Futures funding: HTTP Error 451: 
-
-> GRTUSDT Futures OI: HTTP Error 451: 
-| ETHUSDT | 1414.430000 | 1607.67750 | 1646.26280 | 1676.50310 | 1883.59640 | 29.3 | 617745.14 | 5.57x | 1300.00000 | 1703.87000 | -16.76% | +8.69% | н/д | н/д | Немає підтвердження |
-
-> ETHUSDT Futures funding: HTTP Error 451: 
-
-> ETHUSDT Futures OI: HTTP Error 451: 
-| SOLUSDT | 57.610000 | 68.56400 | 70.48600 | 70.76120 | 77.55595 | 25.2 | 5190500.37 | 5.71x | 52.00000 | 73.99000 | -21.57% | +3.89% | н/д | н/д | Немає підтвердження |
-
-> SOLUSDT Futures funding: HTTP Error 451: 
-
-> SOLUSDT Futures OI: HTTP Error 451: 
-| INJUSDT | 5.111000 | 6.06085 | 6.13804 | 6.23870 | 6.94819 | 32.4 | 1535384.70 | 4.74x | 4.76900 | 6.47200 | -17.59% | +7.86% | н/д | н/д | Немає підтвердження |
-
-> INJUSDT Futures funding: HTTP Error 451: 
-
-> INJUSDT Futures OI: HTTP Error 451: 
-| NEARUSDT | 2.949000 | 3.20995 | 3.10906 | 3.05739 | 3.33015 | 45.0 | 21135258.80 | 2.60x | 2.70000 | 3.55900 | -9.07% | +16.39% | н/д | н/д | Немає підтвердження |
-
-> NEARUSDT Futures funding: HTTP Error 451: 
-
-> NEARUSDT Futures OI: HTTP Error 451: 
-| APTUSDT | 0.315500 | 0.37307 | 0.37847 | 0.38239 | 0.47101 | 28.0 | 10978840.53 | 6.87x | 0.28720 | 0.39200 | -18.73% | +6.73% | н/д | н/д | Немає підтвердження |
-
-> APTUSDT Futures funding: HTTP Error 451: 
-
-> APTUSDT Futures OI: HTTP Error 451: 
-| SEIUSDT | 0.028700 | 0.03446 | 0.03635 | 0.03580 | 0.03988 | 25.0 | 44868939.20 | 4.53x | 0.02617 | 0.03744 | -22.93% | +2.52% | н/д | н/д | Немає підтвердження |
-
-> SEIUSDT Futures funding: HTTP Error 451: 
-
-> SEIUSDT Futures OI: HTTP Error 451: 
-| ACEUSDT | 0.064600 | 0.08036 | 0.08095 | 0.08168 | 0.09907 | 19.1 | 3999002.10 | 1.06x | 0.05980 | 0.09620 | -25.49% | -0.04% | н/д | н/д | Немає підтвердження |
-
-> ACEUSDT Futures funding: HTTP Error 451: 
-
-> ACEUSDT Futures OI: HTTP Error 451: 
-| ZECUSDT | 913.900000 | 844.00900 | 791.84980 | 795.18680 | 949.23175 | 62.2 | 135321.31 | 2.24x | 683.12000 | 984.18000 | 7.89% | +33.35% | н/д | н/д | Немає підтвердження |
-
-> ZECUSDT Futures funding: HTTP Error 451: 
-
-> ZECUSDT Futures OI: HTTP Error 451: 
-| IRYSUSDT | н/д | — | — | — | — | — | — | — | — | — | — | — | — | Дані недоступні |
-
-> IRYSUSDT: Spot: HTTP Error 400: Bad Request
-| APEUSDT | 0.037600 | 0.05704 | 0.06511 | 0.06943 | 0.08409 | 8.3 | 23941036.70 | 1.80x | 0.03300 | 0.07270 | -47.99% | -22.54% | н/д | н/д | Немає підтвердження |
-
-> APEUSDT Futures funding: HTTP Error 451: 
-
-> APEUSDT Futures OI: HTTP Error 451: 
+| Актив | Ціна | MA20 | MA50 | MA100 | MA200 | RSI | Обсяг/сер.20 | Підтримка | Опір | Δ20 | Сила до BTC | Funding | OI | Spot джерело | Futures джерело | LONG-фільтр |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|
+| BTCUSDT | 45492.200000 | 55252.08500 | 58124.58600 | 59446.79400 | 66087.29250 | 20.0 | 4.60x | 41540.70000 | 61147.10000 | -25.46% | — | -0.000021 | 3292215.38 | OKX | OKX | Немає підтвердження |
+> BTCUSDT: bybit_klines: HTTP Error 403: Forbidden
+> BTCUSDT: futures_bybit: HTTP Error 403: Forbidden
+| TAOUSDT | 143.420000 | 174.50850 | 180.38500 | 183.34790 | 199.18860 | 25.4 | 6.46x | 131.27000 | 188.23000 | -22.97% | +2.49% | -0.000414 | 7051585.00 | OKX | OKX | Немає підтвердження |
+> TAOUSDT: bybit_klines: HTTP Error 403: Forbidden
+> TAOUSDT: futures_bybit: HTTP Error 403: Forbidden
+| FETUSDT | 0.096300 | 0.11741 | 0.12104 | 0.11752 | 0.13140 | 25.7 | 6.86x | 0.08690 | 0.12510 | -22.28% | +3.18% | -0.000542 | 1167987.00 | OKX | OKX | Немає підтвердження |
+> FETUSDT: bybit_klines: HTTP Error 403: Forbidden
+> FETUSDT: futures_bybit: HTTP Error 403: Forbidden
+| RENDERUSDT | 1.035000 | 1.23465 | 1.29170 | 1.30679 | 1.41133 | 21.4 | 9.16x | 0.94300 | 1.33100 | -21.59% | +3.87% | -0.000290 | 1772492.00 | OKX | OKX | Немає підтвердження |
+> RENDERUSDT: bybit_klines: HTTP Error 403: Forbidden
+> RENDERUSDT: futures_bybit: HTTP Error 403: Forbidden
+| VIRTUALUSDT | 0.266700 | 0.33725 | 0.35100 | 0.36664 | 0.44869 | 23.6 | 4.61x | 0.24160 | 0.36620 | -25.98% | -0.52% | -0.000060 | 4442811.00 | OKX | OKX | Немає підтвердження |
+> VIRTUALUSDT: bybit_klines: HTTP Error 403: Forbidden
+> VIRTUALUSDT: futures_bybit: HTTP Error 403: Forbidden
+| GRTUSDT | 0.013310 | 0.01553 | 0.01605 | 0.01622 | 0.01725 | 24.7 | 6.14x | 0.01216 | 0.01671 | -20.11% | +5.35% | -0.000446 | 3835743.00 | OKX | OKX | Немає підтвердження |
+> GRTUSDT: bybit_klines: HTTP Error 403: Forbidden
+> GRTUSDT: futures_bybit: HTTP Error 403: Forbidden
+| ETHUSDT | 1415.040000 | 1607.70500 | 1646.25720 | 1676.50070 | 1883.60290 | 29.4 | 7.96x | 1322.96000 | 1704.00000 | -16.72% | +8.74% | 0.000046 | 6790080.59 | OKX | OKX | Немає підтвердження |
+> ETHUSDT: bybit_klines: HTTP Error 403: Forbidden
+> ETHUSDT: futures_bybit: HTTP Error 403: Forbidden
+| SOLUSDT | 57.600000 | 68.56400 | 70.48620 | 70.76080 | 77.55555 | 25.2 | 6.22x | 51.90000 | 73.98000 | -21.57% | +3.89% | -0.000047 | 2722946.90 | OKX | OKX | Немає підтвердження |
+> SOLUSDT: bybit_klines: HTTP Error 403: Forbidden
+> SOLUSDT: futures_bybit: HTTP Error 403: Forbidden
+| INJUSDT | 5.111000 | 6.06070 | 6.13840 | 6.23882 | 6.95191 | 32.3 | 7.55x | 4.77600 | 6.47400 | -17.62% | +7.84% | -0.000023 | 8821845.00 | OKX | OKX | Немає підтвердження |
+> INJUSDT: bybit_klines: HTTP Error 403: Forbidden
+> INJUSDT: futures_bybit: HTTP Error 403: Forbidden
+| NEARUSDT | 2.952000 | 3.21055 | 3.10944 | 3.05757 | 3.33050 | 45.0 | 3.23x | 2.69500 | 3.55900 | -9.00% | +16.46% | 0.000100 | 1350290.20 | OKX | OKX | Немає підтвердження |
+> NEARUSDT: bybit_klines: HTTP Error 403: Forbidden
+> NEARUSDT: futures_bybit: HTTP Error 403: Forbidden
+| APTUSDT | 0.315500 | 0.37308 | 0.37846 | 0.38240 | 0.47105 | 27.8 | 5.22x | 0.28670 | 0.39200 | -18.81% | +6.65% | -0.000067 | 7113280.00 | OKX | OKX | Немає підтвердження |
+> APTUSDT: bybit_klines: HTTP Error 403: Forbidden
+> APTUSDT: futures_bybit: HTTP Error 403: Forbidden
+| SEIUSDT | 0.028700 | 0.03446 | 0.03635 | 0.03580 | 0.03989 | 25.2 | 6.72x | 0.02611 | 0.03744 | -22.97% | +2.49% | -0.000011 | 4391980.00 | OKX | OKX | Немає підтвердження |
+> SEIUSDT: bybit_klines: HTTP Error 403: Forbidden
+> SEIUSDT: futures_bybit: HTTP Error 403: Forbidden
+| ACEUSDT | 0.027710 | 0.04214 | 0.04464 | 0.05546 | 0.08591 | 19.7 | 1.08x | 0.02669 | 0.05560 | -42.22% | -16.76% | н/д | н/д | OKX | н/д | Немає підтвердження |
+> ACEUSDT: bybit_klines: HTTP Error 403: Forbidden
+> ACEUSDT: futures_bybit: HTTP Error 403: Forbidden
+> ACEUSDT: futures_okx: API code 51001: Instrument ID, Instrument ID code, or Spread ID doesn't exist.
+| ZECUSDT | 914.190000 | 844.04000 | 791.88820 | 795.21960 | 949.26265 | 62.2 | 1.75x | 682.98000 | 984.26000 | 7.93% | +33.39% | -0.000029 | 15016026.00 | OKX | OKX | Немає підтвердження |
+> ZECUSDT: bybit_klines: HTTP Error 403: Forbidden
+> ZECUSDT: futures_bybit: HTTP Error 403: Forbidden
+| IRYSUSDT | 0.010400 | 0.01346 | 0.01426 | 0.01652 | 0.01702 | 10.0 | 3.69x | 0.00942 | 0.01510 | -29.44% | -3.98% | 0.000050 | 629015.00 | OKX | OKX | Немає підтвердження |
+> IRYSUSDT: bybit_klines: HTTP Error 403: Forbidden
+> IRYSUSDT: futures_bybit: HTTP Error 403: Forbidden
+| APEUSDT | 0.037380 | 0.05615 | 0.06475 | 0.06925 | 0.08400 | 6.3 | 1.74x | 0.03295 | 0.07270 | -48.26% | -22.80% | -0.000445 | 285755155.00 | OKX | OKX | Немає підтвердження |
+> APEUSDT: bybit_klines: HTTP Error 403: Forbidden
+> APEUSDT: futures_bybit: HTTP Error 403: Forbidden
 
 ## Фільтр BTC
 - BTC вище MA20 і MA50: **ні / дані відсутні**.
-- LONG-кандидат: ціна вище MA20/MA50, RSI 50–70, обсяг не менше 1.2× середнього за попередні 20 закритих свічок, монета випереджає BTC за 20 свічок, і BTC вище MA20/MA50.
-- Це суворий технічний фільтр, а не прогноз і не рекомендація відкривати позицію.
-- Funding та Open Interest є поточними значеннями API; вони не є історичним рядом за 4H.
-
-Джерело: публічні Binance Spot market-data-only та USDⓈ-M Futures API. Н/д означає, що Binance не повернула дані для цього символу/ринку.
+- LONG-фільтр: BTC вище MA20/MA50; монета вище MA20/MA50; RSI 50–70; обсяг ≥1.2× середнього за 20 свічок; відносна сила до BTC позитивна.
+- Це технічний фільтр, а не наказ відкривати угоду. Сканер не має доступу до акаунтів і не розміщує ордери.
+- Важливо: якщо Spot джерела різні, порівняння відносної сили є орієнтовним; у звіті вказано джерело кожного активу.
