@@ -184,8 +184,8 @@ def fetch_top100_flow():
             results.append(result)
     results.sort(key=lambda x:(x.get("accumulation_score") is not None,x.get("accumulation_score") or -1),reverse=True)
     eligible=[x for x in results if x.get("buy_score") is not None and x.get("sample_trades",0)>=100]
-    top_buy=sorted([x for x in eligible if x["buy_score"]>=60],key=lambda x:x["buy_score"],reverse=True)[:10]
-    top_sell=sorted([x for x in eligible if x["sell_score"]>=60],key=lambda x:x["sell_score"],reverse=True)[:10]
+    top_buy=sorted([x for x in eligible if x["buy_score"]>=60],key=lambda x:x["buy_score"],reverse=True)[:5]
+    top_sell=sorted([x for x in eligible if x["sell_score"]>=60],key=lambda x:x["sell_score"],reverse=True)[:5]
     return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),
         "ranked_count":len(coins),"scanned_assets":len(results),"supported_pairs":len(candidates),
         "stablecoins_excluded":stable_excluded,"duplicate_symbols_skipped":len(duplicate_symbols),
@@ -241,7 +241,10 @@ def build_signals(assets, btc_change20):
                 signals.append({"symbol":asset["symbol"],"side":"SHORT","score":short_score,
                     "entry":price,"stop":stop,"target":target,"rr":rr,
                     "reason":"BTC, MA20/50, RSI, обсяг і відносна слабкість підтверджують низхідний сценарій."})
-    return sorted(signals,key=lambda x:x["score"],reverse=True)
+    ranked=sorted(signals,key=lambda x:x["score"],reverse=True)
+    longs=[x for x in ranked if x["side"]=="LONG"][:5]
+    shorts=[x for x in ranked if x["side"]=="SHORT"][:5]
+    return sorted(longs+shorts,key=lambda x:x["score"],reverse=True)
 
 def notify_telegram(signals):
     """Send only newly appeared candidates; keep deduplication state in the repo."""
@@ -374,10 +377,10 @@ def main():
         lines.append("- Дані TOP-100 недоступні: "+str(whale.get("error")))
     else:
         lines.append("- Binance Spot: останні до 1000 агрегованих угод на пару. Це проксі потоку великих угод, не ончейн-ідентифікація китів.")
-        lines += ["","### TOP-10 BUY","| Ранг CMC | Актив | Оцінка | Купівлі % | Великі покупки $ | 24H |","|---:|---|---:|---:|---:|---:|"]
+        lines += ["","### TOP-5 LONG (BUY FLOW)","| Ранг CMC | Актив | Оцінка | Купівлі % | Великі покупки $ | 24H |","|---:|---|---:|---:|---:|---:|"]
         for x in whale.get("top10_buy",[]):
             lines.append("| "+str(x.get("rank"))+" | "+str(x.get("symbol"))+" | "+str(x.get("buy_score"))+"/100 | "+fmt(x.get("buy_share_pct"),1)+"% | "+fmt(x.get("large_buy_quote"),0)+" | "+fmt(x.get("change24"),2)+"% |")
-        lines += ["","### TOP-10 SELL","| Ранг CMC | Актив | Оцінка | Продажі % | Великі продажі $ | 24H |","|---:|---|---:|---:|---:|---:|"]
+        lines += ["","### TOP-5 SHORT (SELL FLOW)","| Ранг CMC | Актив | Оцінка | Продажі % | Великі продажі $ | 24H |","|---:|---|---:|---:|---:|---:|"]
         for x in whale.get("top10_sell",[]):
             lines.append("| "+str(x.get("rank"))+" | "+str(x.get("symbol"))+" | "+str(x.get("sell_score"))+"/100 | "+fmt(x.get("sell_share_pct"),1)+"% | "+fmt(x.get("large_sell_quote"),0)+" | "+fmt(x.get("change24"),2)+"% |")
     report="\n".join(lines)+"\n"
