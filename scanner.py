@@ -29,7 +29,7 @@ def main():
     errors=[]
     latest={}
     try:
-        data=cmc("/v2/cryptocurrency/quotes/latest",{"symbol":",".join(COINS),"convert":"USD"})
+        data=cmc("/v3/cryptocurrency/quotes/latest",{"symbol":",".join(COINS),"convert":"USD"})
         for sym,items in data.items():
             item=items[0] if isinstance(items,list) else items
             q=item.get("quote",{}).get("USD",{})
@@ -40,7 +40,7 @@ def main():
     history={}
     try:
         # Basic plans may limit 4H history to roughly one month; ask for 200 and use only what the plan returns.
-        data=cmc("/v2/cryptocurrency/quotes/historical",{"symbol":",".join(COINS),"convert":"USD","interval":"4h","count":200})
+        data=cmc("/v3/cryptocurrency/quotes/historical",{"symbol":",".join(COINS),"convert":"USD","interval":"4h","count":200})
         for sym,items in data.items():
             item=items[0] if isinstance(items,list) else items
             quotes=item.get("quotes",[])
