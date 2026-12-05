@@ -1,4 +1,4 @@
-name: AI market brief and Pages deploy
+name: Market overview and Pages deploy
 on:
   workflow_dispatch:
   schedule:
@@ -8,6 +8,7 @@ on:
     paths:
       - "ai_market_brief.py"
       - ".github/workflows/ai_market.yml"
+      - "index.html"
 permissions:
   contents: read
   pages: write
@@ -21,26 +22,19 @@ jobs:
     timeout-minutes: 8
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Generate AI market brief
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: gpt-6.2-sol
+      - name: Generate automatic market brief
         run: python ai_market_brief.py
-      - name: Upload website with AI brief
+      - name: Upload website with market brief
         uses: actions/upload-pages-artifact@v3
         with:
           name: crypto-dashboard-pages-v1
           path: .
       - name: Deploy to GitHub Pages
-        id: deployment
         uses: actions/deploy-pages@v4
         with:
           artifact_name: crypto-dashboard-pages-v1
