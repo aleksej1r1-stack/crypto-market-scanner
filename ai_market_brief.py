@@ -129,7 +129,26 @@ def main():
         fear=[{"value":int(x["value"]),"classification":x["value_classification"],"timestamp":x.get("timestamp")} for x in fg.get("data",[])]
     except Exception as e: print("Fear greed warning",str(e)[:120],file=sys.stderr)
     global_data={}
-    try:
+    cmc_key=os.environ.get("CMC_API_KEY","").strip()
+    if cmc_key:
+        try:
+            req=urllib.request.Request("https://pro-api.coinmarketcap.com/v1/global-metrics/quotes/latest?convert=USD",headers={"X-CMC_PRO_API_KEY":cmc_key,"Accept":"application/json","User-Agent":UA})
+            with urllib.request.urlopen(req,timeout=18) as response:
+                cmc=json.loads(response.read().decode("utf-8"))
+            d=cmc.get("data",{})
+            usd=d.get("quote",{}).get("USD",{})
+            global_data={"totalMarketCapUsd":usd.get("total_market_cap"),
+                         "totalVolume24hUsd":usd.get("volume_24h"),
+                         "marketCapChange24hPct":usd.get("total_market_cap_yesterday_percentage_change"),
+                         "btcDominancePct":d.get("btc_dominance"),
+                         "ethDominancePct":d.get("eth_dominance"),
+                         "activeCryptocurrencies":d.get("active_cryptocurrencies"),
+                         "provider":"CoinMarketCap"}
+            print("Global market metrics loaded from CoinMarketCap")
+        except Exception as e:
+            print("CoinMarketCap warning; trying public fallback:",str(e)[:160],file=sys.stderr)
+    if not global_data:
+      try:
         g=get_json("https://api.coingecko.com/api/v3/global")
         d=g.get("data",{})
         global_data={"totalMarketCapUsd":d.get("total_market_cap",{}).get("usd"),
@@ -139,7 +158,7 @@ def main():
                      "ethDominancePct":d.get("market_cap_percentage",{}).get("eth"),
                      "activeCryptocurrencies":d.get("active_cryptocurrencies"),
                      "provider":"CoinGecko"}
-    except Exception as e:
+      except Exception as e:
         print("CoinGecko global warning",str(e)[:120],file=sys.stderr)
         try:
             d=get_json("https://api.coinpaprika.com/v1/global")
