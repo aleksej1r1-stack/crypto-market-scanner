@@ -95,6 +95,7 @@ def main():
     if summary:
         with open(summary,"a",encoding="utf-8") as f:f.write(report)
     print(report)
-    if not any(a["spot"]["close"] is not None for a in assets):sys.exit("CoinMarketCap не повернув котирувань.")
+    if not any(a["spot"]["close"] is not None for a in assets):
+        print("ПОПЕРЕДЖЕННЯ: CoinMarketCap не повернув котирувань. Перевірте GitHub Secret CMC_API_KEY та доступність API.")
 
 if __name__=="__main__":main()
