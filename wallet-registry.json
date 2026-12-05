@@ -1,0 +1,20 @@
+{
+  "wallets": [
+    {
+      "name": "",
+      "category": "whale",
+      "chain": "solana",
+      "address": "",
+      "identity_status": "unverified",
+      "source": ""
+    },
+    {
+      "name": "",
+      "category": "smart_money",
+      "chain": "solana",
+      "address": "",
+      "identity_status": "unverified",
+      "source": ""
+    }
+  ]
+}
