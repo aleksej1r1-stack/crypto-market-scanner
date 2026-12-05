@@ -69,7 +69,7 @@ function renderAIMarket(d){
  const fearCard=$('fearValue').closest('.card');let fearViz=fearCard.querySelector('.visual-row');if(!fearViz){fearViz=document.createElement('div');fearViz.className='visual-row';fearCard.appendChild(fearViz);}const fv=fg?Math.max(0,Math.min(100,Number(fg.value))):0,fc=fv<25?'var(--red)':fv>75?'var(--green)':'var(--yellow)';fearViz.innerHTML='<div class="gauge" style="--gauge-value:'+fv+'%;--gauge-color:'+fc+'"><b>'+(fg?fv:'—')+'</b></div><div class="visual-caption"><b>'+(fg?(fv<25?'Екстремальний страх':fv<45?'Страх':fv<56?'Нейтрально':fv<76?'Жадібність':'Екстремальна жадібність'):'Немає даних')+'</b><br>Шкала настрою ринку від 0 до 100</div>';
  const g=d.global||{};
  $('marketCap').textContent=moneyShort(g.totalMarketCapUsd);
- $('marketCapChange').textContent=g.marketCapChange24hPct==null?'Глобальна зміна недоступна':'24H '+signed(g.marketCapChange24hPct);
+ $('marketCapChange').textContent=(g.provider||'Глобальні дані')+' · '+(g.marketCapChange24hPct==null?'зміна недоступна':'24H '+signed(g.marketCapChange24hPct));
  $('marketVolume').textContent=moneyShort(g.totalVolume24hUsd);
  $('btcDominance').textContent=g.btcDominancePct==null?'н/д':Number(g.btcDominancePct).toFixed(1)+'%';
  $('ethDominance').textContent='ETH: '+(g.ethDominancePct==null?'н/д':Number(g.ethDominancePct).toFixed(1)+'%');
