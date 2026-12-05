@@ -29,12 +29,26 @@ def main():
     errors=[]
     latest={}
     try:
-        data=cmc("/v3/cryptocurrency/quotes/latest",{"symbol":",".join(COINS),"convert":"USD"})
-        for sym,items in data.items():
-            item=items[0] if isinstance(items,list) else items
-            q=item.get("quote",{}).get("USD",{})
-            latest[sym]={"price":q.get("price"),"change24":q.get("percent_change_24h"),
-                "market_cap":q.get("market_cap"),"volume24":q.get("volume_24h")}
+        data=cmc("/v3/cryptocurrency/quotes/latest",{
+            "symbol":",".join(COINS),"convert":"USD","skip_invalid":"true"
+        })
+        # V3 quotes/latest returns a list of coin objects (not a dict keyed by symbol).
+        rows = data if isinstance(data, list) else [
+            (items[0] if isinstance(items, list) and items else items)
+            for items in data.values()
+        ]
+        for item in rows:
+            if not isinstance(item, dict):
+                continue
+            sym=item.get("symbol")
+            quote=item.get("quote",{})
+            if isinstance(quote,list):
+                q=next((x for x in quote if x.get("symbol")=="USD"), quote[0] if quote else {})
+            else:
+                q=quote.get("USD",{}) if isinstance(quote,dict) else {}
+            if sym and q:
+                latest[sym]={"price":q.get("price"),"change24":q.get("percent_change_24h"),
+                    "market_cap":q.get("market_cap"),"volume24":q.get("volume_24h")}
     except Exception as e:
         errors.append("CMC quotes/latest: "+str(e))
     history={}
@@ -53,6 +67,8 @@ def main():
             history[sym]=(closes,timestamps,volumes)
     except Exception as e:
         errors.append("CMC quotes/historical 4h: "+str(e))
+    for error in errors:
+        print("DATA SOURCE ERROR: "+error, file=sys.stderr)
     assets=[]
     for sym in COINS:
         q=latest.get(sym,{})
