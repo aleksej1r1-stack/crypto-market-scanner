@@ -436,19 +436,24 @@ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&'
 function renderFlowBoard(){
  const el=$('flowGrid');if(!el)return;
  const board=state.top100Flow;
- if(!board){el.innerHTML='<div class="muted">Дані ТОП-100 ще не завантажені.</div>';return}
- const rows=board.assets||[];
- if(!rows.length){el.innerHTML='<div class="muted">'+(board.error||'Немає доступних пар Binance Spot')+'</div>';return}
- el.innerHTML=rows.map(flow=>{
-  const sym=escapeHtml(flow.symbol||'—'),rank=flow.rank?'#'+escapeHtml(flow.rank):'';
-  if(flow.accumulation_score==null)return '<div class="flow-card"><div class="flow-top"><b>'+rank+' '+sym+'</b><span class="muted">н/д</span></div><div class="flow-meta">'+escapeHtml(flow.error||'Дані Binance недоступні')+'</div></div>';
-  const score=Math.max(0,Math.min(100,Number(flow.accumulation_score)));
-  const color=score>=65?'var(--green)':score<=35?'var(--red)':'var(--yellow)';
-  const label=score>=65?'Сильний потік покупок':score<=35?'Перевага продажів':'Змішаний потік';
-  const cvd=Number(flow.cvd_quote)||0;
-  return '<div class="flow-card"><div class="flow-top"><b>'+rank+' '+sym+'</b><span class="flow-score" style="color:'+color+'">'+score+'/100</span></div><div class="flow-bar"><span style="width:'+score+'%;background:'+color+'"></span></div><div class="flow-meta"><b style="color:'+color+'">'+label+'</b><br>Покупки: '+moneyShort(flow.buy_quote)+' · Продажі: '+moneyShort(flow.sell_quote)+'<br>CVD: <b class="'+(cvd>=0?'green':'red')+'">'+(cvd>=0?'+':'')+moneyShort(cvd)+'</b><br>Великі угоди ≥ $25k: купівлі '+(flow.large_buy_count??0)+' / продажі '+(flow.large_sell_count??0)+'<br>Зміна 24H: '+signed(flow.change24)+' · Обсяг 24H: '+moneyShort(flow.volume24_quote)+'<br>Вибірка: '+(flow.sample_trades??0)+' угод</div></div>';
- }).join('');
- $('flowUpdated').textContent='CMC TOP-100 · активів: '+(board.scanned_assets??rows.length)+' · пар Binance: '+(board.supported_pairs??'н/д')+' · стейблкоїнів виключено: '+(board.stablecoins_excluded??0)+' · '+(board.updatedAt?new Date(board.updatedAt).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}):'');
+ if(!board){el.innerHTML='<div class="muted">Дані TOP-100 ще не завантажені.</div>';return}
+ if(board.error){el.innerHTML='<div class="muted">'+escapeHtml(board.error)+'</div>';return}
+ const renderGroup=(title,items,side)=>{
+  const rows=(items||[]).slice(0,5);
+  const color=side==='LONG'?'var(--green)':'var(--red)';
+  if(!rows.length)return '<div class="flow-group"><div class="flow-group-head">'+title+'</div><div class="muted">Підходящих кандидатів поки немає.</div></div>';
+  return '<div class="flow-group"><div class="flow-group-head">'+title+'</div>'+rows.map(flow=>{
+   const sym=escapeHtml(flow.symbol||'—'),rank=flow.rank?'#'+escapeHtml(flow.rank):'';
+   const score=Number(side==='LONG'?flow.buy_score:flow.sell_score)||0;
+   const share=Number(side==='LONG'?flow.buy_share_pct:flow.sell_share_pct)||0;
+   const large=Number(side==='LONG'?flow.large_buy_quote:flow.large_sell_quote)||0;
+   const volume=Number(side==='LONG'?flow.buy_quote:flow.sell_quote)||0;
+   const label=side==='LONG'?'Покупки':'Продажі';
+   return '<div class="flow-card"><div class="flow-top"><b>'+rank+' '+sym+'</b><span class="flow-score" style="color:'+color+'">'+score+'/100</span></div><div class="flow-bar"><span style="width:'+Math.max(0,Math.min(100,score))+'%;background:'+color+'"></span></div><div class="flow-meta">'+label+': '+share.toFixed(1)+'% · Обсяг: '+moneyShort(volume)+'<br>Великі '+label.toLowerCase()+' ≥ $25k: '+moneyShort(large)+'<br>Зміна 24H: '+signed(flow.change24)+' · Угод: '+(flow.sample_trades??0)+'</div></div>';
+  }).join('')+'</div>';
+ };
+ el.innerHTML=renderGroup('TOP-5 LONG · найбільший потік покупок',board.top10_buy,'LONG')+renderGroup('TOP-5 SHORT · найбільший потік продажів',board.top10_sell,'SHORT');
+ $('flowUpdated').textContent='CMC TOP-100 перевірено · показано максимум 5 LONG + 5 SHORT · '+(board.updatedAt?new Date(board.updatedAt).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}):'');
 }
 function renderCandidateBoard(){
  const btc=state.data.BTC;
