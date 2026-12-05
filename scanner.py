@@ -219,8 +219,8 @@ def fetch_futures(symbol):
                 result.update({"funding":float(row["fundingRate"]),
                     "funding_source":"OKX USDT Swap",
                     "funding_status":"fallback_live",
-                    "funding_time":row.get("fundingTime"),
-                    "next_funding_time":row.get("nextFundingTime")})
+                    "funding_time":normalize_timestamp(row.get("fundingTime")),
+                    "next_funding_time":normalize_timestamp(row.get("nextFundingTime"))})
         except Exception as e:
             funding_errors.append("OKX: "+str(e)[:150])
 
@@ -230,7 +230,7 @@ def fetch_futures(symbol):
             "-1121" in e or "Invalid symbol" in e or "symbol not exist" in e.lower()
             for e in funding_errors) else "api_error"
 
-    # Open Interest is kept Binance-only and is not silently replaced by another exchange.
+    # Open Interest uses Binance first and a clearly-labelled Bybit fallback.
     try:
         d=request_json(FUTURES+"/fapi/v1/openInterest?"+params,timeout=15)
         if d.get("openInterest") is not None:
