@@ -380,7 +380,7 @@ def main():
         lines += ["","### TOP-10 SELL","| Ранг CMC | Актив | Оцінка | Продажі % | Великі продажі $ | 24H |","|---:|---|---:|---:|---:|---:|"]
         for x in whale.get("top10_sell",[]):
             lines.append("| "+str(x.get("rank"))+" | "+str(x.get("symbol"))+" | "+str(x.get("sell_score"))+"/100 | "+fmt(x.get("sell_share_pct"),1)+"% | "+fmt(x.get("large_sell_quote"),0)+" | "+fmt(x.get("change24"),2)+"% |")
-        report="\n".join(lines)+"\n"
+    report="\n".join(lines)+"\n"
     with open("report.md","w",encoding="utf-8") as f:f.write(report)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
