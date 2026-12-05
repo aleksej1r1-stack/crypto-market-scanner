@@ -19,6 +19,7 @@
 @media(max-width:900px){.market-grid{grid-template-columns:1fr}}
 
 
+.volume-visual{margin-top:15px;padding:11px 12px;border:1px solid rgba(132,164,218,.14);border-radius:12px;background:rgba(5,12,24,.38)}.volume-track{height:9px;border-radius:20px;background:#263650;overflow:hidden}.volume-track span{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#4c8cff,#43d6b0);box-shadow:0 0 14px rgba(76,140,255,.35);transition:width .5s ease}.volume-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size:10px;color:var(--muted)}.volume-foot b{font-size:13px;color:#a9c8ff;font-variant-numeric:tabular-nums}
 /* Graphical market indicators */
 .visual-row{display:flex;align-items:center;gap:14px;margin-top:12px;min-height:54px}.gauge{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--gauge-color) var(--gauge-value),#293650 0)}.gauge:before{content:'';position:absolute;inset:6px;border-radius:50%;background:#121a2d}.gauge b{position:relative;font-size:13px;font-weight:800}.visual-caption{font-size:10px;color:var(--muted);line-height:1.45}.dominance-bar{height:10px;border-radius:10px;overflow:hidden;display:flex;background:#293650;margin-top:12px}.dominance-bar span{height:100%;display:block}.tech-visuals{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(9,16,30,.55)}.tech-line{display:grid;grid-template-columns:58px 1fr 42px;gap:9px;align-items:center;margin:10px 0;font-size:11px}.mini-track{height:7px;background:#293650;border-radius:10px;overflow:hidden}.mini-fill{height:100%;border-radius:10px;transition:width .5s ease}.ma-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ma-pill{font-size:10px;padding:6px 8px;border-radius:8px;background:#202d44;color:var(--muted)}.ma-pill.up{color:var(--green);background:rgba(53,212,154,.12)}.ma-pill.down{color:var(--red);background:rgba(255,100,124,.12)}
 
@@ -94,7 +95,7 @@ tbody tr:hover td:first-child,tbody tr.active td:first-child{background:#1b3153}
 <section class="cards market-cards">
 <div class="card"><div class="kicker">СТРАХ І ЖАДІБНІСТЬ</div><div class="big" id="fearValue">—</div><div class="muted" id="fearLabel">Очікування даних</div><div class="small">Дані: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer" style="color:#9bbcff">Alternative.me</a></div></div>
 <div class="card"><div class="kicker">КАПІТАЛІЗАЦІЯ РИНКУ</div><div class="big" id="marketCap">—</div><div class="muted" id="marketCapChange">Лише CoinMarketCap API</div></div>
-<div class="card"><div class="kicker">ОБСЯГ РИНКУ · 24H</div><div class="big" id="marketVolume">—</div><div class="muted">Глобальний обсяг торгів</div></div>
+<div class="card volume-card"><div class="kicker">ОБСЯГ РИНКУ · 24H</div><div class="big" id="marketVolume">—</div><div class="muted" id="marketVolumeMeta">Глобальний обсяг торгів</div><div class="volume-visual"><div class="volume-track"><span id="volumeFill"></span></div><div class="volume-foot"><b id="volumeRatio">—</b><span>обсяг / капіталізація</span></div></div></div>
 <div class="card"><div class="kicker">ДОМІНАЦІЯ BTC</div><div class="big" id="btcDominance">—</div><div class="muted" id="ethDominance">ETH: —</div></div>
 </section>
 <section class="market-grid">
@@ -130,6 +131,11 @@ function renderAIMarket(d){
  $('marketCap').textContent=moneyShort(g.totalMarketCapUsd);
  $('marketCapChange').textContent=(g.provider||'Глобальні дані')+' · '+(g.marketCapChange24hPct==null?'зміна недоступна':'24H '+signed(g.marketCapChange24hPct));
  $('marketVolume').textContent=moneyShort(g.totalVolume24hUsd);
+ const volumeSource=g.volumeProvider||g.provider||'Глобальне джерело';
+ $('marketVolumeMeta').textContent=g.totalVolume24hUsd!=null?volumeSource+' · за 24 години':'Обсяг тимчасово недоступний';
+ const volumeRatio=(g.totalVolume24hUsd!=null&&g.totalMarketCapUsd)?Number(g.totalVolume24hUsd)/Number(g.totalMarketCapUsd)*100:null;
+ $('volumeRatio').textContent=volumeRatio==null?'Немає даних':volumeRatio.toFixed(1)+'%';
+ $('volumeFill').style.width=volumeRatio==null?'0%':Math.max(0,Math.min(100,volumeRatio/20*100))+'%';
  $('btcDominance').textContent=g.btcDominancePct==null?'н/д':Number(g.btcDominancePct).toFixed(1)+'%';
  $('ethDominance').textContent='ETH: '+(g.ethDominancePct==null?'н/д':Number(g.ethDominancePct).toFixed(1)+'%');
  const domCard=$('btcDominance').closest('.card');let domViz=domCard.querySelector('.dominance-bar');if(!domViz){domViz=document.createElement('div');domViz.className='dominance-bar';domCard.appendChild(domViz);}const bd=Math.max(0,Math.min(100,Number(g.btcDominancePct)||0)),ed=Math.max(0,Math.min(100,Number(g.ethDominancePct)||0));domViz.innerHTML='<span style="width:'+bd+'%;background:#f6a94b"></span><span style="width:'+ed+'%;background:#70a7ff"></span><span style="flex:1;background:#33415c"></span>';
