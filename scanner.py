@@ -51,6 +51,38 @@ def fetch_24h(symbol):
     return {"price":float(data["lastPrice"]),"change24":float(data["priceChangePercent"]),
             "volume24":float(data["quoteVolume"])}
 
+def fetch_market_flow(symbol):
+    """Snapshot of the latest up to 1000 Binance aggregate spot trades."""
+    rows=request_json(BASE+"/api/v3/aggTrades?"+urllib.parse.urlencode({"symbol":symbol,"limit":1000}))
+    buy= sell= large_buy= large_sell=0.0
+    count=0
+    threshold=25000.0
+    for row in rows:
+        quote=float(row["p"])*float(row["q"])
+        # m=true means buyer was maker, so the aggressive/taker side was SELL.
+        if row.get("m",False):
+            sell+=quote
+            if quote>=threshold: large_sell+=quote
+        else:
+            buy+=quote
+            if quote>=threshold: large_buy+=quote
+        count+=1
+    total=buy+sell
+    if not count or total<=0:
+        raise RuntimeError("Binance не повернув угод для аналізу потоку")
+    cvd=buy-sell
+    cvd_ratio=cvd/total
+    large_total=large_buy+large_sell
+    large_imbalance=((large_buy-large_sell)/large_total) if large_total else 0.0
+    score=max(0,min(100,round(50+35*cvd_ratio+15*large_imbalance)))
+    return {"provider":"Binance Spot aggTrades","sample_trades":count,
+        "buy_quote":buy,"sell_quote":sell,"cvd_quote":cvd,
+        "buy_share_pct":buy/total*100,"sell_share_pct":sell/total*100,
+        "large_threshold_usd":threshold,"large_buy_quote":large_buy,
+        "large_sell_quote":large_sell,"large_buy_count":sum(1 for r in rows if not r.get("m",False) and float(r["p"])*float(r["q"])>=threshold),
+        "large_sell_count":sum(1 for r in rows if r.get("m",False) and float(r["p"])*float(r["q"])>=threshold),
+        "accumulation_score":score,"sample_note":"Останні до 1000 агрегованих угод; період залежить від активності пари."}
+
 def fetch_futures(symbol):
     result={"funding":None,"oi":None}
     try:
@@ -81,6 +113,10 @@ def main():
             support=min(lows[-20:]) if len(lows)>=20 else None
             resistance=max(highs[-20:]) if len(highs)>=20 else None
             futures=fetch_futures(symbol)
+            try:
+                flow=fetch_market_flow(symbol)
+            except Exception as flow_error:
+                flow={"provider":"Binance Spot aggTrades","accumulation_score":None,"error":str(flow_error)[:180]}
             if sym=="BTC": btc_closes=closes
             change20=pct(closes[-21],closes[-1]) if len(closes)>=21 else None
             spot={"provider":"Binance Spot","close":price,"price24h":price,
@@ -91,13 +127,13 @@ def main():
                 "timestamps":timestamps,"history_points":len(closes),
                 "candle_close":timestamps[-1] if timestamps else None,
                 "candle_volume":volumes[-1]}
-            assets.append({"symbol":sym,"spot":spot,
+            assets.append({"symbol":sym,"spot":spot,"flow":flow,
                 "futures":{"provider":"Binance USD-M Futures","funding":futures["funding"],"oi":futures["oi"],
                     "funding_error":futures.get("funding_error"),"oi_error":futures.get("oi_error")},
                 "errors":[]})
         except Exception as e:
             errors.append(sym+": "+str(e))
-            assets.append({"symbol":sym,"spot":{"provider":"Binance Spot","close":None,
+            assets.append({"symbol":sym,"flow":{"provider":"Binance Spot aggTrades","accumulation_score":None,"error":"Spot-пара недоступна"},"spot":{"provider":"Binance Spot","close":None,
                 "price24h":None,"change24":None,"ma20":None,"ma50":None,"ma100":None,
                 "ma200":None,"rsi":None,"volume":None,"vol_ratio":None,"support":None,
                 "resistance":None,"change20":None,"closes":[],"timestamps":[],"history_points":0,
@@ -135,6 +171,8 @@ def main():
         lines += ["","## Діагностика Binance Futures"] + ["- "+x for x in list(dict.fromkeys(fut_errors))[:4]]
     lines += ["","## Примітки","- Binance Spot використовується лише для читання ринкових даних; ордери не розміщуються.",
         "- Для LONG-фільтра застосовуються BTC-тренд, MA, RSI, відносна сила до BTC та співвідношення обсягу.",
+        "- Потік покупок/продажів, CVD та великі угоди: останні до 1000 агрегованих угод Binance Spot; поріг великої угоди $25 000.",
+        "- Оцінка накопичення 0–100 — евристика за CVD та дисбалансом великих угод, не доказ купівлі китами.",
         "- Funding та Open Interest показані лише там, де Binance Futures підтримує відповідну пару.",
         "- Дані не є торговою рекомендацією."]
     report="\n".join(lines)+"\n"
