@@ -132,10 +132,10 @@ def main():
     btc=results[0]["spot"]
     btc_change=btc["change20"] if btc else None
     btc_filter=bool(btc and btc["close"]>btc["ma20"] and btc["close"]>btc["ma50"])
-    lines=["# Звіт крипторинку — Bybit / OKX 4H","",
+    lines=["# Звіт крипторинку — Bybit / OKX / Kraken 4H","",
         "Оновлено: "+datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "Джерело Spot: Bybit; автоматичний резерв: OKX. MA та RSI розраховуються сканером із закритих 4H свічок.",
-        "Funding та Open Interest: Bybit; резерв OKX. Н/д означає, що обидва джерела не надали дані.","",
+        "Джерело Spot: Bybit → OKX → Kraken. MA та RSI розраховуються сканером із закритих 4H свічок.",
+        "Funding та Open Interest: Bybit; резерв OKX. Kraken використовується лише для Spot-свічок.","",
         "| Актив | Ціна | MA20 | MA50 | MA100 | MA200 | RSI | Обсяг/сер.20 | Підтримка | Опір | Δ20 | Сила до BTC | Funding | OI | Spot джерело | Futures джерело | LONG-фільтр |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|"]
     for x in results:
