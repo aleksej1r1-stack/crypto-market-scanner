@@ -203,7 +203,10 @@ def fetch_top100_flow():
             total=buy+sell
             if not rows or total<=0: raise RuntimeError("Немає даних угод")
             ticker=ticker_map.get(pair,{})
-            period_flow=fetch_period_flow(pair)
+            try:
+                period_flow=fetch_period_flow(pair)
+            except Exception as period_error:
+                period_flow={"error":str(period_error)[:140]}
             change=float(ticker.get("priceChangePercent",0))
             cvd_ratio=(buy-sell)/total
             large_total=large_buy+large_sell
@@ -401,9 +404,12 @@ def main():
             futures=fetch_futures(symbol)
             try:
                 flow=fetch_market_flow(symbol)
-                flow["period_flow"]=fetch_period_flow(symbol)
             except Exception as flow_error:
                 flow={"provider":"Binance Spot aggTrades","accumulation_score":None,"error":str(flow_error)[:180]}
+            try:
+                flow["period_flow"]=fetch_period_flow(symbol)
+            except Exception as period_error:
+                flow["period_flow_error"]=str(period_error)[:160]
             if sym=="BTC": btc_closes=closes
             change20=pct(closes[-21],closes[-1]) if len(closes)>=21 else None
             spot={"provider":"Binance Spot","close":price,"price24h":price,
@@ -461,7 +467,8 @@ def main():
         lines += ["","## Діагностика Binance Futures"] + ["- "+x for x in list(dict.fromkeys(fut_errors))[:4]]
     lines += ["","## Примітки","- Binance Spot використовується лише для читання ринкових даних; ордери не розміщуються.",
         "- Для LONG-фільтра застосовуються BTC-тренд, MA, RSI, відносна сила до BTC та співвідношення обсягу.",
-        "- Потік покупок/продажів, CVD та великі угоди: останні до 1000 агрегованих угод Binance Spot; поріг великої угоди $25 000.",
+        "- CVD та великі угоди: останні до 1000 агрегованих угод Binance Spot; поріг великої угоди $25 000. Окремий taker buy/sell потік рахується за закритими 1H-свічками за вікна 1H/4H/24H.",
+        "- OI change 1H/4H/24H — зміна сукупного Open Interest Binance USD-M Futures; приховане накопичення є евристикою за потоком покупок, стабільною ціною та сплеском обсягу.",
         "- Оцінка накопичення 0–100 — евристика за CVD та дисбалансом великих угод, не доказ купівлі китами.",
         "- Funding та Open Interest показані лише там, де Binance Futures підтримує відповідну пару.",
         "- Дані не є торговою рекомендацією."]
