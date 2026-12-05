@@ -170,7 +170,24 @@ def main():
             print("Global market metrics loaded from CoinMarketCap")
         except Exception as e:
             print("CoinMarketCap warning; trying public fallback:",str(e)[:160],file=sys.stderr)
-    # No CoinGecko/CoinPaprika fallback: CMC remains the single market-data provider.
+    # CoinGecko public global endpoint is a fallback if CMC is missing or incomplete.
+    if not global_data.get("totalVolume24hUsd") or not global_data.get("totalMarketCapUsd"):
+        try:
+            cg=get_json("https://api.coingecko.com/api/v3/global")
+            cgdata=cg.get("data",{})
+            cgcap=(cgdata.get("total_market_cap") or {}).get("usd")
+            cgvol=(cgdata.get("total_volume") or {}).get("usd")
+            cgdom=cgdata.get("market_cap_percentage") or {}
+            if cgcap is not None: global_data.setdefault("totalMarketCapUsd",cgcap)
+            if cgvol is not None: global_data.setdefault("totalVolume24hUsd",cgvol)
+            if cgdom.get("btc") is not None: global_data.setdefault("btcDominancePct",cgdom["btc"])
+            if cgdom.get("eth") is not None: global_data.setdefault("ethDominancePct",cgdom["eth"])
+            if cgcap is not None or cgvol is not None:
+                global_data["provider"] = "CoinMarketCap + CoinGecko" if global_data.get("provider") else "CoinGecko · резерв"
+                global_data["volumeProvider"] = "CoinMarketCap" if global_data.get("totalVolume24hUsd") and global_data.get("provider") == "CoinMarketCap" else "CoinGecko"
+                print("Global market metrics loaded from CoinGecko fallback")
+        except Exception as e:
+            print("CoinGecko global fallback warning:",str(e)[:160],file=sys.stderr)
     news=[]
     news += rss_news("https://www.coindesk.com/arc/outboundfeeds/rss/","CoinDesk",8)
     news += rss_news("https://cointelegraph.com/rss","Cointelegraph",8)
