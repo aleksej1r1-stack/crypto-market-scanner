@@ -36,7 +36,7 @@
 <div class="card"><div class="kicker">ДОМІНАЦІЯ BTC</div><div class="big" id="btcDominance">—</div><div class="muted" id="ethDominance">ETH: —</div></div>
 </section>
 <section class="market-grid">
-<div class="panel"><div class="section-head"><h2>ШІ-коментар крипторинку</h2><span class="muted" id="aiMeta">Очікування першого звіту</span></div><div id="aiComment" class="ai-comment">Після додавання API-ключа тут з’явиться аналіз ринку від ШІ.</div><div class="ai-disclaimer">Це аналітичний огляд на основі доступних даних, а не гарантія руху ціни чи персональна інвестиційна рекомендація.</div></div>
+<div class="panel"><div class="section-head"><h2>Автоматичний коментар ринку</h2><span class="muted" id="aiMeta">Очікування першого звіту</span></div><div id="aiComment" class="ai-comment">Тут з’явиться автоматичний огляд ринку за технічними показниками та новинами.</div><div class="ai-disclaimer">Це аналітичний огляд на основі доступних даних, а не гарантія руху ціни чи персональна інвестиційна рекомендація.</div></div>
 <div class="panel"><div class="section-head"><h2>Головні криптоновини</h2><span class="muted">RSS · оновлення раз на 30 хв</span></div><div id="newsList" class="news-list"><div class="muted">Новини завантажуються…</div></div></div>
 </section>
 
@@ -70,7 +70,7 @@ function renderAIMarket(d){
  $('btcDominance').textContent=g.btcDominancePct==null?'н/д':Number(g.btcDominancePct).toFixed(1)+'%';
  $('ethDominance').textContent='ETH: '+(g.ethDominancePct==null?'н/д':Number(g.ethDominancePct).toFixed(1)+'%');
  $('aiMeta').textContent=(d.model||'OpenAI')+' · '+(d.generatedAt?new Date(d.generatedAt).toLocaleString('uk-UA',{timeZone:'Europe/Prague'}):'час невідомий');
- $('aiComment').textContent=d.commentary||'ШІ-коментар поки відсутній.';
+ $('aiComment').textContent=d.commentary||'Автоматичний коментар поки відсутній.';
  const list=$('newsList');list.replaceChildren();
  (d.news||[]).slice(0,10).forEach(n=>{
    const item=document.createElement('div');item.className='news-item';
@@ -81,7 +81,7 @@ function renderAIMarket(d){
 }
 async function loadAIMarket(){
  try{const d=await get('./ai-market.json?t='+Date.now());renderAIMarket(d);}
- catch(e){$('aiMeta').textContent='Немає свіжого ШІ-звіту';$('aiComment').textContent='Звіт ще не створено або файл тимчасово недоступний. Перевір GitHub Actions → AI market brief and Pages deploy. API-ключ має бути збережений у GitHub Secrets з назвою OPENAI_API_KEY.';}
+ catch(e){$('aiMeta').textContent='Немає свіжого ШІ-звіту';$('aiComment').textContent='Звіт ще не створено або файл тимчасово недоступний. Перевір GitHub Actions → AI market brief and Pages deploy. Звіт створюється автоматично GitHub Actions без API-ключа.';}
 }
 
 function updateClock(){$('clock').textContent=new Date().toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
