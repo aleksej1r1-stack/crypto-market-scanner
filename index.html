@@ -251,6 +251,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 </section>
 <section class="signal-board" aria-label="Кандидати LONG і SHORT"><div class="signal-panel long"><div class="signal-title"><span class="green">▲ LONG-КАНДИДАТИ</span><span class="pill good" id="longBoardCount">0</span></div><div class="signal-list" id="longCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div><div class="signal-panel short"><div class="signal-title"><span class="red">▼ SHORT-КАНДИДАТИ</span><span class="pill bad" id="shortBoardCount">0</span></div><div class="signal-list" id="shortCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div></section>
 <section class="panel flow-panel"><div class="section-head"><h2>Потік покупок і великих ордерів · CMC TOP-100 / Binance Spot</h2><span class="muted" id="flowUpdated">Оновлення щогодини</span></div><div class="flow-grid" id="flowGrid"><div class="muted">Очікування даних Binance…</div></div><div class="flow-note">CVD = обсяг агресивних покупок мінус обсяг агресивних продажів. Великою вважається окрема агрегована угода від $25 000. Вибірка — останні до 1000 агрегованих угод, а не фіксований часовий інтервал. Індекс 0–100 — технічна оцінка балансу потоку, не доказ того, що купують саме кити, і не торговий сигнал.</div></section>
+<section class="panel early-panel"><div class="section-head"><h2>Раннє виявлення можливого руху</h2><span class="pill wait" id="earlyBoardCount">0</span></div><div class="signal-list" id="earlyCandidates"><div class="signal-empty">Очікування даних 4H…</div></div><div class="flow-note">Показує неповні набори умов LONG або SHORT (від 55/100). Це попередження для спостереження, не команда входити в угоду.</div></section>
 <section class="market-grid">
 <div class="panel"><div class="section-head"><h2>Автоматичний коментар ринку</h2><span class="muted" id="aiMeta">Очікування першого звіту</span></div><div id="aiComment" class="ai-comment">Тут з’явиться автоматичний огляд ринку за технічними показниками та новинами.</div><div class="ai-disclaimer">Це аналітичний огляд на основі доступних даних, а не гарантія руху ціни чи персональна інвестиційна рекомендація.</div></div>
 <div class="panel"><div class="section-head"><h2>Головні криптоновини</h2><span class="muted">RSS · оновлення раз на 30 хв</span></div><div id="newsList" class="news-list"><div class="muted">Новини завантажуються…</div></div></div>
@@ -388,39 +389,46 @@ function connectBinanceLive(){
 async function get(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function pool(items,limit,fn){let i=0;const workers=Array.from({length:limit},async()=>{while(i<items.length){const item=items[i++];try{await fn(item)}catch(e){state.data[item]={symbol:item,error:e.message}}}});await Promise.all(workers)}
 function loadCMCAsset(a){const s=a.spot||{},closes=Array.isArray(s.closes)?s.closes.map(Number):[],fu=a.futures||{};const last=s.close==null?(closes.at(-1)??null):Number(s.close);const series=p=>closes.map((_,i)=>i>=p-1?avg(closes.slice(i-p+1,i+1)):null);state.data[a.symbol]={symbol:a.symbol,price:last,close:last,change24:s.change24==null?null:Number(s.change24),ma20:s.ma20,ma50:s.ma50,ma100:s.ma100,ma200:s.ma200,rsi:s.rsi,volume:s.volume,volRatio:s.vol_ratio??null,support:s.support??null,resistance:s.resistance??null,change20:s.change20,relativeBtc:s.relative_btc_20??null,closes,ma20series:series(20),ma50series:series(50),ma200series:series(200),funding:fu.funding??null,oi:fu.oi??null,flow:a.flow||null,provider:'Binance Spot',historyPoints:s.history_points||closes.length,error:last==null?(a.errors?.[0]||'Binance не повернув ціну'):null}}
-function signal(d,btc){if(!d||d.ma20==null||d.ma50==null||!btc)return false;return btc.price>btc.ma20&&btc.price>btc.ma50&&d.price>d.ma20&&d.price>d.ma50&&d.rsi>=50&&d.rsi<=70&&d.volRatio>=1.2&&(d.change20-btc.change20)>0}
+function riskMetrics(d,side){
+ const entry=Number(d?.price),ma50=Number(d?.ma50);
+ if(!Number.isFinite(entry)||entry<=0)return {entry:null,stop:null,target:null,rr:null};
+ if(side==='long'){
+  const stops=[Number(d.support),ma50,entry*.98].filter(x=>Number.isFinite(x)&&x>0&&x<entry);
+  const stop=stops.length?Math.max(...stops):entry*.98,risk=entry-stop;
+  const resistance=Number(d.resistance),target=Number.isFinite(resistance)&&resistance>entry?resistance:entry+2*risk;
+  return {entry,stop,target,rr:risk>0?(target-entry)/risk:null};
+ }
+ const stops=[Number(d.resistance),ma50,entry*1.02].filter(x=>Number.isFinite(x)&&x>entry);
+ const stop=stops.length?Math.min(...stops):entry*1.02,risk=stop-entry;
+ const support=Number(d.support),target=Number.isFinite(support)&&support<entry?support:entry-2*risk;
+ return {entry,stop,target,rr:risk>0?(entry-target)/risk:null};
+}
 function setupStatus(d,btc){
- if(!d||d.error||!btc||d.price==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null)return {key:'unknown',label:'Недостатньо даних',reason:'Не всі індикатори доступні.'};
- const candidate=signal(d,btc),distance=(d.price/d.ma20-1)*100;
- if(distance>3||d.rsi>=72)return {key:'late',label:'Запізнілий вхід',reason:'Ціна вже далеко від MA20 ('+distance.toFixed(1)+'%) або RSI перегрітий. Не наздоганяй рух; чекай відкату.'};
- if(candidate&&distance<=2.5&&d.rsi<=68)return {key:'candidate',label:'LONG-кандидат',reason:'Основні умови збіглися, ціна не надто відірвалася від MA20. Перевір ризик/прибуток перед входом.'};
- const btcTrend=btc.price>btc.ma20&&btc.price>btc.ma50;
- const checks=[btcTrend,d.price>d.ma20&&d.price>d.ma50,d.rsi>=45&&d.rsi<=70,d.volRatio>=0.8,(d.change20-btc.change20)>0];
- const score=checks.filter(Boolean).length;
- if(score>=3)return {key:'early',label:'Раннє попередження',reason:'Формується висхідний сценарій ('+score+'/5 умов). Чекай підтвердження, не входь завчасно.'};
- return {key:'wait',label:'Очікування',reason:'Поки що недостатньо підтверджень для LONG.'};
+ if(!d||d.error||!btc||d.price==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null||btc.ma20==null||btc.ma50==null)return {key:'unknown',label:'Недостатньо даних',reason:'Не всі індикатори доступні.',score:0};
+ const distance=(d.price/d.ma20-1)*100,relative=d.change20!=null&&btc.change20!=null?d.change20-btc.change20:null;
+ if(distance>3||d.rsi>=72)return {key:'late',label:'Запізнілий вхід',reason:'Ціна далеко від MA20 ('+distance.toFixed(1)+'%) або RSI перегрітий. Не наздоганяй рух.',score:0};
+ const checks=[btc.price>btc.ma20&&btc.price>btc.ma50,d.price>d.ma20&&d.price>d.ma50,d.rsi>=50&&d.rsi<=68,d.volRatio>=1.2,relative!=null&&relative>0,distance<=2.5];
+ const weights=[20,20,15,20,15,10],score=checks.reduce((sum,ok,i)=>sum+(ok?weights[i]:0),0);
+ const risk=riskMetrics(d,'long');
+ if(score>=80&&risk.rr!=null&&risk.rr>=1.5)return {key:'candidate',label:'LONG-кандидат',reason:'Підтверджено '+checks.filter(Boolean).length+'/6 умов; ризик/прибуток '+risk.rr.toFixed(2)+'R.',score,rr:risk.rr};
+ if(score>=55)return {key:'early',label:'Раннє попередження',reason:'Збіглося '+checks.filter(Boolean).length+'/6 умов. Чекай підтвердження, не входь завчасно.',score,rr:risk.rr};
+ return {key:'wait',label:'Очікування',reason:'Недостатньо підтверджень для LONG ('+score+'/100).',score,rr:risk.rr};
 }
 function shortStatus(d,btc){
- if(!d||d.error||!btc||d.price==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null||btc.ma20==null||btc.ma50==null)return {key:'unknown',reason:'Недостатньо даних для SHORT.'};
- const btcBear=btc.price<btc.ma20&&btc.price<btc.ma50;
- const below=d.price<d.ma20&&d.price<d.ma50;
- const relative=d.change20!=null&&btc.change20!=null?d.change20-btc.change20:null;
- const checks=[btcBear,below,d.rsi>=28&&d.rsi<=50,d.volRatio>=1.2,relative!=null&&relative<0];
- const score=checks.filter(Boolean).length;
- const distance=(d.price/d.ma20-1)*100;
- if(score===5&&distance>=-3)return {key:'candidate',reason:'BTC слабкий, ціна нижче MA20/50, RSI та обсяг підтверджують низхідний сценарій.'};
- return {key:'wait',reason:'Немає повного підтвердження низхідного тренду ('+score+'/5 умов).'};
+ if(!d||d.error||!btc||d.price==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null||btc.ma20==null||btc.ma50==null)return {key:'unknown',label:'Недостатньо даних',reason:'Недостатньо даних для SHORT.',score:0};
+ const distance=(d.price/d.ma20-1)*100,relative=d.change20!=null&&btc.change20!=null?d.change20-btc.change20:null;
+ if(distance< -3||d.rsi<=25)return {key:'late',label:'Запізнілий SHORT',reason:'Ціна вже сильно просіла або RSI перепроданий. Не наздоганяй падіння.',score:0};
+ const checks=[btc.price<btc.ma20&&btc.price<btc.ma50,d.price<d.ma20&&d.price<d.ma50,d.rsi>=28&&d.rsi<=50,d.volRatio>=1.2,relative!=null&&relative<0,distance>=-3];
+ const weights=[20,20,15,20,15,10],score=checks.reduce((sum,ok,i)=>sum+(ok?weights[i]:0),0);
+ const risk=riskMetrics(d,'short');
+ if(score>=80&&risk.rr!=null&&risk.rr>=1.5)return {key:'candidate',label:'SHORT-кандидат',reason:'Підтверджено '+checks.filter(Boolean).length+'/6 умов; ризик/прибуток '+risk.rr.toFixed(2)+'R.',score,rr:risk.rr};
+ if(score>=55)return {key:'early',label:'Раннє попередження SHORT',reason:'Збіглося '+checks.filter(Boolean).length+'/6 умов. Чекай підтвердження.',score,rr:risk.rr};
+ return {key:'wait',label:'Очікування',reason:'Недостатньо підтверджень для SHORT ('+score+'/100).',score,rr:risk.rr};
 }
-function entryPlan(d,btc){
- const st=setupStatus(d,btc),price=Number(d?.price),ma20=Number(d?.ma20),ma50=Number(d?.ma50);
- if(st.key==='unknown'||!Number.isFinite(price)||!Number.isFinite(ma20)||!Number.isFinite(ma50))return {...st,entry:null,stop:null,target:null,rr:null};
- const entry=st.key==='late'?ma20:price;
- const stopCandidates=[d.support,ma50,entry*0.98].map(Number).filter(x=>Number.isFinite(x)&&x>0&&x<entry);
- const stop=stopCandidates.length?Math.max(...stopCandidates):entry*0.98;
- const risk=entry-stop;
- const resistance=Number(d.resistance);
- const target=Number.isFinite(resistance)&&resistance>entry?resistance:entry+2*risk;
- return {...st,entry,stop,target,rr:(target-entry)/risk};
+function signal(d,btc){return setupStatus(d,btc).key==='candidate'}
+function entryPlan(d,btc,side='long'){
+ const st=side==='short'?shortStatus(d,btc):setupStatus(d,btc),risk=riskMetrics(d,side);
+ return {...st,...risk};
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}\nfunction renderFlowBoard(){
  const el=$('flowGrid');if(!el)return;
@@ -446,18 +454,25 @@ function renderCandidateBoard(){
  $('longBoardCount').textContent=longs.length;
  $('shortBoardCount').textContent=shorts.length;
  const draw=(items,id,isShort)=>{
-  const el=$(id);
-  if(!el)return;
+  const el=$(id);if(!el)return;
   if(!items.length){el.innerHTML='<div class="signal-empty">Підтверджених кандидатів поки немає.</div>';return;}
   el.innerHTML=items.map(sym=>{
-   const d=state.data[sym],st=isShort?shortStatus(d,btc):setupStatus(d,btc);
-   return '<div class="signal-item"><div><b>'+sym+'/USDT</b><small>RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'×</small><small>'+st.reason+'</small></div><div style="text-align:right"><b class="'+(isShort?'red':'green')+'">'+fmt(d.price,6)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
+   const d=state.data[sym],plan=entryPlan(d,btc,isShort?'short':'long');
+   return '<div class="signal-item"><div><b>'+sym+'/USDT · '+plan.score+'/100</b><small>RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'× · R/R '+fmt(plan.rr,2)+'R</small><small>'+plan.reason+'</small><small>Вхід '+fmt(plan.entry,6)+' · SL '+fmt(plan.stop,6)+' · TP '+fmt(plan.target,6)+'</small></div><div style="text-align:right"><b class="'+(isShort?'red':'green')+'">'+fmt(d.price,6)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
   }).join('');
  };
  draw(longs,'longCandidates',false);
  draw(shorts,'shortCandidates',true);
 }
-function render(){const btc=state.data.BTC;if(!btc)return;$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;$('btcTrend').textContent=!trendReady?'Недостатньо історії':bull?'Бичачий':'Ведмежий / слабкий';$('btcTrend').className='big '+(!trendReady?'yellow':bull?'green':'red');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / 16';drawRows();renderCandidateBoard();renderFlowBoard();drawDetails();drawChart()}
+function renderEarlyBoard(){
+ const btc=state.data.BTC,items=[];
+ for(const sym of COINS){if(sym==='BTC')continue;const d=state.data[sym],long=setupStatus(d,btc),short=shortStatus(d,btc);if(long.key==='early')items.push({sym,side:'LONG',score:long.score,reason:long.reason});if(short.key==='early')items.push({sym,side:'SHORT',score:short.score,reason:short.reason});}
+ items.sort((a,b)=>b.score-a.score);
+ const el=$('earlyCandidates');if(!el)return;
+ $('earlyBoardCount').textContent=items.length;
+ el.innerHTML=items.length?items.slice(0,8).map(x=>'<div class="signal-item"><div><b>'+x.sym+'/USDT · '+x.side+'</b><small>'+x.score+'/100 · '+x.reason+'</small></div><div class="signal-score">'+x.score+'</div></div>').join(''):'<div class="signal-empty">Ранніх попереджень поки немає.</div>';
+}
+function render(){const btc=state.data.BTC;if(!btc)return;$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;$('btcTrend').textContent=!trendReady?'Недостатньо історії':bull?'Бичачий':'Ведмежий / слабкий';$('btcTrend').className='big '+(!trendReady?'yellow':bull?'green':'red');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / 16';drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();drawDetails();drawChart()}
 function drawRows(){
  const btc=state.data.BTC;
  const q=$('search').value.toLowerCase(),f=$('filter').value;
