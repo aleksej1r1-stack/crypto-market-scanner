@@ -114,8 +114,13 @@ def rule_comment(p):
 
 def main():
     now=datetime.datetime.now(datetime.timezone.utc)
-    tickers=get_json("https://api.binance.com/api/v3/ticker/24hr")
-    ticker_map={x["symbol"]:x for x in tickers}
+    # Binance may return HTTP 451 from GitHub Actions. This data is optional for the market overview.
+    try:
+        tickers=get_json("https://api.binance.com/api/v3/ticker/24hr")
+        ticker_map={x["symbol"]:x for x in tickers}
+    except Exception as e:
+        print("Binance ticker warning (continuing with other sources):",str(e)[:160],file=sys.stderr)
+        ticker_map={}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         assets=list(ex.map(lambda s:coin_snapshot(s,ticker_map),COINS))
     fear=None
@@ -132,8 +137,21 @@ def main():
                      "marketCapChange24hPct":d.get("market_cap_change_percentage_24h_usd"),
                      "btcDominancePct":d.get("market_cap_percentage",{}).get("btc"),
                      "ethDominancePct":d.get("market_cap_percentage",{}).get("eth"),
-                     "activeCryptocurrencies":d.get("active_cryptocurrencies")}
-    except Exception as e: print("Global stats warning",str(e)[:120],file=sys.stderr)
+                     "activeCryptocurrencies":d.get("active_cryptocurrencies"),
+                     "provider":"CoinGecko"}
+    except Exception as e:
+        print("CoinGecko global warning",str(e)[:120],file=sys.stderr)
+        try:
+            d=get_json("https://api.coinpaprika.com/v1/global")
+            global_data={"totalMarketCapUsd":d.get("market_cap_usd"),
+                         "totalVolume24hUsd":d.get("volume_24h_usd"),
+                         "marketCapChange24hPct":d.get("market_cap_change_24h"),
+                         "btcDominancePct":d.get("bitcoin_dominance_percentage"),
+                         "ethDominancePct":d.get("ethereum_dominance_percentage"),
+                         "activeCryptocurrencies":d.get("cryptocurrencies_number"),
+                         "provider":"CoinPaprika"}
+        except Exception as e2:
+            print("CoinPaprika global warning",str(e2)[:120],file=sys.stderr)
     news=[]
     news += rss_news("https://www.coindesk.com/arc/outboundfeeds/rss/","CoinDesk",8)
     news += rss_news("https://cointelegraph.com/rss","Cointelegraph",8)
