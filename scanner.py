@@ -132,7 +132,7 @@ def main():
         if fut.get("funding_error"): fut_errors.append("Funding: "+fut["funding_error"])
         if fut.get("oi_error"): fut_errors.append("Open Interest: "+fut["oi_error"])
     if fut_errors:
-        lines += ["","## Діагностика Binance Futures","- "+x for x in list(dict.fromkeys(fut_errors))[:4]]
+        lines += ["","## Діагностика Binance Futures"] + ["- "+x for x in list(dict.fromkeys(fut_errors))[:4]]
     lines += ["","## Примітки","- Binance Spot використовується лише для читання ринкових даних; ордери не розміщуються.",
         "- Для LONG-фільтра застосовуються BTC-тренд, MA, RSI, відносна сила до BTC та співвідношення обсягу.",
         "- Funding та Open Interest показані лише там, де Binance Futures підтримує відповідну пару.",
