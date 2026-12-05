@@ -299,17 +299,47 @@ def fetch_futures(symbol):
             result["oi_source"]="Binance USD-M Futures"
     except Exception as e:
         result["oi_error"]="Binance: "+str(e)[:140]
-    # Bybit current OI fallback, clearly labelled.
+    # Bybit current OI fallback, clearly-labelled.
     if result["oi"] is None:
         try:
             d=request_json("https://api.bybit.com/v5/market/open-interest?"+
-                urllib.parse.urlencode({"category":"linear","symbol":symbol,"intervalTime":"1h","limit":1}),timeout=15)
+                urllib.parse.urlencode({"category":"linear","symbol":symbol,"intervalTime":"1h","limit":1}),timeout=10)
             rows=((d.get("result") or {}).get("list") or []) if isinstance(d,dict) else []
             if rows and rows[0].get("openInterest") is not None:
                 result["oi"]=float(rows[0]["openInterest"])
                 result["oi_source"]="Bybit Linear Perpetual"
         except Exception as e:
-            result["oi_error"]=(result.get("oi_error","")+"; Bybit: "+str(e)[:140])[:240]
+            result["oi_error"]=(result.get("oi_error","")+"; Bybit: "+str(e)[:120])[:240]
+
+    # Bitget official public v2 endpoint: current total open interest.
+    if result["oi"] is None:
+        try:
+            d=request_json("https://api.bitget.com/api/v2/mix/market/open-interest?"+
+                urllib.parse.urlencode({"symbol":symbol,"productType":"USDT-FUTURES"}),timeout=10)
+            data=d.get("data",{}) if isinstance(d,dict) else {}
+            rows=data.get("openInterestList",[]) if isinstance(data,dict) else []
+            if isinstance(d,dict) and d.get("code")=="00000" and rows:
+                value=rows[0].get("size")
+                if value is not None:
+                    result["oi"]=float(value)
+                    result["oi_source"]="Bitget USDT Futures"
+        except Exception as e:
+            result["oi_error"]=(result.get("oi_error","")+"; Bitget: "+str(e)[:120])[:240]
+
+    # OKX public current OI endpoint as the final fallback.
+    if result["oi"] is None:
+        try:
+            base=symbol[:-4] if symbol.endswith("USDT") else symbol
+            d=request_json("https://www.okx.com/api/v5/public/open-interest?"+
+                urllib.parse.urlencode({"instType":"SWAP","instId":base+"-USDT-SWAP"}),timeout=10)
+            rows=d.get("data",[]) if isinstance(d,dict) and d.get("code")=="0" else []
+            if rows:
+                value=rows[0].get("oiCcy") or rows[0].get("oi")
+                if value is not None:
+                    result["oi"]=float(value)
+                    result["oi_source"]="OKX USDT Swap"
+        except Exception as e:
+            result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(e)[:120])[:240]
     return result
 
 def fetch_top100_flow():
