@@ -123,6 +123,28 @@ def main():
         ticker_map={}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         assets=list(ex.map(lambda s:coin_snapshot(s,ticker_map),COINS))
+    # Prefer the same multi-source 4H scan used by the detailed report.
+    try:
+        with open("scanner-data.json",encoding="utf-8") as scan_file:
+            scan=json.load(scan_file)
+        scan_assets=[]
+        for item in scan.get("assets",[]):
+            sp=item.get("spot")
+            symbol=item.get("symbol","").replace("USDT","")
+            if sp:
+                scan_assets.append({"symbol":symbol,"price":sp.get("close"),
+                    "ma20":sp.get("ma20"),"ma50":sp.get("ma50"),"ma100":sp.get("ma100"),"ma200":sp.get("ma200"),
+                    "rsi14":sp.get("rsi"),"last4hVolumeRatio":sp.get("vol_ratio"),
+                    "aboveMA20":sp.get("close",0)>sp.get("ma20",float("inf")),
+                    "aboveMA50":sp.get("close",0)>sp.get("ma50",float("inf")),
+                    "provider":sp.get("provider")})
+            else:
+                scan_assets.append({"symbol":symbol,"error":"; ".join(item.get("errors",[]))[:160]})
+        if scan_assets:
+            assets=scan_assets
+            print("Using multi-source 4H scanner data for market commentary")
+    except Exception as e:
+        print("Scanner data not available; using direct market snapshot:",str(e)[:120],file=sys.stderr)
     fear=None
     try:
         fg=get_json("https://api.alternative.me/fng/?limit=2&format=json")
