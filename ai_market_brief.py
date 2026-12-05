@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a scheduled rule-based crypto-market brief. No API key required."""
-import concurrent.futures, datetime, json, os, re, sys, time, urllib.request, urllib.error, xml.etree.ElementTree as ET
+import concurrent.futures, datetime, json, os, re, sys, time, urllib.request, urllib.error, urllib.parse, xml.etree.ElementTree as ET
 
 COINS = ["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
 UA = "CryptoMarketScanner/1.0"
@@ -14,6 +14,20 @@ def get_text(url, timeout=18):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept":"application/rss+xml, application/xml, text/xml"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
+
+def translate_to_ukrainian(text):
+    """Translate a short news headline to Ukrainian."""
+    text = (text or "").strip()
+    if not text:
+        return text
+    try:
+        url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=uk&dt=t&q=" + urllib.parse.quote(text)
+        data = get_json(url, timeout=12)
+        translated = "".join(part[0] for part in data[0] if part and part[0])
+        return translated.strip() or text
+    except Exception as e:
+        print("Headline translation warning:", str(e)[:100], file=sys.stderr)
+        return text
 
 def sma(vals, n):
     return sum(vals[-n:]) / n if len(vals) >= n else None
@@ -197,6 +211,12 @@ def main():
     for n in news:
         if n["url"] not in seen: seen.add(n["url"]); unique.append(n)
     unique=unique[:12]
+    # Translate headlines to Ukrainian; keep original title and source URL.
+    for item in unique:
+        original=item.get("title","")
+        item["originalTitle"]=original
+        item["title"]=translate_to_ukrainian(original)
+        item["titleLanguage"]="uk" if item["title"] != original else "original"
     payload={"generatedAt":now.isoformat(),"fearGreed":fear,"global":global_data,"assets":assets,"news":unique}
     comment,model=openai_comment('',payload)
     output={"generatedAt":now.isoformat(),"model":model,"commentary":comment,
