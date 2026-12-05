@@ -17,15 +17,21 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run scanner
+      - name: Run market scanner
         env:
           CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
         run: python scanner.py
-      - name: Save report artifact
-        if: always() && hashFiles('report.md') != ''
+      - name: Run on-chain wallet tracker
+        env:
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+        run: python wallet_tracker.py
+      - name: Save report artifacts
+        if: always() && (hashFiles('report.md') != '' || hashFiles('wallet-tracker.md') != '')
         uses: actions/upload-artifact@v4
         with:
-          name: crypto-report
-          path: report.md
+          name: crypto-reports
+          path: |
+            report.md
+            wallet-tracker.md
           if-no-files-found: warn
           retention-days: 14
