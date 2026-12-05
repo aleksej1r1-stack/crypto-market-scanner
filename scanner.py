@@ -148,7 +148,7 @@ def fetch_oi_history(symbol):
     # Bybit linear perpetual history fallback
     try:
         params=urllib.parse.urlencode({"category":"linear","symbol":symbol,"intervalTime":"1h","limit":25})
-        d=request_json("https://api.bybit.com/v5/market/open-interest?"+params,timeout=15)
+        d=request_json("https://api.bybit.com/v5/market/open-interest?"+params,timeout=12)
         rows=((d.get("result") or {}).get("list") or []) if isinstance(d,dict) else []
         if rows:
             rows=sorted(rows,key=lambda x:int(x.get("timestamp",0)))
@@ -164,6 +164,48 @@ def fetch_oi_history(symbol):
         errors.append("Bybit OI history: insufficient data")
     except Exception as e:
         errors.append("Bybit: "+str(e)[:120])
+
+    # Bitget public historical OI fallback. It remains available without API keys.
+    try:
+        params=urllib.parse.urlencode({"symbol":symbol,"period":"1h"})
+        d=request_json("https://api.bitget.com/api/v3/market/open-interest-history?"+params,timeout=12)
+        data=d.get("data",{}) if isinstance(d,dict) else {}
+        rows=data.get("list",[]) if isinstance(data,dict) else (data if isinstance(data,list) else [])
+        if rows:
+            rows=sorted(rows,key=lambda x:int(x.get("timestamp",x.get("ts",0))))
+            latest=float(rows[-1].get("openInterest",0))
+            result={}
+            for label,hours in (("1h",1),("4h",4),("24h",24)):
+                if len(rows)>hours:
+                    old=float(rows[-1-hours].get("openInterest",0))
+                    result[label]=pct(old,latest) if old else None
+            if any(v is not None for v in result.values()):
+                result["source"]="Bitget USDT Futures"
+                return result
+        errors.append("Bitget OI history: insufficient data")
+    except Exception as e:
+        errors.append("Bitget: "+str(e)[:120])
+
+    # OKX public Rubik history fallback.
+    try:
+        base=symbol[:-4] if symbol.endswith("USDT") else symbol
+        params=urllib.parse.urlencode({"instId":base+"-USDT-SWAP","period":"1H","limit":25})
+        d=request_json("https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?"+params,timeout=12)
+        rows=d.get("data",[]) if isinstance(d,dict) and d.get("code")=="0" else []
+        if rows:
+            rows=sorted(rows,key=lambda x:int(x.get("ts",0)))
+            latest=float(rows[-1].get("oiCcy",rows[-1].get("oi",0)))
+            result={}
+            for label,hours in (("1h",1),("4h",4),("24h",24)):
+                if len(rows)>hours:
+                    old=float(rows[-1-hours].get("oiCcy",rows[-1-hours].get("oi",0)))
+                    result[label]=pct(old,latest) if old else None
+            if any(v is not None for v in result.values()):
+                result["source"]="OKX USDT Swap"
+                return result
+        errors.append("OKX OI history: insufficient data")
+    except Exception as e:
+        errors.append("OKX: "+str(e)[:120])
     return {"error":"; ".join(errors)[:240]}
 
 
