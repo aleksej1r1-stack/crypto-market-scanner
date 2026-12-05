@@ -29,7 +29,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Generate automatic market brief
-        run: python ai_market_brief.py
+        run: |
+          if ! python ai_market_brief.py; then
+            echo '{"model":"Автоматичний аналіз · дані тимчасово недоступні","commentary":"Звіт тимчасово не сформовано: джерело даних заблокувало запит. Основна панель Binance продовжує оновлюватися окремо."}' > ai-market.json
+          fi
       - name: Upload website with market brief
         uses: actions/upload-pages-artifact@v3
         with:
