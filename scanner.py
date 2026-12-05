@@ -212,17 +212,36 @@ def fetch_futures(symbol):
             base=symbol[:-4] if symbol.endswith("USDT") else symbol
             inst_id=base+"-USDT-SWAP"
             d=request_json("https://www.okx.com/api/v5/public/funding-rate?"+
-                urllib.parse.urlencode({"instId":inst_id}),timeout=12)
+                urllib.parse.urlencode({"instId":inst_id}),timeout=7)
             rows=d.get("data",[]) if isinstance(d,dict) else []
-            if rows and rows[0].get("fundingRate") is not None:
+            if isinstance(d,dict) and d.get("code")=="0" and rows and rows[0].get("fundingRate") is not None:
                 row=rows[0]
-                result.update({"funding":float(row["fundingRate"]),
-                    "funding_source":"OKX USDT Swap",
-                    "funding_status":"fallback_live",
-                    "funding_time":normalize_timestamp(row.get("fundingTime")),
-                    "next_funding_time":normalize_timestamp(row.get("nextFundingTime"))})
+                rate=float(row["fundingRate"])
+                if rate == rate and abs(rate) < 1:
+                    result.update({"funding":rate,
+                        "funding_source":"OKX USDT Swap",
+                        "funding_status":"fallback_live",
+                        "funding_time":normalize_timestamp(row.get("fundingTime")),
+                        "next_funding_time":normalize_timestamp(row.get("nextFundingTime"))})
         except Exception as e:
             funding_errors.append("OKX: "+str(e)[:150])
+
+    # Public fallback 3: Bitget USDT perpetual funding.
+    if result["funding"] is None:
+        try:
+            d=request_json("https://api.bitget.com/api/v2/mix/market/current-fund-rate?"+
+                urllib.parse.urlencode({"symbol":symbol,"productType":"USDT-FUTURES"}),timeout=7)
+            rows=d.get("data",[]) if isinstance(d,dict) else []
+            if isinstance(d,dict) and d.get("code")=="00000" and rows and rows[0].get("fundingRate") is not None:
+                row=rows[0]
+                rate=float(row["fundingRate"])
+                if rate == rate and abs(rate) < 1:
+                    result.update({"funding":rate,
+                        "funding_source":"Bitget USDT Futures",
+                        "funding_status":"fallback_live",
+                        "next_funding_time":normalize_timestamp(row.get("nextUpdate"))})
+        except Exception as e:
+            funding_errors.append("Bitget: "+str(e)[:150])
 
     if result["funding"] is None:
         result["funding_error"]="; ".join(funding_errors[-6:]) or "Публічні Futures API не повернули funding"
@@ -507,7 +526,6 @@ def main():
             vol_ratio=volumes[-1]/vol_avg if vol_avg else None
             support=min(lows[-20:]) if len(lows)>=20 else None
             resistance=max(highs[-20:]) if len(highs)>=20 else None
-            futures=fetch_futures(symbol)
             try:
                 flow=fetch_market_flow(symbol)
             except Exception as flow_error:
@@ -526,12 +544,7 @@ def main():
                 "timestamps":timestamps,"history_points":len(closes),
                 "candle_close":timestamps[-1] if timestamps else None,
                 "candle_volume":volumes[-1]}
-            assets.append({"symbol":sym,"spot":spot,"flow":flow,
-                "futures":{"provider":"Binance USD-M Futures","funding":futures["funding"],"funding_status":futures.get("funding_status"),
-                    "funding_source":futures.get("funding_source"),"funding_time":futures.get("funding_time"),
-                    "next_funding_time":futures.get("next_funding_time"),"funding_error":futures.get("funding_error"),
-                    "oi":futures["oi"],"oi_change":futures.get("oi_change",{}),"oi_error":futures.get("oi_error")},
-                "errors":[]})
+            assets.append({"symbol":sym,"spot":spot,"flow":flow,"futures":None,"errors":[]})
         except Exception as e:
             errors.append(sym+": "+str(e))
             assets.append({"symbol":sym,"flow":{"provider":"Binance Spot aggTrades","accumulation_score":None,"error":"Spot-пара недоступна"},"spot":{"provider":"Binance Spot","close":None,
@@ -539,6 +552,28 @@ def main():
                 "ma200":None,"rsi":None,"volume":None,"vol_ratio":None,"support":None,
                 "resistance":None,"change20":None,"closes":[],"timestamps":[],"history_points":0,
                 "candle_close":None},"futures":None,"errors":[str(e)]})
+
+    # Fetch Futures metrics concurrently after Spot collection. Serial API fallbacks
+    # multiplied request timeouts by 16 assets and delayed every dashboard deployment.
+    def attach_futures(asset):
+        if asset.get("spot",{}).get("close") is None:
+            return asset
+        try:
+            f=fetch_futures(binance_symbol(asset["symbol"]))
+            asset["futures"]={"provider":f.get("funding_source") or "Futures API",
+                "funding":f.get("funding"),"funding_status":f.get("funding_status"),
+                "funding_source":f.get("funding_source"),
+                "funding_time":normalize_timestamp(f.get("funding_time")),
+                "next_funding_time":normalize_timestamp(f.get("next_funding_time")),
+                "funding_error":f.get("funding_error"),"oi":f.get("oi"),
+                "oi_source":f.get("oi_source"),"oi_change":f.get("oi_change",{}),
+                "oi_error":f.get("oi_error")}
+        except Exception as e:
+            asset["futures"]={"funding":None,"funding_status":"api_error",
+                "funding_error":str(e)[:200],"oi":None,"oi_change":{}}
+        return asset
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        assets=list(pool.map(attach_futures,assets))
 
     btc_change20=pct(btc_closes[-21],btc_closes[-1]) if btc_closes and len(btc_closes)>=21 else None
     for a in assets:
