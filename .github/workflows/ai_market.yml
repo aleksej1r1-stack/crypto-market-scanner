@@ -2,7 +2,7 @@ name: Market overview and Pages deploy
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 */4 * * *"
   push:
     branches: [main]
     paths:
@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
       - name: Generate 4H scan data
         env:
-          BINANCE_API_KEY: ${{ secrets.BINANCE_API_KEY }}
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
         run: python scanner.py || echo "4H scan incomplete; market brief will use available fallback data"
       - name: Generate automatic market brief
         env:
