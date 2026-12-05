@@ -1,163 +1,156 @@
 #!/usr/bin/env python3
-"""Read-only Binance 4H market scanner. Standard library only."""
-import json
-import os
-import sys
-import time
-import urllib.parse
-import urllib.request
+"""Read-only multi-source crypto market scanner: Bybit primary, OKX fallback."""
+import json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
-# Binance's official public market-data-only endpoint for Spot.
-# It avoids depending on the standard Spot API host, which returned HTTP 451
-# from the GitHub-hosted runner during the first test.
-BASE_SPOT = "https://data-api.binance.vision"
-BASE_FUT = "https://fapi.binance.com"
-COINS = ["TAO", "FET", "RENDER", "VIRTUAL", "GRT", "ETH", "SOL", "INJ",
-         "NEAR", "APT", "SEI", "ACE", "ZEC", "IRYS", "APE"]
-INTERVAL = "4h"
+BYBIT = "https://api.bybit.com"
+OKX = "https://www.okx.com"
+COINS = ["TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
+INTERVAL_MS = 4 * 60 * 60 * 1000
 
 def get_json(base, path, params=None):
-    query = urllib.parse.urlencode(params or {})
-    url = base + path + (("?" + query) if query else "")
-    req = urllib.request.Request(url, headers={"User-Agent": "crypto-market-scanner/1.0"})
-    with urllib.request.urlopen(req, timeout=20) as response:
-        return json.loads(response.read().decode("utf-8"))
+    url = base + path + ("?" + urllib.parse.urlencode(params or {}) if params else "")
+    req = urllib.request.Request(url, headers={"User-Agent":"crypto-market-scanner/2.0","Accept":"application/json"})
+    with urllib.request.urlopen(req, timeout=25) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    if isinstance(data, dict):
+        if "retCode" in data and data["retCode"] != 0:
+            raise RuntimeError("API retCode " + str(data.get("retCode")) + ": " + str(data.get("retMsg")))
+        if "code" in data and str(data["code"]) != "0":
+            raise RuntimeError("API code " + str(data.get("code")) + ": " + str(data.get("msg")))
+    return data
 
 def sma(values, period):
     return sum(values[-period:]) / period if len(values) >= period else None
 
 def rsi(values, period=14):
-    if len(values) <= period:
-        return None
-    changes = [values[i] - values[i-1] for i in range(1, len(values))]
-    gains = [max(x, 0.0) for x in changes[-period:]]
-    losses = [max(-x, 0.0) for x in changes[-period:]]
-    avg_gain, avg_loss = sum(gains)/period, sum(losses)/period
-    if avg_loss == 0:
-        return 100.0 if avg_gain else 50.0
-    return 100 - 100 / (1 + avg_gain / avg_loss)
+    if len(values) <= period: return None
+    diffs = [values[i]-values[i-1] for i in range(1,len(values))]
+    gains = [max(x,0) for x in diffs[-period:]]
+    losses = [max(-x,0) for x in diffs[-period:]]
+    ag, al = sum(gains)/period, sum(losses)/period
+    if al == 0: return 100.0 if ag else 50.0
+    return 100 - 100/(1+ag/al)
 
-def fmt(value, digits=4):
-    return "н/д" if value is None else f"{value:.{digits}f}"
+def fmt(v, n=4):
+    return "н/д" if v is None else f"{v:.{n}f}"
 
-def pct_change(old, new):
-    return None if not old else (new / old - 1) * 100
+def pct(old,new):
+    return None if not old else (new/old-1)*100
 
-def fetch_klines(base, symbol):
-    path = "/api/v3/klines" if base == BASE_SPOT else "/fapi/v1/klines"
-    data = get_json(base, path, {"symbol": symbol, "interval": INTERVAL, "limit": 220})
-    now_ms = int(time.time() * 1000)
-    return [row for row in data if int(row[6]) < now_ms]
+def bybit_klines(symbol):
+    d = get_json(BYBIT, "/v5/market/kline", {"category":"spot","symbol":symbol,"interval":"240","limit":220})
+    rows = d["result"]["list"]
+    now = int(time.time()*1000)
+    # Bybit rows: start, open, high, low, close, volume, turnover; newest first.
+    rows = sorted((r for r in rows if int(r[0])+INTERVAL_MS <= now), key=lambda r:int(r[0]))
+    if len(rows) < 201: raise RuntimeError("Bybit: недостатньо закритих 4H свічок ("+str(len(rows))+")")
+    return {
+        "provider":"Bybit","closes":[float(r[4]) for r in rows],
+        "highs":[float(r[2]) for r in rows],"lows":[float(r[3]) for r in rows],
+        "volumes":[float(r[5]) for r in rows],"close_ts":int(rows[-1][0])+INTERVAL_MS-1
+    }
+
+def okx_klines(symbol):
+    inst = symbol[:-4] + "-USDT"
+    d = get_json(OKX, "/api/v5/market/candles", {"instId":inst,"bar":"4H","limit":"220"})
+    rows = sorted((r for r in d["data"] if r[8] == "1"), key=lambda r:int(r[0]))
+    if len(rows) < 201: raise RuntimeError("OKX: недостатньо закритих 4H свічок ("+str(len(rows))+")")
+    return {
+        "provider":"OKX","closes":[float(r[4]) for r in rows],
+        "highs":[float(r[2]) for r in rows],"lows":[float(r[3]) for r in rows],
+        "volumes":[float(r[5]) for r in rows],"close_ts":int(rows[-1][0])+INTERVAL_MS-1
+    }
+
+def candles(symbol):
+    errors=[]
+    for fn in (bybit_klines, okx_klines):
+        try: return fn(symbol), errors
+        except Exception as e: errors.append(fn.__name__+": "+str(e))
+    raise RuntimeError(" | ".join(errors))
+
+def futures_bybit(symbol):
+    t = get_json(BYBIT,"/v5/market/tickers",{"category":"linear","symbol":symbol})["result"]["list"]
+    if not t: raise RuntimeError("Bybit linear ticker not found")
+    ticker=t[0]
+    oi_data=get_json(BYBIT,"/v5/market/open-interest",{"category":"linear","symbol":symbol,"intervalTime":"4h","limit":1})["result"]["list"]
+    return {
+        "provider":"Bybit",
+        "funding":float(ticker["fundingRate"]) if ticker.get("fundingRate") else None,
+        "oi":float(oi_data[0]["openInterest"]) if oi_data else (float(ticker["openInterest"]) if ticker.get("openInterest") else None)
+    }
+
+def futures_okx(symbol):
+    coin=symbol[:-4]
+    inst=coin+"-USDT-SWAP"
+    fr=get_json(OKX,"/api/v5/public/funding-rate",{"instId":inst})["data"]
+    oi=get_json(OKX,"/api/v5/public/open-interest",{"instType":"SWAP","instId":inst})["data"]
+    if not fr and not oi: raise RuntimeError("OKX swap data not found")
+    return {"provider":"OKX","funding":float(fr[0]["fundingRate"]) if fr else None,
+            "oi":float(oi[0]["oi"]) if oi else None}
 
 def analyze(symbol):
-    result = {"symbol": symbol, "spot": None, "futures": {}, "errors": []}
+    result={"symbol":symbol,"spot":None,"futures":None,"errors":[]}
     try:
-        rows = fetch_klines(BASE_SPOT, symbol)
-        if len(rows) < 201:
-            raise ValueError(f"Недостатньо закритих 4H свічок: {len(rows)}")
-        closes = [float(x[4]) for x in rows]
-        highs = [float(x[2]) for x in rows]
-        lows = [float(x[3]) for x in rows]
-        volumes = [float(x[5]) for x in rows]
-        last = closes[-1]
-        avg_vol = sum(volumes[-21:-1]) / 20
-        vol_ratio = volumes[-1] / avg_vol if avg_vol else None
-        result["spot"] = {
-            "close": last,
-            "ma20": sma(closes, 20), "ma50": sma(closes, 50),
-            "ma100": sma(closes, 100), "ma200": sma(closes, 200),
-            "rsi": rsi(closes), "volume": volumes[-1], "vol_ratio": vol_ratio,
-            "support": min(lows[-20:]), "resistance": max(highs[-20:]),
-            "change20": pct_change(closes[-21], last),
-            "candle_close_utc": datetime.fromtimestamp(int(rows[-1][6])/1000, timezone.utc).strftime("%Y-%m-%d %H:%M")
-        }
-    except Exception as exc:
-        result["errors"].append("Spot: " + str(exc))
-
-    try:
-        funding = get_json(BASE_FUT, "/fapi/v1/fundingRate", {"symbol": symbol, "limit": 1})
-        result["futures"]["funding"] = float(funding[-1]["fundingRate"]) if funding else None
-    except Exception as exc:
-        result["futures"]["funding_error"] = str(exc)
-    try:
-        oi = get_json(BASE_FUT, "/fapi/v1/openInterest", {"symbol": symbol})
-        result["futures"]["open_interest"] = float(oi["openInterest"])
-    except Exception as exc:
-        result["futures"]["oi_error"] = str(exc)
+        c, errs=candles(symbol)
+        closes, highs, lows, vols=c["closes"],c["highs"],c["lows"],c["volumes"]
+        avg=sum(vols[-21:-1])/20
+        result["spot"]={"provider":c["provider"],"close":closes[-1],
+            "ma20":sma(closes,20),"ma50":sma(closes,50),"ma100":sma(closes,100),"ma200":sma(closes,200),
+            "rsi":rsi(closes),"volume":vols[-1],"vol_ratio":vols[-1]/avg if avg else None,
+            "support":min(lows[-20:]),"resistance":max(highs[-20:]),
+            "change20":pct(closes[-21],closes[-1]),
+            "candle_close":datetime.fromtimestamp(c["close_ts"]/1000,timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
+        result["errors"].extend(errs)
+    except Exception as e: result["errors"].append("Spot: "+str(e))
+    for fn in (futures_bybit,futures_okx):
+        try:
+            result["futures"]=fn(symbol); break
+        except Exception as e: result["errors"].append(fn.__name__+": "+str(e))
     return result
 
 def main():
-    symbols = ["BTCUSDT"] + [coin + "USDT" for coin in COINS]
-    results = []
-    for symbol in symbols:
-        results.append(analyze(symbol))
-        time.sleep(0.12)
-
-    btc = results[0]["spot"]
-    lines = [
-        "# Звіт крипторинку — Binance 4H",
-        "",
-        f"Оновлено: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
-        "",
-        "У розрахунках використані лише закриті 4H свічки. MA — прості ковзні середні.",
-        "",
-        "| Актив | Ціна закриття | MA20 | MA50 | MA100 | MA200 | RSI | Обсяг | Обсяг / сер.20 | Підтримка | Опір | Δ20 свічок | Δ проти BTC | Funding | Open Interest | LONG-умова |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"
-    ]
-    btc_change = btc.get("change20") if btc else None
-    btc_filter = bool(btc and btc["close"] > btc["ma20"] and btc["close"] > btc["ma50"])
-    for item in results:
-        s = item["spot"]
-        f = item["futures"]
+    results=[]
+    for sym in ["BTCUSDT"]+[c+"USDT" for c in COINS]:
+        results.append(analyze(sym)); time.sleep(0.18)
+    btc=results[0]["spot"]
+    btc_change=btc["change20"] if btc else None
+    btc_filter=bool(btc and btc["close"]>btc["ma20"] and btc["close"]>btc["ma50"])
+    lines=["# Звіт крипторинку — Bybit / OKX 4H","",
+        "Оновлено: "+datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "Джерело Spot: Bybit; автоматичний резерв: OKX. MA та RSI розраховуються сканером із закритих 4H свічок.",
+        "Funding та Open Interest: Bybit; резерв OKX. Н/д означає, що обидва джерела не надали дані.","",
+        "| Актив | Ціна | MA20 | MA50 | MA100 | MA200 | RSI | Обсяг/сер.20 | Підтримка | Опір | Δ20 | Сила до BTC | Funding | OI | Spot джерело | Futures джерело | LONG-фільтр |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|"]
+    for x in results:
+        s,f=x["spot"],x["futures"]
         if not s:
-            lines.append(f"| {item['symbol']} | н/д | — | — | — | — | — | — | — | — | — | — | — | — | Дані недоступні |")
-            for err in item["errors"]:
-                lines.append(f"\n> {item['symbol']}: {err}")
+            lines.append("| "+x["symbol"]+" | н/д | — | — | — | — | — | — | — | — | — | — | н/д | н/д | н/д | н/д | Дані недоступні |")
             continue
-        rel = None
-        if item["symbol"] != "BTCUSDT" and btc and btc_change is not None and s["change20"] is not None:
-            rel = s["change20"] - btc_change
-        candidate = (item["symbol"] != "BTCUSDT" and btc_filter and
-                     s["close"] > s["ma20"] and s["close"] > s["ma50"] and
-                     s["rsi"] is not None and 50 <= s["rsi"] <= 70 and
-                     s["vol_ratio"] is not None and s["vol_ratio"] >= 1.2 and
-                     rel is not None and rel > 0)
-        funding_text = fmt(f.get("funding"), 6) if f.get("funding") is not None else "н/д"
-        oi_text = fmt(f.get("open_interest"), 2) if f.get("open_interest") is not None else "н/д"
-        rel_text = "—" if rel is None else f"{rel:+.2f}%"
-        lines.append(
-            f"| {item['symbol']} | {fmt(s['close'], 6)} | {fmt(s['ma20'], 5)} | {fmt(s['ma50'], 5)} | "
-            f"{fmt(s['ma100'], 5)} | {fmt(s['ma200'], 5)} | {fmt(s['rsi'], 1)} | "
-            f"{fmt(s['volume'], 2)} | {fmt(s['vol_ratio'], 2)}x | {fmt(s['support'], 5)} | {fmt(s['resistance'], 5)} | "
-            f"{fmt(s['change20'], 2)}% | {rel_text} | {funding_text} | {oi_text} | "
-            f"{'Кандидат' if candidate else 'Немає підтвердження'} |"
-        )
-        if f.get("funding_error"):
-            lines.append(f"\n> {item['symbol']} Futures funding: {f['funding_error']}")
-        if f.get("oi_error"):
-            lines.append(f"\n> {item['symbol']} Futures OI: {f['oi_error']}")
-
-    lines += [
-        "",
-        "## Фільтр BTC",
-        f"- BTC вище MA20 і MA50: **{'так' if btc_filter else 'ні / дані відсутні'}**.",
-        "- LONG-кандидат: ціна вище MA20/MA50, RSI 50–70, обсяг не менше 1.2× середнього за попередні 20 закритих свічок, монета випереджає BTC за 20 свічок, і BTC вище MA20/MA50.",
-        "- Це суворий технічний фільтр, а не прогноз і не рекомендація відкривати позицію.",
-        "- Funding та Open Interest є поточними значеннями API; вони не є історичним рядом за 4H.",
-        "",
-        "Джерело: публічні Binance Spot market-data-only та USDⓈ-M Futures API. Н/д означає, що Binance не повернула дані для цього символу/ринку."
-    ]
-    report = "\n".join(lines) + "\n"
-    with open("report.md", "w", encoding="utf-8") as file:
-        file.write(report)
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        rel=None
+        if x["symbol"]!="BTCUSDT" and btc_change is not None: rel=s["change20"]-btc_change
+        candidate=(x["symbol"]!="BTCUSDT" and btc_filter and s["close"]>s["ma20"] and s["close"]>s["ma50"]
+            and s["rsi"] is not None and 50<=s["rsi"]<=70 and s["vol_ratio"] is not None and s["vol_ratio"]>=1.2
+            and rel is not None and rel>0)
+        lines.append("| "+x["symbol"]+" | "+fmt(s["close"],6)+" | "+fmt(s["ma20"],5)+" | "+fmt(s["ma50"],5)+" | "+
+            fmt(s["ma100"],5)+" | "+fmt(s["ma200"],5)+" | "+fmt(s["rsi"],1)+" | "+fmt(s["vol_ratio"],2)+"x | "+
+            fmt(s["support"],5)+" | "+fmt(s["resistance"],5)+" | "+fmt(s["change20"],2)+"% | "+
+            ("—" if rel is None else f"{rel:+.2f}%")+" | "+(fmt(f["funding"],6) if f and f.get("funding") is not None else "н/д")+" | "+
+            (fmt(f["oi"],2) if f and f.get("oi") is not None else "н/д")+" | "+s["provider"]+" | "+
+            (f["provider"] if f else "н/д")+" | "+("Кандидат" if candidate else "Немає підтвердження")+" |")
+        for err in x["errors"]:
+            lines.append("> "+x["symbol"]+": "+err)
+    lines += ["","## Фільтр BTC",
+        "- BTC вище MA20 і MA50: **"+("так" if btc_filter else "ні / дані відсутні")+"**.",
+        "- LONG-фільтр: BTC вище MA20/MA50; монета вище MA20/MA50; RSI 50–70; обсяг ≥1.2× середнього за 20 свічок; відносна сила до BTC позитивна.",
+        "- Це технічний фільтр, а не наказ відкривати угоду. Сканер не має доступу до акаунтів і не розміщує ордери.",
+        "- Важливо: якщо Spot джерела різні, порівняння відносної сили є орієнтовним; у звіті вказано джерело кожного активу."]
+    report="\n".join(lines)+"\n"
+    with open("report.md","w",encoding="utf-8") as f: f.write(report)
+    summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
-        with open(summary, "a", encoding="utf-8") as file:
-            file.write(report)
+        with open(summary,"a",encoding="utf-8") as f: f.write(report)
     print(report)
-    if all(not item["spot"] for item in results):
-        sys.exit("Не вдалося отримати Spot-дані для жодного активу.")
+    if not any(x["spot"] for x in results): sys.exit("Жодне джерело не повернуло Spot-дані.")
 
-if __name__ == "__main__":
-    main()
+if __name__=="__main__": main()
