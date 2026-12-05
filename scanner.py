@@ -323,6 +323,12 @@ def fetch_futures(symbol):
                 if value is not None:
                     result["oi"]=float(value)
                     result["oi_source"]="Bitget USDT Futures"
+                else:
+                    result["oi_error"]=(result.get("oi_error","")+"; Bitget: поле size відсутнє")[:240]
+            elif isinstance(d,dict):
+                result["oi_error"]=(result.get("oi_error","")+"; Bitget: "+str(d.get("msg") or d.get("code") or "порожня відповідь"))[:240]
+            else:
+                result["oi_error"]=(result.get("oi_error","")+"; Bitget: некоректна відповідь API")[:240]
         except Exception as e:
             result["oi_error"]=(result.get("oi_error","")+"; Bitget: "+str(e)[:120])[:240]
 
@@ -338,6 +344,12 @@ def fetch_futures(symbol):
                 if value is not None:
                     result["oi"]=float(value)
                     result["oi_source"]="OKX USDT Swap"
+                else:
+                    result["oi_error"]=(result.get("oi_error","")+"; OKX: поле oiCcy/oi відсутнє")[:240]
+            elif isinstance(d,dict):
+                result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(d.get("msg") or d.get("code") or "немає контракту"))[:240]
+            else:
+                result["oi_error"]=(result.get("oi_error","")+"; OKX: некоректна відповідь API")[:240]
         except Exception as e:
             result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(e)[:120])[:240]
     return result
