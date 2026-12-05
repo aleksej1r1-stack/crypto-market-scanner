@@ -253,7 +253,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <section class="signal-board" aria-label="Кандидати LONG і SHORT"><div class="signal-panel long"><div class="signal-title"><span class="green">▲ LONG-КАНДИДАТИ</span><span class="pill good" id="longBoardCount">0</span></div><div class="signal-list" id="longCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div><div class="signal-panel short"><div class="signal-title"><span class="red">▼ SHORT-КАНДИДАТИ</span><span class="pill bad" id="shortBoardCount">0</span></div><div class="signal-list" id="shortCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div></section>
 <section class="panel flow-panel"><div class="section-head"><h2>Потік покупок і великих ордерів · CMC TOP-100 / Binance Spot</h2><span class="muted" id="flowUpdated">Оновлення щогодини</span></div><div class="flow-grid" id="flowGrid"><div class="muted">Очікування даних Binance…</div></div><div class="flow-note">CVD = обсяг агресивних покупок мінус обсяг агресивних продажів. Великою вважається окрема агрегована угода від $25 000. Вибірка — останні до 1000 агрегованих угод, а не фіксований часовий інтервал. Індекс 0–100 — технічна оцінка балансу потоку, не доказ того, що купують саме кити, і не торговий сигнал.</div></section>
 <section class="panel early-panel"><div class="section-head"><h2>Раннє виявлення можливого руху</h2><span class="pill wait" id="earlyBoardCount">0</span></div><div class="signal-list" id="earlyCandidates"><div class="signal-empty">Очікування даних 4H…</div></div><div class="flow-note">Показує неповні набори умов LONG або SHORT (від 55/100). Це попередження для спостереження, не команда входити в угоду.</div></section>
-<section class="panel history-panel"><div class="section-head"><h2>Історія сигналів та статистика</h2><span class="muted">Зберігається в браузері цього пристрою</span></div><div class="stats"><div class="stat"><span>Активні сигнали</span><b id="historyActive">0</b></div><div class="stat"><span>TP / цілі</span><b id="historyWins" class="green">0</b></div><div class="stat"><span>SL / стопи</span><b id="historyLosses" class="red">0</b></div><div class="stat"><span>Успішність закритих сигналів</span><b id="historyWinRate">н/д</b></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Монета</th><th>Напрямок</th><th>Оцінка</th><th>Вхід</th><th>Результат</th><th>Стан</th></tr></thead><tbody id="signalHistoryRows"><tr><td colspan="6" class="muted">Історія поки порожня.</td></tr></tbody></table></div><div class="flow-note">Результат фіксується за поточною ціною, коли сторінка відкрита. Історія локальна: не синхронізується між пристроями і не є повним біржовим бектестом.</div></section>
+<section class="panel history-panel"><div class="section-head"><h2>Історія сигналів та статистика</h2><span class="muted">Зберігається в браузері цього пристрою</span></div><div class="stats"><div class="stat"><span>Активні сигнали</span><b id="historyActive">0</b></div><div class="stat"><span>TP / цілі</span><b id="historyWins" class="green">0</b></div><div class="stat"><span>SL / стопи</span><b id="historyLosses" class="red">0</b></div><div class="stat"><span>Успішність закритих сигналів</span><b id="historyWinRate">н/д</b></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Монета</th><th>Напрямок</th><th>Оцінка</th><th>Вхід</th><th>Результат</th><th>Стан</th></tr></thead><tbody id="signalHistoryRows"><tr><td colspan="6" class="muted">Історія поки порожня.</td></tr></tbody></table></div><div class="flow-note">Ранні TOP-100 FLOW спостереження використовують орієнтовні рівні: стоп 2% / ціль 4%; підтверджені 4H-сигнали — технічні рівні. TP/SL фіксується за поточною ціною, поки сторінка відкрита. Історія локальна для цього браузера, не є біржовим бектестом.</div></section>
 <section class="market-grid">
 <div class="panel"><div class="section-head"><h2>Автоматичний коментар ринку</h2><span class="muted" id="aiMeta">Очікування першого звіту</span></div><div id="aiComment" class="ai-comment">Тут з’явиться автоматичний огляд ринку за технічними показниками та новинами.</div><div class="ai-disclaimer">Це аналітичний огляд на основі доступних даних, а не гарантія руху ціни чи персональна інвестиційна рекомендація.</div></div>
 <div class="panel"><div class="section-head"><h2>Головні криптоновини</h2><span class="muted">RSS · оновлення раз на 30 хв</span></div><div id="newsList" class="news-list"><div class="muted">Новини завантажуються…</div></div></div>
@@ -474,31 +474,44 @@ function renderCandidateBoard(){
 }
 function renderEarlyBoard(){
  const btc=state.data.BTC,items=[];
- for(const sym of COINS){if(sym==='BTC')continue;const d=state.data[sym],long=setupStatus(d,btc),short=shortStatus(d,btc);if(long.key==='early')items.push({sym,side:'LONG',score:long.score,reason:long.reason});if(short.key==='early')items.push({sym,side:'SHORT',score:short.score,reason:short.reason});}
+ for(const sym of COINS){if(sym==='BTC')continue;const d=state.data[sym],long=setupStatus(d,btc),short=shortStatus(d,btc);if(long.key==='early')items.push({sym,side:'LONG',score:long.score,reason:long.reason,source:'4H'});if(short.key==='early')items.push({sym,side:'SHORT',score:short.score,reason:short.reason,source:'4H'});}
+ const flow=state.top100Flow||{};
+ for(const x of (flow.top10_buy||[]).slice(0,5)){const score=Number(x.buy_score)||0;if(score>=60)items.push({sym:x.symbol,side:'LONG',score,reason:'TOP-100 · потік покупок '+(Number(x.buy_share_pct)||0).toFixed(1)+'%, угод '+(x.sample_trades||0),source:'FLOW'});}
+ for(const x of (flow.top10_sell||[]).slice(0,5)){const score=Number(x.sell_score)||0;if(score>=60)items.push({sym:x.symbol,side:'SHORT',score,reason:'TOP-100 · потік продажів '+(Number(x.sell_share_pct)||0).toFixed(1)+'%, угод '+(x.sample_trades||0),source:'FLOW'});}
  items.sort((a,b)=>b.score-a.score);
  const el=$('earlyCandidates');if(!el)return;
  $('earlyBoardCount').textContent=items.length;
- el.innerHTML=items.length?items.slice(0,8).map(x=>'<div class="signal-item"><div><b>'+x.sym+'/USDT · '+x.side+'</b><small>'+x.score+'/100 · '+x.reason+'</small></div><div class="signal-score">'+x.score+'</div></div>').join(''):'<div class="signal-empty">Ранніх попереджень поки немає.</div>';
+ el.innerHTML=items.length?items.slice(0,12).map(x=>'<div class="signal-item"><div><b>'+escapeHtml(x.sym)+'/USDT · '+x.side+' · '+(x.source==='FLOW'?'TOP-100':'4H')+'</b><small>'+x.score+'/100 · '+escapeHtml(x.reason)+'</small></div><div class="signal-score">'+x.score+'</div></div>').join(''):'<div class="signal-empty">Ранніх попереджень поки немає.</div>';
 }
 const HISTORY_KEY='cryptoScannerSignalHistoryV1';let lastHistoryCheck=0;
 function readSignalHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(_){return []}}
 function writeSignalHistory(rows){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(rows))}catch(_){}}
 function updateSignalHistory(){
  const now=Date.now();if(now-lastHistoryCheck<5000)return;lastHistoryCheck=now;
- const history=readSignalHistory();
- for(const rec of history){if(rec.status!=='open')continue;const d=state.data[rec.symbol];if(!d||d.price==null)continue;const p=Number(d.price),stop=Number(rec.stop),target=Number(rec.target);let result=null;
+ const history=readSignalHistory(),flowAssets=state.top100Flow?.assets||[],flowBySymbol=new Map(flowAssets.map(x=>[String(x.symbol||'').toUpperCase(),x]));
+ for(const rec of history){if(rec.status!=='open')continue;const d=state.data[rec.symbol],flow=flowBySymbol.get(rec.symbol),rawPrice=d?.price??flow?.price;if(rawPrice==null)continue;const p=Number(rawPrice),stop=Number(rec.stop),target=Number(rec.target);let result=null;
   if(rec.side==='LONG'){if(p<=stop)result='SL';else if(p>=target)result='TP'}
   else{if(p>=stop)result='SL';else if(p<=target)result='TP'}
   if(result){rec.status=result;rec.closedAt=new Date(now).toISOString();rec.exit=p;}
  }
  for(const sym of COINS){if(sym==='BTC')continue;const d=state.data[sym];if(!d||d.error)continue;
   for(const side of ['LONG','SHORT']){const st=side==='LONG'?setupStatus(d,state.data.BTC):shortStatus(d,state.data.BTC);if(st.key!=='candidate')continue;
-   if(history.some(x=>x.symbol===sym&&x.side===side&&x.status==='open'))continue;
-   const last=history.find(x=>x.symbol===sym&&x.side===side);
+   if(history.some(x=>x.symbol===sym&&x.side===side&&(x.source||'4H')==='4H'&&x.status==='open'))continue;
+   const last=history.find(x=>x.symbol===sym&&x.side===side&&(x.source||'4H')==='4H');
    if(last&&now-Date.parse(last.openedAt)<4*60*60*1000)continue;
    const plan=entryPlan(d,state.data.BTC,side.toLowerCase());if(plan.rr==null||plan.rr<1.5)continue;
-   history.unshift({symbol:sym,side,score:st.score,entry:plan.entry,stop:plan.stop,target:plan.target,rr:plan.rr,openedAt:new Date(now).toISOString(),status:'open'});
-   if('Notification' in window&&Notification.permission==='granted'){try{new Notification(side+'-кандидат · '+sym+'/USDT',{body:'Оцінка '+st.score+'/100 · вхід '+fmt(plan.entry,6)+' · SL '+fmt(plan.stop,6)+' · TP '+fmt(plan.target,6)})}catch(_){}}
+   history.unshift({symbol:sym,side,source:'4H',score:st.score,entry:plan.entry,stop:plan.stop,target:plan.target,rr:plan.rr,openedAt:new Date(now).toISOString(),status:'open'});
+  }
+ }
+ const flow=state.top100Flow||{};
+ for(const [side,arr,field] of [['LONG',flow.top10_buy,'buy_score'],['SHORT',flow.top10_sell,'sell_score']]){
+  for(const x of (arr||[]).slice(0,5)){const sym=String(x.symbol||'').toUpperCase(),score=Number(x[field])||0,entry=Number(x.price);
+   if(!sym||!Number.isFinite(entry)||entry<=0||score<60||(Number(x.sample_trades)||0)<100)continue;
+   if(history.some(r=>r.symbol===sym&&r.side===side&&r.source==='TOP-100 FLOW'&&r.status==='open'))continue;
+   const last=history.find(r=>r.symbol===sym&&r.side===side&&r.source==='TOP-100 FLOW');
+   if(last&&now-Date.parse(last.openedAt)<4*60*60*1000)continue;
+   const stop=entry*(side==='LONG'?0.98:1.02),target=entry*(side==='LONG'?1.04:0.96);
+   history.unshift({symbol:sym,side,source:'TOP-100 FLOW',score,entry,stop,target,rr:2,openedAt:new Date(now).toISOString(),status:'open'});
   }
  }
  writeSignalHistory(history.slice(0,200));
@@ -507,7 +520,7 @@ function renderSignalHistory(){
  const rows=readSignalHistory(),active=rows.filter(x=>x.status==='open').length,wins=rows.filter(x=>x.status==='TP').length,losses=rows.filter(x=>x.status==='SL').length,closed=wins+losses;
  $('historyActive').textContent=active;$('historyWins').textContent=wins;$('historyLosses').textContent=losses;$('historyWinRate').textContent=closed?Math.round(wins/closed*100)+'%':'н/д';
  const body=$('signalHistoryRows');if(!body)return;
- body.innerHTML=rows.length?rows.slice(0,12).map(x=>'<tr><td>'+escapeHtml(x.symbol)+'/USDT</td><td class="'+(x.side==='LONG'?'green':'red')+'">'+x.side+'</td><td>'+x.score+'/100</td><td>'+fmt(x.entry,6)+'</td><td>'+(x.exit==null?'—':fmt(x.exit,6))+'</td><td><span class="pill '+(x.status==='TP'?'good':x.status==='SL'?'bad':'wait')+'">'+(x.status==='open'?'АКТИВНИЙ':x.status)+'</span></td></tr>').join(''):'<tr><td colspan="6" class="muted">Історія поки порожня. Вона почне накопичуватися, коли з’являться підтверджені сигнали.</td></tr>';
+ body.innerHTML=rows.length?rows.slice(0,12).map(x=>'<tr><td>'+escapeHtml(x.symbol)+'/USDT</td><td class="'+(x.side==='LONG'?'green':'red')+'">'+x.side+(x.source==='TOP-100 FLOW'?' · FLOW':x.source==='4H'?' · 4H':'')+'</td><td>'+x.score+'/100</td><td>'+fmt(x.entry,6)+'</td><td>'+(x.exit==null?'—':fmt(x.exit,6))+'</td><td><span class="pill '+(x.status==='TP'?'good':x.status==='SL'?'bad':'wait')+'">'+(x.status==='open'?'АКТИВНИЙ':x.status)+'</span></td></tr>').join(''):'<tr><td colspan="6" class="muted">Історія поки порожня. Вона почне накопичуватися, коли з’являться підтверджені сигнали.</td></tr>';
 }
 function renderMarketContext(){
  const btc=state.data.BTC;if(!btc)return;
