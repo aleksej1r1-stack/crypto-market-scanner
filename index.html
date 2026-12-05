@@ -162,3 +162,4 @@ async function refresh(){if(state.busy)return;state.busy=true;$('status').textCo
 async function updatePrices(){if(state.priceBusy)return;state.priceBusy=true;try{const data=await get('./scanner-data.json?t='+Date.now());for(const a of (data.assets||[]))loadCMCAsset(a);state.analysisUpdated=data.generatedAt||state.analysisUpdated;if(state.data.BTC)render()}catch(e){/* keep last valid CMC data */}finally{state.priceBusy=false}}
 $('refresh').addEventListener('click',refresh);$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));window.addEventListener('resize',drawChart);updateClock();setInterval(updateClock,1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();setInterval(updatePrices,60000);setInterval(refresh,240000);
 </script></body></html>
+<!-- Refresh after adding CMC_API_KEY. -->
