@@ -430,7 +430,8 @@ function entryPlan(d,btc,side='long'){
  const st=side==='short'?shortStatus(d,btc):setupStatus(d,btc),risk=riskMetrics(d,side);
  return {...st,...risk};
 }
-function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}\nfunction renderFlowBoard(){
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function renderFlowBoard(){
  const el=$('flowGrid');if(!el)return;
  const board=state.top100Flow;
  if(!board){el.innerHTML='<div class="muted">Дані ТОП-100 ще не завантажені.</div>';return}
