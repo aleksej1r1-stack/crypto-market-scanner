@@ -21,12 +21,71 @@
 
 /* Graphical market indicators */
 .visual-row{display:flex;align-items:center;gap:14px;margin-top:12px;min-height:54px}.gauge{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--gauge-color) var(--gauge-value),#293650 0)}.gauge:before{content:'';position:absolute;inset:6px;border-radius:50%;background:#121a2d}.gauge b{position:relative;font-size:13px;font-weight:800}.visual-caption{font-size:10px;color:var(--muted);line-height:1.45}.dominance-bar{height:10px;border-radius:10px;overflow:hidden;display:flex;background:#293650;margin-top:12px}.dominance-bar span{height:100%;display:block}.tech-visuals{margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(9,16,30,.55)}.tech-line{display:grid;grid-template-columns:58px 1fr 42px;gap:9px;align-items:center;margin:10px 0;font-size:11px}.mini-track{height:7px;background:#293650;border-radius:10px;overflow:hidden}.mini-fill{height:100%;border-radius:10px;transition:width .5s ease}.ma-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ma-pill{font-size:10px;padding:6px 8px;border-radius:8px;background:#202d44;color:var(--muted)}.ma-pill.up{color:var(--green);background:rgba(53,212,154,.12)}.ma-pill.down{color:var(--red);background:rgba(255,100,124,.12)}
+
+/* PRO visual refresh */
+:root{--bg:#070b16;--panel:#0e1728;--panel2:#14213a;--line:rgba(132,164,218,.18);--muted:#91a4c2;--text:#f2f6ff;--green:#32e0a1;--red:#ff647f;--yellow:#ffc968;--blue:#72a7ff}
+body{background:radial-gradient(ellipse at 12% -8%,rgba(55,105,205,.27),transparent 36%),radial-gradient(ellipse at 95% 15%,rgba(113,69,205,.17),transparent 30%),linear-gradient(180deg,#080e1d 0%,#070b16 68%);background-attachment:fixed}
+.wrap{max-width:1540px;padding:24px}
+.top{padding:15px 18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(105deg,rgba(17,30,54,.94),rgba(12,20,37,.82));box-shadow:0 16px 42px rgba(0,0,0,.2);backdrop-filter:blur(16px)}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#69a5ff,#6652e8 70%,#9b68ff);box-shadow:0 7px 25px rgba(87,119,255,.35);position:relative}
+.logo:after{content:'';position:absolute;inset:1px;border-radius:14px;border:1px solid rgba(255,255,255,.3)}
+.brand h1{letter-spacing:1.2px;font-size:19px}
+.status{padding:7px 10px;border:1px solid var(--line);border-radius:30px;background:rgba(7,13,26,.55)}
+.btn{background:linear-gradient(135deg,#243d68,#192b4b);box-shadow:0 5px 16px rgba(0,0,0,.16);transition:transform .18s,border-color .18s,filter .18s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.15)}
+.cards{gap:14px}
+.card,.panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(19,31,53,.96),rgba(12,20,36,.96));border:1px solid rgba(139,169,220,.17);border-radius:19px;box-shadow:0 12px 30px rgba(0,0,0,.17);transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:before,.panel:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(105,158,255,.7),rgba(166,117,255,.55),transparent);opacity:.7}
+.card:hover{transform:translateY(-2px);border-color:rgba(112,167,255,.42);box-shadow:0 16px 34px rgba(0,0,0,.24)}
+.card{padding:18px}
+.card .kicker{letter-spacing:1px;font-size:10px;font-weight:750;color:#9eb2d3}
+.big{font-size:27px;letter-spacing:-.9px;text-shadow:0 2px 18px rgba(112,167,255,.08)}
+.market-cards .big{font-size:25px}
+.panel{padding:19px}
+.panel h2{font-size:15px;letter-spacing:.15px}
+.market-grid{gap:15px}
+.ai-comment{font-size:13px;line-height:1.75;color:#eaf1ff}
+.ai-disclaimer{color:#8498b8}
+.news-item{padding:11px 12px;border:1px solid rgba(132,164,218,.12);border-radius:12px;background:rgba(6,13,25,.35);transition:background .2s,border-color .2s}
+.news-item:hover{background:rgba(31,49,78,.45);border-color:rgba(112,167,255,.32)}
+.news-item a{display:block}
+.toolbar{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.toolbar strong{font-size:14px;letter-spacing:.2px}
+.toolbar input,.toolbar select,select{background:#0b1528;border:1px solid rgba(132,164,218,.24);outline:none}
+.toolbar input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(112,167,255,.1)}
+.tablewrap{border-radius:12px}
+table{font-variant-numeric:tabular-nums}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.55px;background:#111d32}
+td{font-size:11px}
+tbody tr{transition:background .15s}
+tbody tr:hover,tbody tr.active{background:rgba(48,77,122,.35)}
+th:first-child,td:first-child{background:#101b30}
+tbody tr:hover td:first-child,tbody tr.active td:first-child{background:#1b3153}
+.pill{letter-spacing:.15px;border:1px solid transparent}
+.pill.good{border-color:rgba(50,224,161,.22)}
+.pill.bad{border-color:rgba(255,100,127,.2)}
+.pill.wait{border-color:rgba(255,201,104,.2)}
+.chartbox{height:320px;margin-top:8px;padding:8px;border-radius:14px;background:linear-gradient(180deg,rgba(5,12,24,.25),rgba(5,12,24,.02))}
+.legend{padding:8px 10px;border-radius:9px;background:rgba(6,13,25,.42);width:max-content;max-width:100%}
+.stats{gap:9px}
+.stat{border:1px solid rgba(132,164,218,.1);background:linear-gradient(145deg,rgba(9,18,33,.88),rgba(13,23,41,.82));border-radius:12px;padding:12px}
+.stat b{font-variant-numeric:tabular-nums}
+.tech-visuals{background:linear-gradient(145deg,rgba(9,17,31,.85),rgba(16,28,48,.65));border-color:rgba(132,164,218,.17)}
+.gauge{box-shadow:0 0 22px rgba(112,167,255,.12)}
+.dominance-bar,.mini-track{background:#25344e;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.mini-fill{box-shadow:0 0 10px rgba(112,167,255,.18)}
+.ma-pill{border:1px solid rgba(132,164,218,.1)}
+.error{border-radius:13px}
+.foot{padding:12px 14px;border-left:2px solid rgba(112,167,255,.45);background:rgba(13,23,41,.45);border-radius:0 10px 10px 0}
+@media(max-width:900px){.wrap{padding:14px}.top{padding:13px}.chartbox{height:270px}}
+@media(max-width:520px){.wrap{padding:9px}.top{border-radius:15px;padding:11px}.brand{gap:9px}.logo{width:40px;height:40px}.brand h1{font-size:15px}.cards{gap:8px}.card{padding:12px;border-radius:14px}.card .kicker{font-size:9px}.big{font-size:21px}.market-cards .big{font-size:20px}.panel{padding:13px;border-radius:15px}.chartbox{height:230px;padding:3px}.actions{gap:6px}.status{font-size:10px;padding:6px 8px}.btn{padding:9px 11px}.tablewrap{margin:0 -2px}th,td{padding:10px 8px}.foot{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення до CoinMarketCap…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn" id="refresh">↻ Оновити</button></div></header>
 <div id="error" class="error"></div>
 <section class="cards">
-<div class="card"><div class="kicker">BITCOIN · BTC/USDT</div><div class="big" id="btcPrice">—</div><div id="btcChange" class="muted">Очікування даних</div></div>
+<div class="card"><div class="kicker">BITCOIN · BTC/USDT</div><div class="big" id="btcPrice">—</div><div id="btcChange" class="muted">CMC не надає цей індекс</div></div>
 <div class="card"><div class="kicker">BTC ТРЕНД 4H</div><div class="big" id="btcTrend">—</div><div class="muted" id="btcMa">MA20 / MA50</div></div>
 <div class="card"><div class="kicker">LONG-КАНДИДАТИ</div><div class="big" id="longCount">—</div><div class="muted">Збіг технічних умов, не сигнал на купівлю</div></div>
 <div class="card"><div class="kicker">ОСТАННЄ ОНОВЛЕННЯ</div><div class="big" id="updated" style="font-size:18px">—</div><div class="muted">Дані CoinMarketCap · оновлення приблизно кожні 4 години</div></div>
@@ -34,7 +93,7 @@
 
 <section class="cards market-cards">
 <div class="card"><div class="kicker">СТРАХ І ЖАДІБНІСТЬ</div><div class="big" id="fearValue">—</div><div class="muted" id="fearLabel">Очікування даних</div></div>
-<div class="card"><div class="kicker">КАПІТАЛІЗАЦІЯ РИНКУ</div><div class="big" id="marketCap">—</div><div class="muted" id="marketCapChange">CoinMarketCap · резерв: CoinGecko</div></div>
+<div class="card"><div class="kicker">КАПІТАЛІЗАЦІЯ РИНКУ</div><div class="big" id="marketCap">—</div><div class="muted" id="marketCapChange">Лише CoinMarketCap API</div></div>
 <div class="card"><div class="kicker">ОБСЯГ РИНКУ · 24H</div><div class="big" id="marketVolume">—</div><div class="muted">Глобальний обсяг торгів</div></div>
 <div class="card"><div class="kicker">ДОМІНАЦІЯ BTC</div><div class="big" id="btcDominance">—</div><div class="muted" id="ethDominance">ETH: —</div></div>
 </section>
@@ -45,7 +104,7 @@
 
 <section class="panel"><div class="toolbar"><strong>Ринок · 15 монет + BTC</strong><span class="muted" id="coinCount" style="margin-left:auto">0 / 16</span><input id="search" placeholder="Знайти монету…"><select id="filter"><option value="all">Усі монети</option><option value="long">LONG-кандидати</option><option value="strong">Вище MA20/50</option><option value="oversold">RSI нижче 35</option></select></div>
 <div class="tablewrap"><table><thead><tr><th>Монета</th><th>Ціна</th><th>24H</th><th>MA20</th><th>MA50</th><th>MA100</th><th>MA200</th><th>RSI</th><th>Обсяг ×</th><th>Δ до BTC</th><th>Funding</th><th>Стан</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="muted">Завантаження ринкових даних…</td></tr></tbody></table></div></section>
-<div class="layout"><section class="panel"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div class="sub">Ціна закриття та ковзні середні</div></div><select id="chartCoin"></select></div><div class="legend"><span><i style="background:#edf3ff"></i>Ціна</span><span><i style="background:#70a7ff"></i>MA20</span><span><i style="background:#f6c65b"></i>MA50</span><span><i style="background:#b18cff"></i>MA200</span></div><div class="chartbox"><canvas id="chart"></canvas></div></section>
+<div class="layout"><section class="panel"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USD · 4H</h2><div class="sub">Ціна закриття та ковзні середні</div></div><select id="chartCoin"></select></div><div class="legend"><span><i style="background:#edf3ff"></i>Ціна</span><span><i style="background:#70a7ff"></i>MA20</span><span><i style="background:#f6c65b"></i>MA50</span><span><i style="background:#b18cff"></i>MA200</span></div><div class="chartbox"><canvas id="chart"></canvas></div></section>
 <aside class="panel"><h2 id="detailTitle">Детальний аналіз BTC</h2><div class="stats" id="details"><div class="stat"><span>RSI (14)</span><b>—</b></div></div><h2 style="margin-top:18px">Рівні 4H</h2><div class="stats" id="levels"></div><div style="margin-top:14px"><div class="kicker">ТЕХНІЧНА ОЦІНКА</div><p id="comment" class="muted" style="line-height:1.5">Дані завантажуються…</p></div></aside></div>
 <p class="foot">Джерело: CoinMarketCap API. Дані оновлюються за розкладом GitHub Actions (приблизно кожні 4 години). CMC може обмежувати доступну історію 4H залежно від тарифу: MA200, RSI та графік показуються лише за наявності достатньої кількості точок. Обсяг 4H, підтримка/опір, Funding та Open Interest, якщо API їх не надає, позначаються «н/д». LONG-кандидат не визначається без повного набору даних. Сканер лише читає дані й не торгує.</p>
 </main>
