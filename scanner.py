@@ -4,7 +4,7 @@ import json, os, sys, time, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
-BASE="https://api.binance.com"
+BASE="https://data-api.binance.vision"
 FUTURES="https://fapi.binance.com"
 
 def request_json(url, timeout=20):
