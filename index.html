@@ -306,23 +306,62 @@ async function loadAIMarket(){
 
 function updateClock(){$('clock').textContent=new Date().toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
 function connectBinanceLive(){
- const symbols=COINS.filter(s=>s!=='IRYS').map(s=>s.toLowerCase()+'usdt@ticker');
- const url='wss://stream.binance.com:9443/stream?streams='+symbols.join('/');
- try{
-  const ws=new WebSocket(url);state.liveSocket=ws;
-  ws.onopen=()=>{$('liveStatus').textContent='● Binance LIVE · активний';$('liveStatus').className='status green';};
-  ws.onmessage=e=>{
-   try{
-    const msg=JSON.parse(e.data),t=msg.data||msg,symbol=(t.s||'').replace(/USDT$/,'');
-    if(!state.data[symbol]||t.c==null)return;
-    state.data[symbol].price=Number(t.c);
-    state.data[symbol].change24=t.P==null?state.data[symbol].change24:Number(t.P);
-    state.liveDirty=true;
-   }catch(_){}
-  };
-  ws.onerror=()=>{$('liveStatus').textContent='Binance LIVE · перепідключення';$('liveStatus').className='status yellow';};
-  ws.onclose=()=>{$('liveStatus').textContent='Binance LIVE · відновлення зв’язку';$('liveStatus').className='status yellow';setTimeout(connectBinanceLive,5000);};
- }catch(e){$('liveStatus').textContent='Binance LIVE · помилка з’єднання';$('liveStatus').className='status red';setTimeout(connectBinanceLive,10000);}
+ const streams=COINS.filter(s=>s!=='IRYS').map(s=>s.toLowerCase()+'usdt@ticker').join('/');
+ const hosts=[
+  'wss://stream.binance.com:9443/stream?streams=',
+  'wss://stream.binance.com:443/stream?streams=',
+  'wss://data-stream.binance.vision:443/stream?streams='
+ ];
+ let hostIndex=0,restTimer=null,retryTimer=null,watchdog=null;
+ const pairs=COINS.filter(s=>s!=='IRYS').map(s=>s+'USDT');
+ function applyTicker(t){
+  const symbol=(t.s||'').replace(/USDT$/,'');
+  if(!state.data[symbol]||t.c==null)return;
+  state.data[symbol].price=Number(t.c);
+  if(t.P!=null)state.data[symbol].change24=Number(t.P);
+  state.liveDirty=true;
+ }
+ async function restFallback(){
+  if(!restTimer){
+   const poll=async()=>{
+    try{
+     const url='https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(pairs));
+     const response=await fetch(url,{cache:'no-store'});
+     if(!response.ok)throw Error('HTTP '+response.status);
+     const data=await response.json();
+     data.forEach(t=>applyTicker({s:t.symbol,c:t.lastPrice,P:t.priceChangePercent}));
+     $('liveStatus').textContent='● Binance LIVE · резерв REST';
+     $('liveStatus').className='status green';
+    }catch(e){
+     $('liveStatus').textContent='● Binance недоступний · '+(e.message||'мережа');
+     $('liveStatus').className='status red';
+    }
+   };
+   await poll();restTimer=setInterval(poll,3000);
+  }
+  if(!retryTimer)retryTimer=setInterval(()=>{if(!state.liveSocket||state.liveSocket.readyState>1){clearInterval(retryTimer);retryTimer=null;hostIndex=0;openSocket();}},30000);
+ }
+ function openSocket(){
+  if(hostIndex>=hosts.length){restFallback();return;}
+  const thisHost=hostIndex++,url=hosts[thisHost]+streams;
+  try{
+   const ws=new WebSocket(url);state.liveSocket=ws;
+   watchdog=setTimeout(()=>{if(ws.readyState===0){try{ws.close()}catch(_){} }},8000);
+   ws.onopen=()=>{
+    clearTimeout(watchdog);
+    if(restTimer){clearInterval(restTimer);restTimer=null;}
+    $('liveStatus').textContent='● Binance LIVE · WebSocket '+(thisHost+1)+'/3';
+    $('liveStatus').className='status green';
+   };
+   ws.onmessage=e=>{try{const msg=JSON.parse(e.data),t=msg.data||msg;applyTicker(t)}catch(_){}};
+   ws.onerror=()=>{$('liveStatus').textContent='Binance · перемикання каналу';$('liveStatus').className='status yellow';};
+   ws.onclose=()=>{
+    clearTimeout(watchdog);
+    if(state.liveSocket===ws){state.liveSocket=null;setTimeout(()=>{if(hostIndex<hosts.length)openSocket();else restFallback();},1200);}
+   };
+  }catch(e){setTimeout(()=>{if(hostIndex<hosts.length)openSocket();else restFallback();},1200);}
+ }
+ openSocket();
 }
 
 async function get(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
