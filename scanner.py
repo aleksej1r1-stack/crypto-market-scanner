@@ -83,8 +83,56 @@ def fetch_market_flow(symbol):
         "large_sell_count":sum(1 for r in rows if r.get("m",False) and float(r["p"])*float(r["q"])>=threshold),
         "accumulation_score":score,"sample_note":"Останні до 1000 агрегованих угод; період залежить від активності пари."}
 
+def fetch_period_flow(symbol):
+    """Measure taker buy/sell quote volume from completed 1H candles."""
+    params=urllib.parse.urlencode({"symbol":symbol,"interval":"1h","limit":48})
+    rows=request_json(BASE+"/api/v3/klines?"+params)
+    now_ms=int(time.time()*1000)
+    rows=[r for r in rows if int(r[6])<=now_ms]
+    if len(rows)<24: raise RuntimeError("Недостатньо закритих 1H-свічок")
+    windows={}
+    for label,count in (("1h",1),("4h",4),("24h",24)):
+        part=rows[-count:]
+        quote=sum(float(r[7]) for r in part)
+        taker_buy=sum(float(r[10]) for r in part)
+        taker_sell=max(0.0,quote-taker_buy)
+        first=float(part[0][1]); last=float(part[-1][4])
+        windows[label]={"buy_quote":taker_buy,"sell_quote":taker_sell,
+            "buy_share_pct":(taker_buy/quote*100) if quote else None,
+            "sell_share_pct":(taker_sell/quote*100) if quote else None,
+            "quote_volume":quote,"price_change_pct":pct(first,last)}
+    prev=rows[-25:-1]
+    avg_hour=sum(float(r[7]) for r in prev)/len(prev) if prev else 0
+    last_volume=float(rows[-1][7])
+    volume_ratio=last_volume/avg_hour if avg_hour else None
+    four=windows["4h"]
+    hidden=(four["buy_share_pct"] is not None and four["buy_share_pct"]>=53
+        and four["price_change_pct"] is not None and -1.5<=four["price_change_pct"]<=1.5
+        and volume_ratio is not None and volume_ratio>=1.2)
+    return {"provider":"Binance Spot 1H klines · taker buy/sell",
+        "windows":windows,"last_hour_volume_ratio":volume_ratio,
+        "hidden_accumulation":bool(hidden),
+        "hidden_accumulation_note":"Перевага taker-покупок + ціна майже без змін + підвищений обсяг за останню годину." if hidden else None}
+
+def fetch_oi_history(symbol):
+    """Return percentage changes in futures open interest over 1h/4h/24h."""
+    try:
+        params=urllib.parse.urlencode({"symbol":symbol,"period":"1h","limit":25})
+        rows=request_json(FUTURES+"/futures/data/openInterestHist?"+params,timeout=15)
+        if not isinstance(rows,list) or len(rows)<2: return {}
+        rows=sorted(rows,key=lambda x:int(x.get("timestamp",0)))
+        latest=float(rows[-1].get("sumOpenInterest",0))
+        result={}
+        for label,hours in (("1h",1),("4h",4),("24h",24)):
+            if len(rows)>hours:
+                old=float(rows[-1-hours].get("sumOpenInterest",0))
+                result[label]=pct(old,latest) if old else None
+        return result
+    except Exception as e:
+        return {"error":str(e)[:140]}
+
 def fetch_futures(symbol):
-    result={"funding":None,"oi":None}
+    result={"funding":None,"oi":None,"oi_change":fetch_oi_history(symbol)}
     try:
         d=request_json(FUTURES+"/fapi/v1/premiumIndex?"+urllib.parse.urlencode({"symbol":symbol}))
         if d.get("lastFundingRate") is not None: result["funding"]=float(d["lastFundingRate"])
@@ -155,6 +203,7 @@ def fetch_top100_flow():
             total=buy+sell
             if not rows or total<=0: raise RuntimeError("Немає даних угод")
             ticker=ticker_map.get(pair,{})
+            period_flow=fetch_period_flow(pair)
             change=float(ticker.get("priceChangePercent",0))
             cvd_ratio=(buy-sell)/total
             large_total=large_buy+large_sell
@@ -163,7 +212,7 @@ def fetch_top100_flow():
             score=max(0,min(100,round(50+30*cvd_ratio+15*large_ratio+5*price_component)))
             buy_score=score
             sell_score=100-score
-            return {"rank":coin.get("cmc_rank"),"name":coin.get("name"),"symbol":coin.get("symbol"),"pair":pair,
+            return {"rank":coin.get("cmc_rank"),"name":coin.get("name"),"symbol":coin.get("symbol"),"pair":pair,"period_flow":period_flow,
                 "market_cap":(coin.get("quote",{}).get("USD",{}).get("market_cap")),
                 "price":float(ticker.get("lastPrice",0)) or None,"change24":change,
                 "volume24_quote":float(ticker.get("quoteVolume",0)),
@@ -352,6 +401,7 @@ def main():
             futures=fetch_futures(symbol)
             try:
                 flow=fetch_market_flow(symbol)
+                flow["period_flow"]=fetch_period_flow(symbol)
             except Exception as flow_error:
                 flow={"provider":"Binance Spot aggTrades","accumulation_score":None,"error":str(flow_error)[:180]}
             if sym=="BTC": btc_closes=closes
@@ -365,7 +415,7 @@ def main():
                 "candle_close":timestamps[-1] if timestamps else None,
                 "candle_volume":volumes[-1]}
             assets.append({"symbol":sym,"spot":spot,"flow":flow,
-                "futures":{"provider":"Binance USD-M Futures","funding":futures["funding"],"oi":futures["oi"],
+                "futures":{"provider":"Binance USD-M Futures","funding":futures["funding"],"oi":futures["oi"],"oi_change":futures.get("oi_change",{}),
                     "funding_error":futures.get("funding_error"),"oi_error":futures.get("oi_error")},
                 "errors":[]})
         except Exception as e:
