@@ -162,6 +162,7 @@ def main():
         "- Це технічний фільтр, а не наказ відкривати угоду. Сканер не має доступу до акаунтів і не розміщує ордери.",
         "- Важливо: якщо Spot джерела різні, порівняння відносної сили є орієнтовним; у звіті вказано джерело кожного активу."]
     report="\n".join(lines)+"\n"
+    with open("scanner-data.json","w",encoding="utf-8") as data_file: json.dump({"generatedAt":datetime.now(timezone.utc).isoformat(),"assets":results},data_file,ensure_ascii=False,indent=2)
     with open("report.md","w",encoding="utf-8") as f: f.write(report)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
