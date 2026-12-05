@@ -132,17 +132,35 @@ def fetch_oi_history(symbol):
         return {"error":str(e)[:140]}
 
 def fetch_futures(symbol):
-    result={"funding":None,"oi":None,"oi_change":fetch_oi_history(symbol)}
+    result={"funding":None,"funding_status":"unavailable","funding_source":None,
+        "funding_time":None,"next_funding_time":None,"oi":None,
+        "oi_change":fetch_oi_history(symbol)}
+    params=urllib.parse.urlencode({"symbol":symbol})
+    funding_errors=[]
+    # Binance public USD-M Futures API mirrors; no API key is required.
+    for host in ("https://fapi.binance.com","https://fapi1.binance.com",
+                 "https://fapi2.binance.com","https://fapi3.binance.com"):
+        try:
+            d=request_json(host+"/fapi/v1/premiumIndex?"+params,timeout=12)
+            if isinstance(d,dict) and d.get("lastFundingRate") is not None:
+                result["funding"]=float(d["lastFundingRate"])
+                result["funding_source"]=host
+                result["funding_status"]="live"
+                result["funding_time"]=d.get("time")
+                result["next_funding_time"]=d.get("nextFundingTime")
+                break
+            if isinstance(d,dict) and d.get("code") is not None:
+                funding_errors.append(str(d.get("msg") or d.get("code")))
+        except Exception as e:
+            funding_errors.append(str(e)[:180])
+    if result["funding"] is None:
+        result["funding_error"]="; ".join(funding_errors[-4:]) or "Binance не повернув lastFundingRate"
+        result["funding_status"]="no_contract" if any("-1121" in e or "Invalid symbol" in e for e in funding_errors) else "api_error"
     try:
-        d=request_json(FUTURES+"/fapi/v1/premiumIndex?"+urllib.parse.urlencode({"symbol":symbol}))
-        if d.get("lastFundingRate") is not None: result["funding"]=float(d["lastFundingRate"])
-    except Exception as e:
-        result["funding_error"]=str(e)
-    try:
-        d=request_json(FUTURES+"/fapi/v1/openInterest?"+urllib.parse.urlencode({"symbol":symbol}))
+        d=request_json(FUTURES+"/fapi/v1/openInterest?"+params,timeout=15)
         if d.get("openInterest") is not None: result["oi"]=float(d["openInterest"])
     except Exception as e:
-        result["oi_error"]=str(e)
+        result["oi_error"]=str(e)[:220]
     return result
 
 def fetch_top100_flow():
