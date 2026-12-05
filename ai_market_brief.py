@@ -107,9 +107,9 @@ def rule_comment(p):
         elif not btc['aboveMA20'] and not btc['aboveMA50']: lines.append('BTC нижче MA20 і MA50 на 4H: технічна структура слабка.')
         else: lines.append('BTC має змішаний сигнал відносно MA20/MA50.')
         rv=btc.get('rsi14')
-        if rv is not None: lines.append('RSI BTC: '+str(rv)+(' — перекупленість.' if rv>=70 else ' — перепроданість.' if rv<=30 else ' — нейтральна зона.'))
+        if rv is not None: lines.append('RSI BTC: {:.1f}'.format(rv)+(' — перекупленість.' if rv>=70 else ' — перепроданість.' if rv<=30 else ' — нейтральна зона.'))
         vr=btc.get('last4hVolumeRatio')
-        if vr is not None: lines.append('Обсяг останньої 4H-свічки: '+str(vr)+'x від середнього за 20 свічок.')
+        if vr is not None: lines.append('Обсяг останньої 4H-свічки: {:.2f}x від середнього за 20 свічок.'.format(vr))
     else: lines.append('Дані BTC 4H недоступні.')
     if alts: lines.append('Альткоїни: '+str(up)+' з '+str(len(alts))+' вище MA20 і MA50; '+str(down)+' нижче обох.')
     lines+=['','СТРАХ І ЖАДІБНІСТЬ']
@@ -124,11 +124,6 @@ def rule_comment(p):
     if g.get('btcDominancePct') is not None: lines.append('Домінація BTC: {:.1f}%.'.format(g['btcDominancePct']))
     if g.get('totalMarketCapUsd'): lines.append('Капіталізація: ${:.2f} трлн.'.format(g['totalMarketCapUsd']/1e12))
     if g.get('totalVolume24hUsd'): lines.append('Обсяг за 24H: ${:.1f} млрд.'.format(g['totalVolume24hUsd']/1e9))
-    lines+=['','ГОЛОВНІ НОВИНИ']
-    news=p.get('news') or []
-    for n in news[:5]: lines.append('• '+n['title']+' — '+n['source']+'.')
-    if news: lines.append('Новини є можливими каталізаторами, але сам заголовок не доводить причину руху ціни.')
-    else: lines.append('Новинні стрічки тимчасово недоступні.')
     lines+=['','ВИСНОВОК']
     if btc and alts and btc['aboveMA20'] and btc['aboveMA50'] and up>down: lines.append('Технічна картина схиляється до позитивної; потрібне підтвердження обсягами.')
     elif btc and not btc['aboveMA20'] and not btc['aboveMA50'] and down>=up: lines.append('Технічна картина слабка; ризик тиску на альткоїни підвищений.')
