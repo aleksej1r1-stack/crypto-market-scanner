@@ -30,6 +30,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Generate 4H scan data
+        env:
+          BINANCE_API_KEY: ${{ secrets.BINANCE_API_KEY }}
         run: python scanner.py || echo "4H scan incomplete; market brief will use available fallback data"
       - name: Generate automatic market brief
         env:
