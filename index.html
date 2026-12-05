@@ -292,12 +292,21 @@ function renderAIMarket(d){
  $('aiMeta').textContent=(d.model||'OpenAI')+' · '+(d.generatedAt?new Date(d.generatedAt).toLocaleString('uk-UA',{timeZone:'Europe/Prague'}):'час невідомий');
  $('aiComment').textContent=d.commentary||'Автоматичний коментар поки відсутній.';
  const list=$('newsList');list.replaceChildren();
- (d.news||[]).slice(0,10).forEach(n=>{
+ const cleanTitle=value=>String(value||'').replace(/<[^>]*>/g,' ').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\ufeff\ufffd]/g,'').replace(/\s+/g,' ').replace(/[\s\-–—|·:;,]+$/g,'').trim();
+ const seenUrls=new Set(),seenTitles=new Set(),news=[];
+ (d.news||[]).forEach(n=>{
+   const title=cleanTitle(n.title||n.originalTitle||'');
+   const url=String(n.url||'').split('#')[0].split('?')[0].replace(/\/$/,'').toLowerCase();
+   const key=title.toLocaleLowerCase('uk-UA').replace(/[^a-zа-яіїєґ0-9]+/gi,' ').trim();
+   if(!title||!key||seenTitles.has(key)||(url&&seenUrls.has(url)))return;
+   seenTitles.add(key);if(url)seenUrls.add(url);news.push({...n,title});
+ });
+ news.slice(0,10).forEach(n=>{
    const item=document.createElement('div');item.className='news-item';
-   const a=document.createElement('a');a.href=n.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=n.title||'Новина';item.appendChild(a);
+   const a=document.createElement('a');a.href=n.url||'#';a.target='_blank';a.rel='noopener noreferrer';a.textContent=n.title;item.appendChild(a);
    const meta=document.createElement('div');meta.className='news-meta';meta.textContent=[n.source,n.published].filter(Boolean).join(' · ');item.appendChild(meta);list.appendChild(item);
  });
- if(!(d.news||[]).length)list.textContent='Новини тимчасово недоступні.';
+ if(!news.length)list.textContent='Новини тимчасово недоступні.';
 }
 async function loadAIMarket(){
  try{const d=await get('./ai-market.json?t='+Date.now());renderAIMarket(d);}
