@@ -229,7 +229,7 @@ def main():
     def headline_key(value):
         value=clean_headline(value).lower()
         value=re.sub(r"[^a-zа-яіїєґ0-9]+"," ",value,flags=re.I)
-        return re.sub(r"\\s+"," ",value).strip()
+        return re.sub(r"\s+"," ",value).strip()
     def near_duplicate(a,b):
         if not a or not b: return False
         if a==b: return True
