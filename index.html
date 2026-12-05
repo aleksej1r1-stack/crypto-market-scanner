@@ -298,7 +298,7 @@ function renderAIMarket(d){
  $('aiMeta').textContent=(d.model||'OpenAI')+' · '+(d.generatedAt?new Date(d.generatedAt).toLocaleString('uk-UA',{timeZone:'Europe/Prague'}):'час невідомий');
  $('aiComment').textContent=d.commentary||'Автоматичний коментар поки відсутній.';
  const list=$('newsList');list.replaceChildren();
- const cleanTitle=value=>String(value||'').replace(/<[^>]*>/g,' ').replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\ufeff\\ufffd]/g,'').replace(/\\s+/g,' ').replace(/[\\s\\-–—|·:;,]+$/g,'').trim();
+ const cleanTitle=value=>String(value||'').replace(/<[^>]*>/g,' ').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\ufeff\ufffd]/g,'').replace(/\s+/g,' ').replace(/[\s\-–—|·:;,]+$/g,'').trim();
  const seenUrls=new Set(),seenTitles=[],news=[];
  const titleKey=value=>cleanTitle(value).toLocaleLowerCase('uk-UA').replace(/[^a-zа-яіїєґ0-9]+/gi,' ').trim();
  const nearSame=(a,b)=>{
@@ -319,7 +319,7 @@ function renderAIMarket(d){
  (d.news||[]).forEach(n=>{
    const title=cleanTitle(n.title||n.originalTitle||'');
    const key=titleKey(n.originalTitle||n.title||'');
-   const url=String(n.url||'').split('#')[0].split('?')[0].replace(/\\/amp\\/?$/i,'').replace(/\\/$/,'').toLowerCase();
+   const url=String(n.url||'').split('#')[0].split('?')[0].replace(/\/amp\/?$/i,'').replace(/\/$/,'').toLowerCase();
    if(!title||!key||(url&&seenUrls.has(url))||seenTitles.some(old=>nearSame(key,old)))return;
    seenTitles.push(key);if(url)seenUrls.add(url);news.push({...n,title});
  });
