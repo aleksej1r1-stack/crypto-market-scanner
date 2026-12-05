@@ -399,23 +399,34 @@ function shortStatus(d,btc){
  if(score===5&&distance>=-3)return {key:'candidate',reason:'BTC слабкий, ціна нижче MA20/50, RSI та обсяг підтверджують низхідний сценарій.'};
  return {key:'wait',reason:'Немає повного підтвердження низхідного тренду ('+score+'/5 умов).'};
 }
+function entryPlan(d,btc){
+ const st=setupStatus(d,btc),price=Number(d?.price),ma20=Number(d?.ma20),ma50=Number(d?.ma50);
+ if(st.key==='unknown'||!Number.isFinite(price)||!Number.isFinite(ma20)||!Number.isFinite(ma50))return {...st,entry:null,stop:null,target:null,rr:null};
+ const entry=st.key==='late'?ma20:price;
+ const stopCandidates=[d.support,ma50,entry*0.98].map(Number).filter(x=>Number.isFinite(x)&&x>0&&x<entry);
+ const stop=stopCandidates.length?Math.max(...stopCandidates):entry*0.98;
+ const risk=entry-stop;
+ const resistance=Number(d.resistance);
+ const target=Number.isFinite(resistance)&&resistance>entry?resistance:entry+2*risk;
+ return {...st,entry,stop,target,rr:(target-entry)/risk};
+}
 function renderCandidateBoard(){
  const btc=state.data.BTC;
  const longs=COINS.filter(sym=>sym!=='BTC'&&setupStatus(state.data[sym],btc).key==='candidate');
  const shorts=COINS.filter(sym=>sym!=='BTC'&&shortStatus(state.data[sym],btc).key==='candidate');
- $('longBoardCount').textContent=longs.length;$('shortBoardCount').textContent=shorts.length;
- const draw=(items,id,isShort)=>{$(id).innerHTML=items.length?items.map(sym=>{const d=state.data[sym];return '<div class="signal-item"><div><b>'+sym+'/USDT</b><small>RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'×</small></div><div style="text-align:right"><b class="'+(isShort?'red':'green')+'">
- const st=setupStatus(d,btc),price=Number(d.price),ma20=Number(d.ma20),ma50=Number(d.ma50);
- if(st.key==='unknown'||!Number.isFinite(price)||!Number.isFinite(ma20)||!Number.isFinite(ma50))return {...st,entry:null,stop:null,target:null,rr:null};
- let entry=st.key==='late'||st.key==='early'?ma20:price;
- let stopCandidates=[d.support,ma50,entry*0.98].map(Number).filter(x=>Number.isFinite(x)&&x>0&&x<=entry*0.995);
- let stop=stopCandidates.length?Math.max(...stopCandidates):entry*0.98;
- if(!(stop<entry))stop=entry*0.98;
- const risk=entry-stop;
- const resistance=Number(d.resistance);
- const target=Number.isFinite(resistance)&&resistance>entry?resistance:entry+2*risk;
- const rr=(target-entry)/risk;
- return {...st,entry,stop,target,rr};
+ $('longBoardCount').textContent=longs.length;
+ $('shortBoardCount').textContent=shorts.length;
+ const draw=(items,id,isShort)=>{
+  const el=$(id);
+  if(!el)return;
+  if(!items.length){el.innerHTML='<div class="signal-empty">Підтверджених кандидатів поки немає.</div>';return;}
+  el.innerHTML=items.map(sym=>{
+   const d=state.data[sym],st=isShort?shortStatus(d,btc):setupStatus(d,btc);
+   return '<div class="signal-item"><div><b>'+sym+'/USDT</b><small>RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'×</small><small>'+st.reason+'</small></div><div style="text-align:right"><b class="'+(isShort?'red':'green')+'">'+fmt(d.price,6)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
+  }).join('');
+ };
+ draw(longs,'longCandidates',false);
+ draw(shorts,'shortCandidates',true);
 }
 function render(){const btc=state.data.BTC;if(!btc)return;$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;$('btcTrend').textContent=!trendReady?'Недостатньо історії':bull?'Бичачий':'Ведмежий / слабкий';$('btcTrend').className='big '+(!trendReady?'yellow':bull?'green':'red');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('longCount').textContent=count;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / 16';drawRows();renderCandidateBoard();drawDetails();drawChart()}
 function drawRows(){
