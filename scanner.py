@@ -132,33 +132,73 @@ def fetch_oi_history(symbol):
         return {"error":str(e)[:140]}
 
 def fetch_futures(symbol):
+    """Read funding from Binance USD-M first, then clearly-labelled public fallbacks."""
     result={"funding":None,"funding_status":"unavailable","funding_source":None,
         "funding_time":None,"next_funding_time":None,"oi":None,
         "oi_change":fetch_oi_history(symbol)}
     params=urllib.parse.urlencode({"symbol":symbol})
     funding_errors=[]
-    # Binance public USD-M Futures API mirrors; no API key is required.
+
+    # Primary source: Binance USD-M Futures. These public endpoints do not need API keys.
     for host in ("https://fapi.binance.com","https://fapi1.binance.com",
                  "https://fapi2.binance.com","https://fapi3.binance.com"):
         try:
             d=request_json(host+"/fapi/v1/premiumIndex?"+params,timeout=12)
             if isinstance(d,dict) and d.get("lastFundingRate") is not None:
-                result["funding"]=float(d["lastFundingRate"])
-                result["funding_source"]=host
-                result["funding_status"]="live"
-                result["funding_time"]=d.get("time")
-                result["next_funding_time"]=d.get("nextFundingTime")
+                result.update({"funding":float(d["lastFundingRate"]),
+                    "funding_source":"Binance USD-M Futures",
+                    "funding_status":"live","funding_time":d.get("time"),
+                    "next_funding_time":d.get("nextFundingTime")})
                 break
             if isinstance(d,dict) and d.get("code") is not None:
                 funding_errors.append(str(d.get("msg") or d.get("code")))
         except Exception as e:
-            funding_errors.append(str(e)[:180])
+            funding_errors.append("Binance: "+str(e)[:150])
+
+    # Public fallback 1: Bybit linear perpetual ticker. Never label it as Binance data.
     if result["funding"] is None:
-        result["funding_error"]="; ".join(funding_errors[-4:]) or "Binance не повернув lastFundingRate"
-        result["funding_status"]="no_contract" if any("-1121" in e or "Invalid symbol" in e for e in funding_errors) else "api_error"
+        try:
+            d=request_json("https://api.bybit.com/v5/market/tickers?"+urllib.parse.urlencode(
+                {"category":"linear","symbol":symbol}),timeout=12)
+            rows=((d.get("result") or {}).get("list") or []) if isinstance(d,dict) else []
+            if rows and rows[0].get("fundingRate") is not None:
+                row=rows[0]
+                result.update({"funding":float(row["fundingRate"]),
+                    "funding_source":"Bybit Linear Perpetual",
+                    "funding_status":"fallback_live",
+                    "next_funding_time":row.get("nextFundingTime")})
+        except Exception as e:
+            funding_errors.append("Bybit: "+str(e)[:150])
+
+    # Public fallback 2: OKX perpetual swap.
+    if result["funding"] is None:
+        try:
+            base=symbol[:-4] if symbol.endswith("USDT") else symbol
+            inst_id=base+"-USDT-SWAP"
+            d=request_json("https://www.okx.com/api/v5/public/funding-rate?"+
+                urllib.parse.urlencode({"instId":inst_id}),timeout=12)
+            rows=d.get("data",[]) if isinstance(d,dict) else []
+            if rows and rows[0].get("fundingRate") is not None:
+                row=rows[0]
+                result.update({"funding":float(row["fundingRate"]),
+                    "funding_source":"OKX USDT Swap",
+                    "funding_status":"fallback_live",
+                    "funding_time":row.get("fundingTime"),
+                    "next_funding_time":row.get("nextFundingTime")})
+        except Exception as e:
+            funding_errors.append("OKX: "+str(e)[:150])
+
+    if result["funding"] is None:
+        result["funding_error"]="; ".join(funding_errors[-6:]) or "Публічні Futures API не повернули funding"
+        result["funding_status"]="no_contract" if any(
+            "-1121" in e or "Invalid symbol" in e or "symbol not exist" in e.lower()
+            for e in funding_errors) else "api_error"
+
+    # Open Interest is kept Binance-only and is not silently replaced by another exchange.
     try:
         d=request_json(FUTURES+"/fapi/v1/openInterest?"+params,timeout=15)
-        if d.get("openInterest") is not None: result["oi"]=float(d["openInterest"])
+        if d.get("openInterest") is not None:
+            result["oi"]=float(d["openInterest"])
     except Exception as e:
         result["oi_error"]=str(e)[:220]
     return result
