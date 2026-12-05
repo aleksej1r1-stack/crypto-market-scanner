@@ -29,6 +29,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Generate automatic market brief
+        env:
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
         run: |
           if ! python ai_market_brief.py; then
             echo '{"model":"Автоматичний аналіз · дані тимчасово недоступні","commentary":"Звіт тимчасово не сформовано: джерело даних заблокувало запит. Основна панель Binance продовжує оновлюватися окремо."}' > ai-market.json
