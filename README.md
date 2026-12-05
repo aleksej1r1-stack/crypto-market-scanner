@@ -3,7 +3,8 @@
 Автоматичний інформаційний сканер крипторинку. Не здійснює торгівлю та не потребує API-ключів.
 
 ## Аналіз
-- BTC та 15 монет: TAO, FET, RENDER, VIRTUAL, GRT, ETH, SOL, INJ, NEAR, APT, SEI, ACE, ZEC, IRYS, APE.\n- Окремий WHALE FLOW: TOP-100 CMC, до 1000 останніх Binance Spot aggTrades на USDT-пару, рейтинги TOP-10 BUY та TOP-10 SELL за CVD, великими угодами та зміною ціни.
+- BTC та 15 монет: TAO, FET, RENDER, VIRTUAL, GRT, ETH, SOL, INJ, NEAR, APT, SEI, ACE, ZEC, IRYS, APE.
+- Окремий WHALE FLOW: TOP-100 CMC, до 1000 останніх Binance Spot aggTrades на USDT-пару, рейтинги TOP-10 BUY та TOP-10 SELL за CVD, великими угодами та зміною ціни.
 - Таймфрейм 4H: MA20/50/100/200, RSI(14), обсяг, підтримка/опір за останні 20 закритих свічок.
 - Відносна зміна проти BTC за 20 свічок.
 - Binance USDⓈ-M Futures: funding rate та open interest, якщо контракт доступний.
