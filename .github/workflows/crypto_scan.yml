@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Run scanner
         env:
-          BINANCE_API_KEY: ${{ secrets.BINANCE_API_KEY }}
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
         run: python scanner.py
       - name: Save report artifact
         if: always() && hashFiles('report.md') != ''
