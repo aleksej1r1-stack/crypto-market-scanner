@@ -110,7 +110,7 @@ def rule_comment(p):
     elif btc and not btc['aboveMA20'] and not btc['aboveMA50'] and down>=up: lines.append('Технічна картина слабка; ризик тиску на альткоїни підвищений.')
     else: lines.append('Картина змішана. Не роби висновок лише за одним індикатором.')
     lines.append('Це автоматичний коментар за правилами, не справжній ШІ та не торговий сигнал.')
-    return '\\n'.join(lines)
+    return '\n'.join(lines)
 
 def main():
     now=datetime.datetime.now(datetime.timezone.utc)
