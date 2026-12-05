@@ -306,14 +306,14 @@ async function loadAIMarket(){
 
 function updateClock(){$('clock').textContent=new Date().toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
 function connectBinanceLive(){
- const streams=COINS.filter(s=>s!=='IRYS').map(s=>s.toLowerCase()+'usdt@ticker').join('/');
- const hosts=[
-  'wss://stream.binance.com:9443/stream?streams=',
-  'wss://stream.binance.com:443/stream?streams=',
-  'wss://data-stream.binance.vision:443/stream?streams='
- ];
- let hostIndex=0,restTimer=null,retryTimer=null,watchdog=null;
  const pairs=COINS.filter(s=>s!=='IRYS').map(s=>s+'USDT');
+ const streams=pairs.map(s=>s.toLowerCase()+'@ticker').join('/');
+ const restHosts=[
+  'https://api.binance.com',
+  'https://api1.binance.com',
+  'https://data-api.binance.vision'
+ ];
+ let hostIndex=0,restBusy=false,restTimer=null,retryTimer=null,wsRetryTimer=null;
  function applyTicker(t){
   const symbol=(t.s||'').replace(/USDT$/,'');
   if(!state.data[symbol]||t.c==null)return;
@@ -321,46 +321,55 @@ function connectBinanceLive(){
   if(t.P!=null)state.data[symbol].change24=Number(t.P);
   state.liveDirty=true;
  }
- async function restFallback(){
-  if(!restTimer){
-   const poll=async()=>{
+ async function pollRest(){
+  if(restBusy)return;
+  restBusy=true;
+  const query=encodeURIComponent(JSON.stringify(pairs));
+  let lastError='мережа';
+  try{
+   for(let n=0;n<restHosts.length;n++){
+    const host=restHosts[(hostIndex+n)%restHosts.length];
     try{
-     const url='https://data-api.binance.vision/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(pairs));
-     const response=await fetch(url,{cache:'no-store'});
+     const response=await fetch(host+'/api/v3/ticker/24hr?symbols='+query,{cache:'no-store'});
      if(!response.ok)throw Error('HTTP '+response.status);
      const data=await response.json();
-     data.forEach(t=>applyTicker({s:t.symbol,c:t.lastPrice,P:t.priceChangePercent}));
-     $('liveStatus').textContent='● Binance LIVE · резерв REST';
+     if(!Array.isArray(data)||!data.length)throw Error('порожня відповідь Binance');
+     data.forEach(applyTicker);
+     hostIndex=(restHosts.indexOf(host)+1)%restHosts.length;
+     $('liveStatus').textContent='● Binance LIVE · REST резерв активний';
      $('liveStatus').className='status green';
-    }catch(e){
-     $('liveStatus').textContent='● Binance недоступний · '+(e.message||'мережа');
-     $('liveStatus').className='status red';
-    }
-   };
-   await poll();restTimer=setInterval(poll,3000);
-  }
-  if(!retryTimer)retryTimer=setInterval(()=>{if(!state.liveSocket||state.liveSocket.readyState>1){clearInterval(retryTimer);retryTimer=null;hostIndex=0;openSocket();}},30000);
+     return;
+    }catch(e){lastError=e.message||'помилка';}
+   }
+   $('liveStatus').textContent='● Binance: немає зв’язку ('+lastError+')';
+   $('liveStatus').className='status red';
+  }finally{restBusy=false;}
+ }
+ function startRest(){
+  if(!restTimer){pollRest();restTimer=setInterval(pollRest,3000);}
  }
  function openSocket(){
-  if(hostIndex>=hosts.length){restFallback();return;}
-  const thisHost=hostIndex++,url=hosts[thisHost]+streams;
   try{
-   const ws=new WebSocket(url);state.liveSocket=ws;
-   watchdog=setTimeout(()=>{if(ws.readyState===0){try{ws.close()}catch(_){} }},8000);
+   const ws=new WebSocket('wss://stream.binance.com:9443/stream?streams='+streams);
+   state.liveSocket=ws;
+   const timeout=setTimeout(()=>{if(ws.readyState===0)try{ws.close()}catch(_){}},7000);
    ws.onopen=()=>{
-    clearTimeout(watchdog);
-    if(restTimer){clearInterval(restTimer);restTimer=null;}
-    $('liveStatus').textContent='● Binance LIVE · WebSocket '+(thisHost+1)+'/3';
+    clearTimeout(timeout);
+    $('liveStatus').textContent='● Binance LIVE · WebSocket + REST';
     $('liveStatus').className='status green';
    };
-   ws.onmessage=e=>{try{const msg=JSON.parse(e.data),t=msg.data||msg;applyTicker(t)}catch(_){}};
-   ws.onerror=()=>{$('liveStatus').textContent='Binance · перемикання каналу';$('liveStatus').className='status yellow';};
+   ws.onmessage=e=>{try{const msg=JSON.parse(e.data);applyTicker(msg.data||msg)}catch(_){}};
+   ws.onerror=()=>{if(ws.readyState<2)try{ws.close()}catch(_){}};
    ws.onclose=()=>{
-    clearTimeout(watchdog);
-    if(state.liveSocket===ws){state.liveSocket=null;setTimeout(()=>{if(hostIndex<hosts.length)openSocket();else restFallback();},1200);}
+    clearTimeout(timeout);
+    if(state.liveSocket===ws)state.liveSocket=null;
+    if(!wsRetryTimer)wsRetryTimer=setTimeout(()=>{wsRetryTimer=null;openSocket()},15000);
    };
-  }catch(e){setTimeout(()=>{if(hostIndex<hosts.length)openSocket();else restFallback();},1200);}
+  }catch(_){
+   if(!wsRetryTimer)wsRetryTimer=setTimeout(()=>{wsRetryTimer=null;openSocket()},15000);
+  }
  }
+ startRest();
  openSocket();
 }
 
