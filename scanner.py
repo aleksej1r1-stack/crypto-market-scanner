@@ -184,8 +184,8 @@ def fetch_top100_flow():
             results.append(result)
     results.sort(key=lambda x:(x.get("accumulation_score") is not None,x.get("accumulation_score") or -1),reverse=True)
     eligible=[x for x in results if x.get("buy_score") is not None and x.get("sample_trades",0)>=100]
-    top_buy=sorted(eligible,key=lambda x:x["buy_score"],reverse=True)[:10]
-    top_sell=sorted(eligible,key=lambda x:x["sell_score"],reverse=True)[:10]
+    top_buy=sorted([x for x in eligible if x["buy_score"]>=60],key=lambda x:x["buy_score"],reverse=True)[:10]
+    top_sell=sorted([x for x in eligible if x["sell_score"]>=60],key=lambda x:x["sell_score"],reverse=True)[:10]
     return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),
         "ranked_count":len(coins),"scanned_assets":len(results),"supported_pairs":len(candidates),
         "stablecoins_excluded":stable_excluded,"duplicate_symbols_skipped":len(duplicate_symbols),
