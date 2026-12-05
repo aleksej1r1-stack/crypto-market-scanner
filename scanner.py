@@ -439,8 +439,10 @@ def main():
                 "candle_close":timestamps[-1] if timestamps else None,
                 "candle_volume":volumes[-1]}
             assets.append({"symbol":sym,"spot":spot,"flow":flow,
-                "futures":{"provider":"Binance USD-M Futures","funding":futures["funding"],"oi":futures["oi"],"oi_change":futures.get("oi_change",{}),
-                    "funding_error":futures.get("funding_error"),"oi_error":futures.get("oi_error")},
+                "futures":{"provider":"Binance USD-M Futures","funding":futures["funding"],"funding_status":futures.get("funding_status"),
+                    "funding_source":futures.get("funding_source"),"funding_time":futures.get("funding_time"),
+                    "next_funding_time":futures.get("next_funding_time"),"funding_error":futures.get("funding_error"),
+                    "oi":futures["oi"],"oi_change":futures.get("oi_change",{}),"oi_error":futures.get("oi_error")},
                 "errors":[]})
         except Exception as e:
             errors.append(sym+": "+str(e))
