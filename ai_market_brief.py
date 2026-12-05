@@ -171,6 +171,7 @@ def main():
         except Exception as e:
             print("CoinMarketCap warning; trying public fallback:",str(e)[:160],file=sys.stderr)
     # CoinGecko public global endpoint is a fallback if CMC is missing or incomplete.
+    cmc_volume_available = bool(global_data.get("totalVolume24hUsd"))
     if not global_data.get("totalVolume24hUsd") or not global_data.get("totalMarketCapUsd"):
         try:
             cg=get_json("https://api.coingecko.com/api/v3/global")
@@ -184,7 +185,7 @@ def main():
             if cgdom.get("eth") is not None: global_data.setdefault("ethDominancePct",cgdom["eth"])
             if cgcap is not None or cgvol is not None:
                 global_data["provider"] = "CoinMarketCap + CoinGecko" if global_data.get("provider") else "CoinGecko · резерв"
-                global_data["volumeProvider"] = "CoinMarketCap" if global_data.get("totalVolume24hUsd") and global_data.get("provider") == "CoinMarketCap" else "CoinGecko"
+                global_data["volumeProvider"] = "CoinMarketCap" if cmc_volume_available else "CoinGecko"
                 print("Global market metrics loaded from CoinGecko fallback")
         except Exception as e:
             print("CoinGecko global fallback warning:",str(e)[:160],file=sys.stderr)
