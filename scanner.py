@@ -92,7 +92,8 @@ def main():
                 "candle_close":timestamps[-1] if timestamps else None,
                 "candle_volume":volumes[-1]}
             assets.append({"symbol":sym,"spot":spot,
-                "futures":{"provider":"Binance USD-M Futures","funding":futures["funding"],"oi":futures["oi"]},
+                "futures":{"provider":"Binance USD-M Futures","funding":futures["funding"],"oi":futures["oi"],
+                    "funding_error":futures.get("funding_error"),"oi_error":futures.get("oi_error")},
                 "errors":[]})
         except Exception as e:
             errors.append(sym+": "+str(e))
@@ -125,6 +126,13 @@ def main():
             fmt(s.get("support"),6)+" | "+fmt(s.get("resistance"),6)+" | "+
             ("н/д" if fut.get("funding") is None else fmt(fut["funding"]*100,5)+"%")+
             " | "+fmt(fut.get("oi"),2)+" | "+str(s.get("history_points",0))+" свічок |")
+    fut_errors=[]
+    for a in assets:
+        fut=a.get("futures") or {}
+        if fut.get("funding_error"): fut_errors.append("Funding: "+fut["funding_error"])
+        if fut.get("oi_error"): fut_errors.append("Open Interest: "+fut["oi_error"])
+    if fut_errors:
+        lines += ["","## Діагностика Binance Futures","- "+x for x in list(dict.fromkeys(fut_errors))[:4]]
     lines += ["","## Примітки","- Binance Spot використовується лише для читання ринкових даних; ордери не розміщуються.",
         "- Для LONG-фільтра застосовуються BTC-тренд, MA, RSI, відносна сила до BTC та співвідношення обсягу.",
         "- Funding та Open Interest показані лише там, де Binance Futures підтримує відповідну пару.",
