@@ -308,6 +308,7 @@ def fetch_futures(symbol):
             if rows and rows[0].get("openInterest") is not None:
                 result["oi"]=float(rows[0]["openInterest"])
                 result["oi_source"]="Bybit Linear Perpetual"
+                result.pop("oi_error", None)
         except Exception as e:
             result["oi_error"]=(result.get("oi_error","")+"; Bybit: "+str(e)[:120])[:240]
 
@@ -323,6 +324,7 @@ def fetch_futures(symbol):
                 if value is not None:
                     result["oi"]=float(value)
                     result["oi_source"]="Bitget USDT Futures"
+                    result.pop("oi_error", None)
                 else:
                     result["oi_error"]=(result.get("oi_error","")+"; Bitget: поле size відсутнє")[:240]
             elif isinstance(d,dict):
@@ -344,6 +346,7 @@ def fetch_futures(symbol):
                 if value is not None:
                     result["oi"]=float(value)
                     result["oi_source"]="OKX USDT Swap"
+                    result.pop("oi_error", None)
                 else:
                     result["oi_error"]=(result.get("oi_error","")+"; OKX: поле oiCcy/oi відсутнє")[:240]
             elif isinstance(d,dict):
