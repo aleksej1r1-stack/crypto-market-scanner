@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a scheduled AI crypto-market brief. Secrets are read only from env."""
+"""Build a scheduled rule-based crypto-market brief. No API key required."""
 import concurrent.futures, datetime, json, os, re, sys, time, urllib.request, urllib.error, xml.etree.ElementTree as ET
 
 COINS = ["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
@@ -69,34 +69,50 @@ def rss_news(url, source, limit=8):
     return items
 
 def openai_comment(api_key, payload):
-    model=os.getenv("OPENAI_MODEL","gpt-6.2-sol")
-    prompt = """Ти — незалежний аналітик крипторинку. Пиши українською, конкретно, без вигаданих фактів.
-Проаналізуй наданий знімок ринку та заголовки новин. Поясни:
-1) загальний режим ринку: risk-on/risk-off/нейтральний і чому;
-2) BTC: тренд 4H, ключові сигнали MA/RSI/обсяг;
-3) альткоїни: ширина ринку, сильні/слабкі групи та монети зі списку;
-4) страх/жадібність і чи підтверджується індикатор ціновою поведінкою;
-5) 3-5 новин, що потенційно рухають ринок, з джерелами/посиланнями і поясненням впливу. Не приписуй новині причинність, якщо це лише збіг;
-6) сценарії на найближчі 24-72 години: позитивний, базовий, негативний; що підтвердить/скасує кожен;
-7) висновок і ризики. Не давай категоричних наказів купувати/продавати.
-Якщо даних бракує або вони суперечливі — прямо скажи. Розрізняй факти, припущення та невизначеність. Використовуй лише інформацію з JSON нижче. Форматуй короткими підзаголовками та маркованими пунктами, читабельно на телефоні.
-JSON ДАНІ:
-""" + json.dumps(payload,ensure_ascii=False)
-    body=json.dumps({"model":model,"input":prompt,"max_output_tokens":1100}).encode()
-    req=urllib.request.Request("https://api.openai.com/v1/responses",data=body,headers={
-        "Authorization":"Bearer "+api_key,"Content-Type":"application/json","User-Agent":UA})
-    with urllib.request.urlopen(req,timeout=90) as r: result=json.loads(r.read().decode())
-    chunks=[]
-    for out in result.get("output",[]):
-        for c in out.get("content",[]):
-            if c.get("type")=="output_text": chunks.append(c.get("text",""))
-    text="\n".join(chunks).strip()
-    if not text: raise RuntimeError("OpenAI response contained no output_text")
-    return text, model
+    return rule_comment(payload), 'Автоматичний аналіз · без ШІ'
+
+def rule_comment(p):
+    assets=[x for x in p.get('assets',[]) if not x.get('error')]
+    btc=next((x for x in assets if x.get('symbol')=='BTC'),None)
+    alts=[x for x in assets if x.get('symbol') not in ('BTC','ETH')]
+    up=sum(1 for x in alts if x.get('aboveMA20') and x.get('aboveMA50'))
+    down=sum(1 for x in alts if not x.get('aboveMA20') and not x.get('aboveMA50'))
+    lines=['ЗАГАЛЬНИЙ СТАН РИНКУ']
+    if btc:
+        if btc['aboveMA20'] and btc['aboveMA50']: lines.append('BTC вище MA20 і MA50 на 4H: короткострокова структура позитивна.')
+        elif not btc['aboveMA20'] and not btc['aboveMA50']: lines.append('BTC нижче MA20 і MA50 на 4H: технічна структура слабка.')
+        else: lines.append('BTC має змішаний сигнал відносно MA20/MA50.')
+        rv=btc.get('rsi14')
+        if rv is not None: lines.append('RSI BTC: '+str(rv)+(' — перекупленість.' if rv>=70 else ' — перепроданість.' if rv<=30 else ' — нейтральна зона.'))
+        vr=btc.get('last4hVolumeRatio')
+        if vr is not None: lines.append('Обсяг останньої 4H-свічки: '+str(vr)+'x від середнього за 20 свічок.')
+    else: lines.append('Дані BTC 4H недоступні.')
+    if alts: lines.append('Альткоїни: '+str(up)+' з '+str(len(alts))+' вище MA20 і MA50; '+str(down)+' нижче обох.')
+    lines+=['','СТРАХ І ЖАДІБНІСТЬ']
+    fg=p.get('fearGreed') or []
+    if fg:
+        v=fg[0]['value']; lines.append('Індекс: '+str(v)+'/100 — '+fg[0]['classification']+'.')
+        lines.append('Крайній страх — не сигнал купівлі.' if v<=24 else 'Страх — учасники обережні.' if v<=44 else 'Настрій нейтральний.' if v<=55 else 'Жадібність — апетит до ризику підвищений.' if v<=74 else 'Крайня жадібність — ризик надмірного оптимізму.')
+        if len(fg)>1: lines.append('Учора: '+str(fg[1]['value'])+'/100.')
+    else: lines.append('Індекс тимчасово недоступний.')
+    g=p.get('global') or {}; lines+=['','ГЛОБАЛЬНІ ПОКАЗНИКИ']
+    if g.get('marketCapChange24hPct') is not None: lines.append('Зміна капіталізації за 24H: {:+.2f}%.'.format(g['marketCapChange24hPct']))
+    if g.get('btcDominancePct') is not None: lines.append('Домінація BTC: {:.1f}%.'.format(g['btcDominancePct']))
+    if g.get('totalMarketCapUsd'): lines.append('Капіталізація: ${:.2f} трлн.'.format(g['totalMarketCapUsd']/1e12))
+    if g.get('totalVolume24hUsd'): lines.append('Обсяг за 24H: ${:.1f} млрд.'.format(g['totalVolume24hUsd']/1e9))
+    lines+=['','ГОЛОВНІ НОВИНИ']
+    news=p.get('news') or []
+    for n in news[:5]: lines.append('• '+n['title']+' — '+n['source']+'.')
+    if news: lines.append('Новини є можливими каталізаторами, але сам заголовок не доводить причину руху ціни.')
+    else: lines.append('Новинні стрічки тимчасово недоступні.')
+    lines+=['','ВИСНОВОК']
+    if btc and alts and btc['aboveMA20'] and btc['aboveMA50'] and up>down: lines.append('Технічна картина схиляється до позитивної; потрібне підтвердження обсягами.')
+    elif btc and not btc['aboveMA20'] and not btc['aboveMA50'] and down>=up: lines.append('Технічна картина слабка; ризик тиску на альткоїни підвищений.')
+    else: lines.append('Картина змішана. Не роби висновок лише за одним індикатором.')
+    lines.append('Це автоматичний коментар за правилами, не справжній ШІ та не торговий сигнал.')
+    return '\\n'.join(lines)
 
 def main():
-    key=os.getenv("OPENAI_API_KEY","").strip()
-    if not key: raise RuntimeError("Missing OPENAI_API_KEY GitHub Secret")
     now=datetime.datetime.now(datetime.timezone.utc)
     tickers=get_json("https://api.binance.com/api/v3/ticker/24hr")
     ticker_map={x["symbol"]:x for x in tickers}
@@ -127,7 +143,7 @@ def main():
         if n["url"] not in seen: seen.add(n["url"]); unique.append(n)
     unique=unique[:12]
     payload={"generatedAt":now.isoformat(),"fearGreed":fear,"global":global_data,"assets":assets,"news":unique}
-    comment,model=openai_comment(key,payload)
+    comment,model=openai_comment('',payload)
     output={"generatedAt":now.isoformat(),"model":model,"commentary":comment,
             "fearGreed":fear,"global":global_data,"news":unique,
             "assetSummary":assets}
