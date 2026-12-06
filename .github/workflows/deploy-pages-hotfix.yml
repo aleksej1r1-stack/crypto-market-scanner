@@ -40,6 +40,18 @@ jobs:
                   subprocess.run(["node", "--check", f.name], check=True)
           print(f"Validated {len(scripts)} inline JavaScript blocks")
           PY
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate live market data
+        env:
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scanner.py
+      - name: Generate market brief and news
+        run: python ai_market_brief.py
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website
