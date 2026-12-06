@@ -482,8 +482,12 @@ function renderAIMarket(d){
  $('fearValue').className='big '+(fg?(fg.value<25?'red':fg.value>75?'green':'yellow'):'');
  const fearCard=$('fearValue').closest('.card');let fearViz=fearCard.querySelector('.visual-row');if(!fearViz){fearViz=document.createElement('div');fearViz.className='visual-row';fearCard.appendChild(fearViz);}const fv=fg?Math.max(0,Math.min(100,Number(fg.value))):0,fc=fv<25?'var(--red)':fv>75?'var(--green)':'var(--yellow)';fearViz.innerHTML='<div class="gauge" style="--gauge-value:'+fv+'%;--gauge-color:'+fc+'"><b>'+(fg?fv:'—')+'</b></div><div class="visual-caption"><b>'+(fg?(fv<25?'Екстремальний страх':fv<45?'Страх':fv<56?'Нейтрально':fv<76?'Жадібність':'Екстремальна жадібність'):'Немає даних')+'</b><br>Шкала настрою ринку від 0 до 100</div>';
  const g=d.global||{};
+ const capChange=g.marketCapChange24hPct==null?null:Number(g.marketCapChange24hPct);
+ const capDirection=capChange==null||!Number.isFinite(capChange)?'':capChange>0?'green':capChange<0?'red':'yellow';
  $('marketCap').textContent=moneyShort(g.totalMarketCapUsd);
- $('marketCapChange').textContent=(g.provider||'Глобальні дані')+' · '+(g.marketCapChange24hPct==null?'зміна недоступна':'24H '+signed(g.marketCapChange24hPct));
+ $('marketCap').style.color=capDirection==='green'?'var(--green)':capDirection==='red'?'var(--red)':'var(--text)';
+ $('marketCapChange').style.color=capDirection==='green'?'var(--green)':capDirection==='red'?'var(--red)':'var(--muted)';
+ $('marketCapChange').textContent=(capDirection==='green'?'▲ ':capDirection==='red'?'▼ ':'')+(g.provider||'Глобальні дані')+' · '+(capChange==null?'зміна недоступна':'24H '+signed(capChange))+(d.generatedAt?' · '+new Date(d.generatedAt).toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit'}):'');
  $('marketVolume').textContent=moneyShort(g.totalVolume24hUsd);
  const volumeSource=g.volumeProvider||g.provider||'Глобальне джерело';
  $('marketVolumeMeta').textContent=g.totalVolume24hUsd!=null?volumeSource+' · за 24 години':'Обсяг тимчасово недоступний';
