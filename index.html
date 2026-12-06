@@ -328,9 +328,9 @@ function playCoinClick(){
   const ctx=playCoinClick.ctx||(playCoinClick.ctx=new AudioCtx());
   if(ctx.state==='suspended')ctx.resume();
   const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type='triangle';osc.frequency.setValueAtTime(1050,now);osc.frequency.exponentialRampToValueAtTime(620,now+.035);
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.004);gain.gain.exponentialRampToValueAtTime(.0001,now+.045);
-  osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.05);
+  osc.type='sine';osc.frequency.setValueAtTime(820,now);osc.frequency.exponentialRampToValueAtTime(560,now+.022);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.012,now+.003);gain.gain.exponentialRampToValueAtTime(.0001,now+.028);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.03);
  }catch(_){}
 }
 const fmt=(n,d=4)=>n==null||!Number.isFinite(n)?'н/д':Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
