@@ -665,27 +665,6 @@ function drawRows(){
  $('rows').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)selectCoin(tr.dataset.s)};
  $('rows').ontouchend=e=>{const tr=e.target.closest('tr[data-s]');if(tr){e.preventDefault();selectCoin(tr.dataset.s)}};
 }
-function scrollToChartSlowly(){
- const target=$('priceChart')?.closest('.layout.chart-layout > section');
- if(!target)return;
- if(state.pageScrollFrame)cancelAnimationFrame(state.pageScrollFrame);
- const start=window.scrollY;
- const destination=Math.max(0,target.getBoundingClientRect().top+window.scrollY-10);
- const distance=destination-start;
- if(Math.abs(distance)<20)return;
- const started=performance.now(),duration=2400;
- const animate=now=>{
-  const progress=Math.min(1,(now-started)/duration);
-  const eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
-  window.scrollTo(0,start+distance*eased);
-  if(progress<1)state.pageScrollFrame=requestAnimationFrame(animate);
-  else state.pageScrollFrame=null;
- };
- state.pageScrollFrame=requestAnimationFrame(animate);
-}
-['wheel','touchstart','pointerdown','keydown'].forEach(eventName=>window.addEventListener(eventName,()=>{
- if(state.pageScrollFrame){cancelAnimationFrame(state.pageScrollFrame);state.pageScrollFrame=null;}
-},{passive:true}));
 function selectCoin(s){
  if(!COINS.includes(s))return;
  playCoinClick();
@@ -699,7 +678,7 @@ function selectCoin(s){
   void chartPanel.offsetWidth;
   chartPanel.classList.add('chart-focus-effect');
  }
- scrollToChartSlowly();
+ // Не прокручуємо сторінку після вибору монети: графік залишається на місці.
 }
 function drawDetails(){
  const d=state.data[state.selected];
