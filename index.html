@@ -609,11 +609,9 @@ function selectCoin(s){
  state.selected=s;
  if($('chartCoin'))$('chartCoin').value=s;
  drawRows();drawDetails();drawChart();
- // На телефоні детальний блок знаходиться нижче таблиці та графіка — прокручуємо до нього.
- if(window.matchMedia('(max-width: 900px)').matches){
-  const panel=$('detailTitle')?.closest('aside');
-  if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
- }
+ // Після вибору монети одразу показуємо графік; аналіз залишається нижче нього.
+ const chartPanel=$('priceChart')?.closest('.layout > section');
+ if(chartPanel)chartPanel.scrollIntoView({behavior:'auto',block:'start'});
 }
 function drawDetails(){
  const d=state.data[state.selected];
