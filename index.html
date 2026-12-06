@@ -448,7 +448,7 @@ body{min-width:0}
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
 const COINS=['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'];
-const state={data:{},selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:'4h',chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false};
+const state={data:{},selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:(()=>{try{const saved=localStorage.getItem('csp_chart_interval');return ['1m','3m','5m','15m','30m','1h','2h','4h','6h','8h','12h','1d','3d','1w','1M'].includes(saved)?saved:'4h'}catch(_){return '4h'}})(),chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false};
 const $=id=>document.getElementById(id);
 let soundEnabled=true;
 try{soundEnabled=localStorage.getItem('csp_coin_click_sound')!=='off'}catch(_){}
@@ -1030,7 +1030,7 @@ $('soundToggle').addEventListener('click',()=>{
 loadBinancePricePrecision();
 });
 syncSoundToggle();
-$('refresh').addEventListener('click',refresh);$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;drawChart()});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(updatePrices,240000);setInterval(refresh,240000);
+$('refresh').addEventListener('click',refresh);$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').value=state.chartInterval;$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;try{localStorage.setItem('csp_chart_interval',state.chartInterval)}catch(_){}drawChart()});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(updatePrices,240000);setInterval(refresh,240000);
 
 /* Subtle press feedback on content cards; never scales the whole page or chart */
 (()=>{
