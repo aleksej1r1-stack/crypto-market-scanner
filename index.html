@@ -417,6 +417,74 @@ body{min-width:0}
 .whale-activity-panel .signal-breakdown small,.whale-period-panel .signal-breakdown small{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.4;margin:0 0 3px}
 .whale-activity-panel .flow-meta,.whale-period-panel .flow-meta{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 @media(max-width:600px){.whale-activity-panel .flow-grid,.whale-period-panel .flow-grid{grid-template-columns:minmax(0,1fr);gap:9px}.whale-activity-panel .flow-card,.whale-period-panel .flow-card{width:100%;padding:10px}.whale-activity-panel .signal-grade,.whale-period-panel .signal-grade{font-size:10px}}
+
+
+/* FINAL UNIFIED FLOW PANELS: identical card sizing and layout */
+.flow-panel,.whale-activity-panel,.whale-period-panel{
+  width:100%;min-width:0;box-sizing:border-box;padding:14px!important;
+  margin:10px 0!important;border-radius:14px!important;
+}
+.flow-panel .section-head,.whale-activity-panel .section-head,.whale-period-panel .section-head{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:8px;min-height:34px;margin-bottom:10px;
+}
+.flow-panel .section-head h2,.whale-activity-panel .section-head h2,.whale-period-panel .section-head h2{
+  font-size:13px!important;line-height:1.35;letter-spacing:0!important;margin:0!important;
+}
+#flowGrid,#whaleActivityGrid,#whalePeriodGrid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:1fr;align-items:stretch;gap:10px!important;
+  width:100%;min-width:0;box-sizing:border-box;
+}
+#flowGrid .flow-group{display:contents!important}
+#flowGrid .flow-group-head{grid-column:1/-1;min-width:0;font-size:11px;font-weight:750;
+  margin:3px 0 0;padding:0 0 6px;border-bottom:1px solid var(--line)}
+#flowGrid .flow-card,#whaleActivityGrid .flow-card,#whalePeriodGrid .flow-card{
+  display:flex!important;flex-direction:column;justify-content:flex-start;align-self:stretch;
+  width:100%;height:100%;min-width:0;min-height:220px;box-sizing:border-box;
+  padding:11px!important;gap:5px;overflow:hidden;border-radius:11px;
+}
+#flowGrid .flow-top,#whaleActivityGrid .flow-top,#whalePeriodGrid .flow-top{
+  display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+  gap:6px;min-width:0;
+}
+#flowGrid .flow-top b,#whaleActivityGrid .flow-top b,#whalePeriodGrid .flow-top b{
+  min-width:0;overflow-wrap:anywhere;font-size:11px!important;
+}
+#flowGrid .signal-grade,#whaleActivityGrid .signal-grade,#whalePeriodGrid .signal-grade{
+  white-space:normal;line-height:1.3;text-align:right;font-size:10px;max-width:100%;
+}
+#flowGrid .flow-score,#whaleActivityGrid .flow-score,#whalePeriodGrid .flow-score{font-size:16px;line-height:1.25}
+#flowGrid .flow-bar,#whaleActivityGrid .flow-bar,#whalePeriodGrid .flow-bar{height:6px;margin:6px 0}
+#flowGrid .flow-meta,#whaleActivityGrid .flow-meta,#whalePeriodGrid .flow-meta{
+  min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.45;
+}
+#flowGrid .signal-breakdown,#whaleActivityGrid .signal-breakdown,#whalePeriodGrid .signal-breakdown{
+  min-width:0;margin:5px 0 0;padding:7px;display:flex;flex-direction:column;gap:3px;
+}
+#flowGrid .signal-breakdown-row,#whaleActivityGrid .signal-breakdown-row,#whalePeriodGrid .signal-breakdown-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:7px;min-width:0;
+  white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.4;
+}
+#flowGrid .signal-breakdown-row span,#whaleActivityGrid .signal-breakdown-row span,#whalePeriodGrid .signal-breakdown-row span{flex:1;min-width:0}
+#flowGrid .signal-breakdown-row b,#whaleActivityGrid .signal-breakdown-row b,#whalePeriodGrid .signal-breakdown-row b{flex:0 0 auto;white-space:nowrap}
+#flowGrid .signal-breakdown small,#whaleActivityGrid .signal-breakdown small,#whalePeriodGrid .signal-breakdown small{
+  display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.4;margin:0 0 4px;
+}
+.flow-panel .flow-note,.whale-activity-panel .flow-note,.whale-period-panel .flow-note{
+  margin-top:10px;font-size:10px;line-height:1.5;
+}
+@media(max-width:600px){
+  .flow-panel,.whale-activity-panel,.whale-period-panel{padding:11px!important;margin:8px 0!important}
+  #flowGrid,#whaleActivityGrid,#whalePeriodGrid{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+  #flowGrid .flow-card,#whaleActivityGrid .flow-card,#whalePeriodGrid .flow-card{
+    min-height:0;height:auto;padding:10px!important;
+  }
+  #flowGrid .flow-group-head{grid-column:1/-1}
+  #flowGrid .flow-top b,#whaleActivityGrid .flow-top b,#whalePeriodGrid .flow-top b{font-size:11px!important}
+  #flowGrid .flow-meta,#whaleActivityGrid .flow-meta,#whalePeriodGrid .flow-meta{font-size:10px;line-height:1.45}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
