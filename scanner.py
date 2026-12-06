@@ -37,6 +37,19 @@ def rsi(values,n=14):
 def pct(a,b):
     return (b/a-1)*100 if a else None
 
+
+def atr(highs, lows, closes, n=14):
+    """Wilder ATR from completed candles only."""
+    if len(closes)<n or len(highs)!=len(closes) or len(lows)!=len(closes):return None
+    true_ranges=[]
+    for i,(high,low) in enumerate(zip(highs,lows)):
+        if i==0:true_ranges.append(high-low)
+        else:true_ranges.append(max(high-low,abs(high-closes[i-1]),abs(low-closes[i-1])))
+    value=sum(true_ranges[:n])/n
+    for current in true_ranges[n:]:
+        value=(value*(n-1)+current)/n
+    return value
+
 def fetch_klines(symbol):
     params=urllib.parse.urlencode({"symbol":symbol,"interval":"4h","limit":250})
     rows=request_json(BASE+"/api/v3/klines?"+params)
@@ -443,54 +456,77 @@ def fetch_top100_flow():
         "method":"TOP-100 CMC, Binance Spot aggTrades: до 1000 останніх угод на пару. Рейтинг BUY/SELL — проксі за CVD, дисбалансом великих угод ≥$25k та зміною ціни 24H. Мінімум 100 угод для рейтингу. Це не ончейн-ідентифікація китів; вікно вибірки залежить від ліквідності."}
 
 def build_signals(assets, btc_change20):
-    """Create strict 4H LONG/SHORT candidates with a minimum 1.5R plan."""
+    """Create 4H candidates from closed candles; use live price only for entry."""
     btc=next((a for a in assets if a.get("symbol")=="BTC"),None)
     if not btc:return []
     b=btc.get("spot") or {}
-    if any(b.get(k) is None for k in ("close","ma20","ma50")):return []
+    if any(b.get(k) is None for k in ("close","signal_close","ma20","ma50")):return []
+    btc_price=float(b["close"])
+    btc_signal=float(b["signal_close"])
+    btc_ma20=float(b["ma20"]);btc_ma50=float(b["ma50"])
+    btc_bull=btc_signal>btc_ma20 and btc_signal>btc_ma50 and btc_price>btc_ma20 and btc_price>btc_ma50
+    btc_bear=btc_signal<btc_ma20 and btc_signal<btc_ma50 and btc_price<btc_ma20 and btc_price<btc_ma50
     signals=[]
     weights=[20,20,15,20,15,10]
     for asset in assets:
         if asset.get("symbol")=="BTC":continue
         s=asset.get("spot") or {}
-        required=("close","ma20","ma50","rsi","vol_ratio")
+        required=("close","signal_close","ma20","ma50","rsi","vol_ratio","atr14")
         if any(s.get(k) is None for k in required):continue
-        price=float(s["close"]);ma20=float(s["ma20"]);ma50=float(s["ma50"])
-        rsi_value=float(s["rsi"]);volume_ratio=float(s["vol_ratio"])
-        if price<=0 or ma20<=0:continue
-        distance=(price/ma20-1)*100
+        price=float(s["close"]);signal_price=float(s["signal_close"])
+        ma20=float(s["ma20"]);ma50=float(s["ma50"])
+        rsi_value=float(s["rsi"]);volume_ratio=float(s["vol_ratio"]);atr_value=float(s["atr14"])
+        if min(price,signal_price,ma20,atr_value)<=0:continue
+        drift=abs(price/signal_price-1)*100
+        atr_pct=atr_value/signal_price*100
+        max_drift=min(2.0,max(0.75,atr_pct*0.5))
+        if drift>max_drift:continue
+        distance=(signal_price/ma20-1)*100
         relative=s.get("relative_btc_20")
         if relative is None:continue
-        long_checks=[b["close"]>b["ma20"] and b["close"]>b["ma50"],
-            price>ma20 and price>ma50,50<=rsi_value<=68,volume_ratio>=1.2,
+        support=s.get("support");resistance=s.get("resistance")
+        long_checks=[btc_bull,
+            signal_price>ma20 and signal_price>ma50 and price>ma20 and price>ma50,
+            50<=rsi_value<=68,volume_ratio>=1.2,
             float(relative)>0,distance<=2.5]
         long_score=sum(w for w,ok in zip(weights,long_checks) if ok)
         if distance<=3 and rsi_value<72 and long_score>=80:
-            stops=[float(x) for x in (s.get("support"),ma50,price*.98) if x is not None and 0<float(x)<price]
-            stop=max(stops) if stops else price*.98
+            stops=[float(x)-0.25*atr_value for x in (support,ma50) if x is not None and 0<float(x)<price]
+            stops.append(price-1.5*atr_value)
+            stop=max(x for x in stops if 0<x<price)
+            stop=min(stop,price-0.75*atr_value)
             risk=price-stop
-            resistance=s.get("resistance")
-            target=float(resistance) if resistance is not None and float(resistance)>price else price+2*risk
+            if resistance is not None and float(resistance)>price:
+                target=float(resistance)-0.15*atr_value
+            else:
+                target=price+2*risk
             rr=(target-price)/risk if risk>0 else 0
-            if rr>=1.5:
+            if target>price and rr>=1.5:
                 signals.append({"symbol":asset["symbol"],"side":"LONG","score":long_score,
-                    "entry":price,"stop":stop,"target":target,"rr":rr,
-                    "reason":"BTC, MA20/50, RSI, обсяг і відносна сила підтверджують висхідний сценарій."})
-        short_checks=[b["close"]<b["ma20"] and b["close"]<b["ma50"],
-            price<ma20 and price<ma50,28<=rsi_value<=50,volume_ratio>=1.2,
+                    "entry":price,"signal_close":signal_price,"entry_drift_pct":drift,
+                    "atr14":atr_value,"stop":stop,"target":target,"rr":rr,
+                    "reason":"Закрита 4H-свічка, BTC, MA20/50, RSI, обсяг і відносна сила підтверджують висхідний сценарій."})
+        short_checks=[btc_bear,
+            signal_price<ma20 and signal_price<ma50 and price<ma20 and price<ma50,
+            28<=rsi_value<=50,volume_ratio>=1.2,
             float(relative)<0,distance>=-3]
         short_score=sum(w for w,ok in zip(weights,short_checks) if ok)
         if distance>=-3 and rsi_value>25 and short_score>=80:
-            stops=[float(x) for x in (s.get("resistance"),ma50,price*1.02) if x is not None and float(x)>price]
-            stop=min(stops) if stops else price*1.02
+            stops=[float(x)+0.25*atr_value for x in (resistance,ma50) if x is not None and float(x)>price]
+            stops.append(price+1.5*atr_value)
+            stop=min(x for x in stops if x>price)
+            stop=max(stop,price+0.75*atr_value)
             risk=stop-price
-            support=s.get("support")
-            target=float(support) if support is not None and float(support)<price else price-2*risk
+            if support is not None and float(support)<price:
+                target=float(support)+0.15*atr_value
+            else:
+                target=price-2*risk
             rr=(price-target)/risk if risk>0 else 0
-            if rr>=1.5:
+            if 0<target<price and rr>=1.5:
                 signals.append({"symbol":asset["symbol"],"side":"SHORT","score":short_score,
-                    "entry":price,"stop":stop,"target":target,"rr":rr,
-                    "reason":"BTC, MA20/50, RSI, обсяг і відносна слабкість підтверджують низхідний сценарій."})
+                    "entry":price,"signal_close":signal_price,"entry_drift_pct":drift,
+                    "atr14":atr_value,"stop":stop,"target":target,"rr":rr,
+                    "reason":"Закрита 4H-свічка, BTC, MA20/50, RSI, обсяг і відносна слабкість підтверджують низхідний сценарій."})
     ranked=sorted(signals,key=lambda x:x["score"],reverse=True)
     longs=[x for x in ranked if x["side"]=="LONG"][:5]
     shorts=[x for x in ranked if x["side"]=="SHORT"][:5]
@@ -617,7 +653,7 @@ def main():
             if sym=="BTC": btc_closes=closes
             change20=pct(closes[-21],closes[-1]) if len(closes)>=21 else None
             spot={"provider":spot_provider,"close":price,"price24h":price,
-                "change24":ticker["change24"],"ma20":sma(closes,20),"ma50":sma(closes,50),
+                "change24":ticker["change24"],"signal_close":closes[-1],"atr14":atr(highs,lows,closes),"ma20":sma(closes,20),"ma50":sma(closes,50),
                 "ma100":sma(closes,100),"ma200":sma(closes,200),"rsi":rsi(closes),
                 "volume":ticker["volume24"],"vol_ratio":vol_ratio,"support":support,
                 "resistance":resistance,"change20":change20,"closes":closes,
