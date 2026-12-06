@@ -24,20 +24,31 @@ def clean_headline(value):
     return value
 
 def translate_to_ukrainian(text):
-    """Translate a short news headline to Ukrainian and sanitize the result."""
+    """Translate a short news headline to Ukrainian with a secondary Google endpoint."""
     text = clean_headline(text)
     if not text:
         return text
-    try:
-        url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=uk&dt=t&q=" + urllib.parse.quote(text)
-        data = get_json(url, timeout=12)
-        translated = clean_headline("".join(part[0] for part in data[0] if part and part[0]))
-        if not translated or len(translated) < max(5, int(len(text) * 0.25)):
-            return text
-        return translated
-    except Exception as e:
-        print("Headline translation warning:", str(e)[:100], file=sys.stderr)
-        return text
+    endpoints = (
+        "https://translate.googleapis.com/translate_a/single",
+        "https://translate.google.com/translate_a/single",
+    )
+    errors = []
+    for endpoint in endpoints:
+        try:
+            query = urllib.parse.urlencode({
+                "client": "gtx", "sl": "auto", "tl": "uk", "dt": "t", "q": text
+            })
+            data = get_json(endpoint + "?" + query, timeout=15)
+            translated = clean_headline("".join(
+                part[0] for part in data[0] if part and part[0]
+            ))
+            if translated and len(translated) >= max(5, int(len(text) * 0.25)):
+                return translated
+            errors.append(endpoint.split("/")[2] + ": empty/short translation")
+        except Exception as e:
+            errors.append(endpoint.split("/")[2] + ": " + str(e)[:100])
+    print("Headline translation failed; keeping original:", "; ".join(errors), file=sys.stderr)
+    return text
 
 def sma(vals, n):
     return sum(vals[-n:]) / n if len(vals) >= n else None
