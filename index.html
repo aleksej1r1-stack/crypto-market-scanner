@@ -991,7 +991,7 @@ function syncNotifyButton(){const b=$('notifyBtn');if(!('Notification' in window
 function setNotifyEnabled(value){notifyEnabled=value;try{localStorage.setItem('csp_notifications_enabled',value?'true':'false')}catch(_){}syncNotifyButton()}
 $('notifyBtn').addEventListener('click',async()=>{if(notifyBusy||!('Notification' in window))return;
  if(notifyEnabled){setNotifyEnabled(false);return}
- if(Notification.permission==='denied'){alert('Браузер заблокував сповіщення для цього сайту. Щоб увімкнути їх, зміни дозвіл у налаштуваннях сайту браузера.');return}
+ if(Notification.permission==='denied'){setNotifyEnabled(false);return}
  if(Notification.permission==='granted'){setNotifyEnabled(true);return}
  notifyBusy=true;syncNotifyButton();
  try{const permission=await Promise.race([Notification.requestPermission(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),12000))]);
