@@ -1082,7 +1082,7 @@ function renderWhalePeriods(){
  const board=state.top100Flow||{},assets=(board.assets||[]).filter(x=>x.period_flow?.windows&&!x.period_flow.error),el=$('whalePeriodGrid');if(!el)return;
  const ranked=assets.map(x=>({x,w:x.period_flow.windows,f:x.period_flow})).map(item=>{
   const {w,f}=item,h=w['1h']||{},q=w['4h']||{},d=w['24h']||{};
-  const buy=Number(q.buy_share_pct),isBuy=Number.isFinite(buy)?buy>=50:true;
+  const directionRaw=q.buy_share_pct??h.buy_share_pct??d.buy_share_pct;const directionValue=directionRaw==null||directionRaw===''?null:Number(directionRaw);const isBuy=directionValue==null||!Number.isFinite(directionValue)?true:directionValue>=50;
   const share=(windowKey)=>{
    const raw=w[windowKey]?.buy_share_pct;
    if(raw==null||raw===''||!Number.isFinite(Number(raw)))return null;
