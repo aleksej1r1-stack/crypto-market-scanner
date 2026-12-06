@@ -51,6 +51,34 @@ def fetch_24h(symbol):
     return {"price":float(data["lastPrice"]),"change24":float(data["priceChangePercent"]),
             "volume24":float(data["quoteVolume"])}
 
+
+def fetch_okx_klines(inst_id):
+    """IRYS Spot fallback: OKX provides IRYS-USDT spot candles."""
+    params=urllib.parse.urlencode({"instId":inst_id,"bar":"4H","limit":"250"})
+    data=request_json("https://www.okx.com/api/v5/market/candles?"+params,timeout=20)
+    if not isinstance(data,dict) or data.get("code")!="0":
+        raise RuntimeError("OKX candles: "+str((data or {}).get("msg","невідома помилка"))[:180])
+    rows=data.get("data") or []
+    now_ms=int(time.time()*1000)
+    rows=[r for r in rows if len(r)>=9 and str(r[8])=="1" and int(r[0])<now_ms]
+    rows.sort(key=lambda r:int(r[0]))
+    closes=[float(r[4]) for r in rows]
+    highs=[float(r[2]) for r in rows]
+    lows=[float(r[3]) for r in rows]
+    quote_volumes=[float(r[7]) for r in rows]
+    timestamps=[datetime.fromtimestamp(int(r[0])/1000,timezone.utc).isoformat() for r in rows]
+    return closes,highs,lows,quote_volumes,timestamps
+
+def fetch_okx_24h(inst_id):
+    """Return a live OKX Spot ticker and 24h change for IRYS."""
+    data=request_json("https://www.okx.com/api/v5/market/ticker?"+urllib.parse.urlencode({"instId":inst_id}),timeout=15)
+    rows=data.get("data",[]) if isinstance(data,dict) and data.get("code")=="0" else []
+    if not rows:
+        raise RuntimeError("OKX ticker не повернув IRYS-USDT")
+    row=rows[0]
+    last=float(row["last"]); open24=float(row["open24h"])
+    return {"price":last,"change24":pct(open24,last),"volume24":float(row.get("volCcy24h") or 0)}
+
 def fetch_market_flow(symbol):
     """Snapshot of the latest up to 1000 Binance aggregate spot trades."""
     rows=request_json(BASE+"/api/v3/aggTrades?"+urllib.parse.urlencode({"symbol":symbol,"limit":1000}))
@@ -604,9 +632,16 @@ def main():
     for sym in COINS:
         symbol=binance_symbol(sym)
         try:
-            closes,highs,lows,volumes,timestamps=fetch_klines(symbol)
-            ticker=fetch_24h(symbol)
-            if not closes: raise RuntimeError("Binance не повернув закритих 4H-свічок")
+            if sym=="IRYS":
+                spot_symbol="IRYS-USDT"
+                closes,highs,lows,volumes,timestamps=fetch_okx_klines(spot_symbol)
+                ticker=fetch_okx_24h(spot_symbol)
+                spot_provider="OKX Spot"
+            else:
+                closes,highs,lows,volumes,timestamps=fetch_klines(symbol)
+                ticker=fetch_24h(symbol)
+                spot_provider="Binance Spot"
+            if not closes: raise RuntimeError(spot_provider+" не повернув закритих 4H-свічок")
             # Latest ticker price is live; indicators use only fully closed 4H candles.
             price=ticker["price"]
             vol_avg=sum(volumes[-21:-1])/len(volumes[-21:-1]) if len(volumes)>=21 else None
@@ -623,7 +658,7 @@ def main():
                 flow["period_flow_error"]=str(period_error)[:160]
             if sym=="BTC": btc_closes=closes
             change20=pct(closes[-21],closes[-1]) if len(closes)>=21 else None
-            spot={"provider":"Binance Spot","close":price,"price24h":price,
+            spot={"provider":spot_provider,"close":price,"price24h":price,
                 "change24":ticker["change24"],"ma20":sma(closes,20),"ma50":sma(closes,50),
                 "ma100":sma(closes,100),"ma200":sma(closes,200),"rsi":rsi(closes),
                 "volume":ticker["volume24"],"vol_ratio":vol_ratio,"support":support,
