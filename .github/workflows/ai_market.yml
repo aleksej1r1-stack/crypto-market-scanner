@@ -118,7 +118,7 @@ jobs:
               for item in remote.get(symbol, []) + local.get(symbol, []):
                   by_time[item.get("time")] = item
               merged[symbol] = sorted(by_time.values(), key=lambda item: item.get("time", ""))[-500:]
-          Path("whale-history.json").write_text(json.dumps(merged, ensure_ascii=False, separators=(",", ":")) + "\\n")
+          Path("whale-history.json").write_text(json.dumps(merged, ensure_ascii=False, separators=(",", ":")) + "\n")
           PY
                   git add whale-history.json
                   GIT_EDITOR=true git rebase --continue
