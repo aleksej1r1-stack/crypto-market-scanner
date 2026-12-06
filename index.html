@@ -669,6 +669,33 @@ input,select,button,textarea{max-width:100%;font:inherit}
 .chart-controls{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
 .chart-controls select{min-width:0}
 
+
+/* Desktop typography: a small readability increase, without changing layout */
+@media(min-width:1200px){
+ body{font-size:clamp(15px,calc(12px + .30vw),17px)}
+ .sub,.status,.cards>.card .kicker,.card .kicker{font-size:13px}
+ .cards>.card .muted,.cards>.card .small,.card .muted{font-size:13px}
+ .accordion-meta{font-size:13px}
+ .quick-nav-label{font-size:12px}
+ .quick-nav a{font-size:14px}
+ .toolbar strong{font-size:16px}
+ .tablewrap table,.tablewrap td{font-size:14px}
+ .tablewrap th{font-size:12px}
+ .coin{font-size:15px}
+ .small,.pill{font-size:12px}
+ .charthead .sub{font-size:13px}
+ .indicator-btn{font-size:14px}
+ .legend,.stat span{font-size:13px}
+ .stat b{font-size:16px}
+ .ai-comment{font-size:16px}
+ .ai-disclaimer,.news-meta{font-size:12px}
+ .news-item a{font-size:15px}
+ #flowGrid .flow-top b,#whaleActivityGrid .flow-top b,#whalePeriodGrid .flow-top b{font-size:14px!important}
+ #flowGrid .flow-meta,#whaleActivityGrid .flow-meta,#whalePeriodGrid .flow-meta{font-size:13px;line-height:1.55}
+ #flowGrid .signal-breakdown-row,#whaleActivityGrid .signal-breakdown-row,#whalePeriodGrid .signal-breakdown-row{font-size:12px;line-height:1.5}
+ .foot{font-size:13px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
