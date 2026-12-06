@@ -238,9 +238,17 @@ def fetch_futures(symbol):
         try:
             d=request_json(host+"/fapi/v1/premiumIndex?"+params,timeout=12)
             if isinstance(d,dict) and d.get("lastFundingRate") is not None:
+                interval_hours=None
+                try:
+                    info_rows=request_json(host+"/fapi/v1/fundingInfo",timeout=8)
+                    if isinstance(info_rows,list):
+                        adjusted=next((x for x in info_rows if x.get("symbol")==symbol),None)
+                        interval_hours=float(adjusted.get("fundingIntervalHours",8)) if adjusted else 8.0
+                except Exception:
+                    interval_hours=None
                 result.update({"funding":float(d["lastFundingRate"]),"funding_source":"Binance USD-M Futures",
                     "funding_status":"live","funding_time":normalize_timestamp(d.get("time")),
-                    "next_funding_time":normalize_timestamp(d.get("nextFundingTime")),"funding_interval_hours":8})
+                    "next_funding_time":normalize_timestamp(d.get("nextFundingTime")),"funding_interval_hours":interval_hours})
                 break
             if isinstance(d,dict) and d.get("code") is not None:funding_errors.append(str(d.get("msg") or d.get("code")))
         except Exception as e:funding_errors.append("Binance: "+str(e)[:150])
@@ -693,7 +701,7 @@ def main():
         if fut.get("funding_error"): fut_errors.append("Funding: "+fut["funding_error"])
         if fut.get("oi_error"): fut_errors.append("Open Interest: "+fut["oi_error"])
     if fut_errors:
-        lines += ["","## Діагностика Binance Futures"] + ["- "+x for x in list(dict.fromkeys(fut_errors))[:4]]
+        lines += ["","## Діагностика Futures API"] + ["- "+x for x in list(dict.fromkeys(fut_errors))[:4]]
     lines += ["","## Примітки","- Binance Spot використовується лише для читання ринкових даних; ордери не розміщуються.",
         "- Funding показаний як ставка за один інтервал конкретної біржі; інтервал і найближчий час розрахунку вказані окремо.",
         "- Для OKX найближчий розрахунок береться з fundingTime; nextFundingTime — наступний після нього розрахунок. Інтервал — різниця між цими мітками.",
