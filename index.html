@@ -265,6 +265,34 @@ tbody tr:hover td,tbody tr.active td,tbody tr:hover td:first-child,tbody tr.acti
 .sound-toggle svg{width:17px;height:17px;display:block}
 .sound-toggle:active{transform:scale(.94)}
 @media(max-width:600px){.sound-toggle{width:32px;height:32px;min-width:32px;padding:5px!important}}
+
+/* Компактні написи в блоках руху китів і потоку капіталу */
+.whale-activity-panel .section-head h2,
+.whale-period-panel .section-head h2{font-size:12px;letter-spacing:.15px}
+.whale-activity-panel .section-head>.muted,
+.whale-period-panel .section-head>.muted{font-size:9px;padding:4px 7px}
+.whale-activity-panel .flow-card,
+.whale-period-panel .flow-card{padding:9px;border-radius:10px}
+.whale-activity-panel .flow-top b,
+.whale-period-panel .flow-top b{font-size:10px}
+.whale-activity-panel .flow-score,
+.whale-period-panel .flow-score{font-size:12px;line-height:1.25}
+.whale-activity-panel .flow-meta,
+.whale-period-panel .flow-meta{font-size:9px;line-height:1.4}
+.whale-activity-panel .flow-note,
+.whale-period-panel .flow-note{font-size:9px;line-height:1.4;margin-top:9px}
+.whale-activity-panel .muted,
+.whale-period-panel .muted{font-size:10px}
+@media(max-width:600px){
+ .whale-activity-panel,.whale-period-panel{padding:11px}
+ .whale-activity-panel .section-head h2,
+ .whale-period-panel .section-head h2{font-size:11px}
+ .whale-activity-panel .flow-card,
+ .whale-period-panel .flow-card{padding:8px}
+ .whale-activity-panel .flow-score,
+ .whale-period-panel .flow-score{font-size:11px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни Binance у реальному часі">Binance LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
