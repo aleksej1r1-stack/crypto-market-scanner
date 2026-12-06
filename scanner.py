@@ -155,218 +155,173 @@ def normalize_timestamp(value):
     except (TypeError,ValueError):
         return None
 
+def _oi_history_changes(rows, source, value_fields, timestamp_fields):
+    """Calculate changes against timestamp-matched hourly observations."""
+    points=[]
+    for row in rows or []:
+        stamp=None
+        for key in timestamp_fields:
+            stamp=normalize_timestamp(row.get(key))
+            if stamp is not None: break
+        value=None
+        for key in value_fields:
+            try:
+                candidate=float(row.get(key))
+                if candidate>0:
+                    value=candidate
+                    break
+            except (TypeError,ValueError):
+                pass
+        if stamp is not None and value is not None: points.append((stamp,value))
+    dedup={}
+    for stamp,value in points: dedup[stamp]=value
+    points=sorted(dedup.items())
+    if len(points)<2:return None
+    latest_ts,latest_value=points[-1]
+    now_ms=int(time.time()*1000)
+    if latest_ts>now_ms+5*60*1000 or now_ms-latest_ts>2*60*60*1000:return None
+    result={}
+    for label,hours,tolerance in (("1h",1,20),("4h",4,25),("24h",24,35)):
+        target=latest_ts-hours*3600000
+        match=min(points[:-1],key=lambda p:abs(p[0]-target))
+        result[label]=pct(match[1],latest_value) if abs(match[0]-target)<=tolerance*60000 and match[1]>0 else None
+    if not any(result.get(k) is not None for k in ("1h","4h","24h")):return None
+    result.update({"source":source,"unit":"base_coin","as_of":latest_ts,"latest_value":latest_value})
+    return result
+
+
 def fetch_oi_history(symbol):
-    """Return OI percentage changes over 1h/4h/24h; Binance primary, Bybit fallback."""
+    """Return OI changes from timestamp-aligned 1h observations; base-coin units."""
     errors=[]
-    # Binance history endpoint
     try:
-        params=urllib.parse.urlencode({"symbol":symbol,"period":"1h","limit":25})
-        rows=request_json(FUTURES+"/futures/data/openInterestHist?"+params,timeout=15)
-        if isinstance(rows,list) and len(rows)>=2:
-            rows=sorted(rows,key=lambda x:int(x.get("timestamp",0)))
-            latest=float(rows[-1].get("sumOpenInterest",0))
-            result={}
-            for label,hours in (("1h",1),("4h",4),("24h",24)):
-                if len(rows)>hours:
-                    old=float(rows[-1-hours].get("sumOpenInterest",0))
-                    result[label]=pct(old,latest) if old else None
-            if any(v is not None for v in result.values()):
-                result["source"]="Binance USD-M Futures"
-                return result
-        errors.append("Binance OI history: insufficient data")
-    except Exception as e:
-        errors.append("Binance: "+str(e)[:120])
-
-    # Bybit linear perpetual history fallback
+        p=urllib.parse.urlencode({"symbol":symbol,"period":"1h","limit":25})
+        rows=request_json(FUTURES+"/futures/data/openInterestHist?"+p,timeout=15)
+        result=_oi_history_changes(rows,"Binance USD-M Futures",("sumOpenInterest",),("timestamp",))
+        if result:return result
+        errors.append("Binance OI history: insufficient, stale, or irregular hourly data")
+    except Exception as e:errors.append("Binance: "+str(e)[:120])
     try:
-        params=urllib.parse.urlencode({"category":"linear","symbol":symbol,"intervalTime":"1h","limit":25})
-        d=request_json("https://api.bybit.com/v5/market/open-interest?"+params,timeout=12)
+        p=urllib.parse.urlencode({"category":"linear","symbol":symbol,"intervalTime":"1h","limit":25})
+        d=request_json("https://api.bybit.com/v5/market/open-interest?"+p,timeout=12)
         rows=((d.get("result") or {}).get("list") or []) if isinstance(d,dict) else []
-        if rows:
-            rows=sorted(rows,key=lambda x:int(x.get("timestamp",0)))
-            latest=float(rows[-1].get("openInterest",0))
-            result={}
-            for label,hours in (("1h",1),("4h",4),("24h",24)):
-                if len(rows)>hours:
-                    old=float(rows[-1-hours].get("openInterest",0))
-                    result[label]=pct(old,latest) if old else None
-            if any(v is not None for v in result.values()):
-                result["source"]="Bybit Linear Perpetual"
-                return result
-        errors.append("Bybit OI history: insufficient data")
-    except Exception as e:
-        errors.append("Bybit: "+str(e)[:120])
-
-    # Bitget public historical OI fallback. It remains available without API keys.
+        result=_oi_history_changes(rows,"Bybit Linear Perpetual",("openInterest",),("timestamp",))
+        if result:return result
+        errors.append("Bybit OI history: insufficient, stale, or irregular hourly data")
+    except Exception as e:errors.append("Bybit: "+str(e)[:120])
     try:
-        params=urllib.parse.urlencode({"symbol":symbol,"period":"1h"})
-        d=request_json("https://api.bitget.com/api/v3/market/open-interest-history?"+params,timeout=12)
+        p=urllib.parse.urlencode({"symbol":symbol,"period":"1h"})
+        d=request_json("https://api.bitget.com/api/v3/market/open-interest-history?"+p,timeout=12)
         data=d.get("data",{}) if isinstance(d,dict) else {}
         rows=data.get("list",[]) if isinstance(data,dict) else (data if isinstance(data,list) else [])
-        if rows:
-            rows=sorted(rows,key=lambda x:int(x.get("timestamp",x.get("ts",0))))
-            latest=float(rows[-1].get("openInterest",0))
-            result={}
-            for label,hours in (("1h",1),("4h",4),("24h",24)):
-                if len(rows)>hours:
-                    old=float(rows[-1-hours].get("openInterest",0))
-                    result[label]=pct(old,latest) if old else None
-            if any(v is not None for v in result.values()):
-                result["source"]="Bitget USDT Futures"
-                return result
-        errors.append("Bitget OI history: insufficient data")
-    except Exception as e:
-        errors.append("Bitget: "+str(e)[:120])
-
-    # OKX public Rubik history fallback.
+        result=_oi_history_changes(rows,"Bitget USDT Futures",("openInterest",),("timestamp","ts"))
+        if result:return result
+        errors.append("Bitget OI history: insufficient, stale, or irregular hourly data")
+    except Exception as e:errors.append("Bitget: "+str(e)[:120])
     try:
         base=symbol[:-4] if symbol.endswith("USDT") else symbol
-        params=urllib.parse.urlencode({"instId":base+"-USDT-SWAP","period":"1H","limit":25})
-        d=request_json("https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?"+params,timeout=12)
+        p=urllib.parse.urlencode({"instId":base+"-USDT-SWAP","period":"1H","limit":25})
+        d=request_json("https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?"+p,timeout=12)
         rows=d.get("data",[]) if isinstance(d,dict) and d.get("code")=="0" else []
-        if rows:
-            rows=sorted(rows,key=lambda x:int(x.get("ts",0)))
-            latest=float(rows[-1].get("oiCcy",rows[-1].get("oi",0)))
-            result={}
-            for label,hours in (("1h",1),("4h",4),("24h",24)):
-                if len(rows)>hours:
-                    old=float(rows[-1-hours].get("oiCcy",rows[-1-hours].get("oi",0)))
-                    result[label]=pct(old,latest) if old else None
-            if any(v is not None for v in result.values()):
-                result["source"]="OKX USDT Swap"
-                return result
-        errors.append("OKX OI history: insufficient data")
-    except Exception as e:
-        errors.append("OKX: "+str(e)[:120])
-    return {"error":"; ".join(errors)[:240]}
-
-
+        result=_oi_history_changes(rows,"OKX USDT Swap",("oiCcy","oi"),("ts",))
+        if result:return result
+        errors.append("OKX OI history: insufficient, stale, or irregular hourly data")
+    except Exception as e:errors.append("OKX: "+str(e)[:120])
+    return {"error":"; ".join(errors)[:300]}
 def fetch_futures(symbol):
-    """Read funding from Binance USD-M first, then clearly-labelled public fallbacks."""
+    """Read funding and OI from Binance first, then labelled public fallbacks."""
     result={"funding":None,"funding_status":"unavailable","funding_source":None,
-        "funding_time":None,"next_funding_time":None,"oi":None,
-        "oi_change":fetch_oi_history(symbol)}
-    params=urllib.parse.urlencode({"symbol":symbol})
-    funding_errors=[]
-
-    # Primary source: Binance USD-M Futures. These public endpoints do not need API keys.
-    for host in ("https://fapi.binance.com","https://fapi1.binance.com",
-                 "https://fapi2.binance.com","https://fapi3.binance.com"):
+        "funding_time":None,"next_funding_time":None,"funding_interval_hours":None,
+        "oi":None,"oi_unit":"base_coin","oi_usd":None,"oi_change":fetch_oi_history(symbol)}
+    params=urllib.parse.urlencode({"symbol":symbol}); funding_errors=[]
+    # Binance: nextFundingTime is the next settlement; default interval is 8h.
+    for host in ("https://fapi.binance.com","https://fapi1.binance.com","https://fapi2.binance.com","https://fapi3.binance.com"):
         try:
             d=request_json(host+"/fapi/v1/premiumIndex?"+params,timeout=12)
             if isinstance(d,dict) and d.get("lastFundingRate") is not None:
-                result.update({"funding":float(d["lastFundingRate"]),
-                    "funding_source":"Binance USD-M Futures",
-                    "funding_status":"live","funding_time":d.get("time"),
-                    "next_funding_time":d.get("nextFundingTime")})
+                result.update({"funding":float(d["lastFundingRate"]),"funding_source":"Binance USD-M Futures",
+                    "funding_status":"live","funding_time":normalize_timestamp(d.get("time")),
+                    "next_funding_time":normalize_timestamp(d.get("nextFundingTime")),"funding_interval_hours":8})
                 break
-            if isinstance(d,dict) and d.get("code") is not None:
-                funding_errors.append(str(d.get("msg") or d.get("code")))
-        except Exception as e:
-            funding_errors.append("Binance: "+str(e)[:150])
-
-    # Public fallback 1: Bybit linear perpetual ticker. Never label it as Binance data.
+            if isinstance(d,dict) and d.get("code") is not None:funding_errors.append(str(d.get("msg") or d.get("code")))
+        except Exception as e:funding_errors.append("Binance: "+str(e)[:150])
+    # Bybit linear perpetual ticker.
     if result["funding"] is None:
         try:
-            d=request_json("https://api.bybit.com/v5/market/tickers?"+urllib.parse.urlencode(
-                {"category":"linear","symbol":symbol}),timeout=12)
+            d=request_json("https://api.bybit.com/v5/market/tickers?"+urllib.parse.urlencode({"category":"linear","symbol":symbol}),timeout=12)
             rows=((d.get("result") or {}).get("list") or []) if isinstance(d,dict) else []
             if rows and rows[0].get("fundingRate") is not None:
-                row=rows[0]
-                result.update({"funding":float(row["fundingRate"]),
-                    "funding_source":"Bybit Linear Perpetual",
-                    "funding_status":"fallback_live",
-                    "next_funding_time":normalize_timestamp(row.get("nextFundingTime"))})
-        except Exception as e:
-            funding_errors.append("Bybit: "+str(e)[:150])
-
-    # Public fallback 2: OKX perpetual swap.
+                row=rows[0]; interval=row.get("fundingIntervalHour")
+                result.update({"funding":float(row["fundingRate"]),"funding_source":"Bybit Linear Perpetual",
+                    "funding_status":"fallback_live","next_funding_time":normalize_timestamp(row.get("nextFundingTime")),
+                    "funding_interval_hours":float(interval) if interval not in (None,"") else None})
+        except Exception as e:funding_errors.append("Bybit: "+str(e)[:150])
+    # OKX fundingTime is the immediate upcoming settlement; nextFundingTime is the following one.
     if result["funding"] is None:
         try:
-            base=symbol[:-4] if symbol.endswith("USDT") else symbol
-            inst_id=base+"-USDT-SWAP"
-            d=request_json("https://www.okx.com/api/v5/public/funding-rate?"+
-                urllib.parse.urlencode({"instId":inst_id}),timeout=7)
+            base=symbol[:-4] if symbol.endswith("USDT") else symbol; inst_id=base+"-USDT-SWAP"
+            d=request_json("https://www.okx.com/api/v5/public/funding-rate?"+urllib.parse.urlencode({"instId":inst_id}),timeout=7)
             rows=d.get("data",[]) if isinstance(d,dict) else []
             if isinstance(d,dict) and d.get("code")=="0" and rows and rows[0].get("fundingRate") is not None:
-                row=rows[0]
-                rate=float(row["fundingRate"])
-                if rate == rate and abs(rate) < 1:
-                    result.update({"funding":rate,
-                        "funding_source":"OKX USDT Swap",
-                        "funding_status":"fallback_live",
-                        "funding_time":normalize_timestamp(row.get("fundingTime")),
-                        "next_funding_time":normalize_timestamp(row.get("nextFundingTime"))})
-        except Exception as e:
-            funding_errors.append("OKX: "+str(e)[:150])
-
-    # Public fallback 3: Bitget USDT perpetual funding.
+                row=rows[0]; rate=float(row["fundingRate"])
+                if rate==rate and abs(rate)<1:
+                    upcoming=normalize_timestamp(row.get("fundingTime")); following=normalize_timestamp(row.get("nextFundingTime"))
+                    interval=(following-upcoming)/3600000 if upcoming and following and following>upcoming else None
+                    result.update({"funding":rate,"funding_source":"OKX USDT Swap","funding_status":"fallback_live",
+                        "funding_time":upcoming,"next_funding_time":upcoming,"funding_interval_hours":interval})
+        except Exception as e:funding_errors.append("OKX: "+str(e)[:150])
+    # Bitget funding includes the actual interval and next settlement timestamp.
     if result["funding"] is None:
         try:
             d=request_json("https://api.bitget.com/api/v2/mix/market/current-fund-rate?"+
                 urllib.parse.urlencode({"symbol":symbol,"productType":"USDT-FUTURES"}),timeout=7)
             rows=d.get("data",[]) if isinstance(d,dict) else []
             if isinstance(d,dict) and d.get("code")=="00000" and rows and rows[0].get("fundingRate") is not None:
-                row=rows[0]
-                rate=float(row["fundingRate"])
-                if rate == rate and abs(rate) < 1:
-                    result.update({"funding":rate,
-                        "funding_source":"Bitget USDT Futures",
-                        "funding_status":"fallback_live",
-                        "next_funding_time":normalize_timestamp(row.get("nextUpdate"))})
-        except Exception as e:
-            funding_errors.append("Bitget: "+str(e)[:150])
-
+                row=rows[0]; rate=float(row["fundingRate"])
+                if rate==rate and abs(rate)<1:
+                    interval=row.get("fundingRateInterval")
+                    result.update({"funding":rate,"funding_source":"Bitget USDT Futures","funding_status":"fallback_live",
+                        "next_funding_time":normalize_timestamp(row.get("nextUpdate")),
+                        "funding_interval_hours":float(interval) if interval not in (None,"") else None})
+        except Exception as e:funding_errors.append("Bitget: "+str(e)[:150])
     if result["funding"] is None:
         result["funding_error"]="; ".join(funding_errors[-6:]) or "Публічні Futures API не повернули funding"
-        result["funding_status"]="no_contract" if any(
-            "-1121" in e or "Invalid symbol" in e or "symbol not exist" in e.lower()
-            for e in funding_errors) else "api_error"
-
-    # Open Interest uses Binance first and a clearly-labelled Bybit fallback.
+        result["funding_status"]="no_contract" if any("-1121" in e or "Invalid symbol" in e or "symbol not exist" in e.lower() for e in funding_errors) else "api_error"
+    # Binance current OI (base-coin units).
     try:
         d=request_json(FUTURES+"/fapi/v1/openInterest?"+params,timeout=15)
-        if d.get("openInterest") is not None:
-            result["oi"]=float(d["openInterest"])
-            result["oi_source"]="Binance USD-M Futures"
-    except Exception as e:
-        result["oi_error"]="Binance: "+str(e)[:140]
-    # Bybit current OI fallback, clearly-labelled.
+        if d.get("openInterest") is not None:result["oi"]=float(d["openInterest"]); result["oi_source"]="Binance USD-M Futures"
+    except Exception as e:result["oi_error"]="Binance: "+str(e)[:140]
+    # Bybit ticker returns base OI and quote-currency value.
     if result["oi"] is None:
         try:
-            d=request_json("https://api.bybit.com/v5/market/open-interest?"+
-                urllib.parse.urlencode({"category":"linear","symbol":symbol,"intervalTime":"1h","limit":1}),timeout=10)
+            d=request_json("https://api.bybit.com/v5/market/tickers?"+urllib.parse.urlencode({"category":"linear","symbol":symbol}),timeout=10)
             rows=((d.get("result") or {}).get("list") or []) if isinstance(d,dict) else []
             if rows and rows[0].get("openInterest") is not None:
-                result["oi"]=float(rows[0]["openInterest"])
-                result["oi_source"]="Bybit Linear Perpetual"
-                result.pop("oi_error", None)
-        except Exception as e:
-            result["oi_error"]=(result.get("oi_error","")+"; Bybit: "+str(e)[:120])[:240]
-
-    # Bitget official public v2 endpoint: current total open interest.
+                row=rows[0]; result["oi"]=float(row["openInterest"])
+                result["oi_usd"]=float(row["openInterestValue"]) if row.get("openInterestValue") not in (None,"") else None
+                result["oi_source"]="Bybit Linear Perpetual"; result.pop("oi_error",None)
+        except Exception as e:result["oi_error"]=(result.get("oi_error","")+"; Bybit: "+str(e)[:120])[:240]
+    # Bitget current OI v3 endpoint; documented in base-coin units.
+    if result["oi"] is None:
+        try:
+            d=request_json("https://api.bitget.com/api/v3/market/open-interest?"+
+                urllib.parse.urlencode({"symbol":symbol,"category":"USDT-FUTURES"}),timeout=10)
+            data=d.get("data",{}) if isinstance(d,dict) else {}; rows=data.get("list",[]) if isinstance(data,dict) else []
+            if isinstance(d,dict) and d.get("code")=="00000" and rows and rows[0].get("openInterest") is not None:
+                result["oi"]=float(rows[0]["openInterest"]); result["oi_source"]="Bitget USDT Futures"; result.pop("oi_error",None)
+            elif isinstance(d,dict):result["oi_error"]=(result.get("oi_error","")+"; Bitget: "+str(d.get("msg") or d.get("code") or "порожня відповідь"))[:240]
+        except Exception as e:result["oi_error"]=(result.get("oi_error","")+"; Bitget: "+str(e)[:120])[:240]
+    # Legacy Bitget endpoint fallback.
     if result["oi"] is None:
         try:
             d=request_json("https://api.bitget.com/api/v2/mix/market/open-interest?"+
                 urllib.parse.urlencode({"symbol":symbol,"productType":"USDT-FUTURES"}),timeout=10)
-            data=d.get("data",{}) if isinstance(d,dict) else {}
-            rows=data.get("openInterestList",[]) if isinstance(data,dict) else []
-            if isinstance(d,dict) and d.get("code")=="00000" and rows:
-                value=rows[0].get("size")
-                if value is not None:
-                    result["oi"]=float(value)
-                    result["oi_source"]="Bitget USDT Futures"
-                    result.pop("oi_error", None)
-                else:
-                    result["oi_error"]=(result.get("oi_error","")+"; Bitget: поле size відсутнє")[:240]
-            elif isinstance(d,dict):
-                result["oi_error"]=(result.get("oi_error","")+"; Bitget: "+str(d.get("msg") or d.get("code") or "порожня відповідь"))[:240]
-            else:
-                result["oi_error"]=(result.get("oi_error","")+"; Bitget: некоректна відповідь API")[:240]
-        except Exception as e:
-            result["oi_error"]=(result.get("oi_error","")+"; Bitget: "+str(e)[:120])[:240]
-
-    # OKX public current OI endpoint as the final fallback.
+            data=d.get("data",{}) if isinstance(d,dict) else {}; rows=data.get("openInterestList",[]) if isinstance(data,dict) else []
+            if isinstance(d,dict) and d.get("code")=="00000" and rows and rows[0].get("size") is not None:
+                result["oi"]=float(rows[0]["size"]); result["oi_source"]="Bitget USDT Futures"; result.pop("oi_error",None)
+            elif isinstance(d,dict):result["oi_error"]=(result.get("oi_error","")+"; Bitget v2: "+str(d.get("msg") or d.get("code") or "порожня відповідь"))[:240]
+        except Exception as e:result["oi_error"]=(result.get("oi_error","")+"; Bitget v2: "+str(e)[:120])[:240]
+    # OKX current OI fallback; oiCcy is base currency and oiUsd is quote value when returned.
     if result["oi"] is None:
         try:
             base=symbol[:-4] if symbol.endswith("USDT") else symbol
@@ -374,21 +329,12 @@ def fetch_futures(symbol):
                 urllib.parse.urlencode({"instType":"SWAP","instId":base+"-USDT-SWAP"}),timeout=10)
             rows=d.get("data",[]) if isinstance(d,dict) and d.get("code")=="0" else []
             if rows:
-                value=rows[0].get("oiCcy") or rows[0].get("oi")
+                row=rows[0]; value=row.get("oiCcy") or row.get("oi")
                 if value is not None:
-                    result["oi"]=float(value)
-                    result["oi_source"]="OKX USDT Swap"
-                    result.pop("oi_error", None)
-                else:
-                    result["oi_error"]=(result.get("oi_error","")+"; OKX: поле oiCcy/oi відсутнє")[:240]
-            elif isinstance(d,dict):
-                result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(d.get("msg") or d.get("code") or "немає контракту"))[:240]
-            else:
-                result["oi_error"]=(result.get("oi_error","")+"; OKX: некоректна відповідь API")[:240]
-        except Exception as e:
-            result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(e)[:120])[:240]
+                    result["oi"]=float(value); result["oi_usd"]=float(row["oiUsd"]) if row.get("oiUsd") not in (None,"") else None
+                    result["oi_source"]="OKX USDT Swap"; result.pop("oi_error",None)
+        except Exception as e:result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(e)[:120])[:240]
     return result
-
 def fetch_top100_flow():
     """Rank top 100 CMC assets; analyze Binance USDT spot trades where a pair exists."""
     key=os.environ.get("CMC_API_KEY","").strip()
@@ -686,14 +632,17 @@ def main():
             return asset
         try:
             f=fetch_futures(binance_symbol(asset["symbol"]))
-            asset["futures"]={"provider":f.get("funding_source") or "Futures API",
+            spot_price=asset.get("spot",{}).get("close")
+            oi_usd=f.get("oi_usd")
+            if oi_usd is None and f.get("oi") is not None and spot_price is not None:oi_usd=float(f["oi"])*float(spot_price)
+            asset["futures"]={"provider":f.get("funding_source") or "Multi-exchange Futures",
                 "funding":f.get("funding"),"funding_status":f.get("funding_status"),
-                "funding_source":f.get("funding_source"),
-                "funding_time":normalize_timestamp(f.get("funding_time")),
+                "funding_source":f.get("funding_source"),"funding_time":normalize_timestamp(f.get("funding_time")),
                 "next_funding_time":normalize_timestamp(f.get("next_funding_time")),
-                "funding_error":f.get("funding_error"),"oi":f.get("oi"),
-                "oi_source":f.get("oi_source"),"oi_change":f.get("oi_change",{}),
-                "oi_error":f.get("oi_error")}
+                "funding_interval_hours":f.get("funding_interval_hours"),"funding_error":f.get("funding_error"),
+                "oi":f.get("oi"),"oi_unit":"base_coin","oi_usd_approx":oi_usd,
+                "oi_usd_method":"exchange_value" if f.get("oi_usd") is not None else "base_coin_x_spot_price",
+                "oi_source":f.get("oi_source"),"oi_change":f.get("oi_change",{}),"oi_error":f.get("oi_error")}
         except Exception as e:
             asset["futures"]={"funding":None,"funding_status":"api_error",
                 "funding_error":str(e)[:200],"oi":None,"oi_change":{}}
@@ -710,7 +659,7 @@ def main():
     notify_telegram(signals)
     # Publish core coin data before the slower optional TOP-100 whale-flow scan.
     # This keeps the dashboard usable even if an external market-flow API is slow.
-    output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + Binance USD-M Futures",
+    output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + multi-exchange Futures",
         "top100Flow":{"assets":[],"loading":True},
         "globalProvider":"CoinMarketCap (ai-market.json)","assets":assets,"signals":signals,"errors":errors}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
@@ -718,20 +667,26 @@ def main():
     output["top100Flow"]=top100_flow
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     def fmt(v,n=4):return "н/д" if v is None else f"{v:.{n}f}"
-    lines=["# Звіт крипторинку — Binance · 4H","",
+    lines=["# Звіт крипторинку — Binance Spot · 4H","",
         "Оновлено: "+output["generatedAt"],
         "Ціни та 4H-свічки: Binance Spot. Індикатори рахуються за закритими 4H-свічками.",
-        "Funding та Open Interest: Binance USD-M Futures. Глобальні показники ринку: CoinMarketCap (окремий файл ai-market.json).","",
-        "| Актив | Ціна USDT | 24H | MA20 | MA50 | MA100 | MA200 | RSI | Обсяг 4H × | Підтримка | Опір | Funding | OI | Історія |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        "Funding та Open Interest: Binance USD-M Futures із резервними джерелами Bybit, Bitget та OKX; фактичне джерело вказане для кожної монети.","",
+        "| Актив | Ціна USDT | 24H | MA20 | MA50 | MA100 | MA200 | RSI | Обсяг 4H × | Підтримка | Опір | Funding | Інтервал | Наступний Funding UTC | OI (монета) | OI ≈ USD | Джерело Funding / OI | OI зміна 1H/4H/24H |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---|---|"]
     for a in assets:
-        s=a["spot"]; fut=a.get("futures") or {}
+        s=a["spot"]; fut=a.get("futures") or {}; ch=fut.get("oi_change") or {}; nt=fut.get("next_funding_time")
+        next_text=datetime.fromtimestamp(nt/1000,timezone.utc).strftime("%Y-%m-%d %H:%M") if nt else "н/д"
+        interval=str(fut.get("funding_interval_hours"))+"h" if fut.get("funding_interval_hours") else "н/д"
+        funding="н/д" if fut.get("funding") is None else fmt(fut["funding"]*100,5)+"%"
+        oi_base="н/д" if fut.get("oi") is None else fmt(fut["oi"],6)+" "+a["symbol"]
+        oi_usd="н/д" if fut.get("oi_usd_approx") is None else "$"+fmt(fut["oi_usd_approx"],0)
+        changes=" / ".join("н/д" if ch.get(k) is None else fmt(ch[k],2)+"%" for k in ("1h","4h","24h"))
+        src=str(fut.get("funding_source") or "н/д")+" / "+str(fut.get("oi_source") or "н/д")
         lines.append("| "+a["symbol"]+" | "+fmt(s.get("close"),6)+" | "+fmt(s.get("change24"),2)+"% | "+
             fmt(s.get("ma20"),5)+" | "+fmt(s.get("ma50"),5)+" | "+fmt(s.get("ma100"),5)+" | "+
             fmt(s.get("ma200"),5)+" | "+fmt(s.get("rsi"),1)+" | "+fmt(s.get("vol_ratio"),2)+"× | "+
-            fmt(s.get("support"),6)+" | "+fmt(s.get("resistance"),6)+" | "+
-            ("н/д" if fut.get("funding") is None else fmt(fut["funding"]*100,5)+"%")+
-            " | "+fmt(fut.get("oi"),2)+" | "+str(s.get("history_points",0))+" свічок |")
+            fmt(s.get("support"),6)+" | "+fmt(s.get("resistance"),6)+" | "+funding+" | "+interval+" | "+next_text+" | "+
+            oi_base+" | "+oi_usd+" | "+src+" | "+changes+" |")
     fut_errors=[]
     for a in assets:
         fut=a.get("futures") or {}
@@ -740,11 +695,13 @@ def main():
     if fut_errors:
         lines += ["","## Діагностика Binance Futures"] + ["- "+x for x in list(dict.fromkeys(fut_errors))[:4]]
     lines += ["","## Примітки","- Binance Spot використовується лише для читання ринкових даних; ордери не розміщуються.",
-        "- Для LONG-фільтра застосовуються BTC-тренд, MA, RSI, відносна сила до BTC та співвідношення обсягу.",
+        "- Funding показаний як ставка за один інтервал конкретної біржі; інтервал і найближчий час розрахунку вказані окремо.",
+        "- Для OKX найближчий розрахунок береться з fundingTime; nextFundingTime — наступний після нього розрахунок. Інтервал — різниця між цими мітками.",
+        "- Open Interest показаний у базовій монеті; USD-еквівалент позначений як приблизний, якщо біржа не повернула quote value безпосередньо.",
+        "- OI change 1H/4H/24H порівнює точки з відповідними часовими мітками; застаріла або нерегулярна історія не використовується.",
+        "- Для кожної монети джерела Funding та OI вказані окремо; резервні біржі не маскуються під Binance.",
         "- CVD та великі угоди: останні до 1000 агрегованих угод Binance Spot; поріг великої угоди $25 000. Окремий taker buy/sell потік рахується за закритими 1H-свічками за вікна 1H/4H/24H.",
-        "- OI change 1H/4H/24H — зміна сукупного Open Interest Binance USD-M Futures; приховане накопичення є евристикою за потоком покупок, стабільною ціною та сплеском обсягу.",
         "- Оцінка накопичення 0–100 — евристика за CVD та дисбалансом великих угод, не доказ купівлі китами.",
-        "- Funding та Open Interest показані лише там, де Binance Futures підтримує відповідну пару.",
         "- Дані не є торговою рекомендацією."]
     whale=top100_flow
     lines += ["","","## WHALE FLOW — TOP-100"]
