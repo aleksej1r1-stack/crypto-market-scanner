@@ -752,7 +752,7 @@ function renderCandidateBoard(){
   if(!items.length){el.innerHTML='<div class="signal-empty">Підтверджених кандидатів поки немає.</div>';return;}
   el.innerHTML=items.map(sym=>{
    const d=state.data[sym],plan=entryPlan(d,btc,isShort?'short':'long');
-   return '<div class="signal-item"><div><b>'+sym+'/USDT · '+plan.score+'/100</b><small>RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'× · R/R '+fmt(plan.rr,2)+'R</small><small>'+plan.reason+'</small><small>Вхід '+fmtPrice(plan.entry)+' · SL '+fmtPrice(plan.stop)+' · TP '+fmtPrice(plan.target,sym)+'</small></div><div style="text-align:right"><b class="'+(isShort?'red':'green')+'">'+fmtPrice(d.price,sym)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
+   return '<div class="signal-item"><div><b>'+sym+'/USDT · '+plan.score+'/100</b><small>RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'× · R/R '+fmt(plan.rr,2)+'R</small><small>'+plan.reason+'</small><small>Вхід '+fmtPrice(plan.entry,sym)+' · SL '+fmtPrice(plan.stop,sym)+' · TP '+fmtPrice(plan.target,sym)+'</small></div><div style="text-align:right"><b class="'+(isShort?'red':'green')+'">'+fmtPrice(d.price,sym)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
   }).join('');
  };
  draw(longs,'longCandidates',false);
