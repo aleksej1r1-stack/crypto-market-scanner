@@ -379,23 +379,23 @@ tbody tr:hover td,tbody tr.active td,tbody tr:hover td:first-child,tbody tr.acti
  .flow-panel .flow-card{min-height:84px;padding:8px}
 }
 
-/* Gentle press feedback: light tap, stronger long press */
-.card,.flow-card,.stat,.news-item,.top{
- transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,border-color .18s ease;
- transform-origin:center;
+/* Global touch feedback: reacts anywhere on the page */
+.press-feedback-target{
+ transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease!important;
+ transform-origin:center!important;
 }
-.card.tap-pressed,.flow-card.tap-pressed,.stat.tap-pressed,.news-item.tap-pressed,.top.tap-pressed{
- transform:scale(1.012)!important;
- box-shadow:0 10px 24px rgba(0,0,0,.24);
+.press-feedback-target.press-active{
+ transform:scale(1.035)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.32)!important;
+ z-index:20!important;
 }
-.card.tap-held,.flow-card.tap-held,.stat.tap-held,.news-item.tap-held,.top.tap-held{
- transform:scale(1.025)!important;
- box-shadow:0 14px 30px rgba(0,0,0,.32);
- border-color:rgba(112,167,255,.55);
+.press-feedback-target.press-strong{
+ transform:scale(1.075)!important;
+ box-shadow:0 18px 42px rgba(0,0,0,.42)!important;
+ z-index:30!important;
 }
 @media(prefers-reduced-motion:reduce){
- .card,.flow-card,.stat,.news-item,.top{transition:none!important}
- .card.tap-pressed,.flow-card.tap-pressed,.stat.tap-pressed,.news-item.tap-pressed,.top.tap-pressed{transform:none!important}
+ .press-feedback-target{transition:transform .08s linear!important}
 }
 </style></head>
 <body><main class="wrap">
@@ -955,26 +955,26 @@ $('soundToggle').addEventListener('click',()=>{
 syncSoundToggle();
 $('refresh').addEventListener('click',refresh);$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;drawChart()});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(updatePrices,240000);setInterval(refresh,240000);
 
-/* Touch feedback: short press scales slightly; holding 300ms scales a little more */
+/* Global press feedback: works on any screen position; long hold simulates stronger pressure */
 (()=>{
- const selector='.card,.flow-card,.stat,.news-item,.top';
+ const selector='.card,.panel,.flow-card,.stat,.news-item,.top,.toolbar,.section-head,.chart-wrap,.wrap';
  let pressed=null,timer=null;
  const clear=()=>{
   if(timer){clearTimeout(timer);timer=null}
-  if(pressed){pressed.classList.remove('tap-pressed','tap-held');pressed=null}
+  if(pressed){pressed.classList.remove('press-active','press-strong','press-feedback-target');pressed=null}
  };
  document.addEventListener('pointerdown',e=>{
   if(e.button!==undefined&&e.button!==0)return;
-  const el=e.target.closest(selector);
-  if(!el)return;
   clear();
-  pressed=el;
-  el.classList.add('tap-pressed');
+  pressed=(e.target instanceof Element?e.target.closest(selector):null)||document.querySelector('.wrap')||document.body;
+  pressed.classList.add('press-feedback-target','press-active');
   timer=setTimeout(()=>{
-   if(pressed===el){el.classList.remove('tap-pressed');el.classList.add('tap-held')}
-  },300);
+   if(pressed)pressed.classList.replace('press-active','press-strong');
+  },350);
  },{passive:true});
- ['pointerup','pointercancel','pointerleave'].forEach(name=>document.addEventListener(name,clear,{passive:true}));
+ window.addEventListener('pointerup',clear,{passive:true});
+ window.addEventListener('pointercancel',clear,{passive:true});
+ window.addEventListener('blur',clear);
  document.addEventListener('contextmenu',clear);
 })();
 </script></body></html>
