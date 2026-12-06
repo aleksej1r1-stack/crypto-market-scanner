@@ -506,6 +506,29 @@ body{min-width:0}
 @media(max-width:600px){.compact-accordion{margin:7px 0;border-radius:12px}.compact-accordion>summary{min-height:41px;padding:10px 11px;font-size:12px}.accordion-meta{font-size:9px}.accordion-inner{padding:0 7px}.compact-inner{padding:9px!important;margin-bottom:8px!important}}
 @media(prefers-reduced-motion:reduce){.accordion-content,.compact-accordion>summary:after{transition:none}}
 
+
+/* GLOBAL INTERACTION COLOR: translucent purple for every pressed/selected control */
+:root{--interaction-purple:rgba(160,105,255,.18);--interaction-purple-border:rgba(177,130,255,.62);--interaction-purple-glow:0 0 0 2px rgba(160,105,255,.13),0 0 16px rgba(160,105,255,.18)}
+a{border-radius:5px;transition:color .18s ease,background-color .18s ease,box-shadow .18s ease}
+a:hover{color:#d9c4ff!important;background:rgba(160,105,255,.07)}
+a:active,a:focus{color:#e4d3ff!important;background:var(--interaction-purple);outline:none;box-shadow:var(--interaction-purple-glow)}
+button,.btn,.indicator-btn,select,summary,[role="button"]{transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease}
+button:active,.btn:active,.indicator-btn:active,select:active,summary:active,[role="button"]:active{
+ background:var(--interaction-purple)!important;border-color:var(--interaction-purple-border)!important;color:#e5d6ff!important;box-shadow:var(--interaction-purple-glow)!important
+}
+button:focus,button:focus-visible,.btn:focus,.btn:focus-visible,.indicator-btn:focus,.indicator-btn:focus-visible,select:focus,select:focus-visible,summary:focus,summary:focus-visible,[role="button"]:focus,[role="button"]:focus-visible{
+ outline:none;border-color:var(--interaction-purple-border)!important;box-shadow:var(--interaction-purple-glow)!important
+}
+.indicator-btn[aria-pressed="true"],button[aria-pressed="true"],[role="button"][aria-pressed="true"]{
+ color:#e4d3ff!important;background:rgba(160,105,255,.17)!important;border-color:rgba(177,130,255,.55)!important;box-shadow:inset 0 0 0 1px rgba(177,130,255,.10),0 0 12px rgba(160,105,255,.12)!important
+}
+.compact-accordion[open]>summary{background:rgba(160,105,255,.13);color:#e4d3ff;box-shadow:inset 3px 0 0 rgba(177,130,255,.8)}
+.compact-accordion>summary:focus{background:rgba(160,105,255,.18);color:#e4d3ff;box-shadow:inset 3px 0 0 rgba(177,130,255,.9),var(--interaction-purple-glow)}
+tbody tr.active,tbody tr:focus-within{background:rgba(160,105,255,.16)!important;box-shadow:inset 3px 0 0 rgba(177,130,255,.8)}
+tbody tr.active td:first-child,tbody tr:focus-within td:first-child{background:rgba(160,105,255,.18)!important}
+.indicator-btn:hover{border-color:rgba(177,130,255,.48)!important;color:#e4d3ff!important;background:rgba(160,105,255,.09)!important}
+@media(prefers-reduced-motion:reduce){a,button,.btn,.indicator-btn,select,summary,[role="button"]{transition:none!important}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
