@@ -378,6 +378,25 @@ tbody tr:hover td,tbody tr.active td,tbody tr:hover td:first-child,tbody tr.acti
  .layout,.market-grid{gap:8px;margin-top:8px}
  .flow-panel .flow-card{min-height:84px;padding:8px}
 }
+
+/* Gentle press feedback: light tap, stronger long press */
+.card,.flow-card,.stat,.news-item,.top{
+ transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,border-color .18s ease;
+ transform-origin:center;
+}
+.card.tap-pressed,.flow-card.tap-pressed,.stat.tap-pressed,.news-item.tap-pressed,.top.tap-pressed{
+ transform:scale(1.012)!important;
+ box-shadow:0 10px 24px rgba(0,0,0,.24);
+}
+.card.tap-held,.flow-card.tap-held,.stat.tap-held,.news-item.tap-held,.top.tap-held{
+ transform:scale(1.025)!important;
+ box-shadow:0 14px 30px rgba(0,0,0,.32);
+ border-color:rgba(112,167,255,.55);
+}
+@media(prefers-reduced-motion:reduce){
+ .card,.flow-card,.stat,.news-item,.top{transition:none!important}
+ .card.tap-pressed,.flow-card.tap-pressed,.stat.tap-pressed,.news-item.tap-pressed,.top.tap-pressed{transform:none!important}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни Binance у реальному часі">Binance LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
@@ -935,4 +954,27 @@ $('soundToggle').addEventListener('click',()=>{
 });
 syncSoundToggle();
 $('refresh').addEventListener('click',refresh);$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;drawChart()});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(updatePrices,240000);setInterval(refresh,240000);
+
+/* Touch feedback: short press scales slightly; holding 300ms scales a little more */
+(()=>{
+ const selector='.card,.flow-card,.stat,.news-item,.top';
+ let pressed=null,timer=null;
+ const clear=()=>{
+  if(timer){clearTimeout(timer);timer=null}
+  if(pressed){pressed.classList.remove('tap-pressed','tap-held');pressed=null}
+ };
+ document.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  const el=e.target.closest(selector);
+  if(!el)return;
+  clear();
+  pressed=el;
+  el.classList.add('tap-pressed');
+  timer=setTimeout(()=>{
+   if(pressed===el){el.classList.remove('tap-pressed');el.classList.add('tap-held')}
+  },300);
+ },{passive:true});
+ ['pointerup','pointercancel','pointerleave'].forEach(name=>document.addEventListener(name,clear,{passive:true}));
+ document.addEventListener('contextmenu',clear);
+})();
 </script></body></html>
