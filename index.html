@@ -813,7 +813,7 @@ function renderAIMarket(d){
  $('marketCap').textContent=moneyShort(g.totalMarketCapUsd);
  $('marketCap').style.color=capDirection==='green'?'var(--green)':capDirection==='red'?'var(--red)':'var(--text)';
  $('marketCapChange').style.color=capDirection==='green'?'var(--green)':capDirection==='red'?'var(--red)':'var(--muted)';
- $('marketCapChange').textContent=(capDirection==='green'?'▲ ':capDirection==='red'?'▼ ':'')++(capChange==null?'зміна недоступна':'24H '+signed(capChange))+(d.generatedAt?' · '+new Date(d.generatedAt).toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit'}):'');
+ $('marketCapChange').textContent=(capDirection==='green'?'▲ ':capDirection==='red'?'▼ ':'')(capChange==null?'зміна недоступна':'24H '+signed(capChange))+(d.generatedAt?' · '+new Date(d.generatedAt).toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit'}):'');
  $('marketVolume').textContent=moneyShort(g.totalVolume24hUsd);
  
  $('marketVolumeMeta').textContent=g.totalVolume24hUsd!=null?'За 24 години':'Обсяг тимчасово недоступний';
