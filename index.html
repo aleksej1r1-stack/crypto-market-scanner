@@ -405,7 +405,7 @@ body{min-width:0}
 .tablewrap{max-width:100%;overscroll-behavior-x:contain}
 .indicator-toggles{gap:7px;align-items:center}.indicator-btn{appearance:none;border:1px solid rgba(145,160,184,.20);background:rgba(13,21,33,.72);color:#9aa8bb;border-radius:7px;padding:7px 11px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;white-space:nowrap}.indicator-btn:hover{border-color:rgba(53,223,145,.38);color:#d9f7e9}.indicator-btn[aria-pressed="true"]{color:#baf3d5;background:rgba(53,223,145,.13);border-color:rgba(53,223,145,.34);box-shadow:inset 0 0 0 1px rgba(53,223,145,.05),0 0 10px rgba(53,223,145,.055)}.indicator-btn:active{transform:translateY(1px)}@media(max-width:520px){.indicator-controls{padding:10px}.indicator-btn{padding:7px 9px;font-size:10px}}\n</style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни Binance у реальному часі">Binance LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
+<header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
 <div id="error" class="error"></div>
 <section class="cards">
 <div class="card"><div class="kicker">BITCOIN · BTC/USDT</div><div class="big" id="btcPrice">—</div><div id="btcChange" class="muted">CMC не надає цей індекс</div></div>
@@ -599,12 +599,12 @@ function connectBinanceLive(){
      if(!Array.isArray(data)||!data.length)throw Error('порожня відповідь Binance');
      data.forEach(applyTicker);
      hostIndex=(restHosts.indexOf(host)+1)%restHosts.length;
-     $('liveStatus').textContent='● Binance LIVE · REST резерв активний';
+     $('liveStatus').textContent='● LIVE · REST резерв активний';
      $('liveStatus').className='status green';
      return;
     }catch(e){lastError=e.message||'помилка';}
    }
-   $('liveStatus').textContent='● Binance: немає зв’язку ('+lastError+')';
+   $('liveStatus').textContent='● LIVE: немає зв’язку ('+lastError+')';
    $('liveStatus').className='status red';
   }finally{restBusy=false;}
  }
@@ -618,7 +618,7 @@ function connectBinanceLive(){
    const timeout=setTimeout(()=>{if(ws.readyState===0)try{ws.close()}catch(_){}},7000);
    ws.onopen=()=>{
     clearTimeout(timeout);
-    $('liveStatus').textContent='● Binance LIVE · WebSocket + REST';
+    $('liveStatus').textContent='● LIVE · WebSocket + REST';
     $('liveStatus').className='status green';
    };
    ws.onmessage=e=>{try{const msg=JSON.parse(e.data);applyTicker(msg.data||msg)}catch(_){}};
@@ -985,7 +985,7 @@ const atr=atrValues(candles),last=(a)=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=n
 catch(e){if(request!==state.chartRequest)return;if(msg){msg.style.display='block';msg.textContent='Помилка графіка '+coin+' '+interval.toUpperCase()+': '+e.message+'. Можливо, для монети немає Spot-пари USDT.'}for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}}}
 async function refresh(){if(state.busy)return;state.busy=true;$('status').textContent='● Завантаження Binance…';$('status').className='status loading';$('error').style.display='none';try{const data=await get('./scanner-data.json?t='+Date.now());state.top100Flow=data.top100Flow||null;state.marketData=data.marketData||{};for(const a of (data.assets||[]))loadCMCAsset(a);applyCoinMarketData();if(!state.data.BTC||state.data.BTC.error)throw Error(state.data.BTC?.error||'CMC не повернув BTC');state.analysisUpdated=data.generatedAt||Date.now();$('status').textContent='● Binance · '+new Date(data.generatedAt).toLocaleString('uk-UA',{timeZone:'Europe/Prague'});$('status').className='status';$('chartCoin').innerHTML=COINS.map(s=>'<option value="'+s+'">'+s+'/USD</option>').join('');$('chartCoin').value=state.selected;render()}catch(e){$('error').style.display='block';$('error').textContent='Не вдалося завантажити звіт Binance: '+e.message+'. Перевір, чи завершився запуск GitHub Actions.';$('status').textContent='● Помилка Binance';$('status').className='status red'}finally{state.busy=false}}
 async function updatePrices(){if(state.priceBusy)return;state.priceBusy=true;try{const data=await get('./scanner-data.json?t='+Date.now());state.top100Flow=data.top100Flow||state.top100Flow;state.marketData=data.marketData||state.marketData||{};for(const a of (data.assets||[]))loadCMCAsset(a);applyCoinMarketData();state.analysisUpdated=data.generatedAt||state.analysisUpdated;if(state.data.BTC)render()}catch(e){/* keep last valid CMC data */}finally{state.priceBusy=false}}
-$('notifyBtn').addEventListener('click',async()=>{if(!('Notification' in window)){alert('Цей браузер не підтримує сповіщення.');return}try{const permission=await Notification.requestPermission();$('notifyBtn').textContent=permission==='granted'?'🔔 Сповіщення увімкнено':'🔕 Сповіщення вимкнено';if(permission==='granted')new Notification('Crypto Scanner Pro',{body:'Сповіщення про нові підтверджені LONG/SHORT сигнали увімкнено, поки сторінка працює.'})}catch(_){alert('Не вдалося увімкнути сповіщення. Перевір дозвіл сайту в браузері.')}});if('Notification' in window&&Notification.permission==='granted')$('notifyBtn').textContent='🔔 Сповіщення увімкнено';
+let notifyBusy=false;\nfunction syncNotifyButton(){if(!('Notification' in window)){$('notifyBtn').textContent='🔔 Сповіщення недоступні';$('notifyBtn').disabled=true;return}const p=Notification.permission;$('notifyBtn').textContent=p==='granted'?'🔔 Сповіщення увімкнено':p==='denied'?'🔕 Дозвіл заблоковано':'🔔 Сповіщення'}\n$('notifyBtn').addEventListener('click',async()=>{if(notifyBusy)return;if(!('Notification' in window)){syncNotifyButton();return}if(Notification.permission==='denied'){alert('Сповіщення заблоковані в налаштуваннях сайту браузера. Дозволь їх там і онови сторінку.');syncNotifyButton();return}notifyBusy=true;$('notifyBtn').disabled=true;$('notifyBtn').textContent='⏳ Очікуємо дозвіл…';try{const permission=await Promise.race([Notification.requestPermission(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('timeout')),12000))]);if(permission==='granted'){new Notification('Crypto Scanner Pro',{body:'Сповіщення дозволені. Сторінка має залишатися відкритою.'})}else if(permission==='denied){alert('Дозвіл на сповіщення відхилено.');}else{alert('Запит дозволу ще не завершено. Перевір спливаюче вікно браузера.')}}catch(e){alert(e.message==='timeout'?'Браузер не відповів на запит. Перевір спливаюче вікно дозволу та спробуй ще раз.':'Не вдалося увімкнути сповіщення. Перевір дозвіл сайту в браузері.')}finally{notifyBusy=false;$('notifyBtn').disabled=false;syncNotifyButton()}});syncNotifyButton();
 document.querySelectorAll('[data-indicator]').forEach(el=>el.addEventListener('click',()=>{el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');playCoinClick();syncIndicatorVisibility()}));
 $('soundToggle').addEventListener('click',()=>{
  soundEnabled=!soundEnabled;
