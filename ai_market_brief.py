@@ -208,9 +208,11 @@ def main():
             cgdata=cg.get("data",{})
             cgcap=(cgdata.get("total_market_cap") or {}).get("usd")
             cgvol=(cgdata.get("total_volume") or {}).get("usd")
+            cgchange=cgdata.get("market_cap_change_percentage_24h")
             cgdom=cgdata.get("market_cap_percentage") or {}
             if cgcap is not None and global_data.get("totalMarketCapUsd") is None: global_data["totalMarketCapUsd"]=cgcap
             if cgvol is not None and global_data.get("totalVolume24hUsd") is None: global_data["totalVolume24hUsd"]=cgvol
+            if cgchange is not None and global_data.get("marketCapChange24hPct") is None: global_data["marketCapChange24hPct"]=cgchange
             if cgdom.get("btc") is not None and global_data.get("btcDominancePct") is None: global_data["btcDominancePct"]=cgdom["btc"]
             if cgdom.get("eth") is not None and global_data.get("ethDominancePct") is None: global_data["ethDominancePct"]=cgdom["eth"]
             if cgcap is not None or cgvol is not None:
