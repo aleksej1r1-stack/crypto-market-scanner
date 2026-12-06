@@ -696,7 +696,7 @@ def update_whale_history(flow):
             parts = [
                 {"label": "Стійкість за 6 годин", "points": persistence, "max": 20, "reason": f"{hits} із 6 погодинних знімків підтверджують цей бік потоку"},
                 {"label": "Перевага taker-потоку", "points": pressure, "max": 25, "reason": f"Середня частка {avg_share:.1f}% · 4H зараз {p4:.1f}%" if p4 is not None else f"Середня частка {avg_share:.1f}% · 4H недоступний"},
-                {"label": "Великі угоди ≥ $25k", "points": large_points, "max": 20, "reason": f"Покупки \${large_buy:,.0f} · продажі \${large_sell:,.0f} · {large_count} великих угод"},
+                {"label": "Великі угоди ≥ $25k", "points": large_points, "max": 20, "reason": f"Покупки ${large_buy:,.0f} · продажі ${large_sell:,.0f} · {large_count} великих угод"},
                 {"label": "Узгодженість 1H / 4H / 24H", "points": window_points, "max": 15, "reason": "Періоди: " + " · ".join(f"{label} {value:.1f}%" if value is not None else f"{label} н/д" for label, value in (("1H", p1), ("4H", p4), ("24H", p24)))},
                 {"label": "Підтвердження обсягом", "points": volume_points, "max": 10, "reason": f"Остання 1H: {volume_ratio:.2f}× від середньої" if volume_ratio is not None else "Обсяг 1H недоступний"},
                 {"label": "Реакція ціни за 4H", "points": price_points, "max": 10, "reason": f"Зміна ціни 4H {price4:+.2f}%" if price4 is not None else "Зміна ціни 4H недоступна"}
