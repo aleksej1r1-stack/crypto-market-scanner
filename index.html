@@ -89,6 +89,8 @@ tbody tr:hover td:first-child,tbody tr.active td:first-child{background:#1b3153}
  --glow:0 18px 48px rgba(0,0,0,.26)
 }
 html{scroll-behavior:auto;overscroll-behavior-y:contain}
+.layout.chart-layout{grid-template-columns:minmax(0,1fr)}
+.layout.chart-layout>.panel{width:100%}
 body{
  background-color:var(--bg);
  background-image:
@@ -236,8 +238,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни Binance у реальному часі">Binance LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
 <div id="error" class="error"></div>
-<div class="layout"><section class="panel"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div class="sub">Японські свічки · обсяг · MA20/50/100/200 · RSI</div></div><div class="chart-controls"><select id="chartCoin" aria-label="Монета"></select><select id="chartInterval" aria-label="Таймфрейм"><option value="1m">1 хв</option><option value="3m">3 хв</option><option value="5m">5 хв</option><option value="15m">15 хв</option><option value="30m">30 хв</option><option value="1h">1 год</option><option value="2h">2 год</option><option value="4h" selected>4 год</option><option value="6h">6 год</option><option value="8h">8 год</option><option value="12h">12 год</option><option value="1d">1 день</option><option value="3d">3 дні</option><option value="1w">1 тиждень</option><option value="1M">1 місяць</option></select></div></div><div class="indicator-controls"><b>Індикатори — вмикай окремо</b><div class="indicator-toggles"><label><input type="checkbox" data-indicator="volume" checked> Обсяг</label><label><input type="checkbox" data-indicator="ma20" checked> MA20</label><label><input type="checkbox" data-indicator="ma50" checked> MA50</label><label><input type="checkbox" data-indicator="ma100"> MA100</label><label><input type="checkbox" data-indicator="ma200"> MA200</label><label><input type="checkbox" data-indicator="ema20"> EMA20</label><label><input type="checkbox" data-indicator="ema50"> EMA50</label><label><input type="checkbox" data-indicator="bollinger"> Bollinger Bands</label><label><input type="checkbox" data-indicator="vwap"> VWAP20</label><label><input type="checkbox" data-indicator="rsi" checked> RSI</label><label><input type="checkbox" data-indicator="macd"> MACD</label><label><input type="checkbox" data-indicator="adx"> ADX</label><label><input type="checkbox" data-indicator="ichimoku"> Ichimoku</label><label><input type="checkbox" data-indicator="supertrend"> Supertrend</label><label><input type="checkbox" data-indicator="fibonacci"> Fibonacci</label><label><input type="checkbox" data-indicator="logScale"> Логарифмічна шкала</label></div></div><div id="chartMessage" class="chart-message">Завантаження свічок Binance…</div><div class="chartbox"><div id="priceChart" class="price-chart"></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b><span>Тут з’являться OHLC, максимум, мінімум та обсяг вибраної свічки.</span></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div><div id="rsiPanel" class="indicator-panel"><div class="rsi-caption">RSI (14) · рівні 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel" hidden><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="adxPanel" class="indicator-panel" hidden><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div></section>
-<aside class="panel"><h2 id="detailTitle">Детальний аналіз BTC</h2><div class="stats" id="details"><div class="stat"><span>RSI (14)</span><b>—</b></div></div><h2 style="margin-top:18px">Рівні 4H</h2><div class="stats" id="levels"></div><div style="margin-top:14px"><div class="kicker">ТЕХНІЧНА ОЦІНКА</div><p id="comment" class="muted" style="line-height:1.5">Дані завантажуються…</p></div></aside></div>
+<section class="panel"><div class="toolbar"><strong>Ринок · 15 монет + BTC</strong><span class="muted" id="coinCount" style="margin-left:auto">0 / 16</span><input id="search" placeholder="Знайти монету…"><select id="filter"><option value="all">Усі монети</option><option value="long">LONG-кандидати</option><option value="short">SHORT-кандидати</option><option value="strong">Вище MA20/50</option><option value="oversold">RSI нижче 35</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>Монета</th><th>Ціна</th><th>24H</th><th>MA20</th><th>MA50</th><th>MA100</th><th>MA200</th><th>RSI</th><th>Обсяг ×</th><th>Δ до BTC</th><th>Funding</th><th>Стан</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="muted">Завантаження ринкових даних…</td></tr></tbody></table></div></section>
+
+<div class="layout chart-layout"><section class="panel"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div class="sub">Японські свічки · обсяг · MA20/50/100/200 · RSI</div></div><div class="chart-controls"><select id="chartCoin" aria-label="Монета"></select><select id="chartInterval" aria-label="Таймфрейм"><option value="1m">1 хв</option><option value="3m">3 хв</option><option value="5m">5 хв</option><option value="15m">15 хв</option><option value="30m">30 хв</option><option value="1h">1 год</option><option value="2h">2 год</option><option value="4h" selected>4 год</option><option value="6h">6 год</option><option value="8h">8 год</option><option value="12h">12 год</option><option value="1d">1 день</option><option value="3d">3 дні</option><option value="1w">1 тиждень</option><option value="1M">1 місяць</option></select></div></div><div class="indicator-controls"><b>Індикатори — вмикай окремо</b><div class="indicator-toggles"><label><input type="checkbox" data-indicator="volume" checked> Обсяг</label><label><input type="checkbox" data-indicator="ma20" checked> MA20</label><label><input type="checkbox" data-indicator="ma50" checked> MA50</label><label><input type="checkbox" data-indicator="ma100"> MA100</label><label><input type="checkbox" data-indicator="ma200"> MA200</label><label><input type="checkbox" data-indicator="ema20"> EMA20</label><label><input type="checkbox" data-indicator="ema50"> EMA50</label><label><input type="checkbox" data-indicator="bollinger"> Bollinger Bands</label><label><input type="checkbox" data-indicator="vwap"> VWAP20</label><label><input type="checkbox" data-indicator="rsi" checked> RSI</label><label><input type="checkbox" data-indicator="macd"> MACD</label><label><input type="checkbox" data-indicator="adx"> ADX</label><label><input type="checkbox" data-indicator="ichimoku"> Ichimoku</label><label><input type="checkbox" data-indicator="supertrend"> Supertrend</label><label><input type="checkbox" data-indicator="fibonacci"> Fibonacci</label><label><input type="checkbox" data-indicator="logScale"> Логарифмічна шкала</label></div></div><div id="chartMessage" class="chart-message">Завантаження свічок Binance…</div><div class="chartbox"><div id="priceChart" class="price-chart"></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b><span>Тут з’являться OHLC, максимум, мінімум та обсяг вибраної свічки.</span></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div><div id="rsiPanel" class="indicator-panel"><div class="rsi-caption">RSI (14) · рівні 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel" hidden><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="adxPanel" class="indicator-panel" hidden><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div></section></div>
+<aside class="panel"><h2 id="detailTitle">Детальний аналіз BTC</h2><div class="stats" id="details"><div class="stat"><span>RSI (14)</span><b>—</b></div></div><h2 style="margin-top:18px">Рівні 4H</h2><div class="stats" id="levels"></div><div style="margin-top:14px"><div class="kicker">ТЕХНІЧНА ОЦІНКА</div><p id="comment" class="muted" style="line-height:1.5">Дані завантажуються…</p></div></aside>
 <section class="cards">
 <div class="card"><div class="kicker">BITCOIN · BTC/USDT</div><div class="big" id="btcPrice">—</div><div id="btcChange" class="muted">CMC не надає цей індекс</div></div>
 <div class="card"><div class="kicker">BTC ТРЕНД 4H</div><div class="big" id="btcTrend">—</div><div class="muted" id="btcMa">MA20 / MA50</div></div>
@@ -263,8 +268,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <div class="panel"><div class="section-head"><h2>Головні криптоновини</h2><span class="muted">RSS · оновлення раз на 30 хв</span></div><div id="newsList" class="news-list"><div class="muted">Новини завантажуються…</div></div></div>
 </section>
 
-<section class="panel"><div class="toolbar"><strong>Ринок · 15 монет + BTC</strong><span class="muted" id="coinCount" style="margin-left:auto">0 / 16</span><input id="search" placeholder="Знайти монету…"><select id="filter"><option value="all">Усі монети</option><option value="long">LONG-кандидати</option><option value="short">SHORT-кандидати</option><option value="strong">Вище MA20/50</option><option value="oversold">RSI нижче 35</option></select></div>
-<div class="tablewrap"><table><thead><tr><th>Монета</th><th>Ціна</th><th>24H</th><th>MA20</th><th>MA50</th><th>MA100</th><th>MA200</th><th>RSI</th><th>Обсяг ×</th><th>Δ до BTC</th><th>Funding</th><th>Стан</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="muted">Завантаження ринкових даних…</td></tr></tbody></table></div></section>
+
 
 <p class="foot">Ціни та технічні індикатори: Binance Spot/Futures. Глобальні показники: CoinMarketCap. Аналітичні дані та RSS-новини оновлюються щогодини через GitHub Actions; поточні ціни надходять у реальному часі через Binance WebSocket із REST-резервом. CMC може обмежувати доступну історію 4H залежно від тарифу: MA200, RSI та графік показуються лише за наявності достатньої кількості точок. Обсяг 4H, підтримка/опір, Funding та Open Interest, якщо API їх не надає, позначаються «н/д». Сигнали поділені на раннє попередження, LONG-кандидат і запізнілий вхід. Орієнтири входу/стопа/цілі є розрахунковими, не гарантією. Сканер лише читає дані й не торгує.</p>
 </main>
@@ -607,12 +611,34 @@ function drawRows(){
  $('rows').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)selectCoin(tr.dataset.s)};
  $('rows').ontouchend=e=>{const tr=e.target.closest('tr[data-s]');if(tr){e.preventDefault();selectCoin(tr.dataset.s)}};
 }
+function scrollToChartSlowly(){
+ const target=$('priceChart')?.closest('.layout.chart-layout > section');
+ if(!target)return;
+ if(state.pageScrollFrame)cancelAnimationFrame(state.pageScrollFrame);
+ const start=window.scrollY;
+ const destination=Math.max(0,target.getBoundingClientRect().top+window.scrollY-10);
+ const distance=destination-start;
+ if(Math.abs(distance)<20)return;
+ const started=performance.now(),duration=1400;
+ const animate=now=>{
+  const progress=Math.min(1,(now-started)/duration);
+  const eased=1-Math.pow(1-progress,3);
+  window.scrollTo(0,start+distance*eased);
+  if(progress<1)state.pageScrollFrame=requestAnimationFrame(animate);
+  else state.pageScrollFrame=null;
+ };
+ state.pageScrollFrame=requestAnimationFrame(animate);
+}
+['wheel','touchstart','pointerdown','keydown'].forEach(eventName=>window.addEventListener(eventName,()=>{
+ if(state.pageScrollFrame){cancelAnimationFrame(state.pageScrollFrame);state.pageScrollFrame=null;}
+},{passive:true}));
 function selectCoin(s){
  if(!COINS.includes(s))return;
  state.selected=s;
  if($('chartCoin'))$('chartCoin').value=s;
  drawRows();drawDetails();drawChart();
- // Графік уже розташований на початку сторінки — не прокручуємо сторінку автоматично.
+ // Плавно показуємо графік під списком монет; анімацію можна перервати дотиком або прокручуванням.
+ scrollToChartSlowly();
 }
 function drawDetails(){
  const d=state.data[state.selected];
