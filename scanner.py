@@ -427,9 +427,14 @@ def fetch_top100_flow():
             rows=request_json(BASE+"/api/v3/aggTrades?"+urllib.parse.urlencode({"symbol":pair,"limit":1000}),timeout=18)
             buy=sell=large_buy=large_sell=0.0
             large_buy_count=large_sell_count=0
+            large_trades=[]
             for row in rows:
                 value=float(row["p"])*float(row["q"])
-                if row.get("m",False):
+                is_sell=bool(row.get("m",False))
+                if value>=25000:
+                    large_trades.append({"id":str(row.get("a")),"time":int(row.get("T") or 0),
+                        "quote":round(value,8),"side":"SELL" if is_sell else "BUY"})
+                if is_sell:
                     sell+=value
                     if value>=25000: large_sell+=value; large_sell_count+=1
                 else:
@@ -458,6 +463,7 @@ def fetch_top100_flow():
                 "buy_share_pct":buy/total*100,"sell_share_pct":sell/total*100,
                 "large_buy_quote":large_buy,"large_sell_quote":large_sell,
                 "large_buy_count":large_buy_count,"large_sell_count":large_sell_count,
+                "large_trades":large_trades,
                 "sample_trades":len(rows),"accumulation_score":buy_score,
                 "buy_score":buy_score,"sell_score":sell_score,
                 "whale_bias":"BUY" if buy_score>=60 else ("SELL" if sell_score>=60 else "NEUTRAL"),
@@ -627,6 +633,7 @@ def update_whale_history(flow):
             "buy_share_pct": asset.get("buy_share_pct"), "sell_share_pct": asset.get("sell_share_pct"),
             "large_buy_quote": asset.get("large_buy_quote"), "large_sell_quote": asset.get("large_sell_quote"),
             "large_buy_count": asset.get("large_buy_count"), "large_sell_count": asset.get("large_sell_count"),
+            "large_trades": asset.get("large_trades") or [],
             "sample_trades": asset.get("sample_trades"), "price": asset.get("price"), "change24": asset.get("change24"),
             "buy_share_1h": w1.get("buy_share_pct"), "buy_share_4h": w4.get("buy_share_pct"),
             "buy_share_24h": w24.get("buy_share_pct"), "price_change_1h": w1.get("price_change_pct"),
@@ -637,6 +644,13 @@ def update_whale_history(flow):
         }
         hour = now.strftime("%Y-%m-%dT%H")
         if rows and str(rows[-1].get("time", ""))[:13] == hour:
+            previous_trades = rows[-1].get("large_trades") or []
+            merged_trades = {str(t.get("id")): t for t in previous_trades if t.get("id") not in (None, "None")}
+            for trade in sample["large_trades"]:
+                if trade.get("id") not in (None, "None"):
+                    merged_trades[str(trade["id"])] = trade
+            cutoff_ms = int(now.timestamp() * 1000) - 6 * 60 * 60 * 1000
+            sample["large_trades"] = [t for t in merged_trades.values() if int(t.get("time") or 0) >= cutoff_ms]
             rows[-1] = sample
         else:
             rows.append(sample)
@@ -660,11 +674,21 @@ def update_whale_history(flow):
         latest = recent[-1]
         avg_buy_share = sum(number(row, "buy_share_pct") or 50 for row in recent) / len(recent)
         avg_sell_share = 100 - avg_buy_share
-        large_buy = sum(number(row, "large_buy_quote") or 0 for row in recent)
-        large_sell = sum(number(row, "large_sell_quote") or 0 for row in recent)
+        # Deduplicate Binance aggregate-trade IDs across hourly snapshots.
+        # These are observed records from polling samples, not guaranteed full 6h coverage.
+        cutoff_ms = int(now.timestamp() * 1000) - 6 * 60 * 60 * 1000
+        unique_large_trades = {}
+        for row in rows:
+            for trade in row.get("large_trades") or []:
+                trade_id = trade.get("id")
+                trade_time = int(trade.get("time") or 0)
+                if trade_id not in (None, "None") and trade_time >= cutoff_ms:
+                    unique_large_trades[str(trade_id)] = trade
+        large_buy = sum(float(t.get("quote") or 0) for t in unique_large_trades.values() if t.get("side") == "BUY")
+        large_sell = sum(float(t.get("quote") or 0) for t in unique_large_trades.values() if t.get("side") == "SELL")
         large_total = large_buy + large_sell
-        large_buy_count = sum(int(number(row, "large_buy_count") or 0) for row in recent)
-        large_sell_count = sum(int(number(row, "large_sell_count") or 0) for row in recent)
+        large_buy_count = sum(1 for t in unique_large_trades.values() if t.get("side") == "BUY")
+        large_sell_count = sum(1 for t in unique_large_trades.values() if t.get("side") == "SELL")
         large_count = large_buy_count + large_sell_count
         large_buy_ratio = large_buy / large_total if large_total else None
 
@@ -696,7 +720,7 @@ def update_whale_history(flow):
             parts = [
                 {"label": "Стійкість за 6 годин", "points": persistence, "max": 20, "reason": f"{hits} із 6 погодинних знімків підтверджують цей бік потоку"},
                 {"label": "Перевага taker-потоку", "points": pressure, "max": 25, "reason": f"Середня частка {avg_share:.1f}% · 4H зараз {p4:.1f}%" if p4 is not None else f"Середня частка {avg_share:.1f}% · 4H недоступний"},
-                {"label": "Великі угоди ≥ $25k", "points": large_points, "max": 20, "reason": f"Покупки ${large_buy:,.0f} · продажі ${large_sell:,.0f} · {large_count} великих угод"},
+                {"label": "Унікальні агреговані угоди ≥ $25k", "points": large_points, "max": 20, "reason": f"У вибірках за 6 год: покупки ${large_buy:,.0f} · продажі ${large_sell:,.0f} · {large_count} унікальних записів; покриття періоду не гарантоване"},
                 {"label": "Узгодженість 1H / 4H / 24H", "points": window_points, "max": 15, "reason": "Періоди: " + " · ".join(f"{label} {value:.1f}%" if value is not None else f"{label} н/д" for label, value in (("1H", p1), ("4H", p4), ("24H", p24)))},
                 {"label": "Підтвердження обсягом", "points": volume_points, "max": 10, "reason": f"Остання 1H: {volume_ratio:.2f}× від середньої" if volume_ratio is not None else "Обсяг 1H недоступний"},
                 {"label": "Реакція ціни за 4H", "points": price_points, "max": 10, "reason": f"Зміна ціни 4H {price4:+.2f}%" if price4 is not None else "Зміна ціни 4H недоступна"}
@@ -736,6 +760,7 @@ def update_whale_history(flow):
             "large_buy_quote": number(latest, "large_buy_quote") or 0, "large_sell_quote": number(latest, "large_sell_quote") or 0,
             "large_buy_count": int(number(latest, "large_buy_count") or 0), "large_sell_count": int(number(latest, "large_sell_count") or 0),
             "large_buy_6h": round(large_buy, 2), "large_sell_6h": round(large_sell, 2), "large_count_6h": large_count,
+            "large_trade_coverage": "unique_polled_samples",
             "sample_trades": int(number(latest, "sample_trades") or 0),
             "side_share_1h": chosen["p1"], "side_share_4h": chosen["p4"], "side_share_24h": chosen["p24"],
             "price_change_4h": chosen["price4"], "price_change_24h": chosen["price24"],
@@ -747,7 +772,7 @@ def update_whale_history(flow):
     signals.sort(key=lambda item: (-item.get("score", 0), order.get(item.get("status"), 9)))
     flow["whale_activity"] = signals[:12]
     flow["history_updatedAt"] = stamp
-    flow["whale_method"] = "Оцінка за погодинною історією Binance Spot aggTrades, великими угодами ≥$25k, taker-потоком 1H/4H/24H, обсягом і реакцією ціни. Не є ідентифікацією гаманців або доказом власника."
+    flow["whale_method"] = "Оцінка за погодинною історією Binance Spot aggTrades, унікальними записами великих агрегованих угод ≥$25k (ID дедупліковані між опитуваннями), taker-потоком 1H/4H/24H, обсягом і реакцією ціни. Вибірка великих угод може не покривати весь 6H період; це не ідентифікація гаманців і не доказ власника."
     return flow
 
 def main():
