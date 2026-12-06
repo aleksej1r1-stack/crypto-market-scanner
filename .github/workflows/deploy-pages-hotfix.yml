@@ -1,8 +1,7 @@
 name: Publish Crypto Scanner Pro (chart hotfix)
 on:
-  push:
-    branches:
-      - main
+  # Manual-only safety deploy. Automatic publishing is handled by ai_market.yml,
+  # which generates the market data and deploys the complete dashboard artifact.
   workflow_dispatch:
 permissions:
   contents: read
