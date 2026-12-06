@@ -987,20 +987,37 @@ async function refresh(){if(state.busy)return;state.busy=true;$('status').textCo
 async function updatePrices(){if(state.priceBusy)return;state.priceBusy=true;try{const data=await get('./scanner-data.json?t='+Date.now());state.top100Flow=data.top100Flow||state.top100Flow;state.marketData=data.marketData||state.marketData||{};for(const a of (data.assets||[]))loadCMCAsset(a);applyCoinMarketData();state.analysisUpdated=data.generatedAt||state.analysisUpdated;if(state.data.BTC)render()}catch(e){/* keep last valid CMC data */}finally{state.priceBusy=false}}
 let notifyBusy=false;
 let notifyEnabled=(()=>{try{return localStorage.getItem('csp_notifications_enabled')==='true'}catch(_){return false}})();
-function syncNotifyButton(){const b=$('notifyBtn');if(!b)return;b.disabled=notifyBusy;b.textContent=notifyEnabled?'🔔 Сповіщення увімкнено':'🔕 Сповіщення вимкнено';b.setAttribute('aria-pressed',notifyEnabled?'true':'false');b.title=('Notification' in window)?'Увімкнути або вимкнути сповіщення':'Сповіщення не підтримуються цим браузером'}
-function setNotifyEnabled(value){notifyEnabled=!!value;try{localStorage.setItem('csp_notifications_enabled',notifyEnabled?'true':'false')}catch(_){}syncNotifyButton()}
-$('notifyBtn').addEventListener('click',async()=>{if(notifyBusy)return;
+function syncNotifyButton(){
+ const b=$('notifyBtn');if(!b)return;
+ const supported='Notification' in window;
+ const denied=supported&&Notification.permission==='denied';
+ b.disabled=notifyBusy;
+ b.textContent=notifyEnabled?'🔔 Сповіщення увімкнено':(denied?'🔒 Дозвіл заблоковано':'🔕 Сповіщення вимкнено');
+ b.setAttribute('aria-pressed',notifyEnabled?'true':'false');
+ b.title=!supported?'Цей браузер не підтримує вебсповіщення':denied?'Браузер повертає статус заборони. Дозволь сповіщення в налаштуваннях браузера':'Увімкнути або вимкнути сповіщення';
+}
+function setNotifyEnabled(value){
+ notifyEnabled=!!value;
+ try{localStorage.setItem('csp_notifications_enabled',notifyEnabled?'true':'false')}catch(_){}
+ syncNotifyButton();
+}
+$('notifyBtn').addEventListener('click',async()=>{
+ if(notifyBusy)return;
  if(notifyEnabled){setNotifyEnabled(false);return}
- if(!('Notification' in window)){setNotifyEnabled(false);alert('Цей браузер не підтримує вебсповіщення. Кнопку можна залишити вимкненою.');return}
- if(Notification.permission==='denied'){setNotifyEnabled(false);alert('Браузер заблокував сповіщення. Щоб увімкнути їх, зміни дозвіл у налаштуваннях сайту.');return}
+ if(!('Notification' in window)){setNotifyEnabled(false);return}
+ if(Notification.permission==='denied'){setNotifyEnabled(false);syncNotifyButton();return}
  if(Notification.permission==='granted'){setNotifyEnabled(true);return}
  notifyBusy=true;syncNotifyButton();
- try{const permission=await Notification.requestPermission();
-  if(permission==='granted'){setNotifyEnabled(true);new Notification('Crypto Scanner Pro',{body:'Сповіщення увімкнені.'})}
-  else{setNotifyEnabled(false);if(permission==='denied')alert('Браузер не надав дозвіл. Кнопка залишилася вимкненою.')}
- }catch(e){setNotifyEnabled(false);alert('Не вдалося запросити дозвіл браузера. Кнопка залишилася вимкненою.')}
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){
+   setNotifyEnabled(true);
+   try{new Notification('Crypto Scanner Pro',{body:'Сповіщення увімкнені.'})}catch(_){}
+  }else{setNotifyEnabled(false)}
+ }catch(e){setNotifyEnabled(false)}
  finally{notifyBusy=false;syncNotifyButton()}
-});syncNotifyButton();
+});
+syncNotifyButton();
 document.querySelectorAll('[data-indicator]').forEach(el=>el.addEventListener('click',()=>{el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');playCoinClick();syncIndicatorVisibility()}));
 $('soundToggle').addEventListener('click',()=>{
  soundEnabled=!soundEnabled;
