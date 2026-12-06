@@ -293,6 +293,53 @@ tbody tr:hover td,tbody tr.active td,tbody tr:hover td:first-child,tbody tr.acti
  .whale-period-panel .flow-score{font-size:11px}
 }
 
+
+/* COMPACT LAYOUT: tighter spacing across the dashboard */
+.wrap{padding:14px;max-width:1480px}
+.top{padding:10px 13px;margin-bottom:12px;gap:8px}
+.logo{width:36px;height:36px;border-radius:10px;font-size:18px}
+.brand{gap:9px}
+.brand h1{font-size:17px}
+.cards{gap:9px;margin-bottom:10px}
+.card{padding:12px;border-radius:13px}
+.card .big,.big{font-size:22px;margin:6px 0 3px}
+.panel{padding:13px;border-radius:14px}
+.panel h2{font-size:13px;margin-bottom:8px}
+.layout,.market-grid{gap:10px;margin-top:10px}
+.section-head{gap:6px}
+.section-head h2{margin-bottom:7px}
+.btn,select{padding:7px 10px;border-radius:8px}
+.toolbar{gap:6px;margin-bottom:8px}
+.signal-board{gap:9px}
+.signal-panel{padding:11px}
+.signal-item{padding:7px 8px}
+.news-list{gap:7px}
+.news-item{padding:7px 0}
+.ai-comment{line-height:1.48}
+.chartbox{padding:2px}
+.flow-panel{margin:9px 0}
+.flow-panel .flow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.flow-panel .flow-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;min-width:0}
+.flow-panel .flow-group-head{grid-column:1/-1;font-size:11px;font-weight:750;margin:0 0 2px;padding:0 0 5px;border-bottom:1px solid var(--line)}
+.flow-panel .flow-card{padding:7px 8px;border-radius:9px}
+.flow-panel .flow-top{gap:4px}
+.flow-panel .flow-top b{font-size:10px}
+.flow-panel .flow-score{font-size:13px}
+.flow-panel .flow-bar{height:4px;margin:5px 0}
+.flow-panel .flow-meta{font-size:9px;line-height:1.35}
+.flow-panel .flow-note{font-size:9px;line-height:1.35;margin-top:8px}
+@media(max-width:600px){
+ .wrap{padding:9px}
+ .top{padding:8px 9px;margin-bottom:8px}
+ .panel{padding:10px}
+ .card{padding:9px}
+ .layout,.market-grid{gap:8px;margin-top:8px}
+ .flow-panel .flow-grid{grid-template-columns:1fr;gap:8px}
+ .flow-panel .flow-group{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flow-panel .flow-card{padding:6px}
+ .flow-panel .flow-meta{font-size:8.5px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни Binance у реальному часі">Binance LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
