@@ -356,6 +356,30 @@ def fetch_futures(symbol):
                     result["oi_source"]="OKX USDT Swap"; result.pop("oi_error",None)
         except Exception as e:result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(e)[:120])[:240]
     return result
+def fetch_cmc_market_data(symbols):
+    """Fetch per-coin market cap and 24h USD volume for the tracked watchlist."""
+    key=os.environ.get("CMC_API_KEY","").strip()
+    if not key:
+        return {}
+    unique=list(dict.fromkeys(str(x).upper() for x in symbols if x))
+    if not unique:
+        return {}
+    req=urllib.request.Request(
+        "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?"+urllib.parse.urlencode({"symbol":",".join(unique),"convert":"USD"}),
+        headers={"X-CMC_PRO_API_KEY":key,"Accept":"application/json","User-Agent":"CryptoMarketScanner/3.0"})
+    try:
+        with urllib.request.urlopen(req,timeout=18) as response:
+            payload=json.loads(response.read().decode("utf-8"))
+        result={}
+        for sym,items in (payload.get("data") or {}).items():
+            coin=items[0] if isinstance(items,list) and items else items
+            usd=((coin or {}).get("quote") or {}).get("USD") or {}
+            result[str(sym).upper()]={"market_cap":usd.get("market_cap"),"volume_24h":usd.get("volume_24h"),"cmc_rank":(coin or {}).get("cmc_rank")}
+        return result
+    except Exception as e:
+        print("CMC per-coin market data warning:",str(e)[:180])
+        return {}
+
 def fetch_top100_flow():
     """Rank top 100 CMC assets; analyze Binance USDT spot trades where a pair exists."""
     key=os.environ.get("CMC_API_KEY","").strip()
@@ -657,7 +681,7 @@ def main():
             spot={"provider":spot_provider,"close":price,"price24h":price,
                 "change24":ticker["change24"],"signal_close":closes[-1],"atr14":atr(highs,lows,closes),"ma20":sma(closes,20),"ma50":sma(closes,50),
                 "ma100":sma(closes,100),"ma200":sma(closes,200),"rsi":rsi(closes),
-                "volume":ticker["volume24"],"vol_ratio":vol_ratio,"support":support,
+                "volume":ticker["volume24"],"quote_volume24":ticker["volume24"],"vol_ratio":vol_ratio,"support":support,
                 "resistance":resistance,"change20":change20,"closes":closes,
                 "timestamps":timestamps,"history_points":len(closes),
                 "candle_close":timestamps[-1] if timestamps else None,
@@ -667,7 +691,7 @@ def main():
             errors.append(sym+": "+str(e))
             assets.append({"symbol":sym,"flow":{"provider":"Binance Spot aggTrades","accumulation_score":None,"error":"Spot-пара недоступна"},"spot":{"provider":"Binance Spot","close":None,
                 "price24h":None,"change24":None,"ma20":None,"ma50":None,"ma100":None,
-                "ma200":None,"rsi":None,"volume":None,"vol_ratio":None,"support":None,
+                "ma200":None,"rsi":None,"volume":None,"quote_volume24":None,"vol_ratio":None,"support":None,
                 "resistance":None,"change20":None,"closes":[],"timestamps":[],"history_points":0,
                 "candle_close":None},"futures":None,"errors":[str(e)]})
 
@@ -701,13 +725,14 @@ def main():
         s=a["spot"]
         s["relative_btc_20"]=None if s.get("change20") is None or btc_change20 is None else s["change20"]-btc_change20
 
+    market_data=fetch_cmc_market_data([a.get("symbol") for a in assets])
     signals=build_signals(assets,btc_change20)
     notify_telegram(signals)
     # Publish core coin data before the slower optional TOP-100 whale-flow scan.
     # This keeps the dashboard usable even if an external market-flow API is slow.
     output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + multi-exchange Futures",
         "top100Flow":{"assets":[],"loading":True},
-        "globalProvider":"CoinMarketCap (ai-market.json)","assets":assets,"signals":signals,"errors":errors}
+        "globalProvider":"CoinMarketCap (ai-market.json)","marketData":market_data,"assets":assets,"signals":signals,"errors":errors}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     top100_flow=update_whale_history(fetch_top100_flow())
     output["top100Flow"]=top100_flow
