@@ -104,7 +104,7 @@ def rss_news(url, source, limit=8):
     return items
 
 def openai_comment(api_key, payload):
-    return rule_comment(payload), 'Автоматичний аналіз · без ШІ'
+    return rule_comment(payload), 'Автоматичний аналіз'
 
 def rule_comment(p):
     assets=[x for x in p.get('assets',[]) if not x.get('error')]
