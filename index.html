@@ -612,9 +612,7 @@ function selectCoin(s){
  state.selected=s;
  if($('chartCoin'))$('chartCoin').value=s;
  drawRows();drawDetails();drawChart();
- // Після вибору монети одразу показуємо графік; аналіз залишається нижче нього.
- const chartPanel=$('priceChart')?.closest('.layout > section');
- if(chartPanel)chartPanel.scrollIntoView({behavior:'smooth',block:'start'});
+ // Графік уже розташований на початку сторінки — не прокручуємо сторінку автоматично.
 }
 function drawDetails(){
  const d=state.data[state.selected];
