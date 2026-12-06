@@ -65,7 +65,7 @@ jobs:
             git commit -m "Update active Telegram signal state"
             for attempt in 1 2 3; do
               git fetch origin main
-              git rebase origin/main
+              git rebase --autostash origin/main
               if git push; then
                 exit 0
               fi
@@ -81,7 +81,7 @@ jobs:
             git commit -m "Update active Telegram signal state"
             for attempt in 1 2 3; do
               git fetch origin main
-              git rebase origin/main
+              git rebase --autostash origin/main
               if git push; then
                 exit 0
               fi
@@ -102,7 +102,7 @@ jobs:
             git commit -m "Update hourly whale flow history"
             for attempt in 1 2 3; do
               git fetch origin main
-              git rebase origin/main
+              git rebase --autostash origin/main
               if git push; then
                 exit 0
               fi
