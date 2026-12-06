@@ -1056,7 +1056,10 @@ function renderWhaleActivity(){
    const isBuy=x.side==='BUY',sideName=isBuy?'покупок':'продажів',score=Number(x.score)||0,coverage=Number(x.confidence)||0;
    const grade=flowGrade(score),color=grade==='green'?'var(--green)':grade==='yellow'?'var(--yellow)':'var(--red)';
    const share1=x.side_share_1h,share4=x.side_share_4h,share24=x.side_share_24h;
-   const large6=moneyShort(x.large_buy_6h)+' куп. / '+moneyShort(x.large_sell_6h)+' прод.';
+   const coverageState=x.large_trade_coverage||'insufficient';
+   const coverageHours=Number(x.large_trade_hours)||0;
+   const large6=coverageState==='insufficient'?'Недостатньо даних':(moneyShort(x.large_buy_6h)+' куп. / '+moneyShort(x.large_sell_6h)+' прод.');
+   const largeCoverageLabel=coverageState==='complete'?'Покриття достатнє ('+coverageHours+'/6 год)':(coverageState==='partial'?'Покриття часткове ('+coverageHours+'/6 год)':'Покриття недостатнє ('+coverageHours+'/6 год)');
    const periodLine='1H '+fmt(share1,1)+'% · 4H '+fmt(share4,1)+'% · 24H '+fmt(share24,1)+'% '+sideName;
    const priceLine='Ціна: 4H '+signed(x.price_change_4h)+' · 24H '+signed(x.price_change_24h);
    const volumeLine='Обсяг 1H: '+fmt(x.volume_ratio_1h,2)+'× · угод у вибірці: '+(x.sample_trades??'н/д');
@@ -1072,7 +1075,7 @@ function renderWhaleActivity(){
    const warning=x.warning?'<div class="whale-warning">⚠ '+escapeHtml(x.warning)+'</div>':'';
    const lastSeen=x.last_seen?new Date(x.last_seen).toLocaleString('uk-UA',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'н/д';
    const meta='<div class="flow-meta">'+escapeHtml(labels[x.status]||'НАПРЯМ ПОТОКУ НЕ ВИЗНАЧЕНО')+' · '+(isBuy?'перевага покупок':'перевага продажів')+'</div>';
-   const evidence='<div class="whale-evidence"><b>Погодинна стійкість:</b> '+(x.hits||0)+' із 6 знімків · '+(x.samples||0)+' доступних годин<br><b>Частка потрібного боку:</b> '+fmt(isBuy?x.buy_share_pct:x.sell_share_pct,1)+'% у середньому<br><b>Періоди:</b> '+periodLine+'<br><b>Унікальні агреговані угоди у зібраній 6H вибірці:</b> '+large6+' · '+(x.large_count_6h||0)+' записів<br><b>Реакція ціни:</b> '+priceLine+'<br>'+volumeLine+'</div>';
+   const evidence='<div class="whale-evidence"><b>Погодинна стійкість:</b> '+(x.hits||0)+' із 6 знімків · '+(x.samples||0)+' доступних годин<br><b>Частка потрібного боку:</b> '+fmt(isBuy?x.buy_share_pct:x.sell_share_pct,1)+'% у середньому<br><b>Періоди:</b> '+periodLine+'<br><b>Унікальні агреговані угоди за 6 год:</b> '+large6+' · '+(coverageState==='insufficient'?'кількість поки невідома':(x.large_count_6h||0)+' записів')+'<br><b>'+largeCoverageLabel+'</b><br><b>Реакція ціни:</b> '+priceLine+'<br>'+volumeLine+'</div>';
    return '<div class="flow-card grade-'+grade+'"><div class="flow-top"><b>'+escapeHtml(x.symbol)+'/USDT</b><span class="signal-grade" style="color:'+color+';border-color:'+color+'">'+score+'/100 · '+flowGradeLabel(grade)+'</span></div>'+meta+'<div class="flow-meta">Повнота доказів: '+coverage+'% · оновлено '+lastSeen+'</div><div class="flow-bar"><span style="width:'+score+'%;background:'+color+'"></span></div>'+evidence+futuresLine+warning+flowBreakdown(x.points||[])+'</div>';
   }).join('');
  }
