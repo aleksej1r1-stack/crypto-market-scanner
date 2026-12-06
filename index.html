@@ -476,9 +476,9 @@ function playCoinClick(){
 }
 const fmt=(n,d=4)=>n==null||!Number.isFinite(n)?'н/д':Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
 const binancePriceDecimals={};
-function fmtPrice(n){
+function fmtPrice(n,symbol=state.selected){
  if(n==null||!Number.isFinite(Number(n)))return 'н/д';
- const v=Number(n);let d=binancePriceDecimals[state.selected+'USDT'];
+ const v=Number(n);let d=binancePriceDecimals[symbol+'USDT'];
  if(!Number.isInteger(d))d=v>=1000?2:v>=1?4:v>=.01?6:v>=.0001?8:10;
  return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 }
@@ -752,7 +752,7 @@ function renderCandidateBoard(){
   if(!items.length){el.innerHTML='<div class="signal-empty">Підтверджених кандидатів поки немає.</div>';return;}
   el.innerHTML=items.map(sym=>{
    const d=state.data[sym],plan=entryPlan(d,btc,isShort?'short':'long');
-   return '<div class="signal-item"><div><b>'+sym+'/USDT · '+plan.score+'/100</b><small>RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'× · R/R '+fmt(plan.rr,2)+'R</small><small>'+plan.reason+'</small><small>Вхід '+fmtPrice(plan.entry)+' · SL '+fmtPrice(plan.stop)+' · TP '+fmtPrice(plan.target)+'</small></div><div style="text-align:right"><b class="'+(isShort?'red':'green')+'">'+fmtPrice(d.price)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
+   return '<div class="signal-item"><div><b>'+sym+'/USDT · '+plan.score+'/100</b><small>RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'× · R/R '+fmt(plan.rr,2)+'R</small><small>'+plan.reason+'</small><small>Вхід '+fmtPrice(plan.entry)+' · SL '+fmtPrice(plan.stop)+' · TP '+fmtPrice(plan.target,sym)+'</small></div><div style="text-align:right"><b class="'+(isShort?'red':'green')+'">'+fmtPrice(d.price,sym)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
   }).join('');
  };
  draw(longs,'longCandidates',false);
@@ -825,7 +825,7 @@ function drawRows(){
   const d=state.data[s];
   if(!d||d.error)return '<tr><td class="coin">'+s+'</td><td colspan="11" class="red">Дані недоступні: '+(d?.error||'очікування')+'</td></tr>';
   const plan=entryPlan(d,btc),rel=s==='BTC'||d.change20==null||!btc||btc.change20==null?null:d.change20-btc.change20;
-  return '<tr class="'+(s===state.selected?'active':'')+'" data-s="'+s+'"><td><span class="coin">'+s+'</span><span class="small">/ USDT</span></td><td>'+fmtPrice(d.price)+'</td><td class="'+(d.change24>=0?'green':'red')+'">'+signed(d.change24)+'</td><td>'+fmt(d.ma20,5)+'</td><td>'+fmt(d.ma50,5)+'</td><td>'+fmt(d.ma100,5)+'</td><td>'+fmt(d.ma200,5)+'</td><td class="'+(d.rsi>70?'red':d.rsi<30?'green':'')+'">'+fmt(d.rsi,1)+'</td><td>'+fmt(d.volRatio,2)+'×</td><td class="'+(rel>0?'green':rel<0?'red':'')+'">'+signed(rel)+'</td><td>'+(d.funding==null?(d.fundingStatus==='no_contract'?'немає контракту':d.fundingStatus==='api_error'?'API помилка':'н/д'):(d.funding*100).toFixed(4)+'%')+'</td><td><span class="pill '+(plan.key==='candidate'?'good':plan.key==='early'?'wait':plan.key==='late'?'bad':'')+'">'+plan.label+'</span></td></tr>';
+  return '<tr class="'+(s===state.selected?'active':'')+'" data-s="'+s+'"><td><span class="coin">'+s+'</span><span class="small">/ USDT</span></td><td>'+fmtPrice(d.price,s)+'</td><td class="'+(d.change24>=0?'green':'red')+'">'+signed(d.change24)+'</td><td>'+fmt(d.ma20,5)+'</td><td>'+fmt(d.ma50,5)+'</td><td>'+fmt(d.ma100,5)+'</td><td>'+fmt(d.ma200,5)+'</td><td class="'+(d.rsi>70?'red':d.rsi<30?'green':'')+'">'+fmt(d.rsi,1)+'</td><td>'+fmt(d.volRatio,2)+'×</td><td class="'+(rel>0?'green':rel<0?'red':'')+'">'+signed(rel)+'</td><td>'+(d.funding==null?(d.fundingStatus==='no_contract'?'немає контракту':d.fundingStatus==='api_error'?'API помилка':'н/д'):(d.funding*100).toFixed(4)+'%')+'</td><td><span class="pill '+(plan.key==='candidate'?'good':plan.key==='early'?'wait':plan.key==='late'?'bad':'')+'">'+plan.label+'</span></td></tr>';
  }).join('')||'<tr><td colspan="12">Нічого не знайдено</td></tr>';
  // Вибір монети тільки через звичайний click. Не використовуємо touchend:
  // touchend спрацьовував і після прокручування, через що випадково вибиралась монета.
