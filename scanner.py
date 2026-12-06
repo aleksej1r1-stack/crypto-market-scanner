@@ -737,7 +737,7 @@ def update_whale_history(flow):
             "large_buy_count": int(number(latest, "large_buy_count") or 0), "large_sell_count": int(number(latest, "large_sell_count") or 0),
             "large_buy_6h": round(large_buy, 2), "large_sell_6h": round(large_sell, 2), "large_count_6h": large_count,
             "sample_trades": int(number(latest, "sample_trades") or 0),
-            "buy_share_1h": chosen["p1"], "buy_share_4h": chosen["p4"], "buy_share_24h": chosen["p24"],
+            "side_share_1h": chosen["p1"], "side_share_4h": chosen["p4"], "side_share_24h": chosen["p24"],
             "price_change_4h": chosen["price4"], "price_change_24h": chosen["price24"],
             "volume_ratio_1h": chosen["volume_ratio"], "warning": warning, "points": chosen["parts"], "last_seen": latest.get("time")
         })
