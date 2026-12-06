@@ -51,7 +51,7 @@ def atr(highs, lows, closes, n=14):
     return value
 
 def fetch_klines(symbol):
-    params=urllib.parse.urlencode({"symbol":symbol,"interval":"4h","limit":250})
+    params=urllib.parse.urlencode({"symbol":symbol,"interval":"4h","limit":500})
     rows=request_json(BASE+"/api/v3/klines?"+params)
     now_ms=int(time.time()*1000)
     # Use completed 4H candles only; never calculate indicators from a live candle.
