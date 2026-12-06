@@ -661,9 +661,9 @@ function drawRows(){
   const plan=entryPlan(d,btc),rel=s==='BTC'||d.change20==null||!btc||btc.change20==null?null:d.change20-btc.change20;
   return '<tr class="'+(s===state.selected?'active':'')+'" data-s="'+s+'"><td><span class="coin">'+s+'</span><span class="small">/ USDT</span></td><td>'+fmt(d.price,6)+'</td><td class="'+(d.change24>=0?'green':'red')+'">'+signed(d.change24)+'</td><td>'+fmt(d.ma20,5)+'</td><td>'+fmt(d.ma50,5)+'</td><td>'+fmt(d.ma100,5)+'</td><td>'+fmt(d.ma200,5)+'</td><td class="'+(d.rsi>70?'red':d.rsi<30?'green':'')+'">'+fmt(d.rsi,1)+'</td><td>'+fmt(d.volRatio,2)+'×</td><td class="'+(rel>0?'green':rel<0?'red':'')+'">'+signed(rel)+'</td><td>'+(d.funding==null?(d.fundingStatus==='no_contract'?'немає контракту':d.fundingStatus==='api_error'?'API помилка':'н/д'):(d.funding*100).toFixed(4)+'%')+'</td><td><span class="pill '+(plan.key==='candidate'?'good':plan.key==='early'?'wait':plan.key==='late'?'bad':'')+'">'+plan.label+'</span></td></tr>';
  }).join('')||'<tr><td colspan="12">Нічого не знайдено</td></tr>';
- // Делегування події працює і після перемальовування таблиці та на сенсорних екранах.
+ // Вибір монети тільки через звичайний click. Не використовуємо touchend:
+ // touchend спрацьовував і після прокручування, через що випадково вибиралась монета.
  $('rows').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)selectCoin(tr.dataset.s)};
- $('rows').ontouchend=e=>{const tr=e.target.closest('tr[data-s]');if(tr){e.preventDefault();selectCoin(tr.dataset.s)}};
 }
 function selectCoin(s){
  if(!COINS.includes(s))return;
