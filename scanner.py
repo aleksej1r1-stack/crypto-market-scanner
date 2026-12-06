@@ -677,13 +677,18 @@ def update_whale_history(flow):
         # Deduplicate Binance aggregate-trade IDs across hourly snapshots.
         # These are observed records from polling samples, not guaranteed full 6h coverage.
         cutoff_ms = int(now.timestamp() * 1000) - 6 * 60 * 60 * 1000
+        recent_rows = [row for row in rows if row.get("large_trades") is not None
+                       and datetime.fromisoformat(str(row.get("time")).replace("Z", "+00:00")).timestamp() * 1000 >= cutoff_ms]
         unique_large_trades = {}
-        for row in rows:
+        for row in recent_rows:
             for trade in row.get("large_trades") or []:
                 trade_id = trade.get("id")
                 trade_time = int(trade.get("time") or 0)
                 if trade_id not in (None, "None") and trade_time >= cutoff_ms:
                     unique_large_trades[str(trade_id)] = trade
+        observed_hours = sorted({str(row.get("time", ""))[:13] for row in recent_rows})
+        coverage_hours = len(observed_hours)
+        coverage_status = "complete" if coverage_hours >= 5 else ("partial" if coverage_hours >= 2 else "insufficient")
         large_buy = sum(float(t.get("quote") or 0) for t in unique_large_trades.values() if t.get("side") == "BUY")
         large_sell = sum(float(t.get("quote") or 0) for t in unique_large_trades.values() if t.get("side") == "SELL")
         large_total = large_buy + large_sell
@@ -760,7 +765,7 @@ def update_whale_history(flow):
             "large_buy_quote": number(latest, "large_buy_quote") or 0, "large_sell_quote": number(latest, "large_sell_quote") or 0,
             "large_buy_count": int(number(latest, "large_buy_count") or 0), "large_sell_count": int(number(latest, "large_sell_count") or 0),
             "large_buy_6h": round(large_buy, 2), "large_sell_6h": round(large_sell, 2), "large_count_6h": large_count,
-            "large_trade_coverage": "unique_polled_samples",
+            "large_trade_coverage": coverage_status, "large_trade_hours": coverage_hours,
             "sample_trades": int(number(latest, "sample_trades") or 0),
             "side_share_1h": chosen["p1"], "side_share_4h": chosen["p4"], "side_share_24h": chosen["p24"],
             "price_change_4h": chosen["price4"], "price_change_24h": chosen["price24"],
