@@ -563,6 +563,112 @@ a:active,a:focus,a:focus-visible{
  outline:none;
  box-shadow:0 0 0 2px rgba(125,190,255,.09),0 0 16px rgba(125,190,255,.12)!important;
 }
+
+/* ===== RESPONSIVE SCREEN FIT + READABLE TYPOGRAPHY ===== */
+/* Base: fluid text and no fixed-width overflow */
+html{font-size:16px}
+body{font-size:clamp(14px,calc(11px + .28vw),16px);line-height:1.5}
+*,*:before,*:after{min-width:0}
+img,canvas,svg,video{max-width:100%}
+.wrap{width:100%;max-width:1880px;margin-inline:auto}
+.panel,.card,.compact-accordion,.accordion-inner,.accordion-content{min-width:0}
+.ai-comment,.flow-note,.signal-item,.signal-grade,.signal-breakdown,.news-item,.stat,.visual-caption{overflow-wrap:anywhere}
+
+/* Desktop and large laptop */
+@media(min-width:1200px){
+ .wrap{max-width:1880px;width:100%;padding:clamp(22px,1.7vw,34px) clamp(24px,2vw,40px) 40px}
+ .top{padding:18px 22px;gap:16px}
+ .brand h1{font-size:clamp(21px,1.25vw,25px)}
+ .sub{font-size:12px}
+ .status{font-size:12px}
+ .btn,select{font-size:14px;padding:10px 14px}
+ .cards{gap:16px}
+ .cards>.card{padding:19px 20px;min-height:132px}
+ .cards>.card .kicker,.card .kicker{font-size:12px;line-height:1.4}
+ .cards>.card .big,.card .big,.big{font-size:clamp(27px,1.65vw,34px);line-height:1.2}
+ .cards>.card .muted,.cards>.card .small,.card .muted{font-size:12px;line-height:1.5}
+ .panel{padding:20px 22px}
+ .panel h2,.section-head h2{font-size:16px;line-height:1.4}
+ .compact-accordion{margin:12px 0;border-radius:16px}
+ .compact-accordion>summary{min-height:54px;padding:14px 18px;font-size:16px;gap:14px}
+ .accordion-meta{font-size:12px}
+ .accordion-inner{padding:0 14px}
+ .compact-inner{padding:16px!important;margin-bottom:14px!important}
+ .quick-nav{gap:10px;padding:13px 15px;margin:15px 0 18px}
+ .quick-nav-label{font-size:11px}
+ .quick-nav a{font-size:13px;padding:9px 14px}
+ .toolbar{gap:10px}
+ .toolbar strong{font-size:15px}
+ .toolbar input,.toolbar select{font-size:14px;min-height:42px}
+ .tablewrap table{font-size:13px}
+ .tablewrap th{font-size:11px;padding:14px 12px}
+ .tablewrap td{font-size:13px;padding:14px 12px}
+ .coin{font-size:14px}
+ .small{font-size:11px}
+ .pill{font-size:11px;padding:6px 10px}
+ .chartbox{height:clamp(360px,30vw,500px)}
+ .charthead h2{font-size:17px}
+ .charthead .sub{font-size:12px}
+ .charthead select{font-size:14px}
+ .indicator-controls{padding:15px}
+ .indicator-controls>b{font-size:14px}
+ .indicator-btn{font-size:13px;padding:9px 12px}
+ .legend{font-size:12px}
+ .stat{padding:14px 15px}
+ .stat span{font-size:12px}
+ .stat b{font-size:15px}
+ .ai-comment{font-size:15px;line-height:1.75}
+ .ai-disclaimer,.news-meta{font-size:11px}
+ .news-item{padding:13px 15px}
+ .news-item a{font-size:14px;line-height:1.5}
+ .flow-panel,.whale-activity-panel,.whale-period-panel{padding:16px!important}
+ #flowGrid .flow-card,#whaleActivityGrid .flow-card,#whalePeriodGrid .flow-card{padding:14px!important;min-height:230px}
+ #flowGrid .flow-top b,#whaleActivityGrid .flow-top b,#whalePeriodGrid .flow-top b{font-size:13px!important}
+ #flowGrid .flow-score,#whaleActivityGrid .flow-score,#whalePeriodGrid .flow-score{font-size:18px}
+ #flowGrid .flow-meta,#whaleActivityGrid .flow-meta,#whalePeriodGrid .flow-meta{font-size:12px;line-height:1.5}
+ #flowGrid .signal-breakdown-row,#whaleActivityGrid .signal-breakdown-row,#whalePeriodGrid .signal-breakdown-row{font-size:11px;line-height:1.5}
+ .foot{font-size:12px;line-height:1.65}
+}
+/* Standard laptop / tablet: use available width without squeezing columns */
+@media(min-width:601px) and (max-width:1199px){
+ .wrap{width:100%;max-width:none;padding:16px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .market-grid{grid-template-columns:1fr}
+ .layout{grid-template-columns:1fr}
+ .chartbox{height:clamp(280px,38vw,400px)}
+ .compact-accordion>summary{font-size:14px;min-height:48px}
+ .accordion-meta{font-size:11px}
+ .quick-nav a{font-size:12px}
+ .panel h2{font-size:15px}
+ .tablewrap{overflow-x:auto}
+}
+/* Phone: readable single-column layout */
+@media(max-width:600px){
+ html{font-size:15px}
+ body{font-size:14px;line-height:1.48}
+ .wrap{width:100%;max-width:100%;padding:9px 9px 24px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cards>.card .kicker{font-size:10px}
+ .cards>.card .big,.market-cards>.card .big{font-size:clamp(19px,5vw,22px)}
+ .cards>.card .muted,.cards>.card .small{font-size:10px}
+ .panel h2{font-size:14px}
+ .compact-accordion>summary{font-size:13px;line-height:1.4}
+ .accordion-meta{font-size:9px}
+ .quick-nav a{font-size:11px}
+ .tablewrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .tablewrap table{min-width:760px}
+ .tablewrap th{font-size:10px}
+ .tablewrap td{font-size:11px}
+ .chartbox{width:100%;height:250px}
+ .ai-comment{font-size:13px;line-height:1.6}
+ .flow-panel .flow-grid,.whale-activity-panel .flow-grid,.whale-period-panel .flow-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+/* Prevent long labels and controls from forcing page wider than viewport */
+input,select,button,textarea{max-width:100%;font:inherit}
+.toolbar input{min-width:0;max-width:100%}
+.chart-controls{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.chart-controls select{min-width:0}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
