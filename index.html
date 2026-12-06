@@ -379,23 +379,21 @@ tbody tr:hover td,tbody tr.active td,tbody tr:hover td:first-child,tbody tr.acti
  .flow-panel .flow-card{min-height:84px;padding:8px}
 }
 
-/* Global touch feedback: reacts anywhere on the page */
+/* Subtle, smooth press feedback without moving the page layout */
 .press-feedback-target{
- transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease!important;
+ transition:transform .32s cubic-bezier(.22,.61,.36,1),box-shadow .32s ease!important;
  transform-origin:center!important;
 }
 .press-feedback-target.press-active{
- transform:scale(1.035)!important;
- box-shadow:0 12px 30px rgba(0,0,0,.32)!important;
- z-index:20!important;
+ transform:scale(1.006)!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.12)!important;
 }
 .press-feedback-target.press-strong{
- transform:scale(1.075)!important;
- box-shadow:0 18px 42px rgba(0,0,0,.42)!important;
- z-index:30!important;
+ transform:scale(1.01)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.16)!important;
 }
 @media(prefers-reduced-motion:reduce){
- .press-feedback-target{transition:transform .08s linear!important}
+ .press-feedback-target{transition:transform .12s linear,box-shadow .12s linear!important}
 }
 </style></head>
 <body><main class="wrap">
@@ -959,9 +957,9 @@ $('soundToggle').addEventListener('click',()=>{
 syncSoundToggle();
 $('refresh').addEventListener('click',refresh);$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;drawChart()});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(updatePrices,240000);setInterval(refresh,240000);
 
-/* Global press feedback: works on any screen position; long hold simulates stronger pressure */
+/* Subtle press feedback on content cards; never scales the whole page or chart */
 (()=>{
- const selector='.card,.panel,.flow-card,.stat,.news-item,.top,.toolbar,.section-head,.chart-wrap,.wrap';
+ const selector='.card,.panel,.flow-card,.stat,.news-item,.section-head';
  let pressed=null,timer=null;
  const clear=()=>{
   if(timer){clearTimeout(timer);timer=null}
@@ -970,11 +968,12 @@ $('refresh').addEventListener('click',refresh);$('search').addEventListener('inp
  document.addEventListener('pointerdown',e=>{
   if(e.button!==undefined&&e.button!==0)return;
   clear();
-  pressed=(e.target instanceof Element?e.target.closest(selector):null)||document.querySelector('.wrap')||document.body;
+  pressed=e.target instanceof Element?e.target.closest(selector):null;
+  if(!pressed)return;
   pressed.classList.add('press-feedback-target','press-active');
   timer=setTimeout(()=>{
    if(pressed)pressed.classList.replace('press-active','press-strong');
-  },350);
+  },450);
  },{passive:true});
  window.addEventListener('pointerup',clear,{passive:true});
  window.addEventListener('pointercancel',clear,{passive:true});
