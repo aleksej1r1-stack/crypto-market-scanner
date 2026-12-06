@@ -23,12 +23,16 @@ def sma(values,n):
     return sum(values[-n:])/n if len(values)>=n else None
 
 def rsi(values,n=14):
+    """Wilder RSI, matching the chart's RSI(14) calculation."""
     if len(values)<n+1:return None
-    changes=[values[i]-values[i-1] for i in range(len(values)-n,len(values))]
-    gains=sum(max(x,0) for x in changes)/n
-    losses=sum(max(-x,0) for x in changes)/n
-    if losses==0:return 100.0 if gains else 50.0
-    return 100-100/(1+gains/losses)
+    changes=[values[i]-values[i-1] for i in range(1,len(values))]
+    avg_gain=sum(max(x,0.0) for x in changes[:n])/n
+    avg_loss=sum(max(-x,0.0) for x in changes[:n])/n
+    for change in changes[n:]:
+        avg_gain=(avg_gain*(n-1)+max(change,0.0))/n
+        avg_loss=(avg_loss*(n-1)+max(-change,0.0))/n
+    if avg_loss==0:return 100.0 if avg_gain else 50.0
+    return 100-100/(1+avg_gain/avg_loss)
 
 def pct(a,b):
     return (b/a-1)*100 if a else None
