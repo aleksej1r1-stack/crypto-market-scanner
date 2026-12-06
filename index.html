@@ -385,16 +385,25 @@ tbody tr:hover td,tbody tr.active td,tbody tr:hover td:first-child,tbody tr.acti
  transform-origin:center!important;
 }
 .press-feedback-target.press-active{
- transform:scale(1.006)!important;
+ transform:none!important;
  box-shadow:0 3px 10px rgba(0,0,0,.12)!important;
 }
 .press-feedback-target.press-strong{
- transform:scale(1.01)!important;
+ transform:none!important;
  box-shadow:0 5px 14px rgba(0,0,0,.16)!important;
 }
 @media(prefers-reduced-motion:reduce){
  .press-feedback-target{transition:transform .12s linear,box-shadow .12s linear!important}
 }
+/* Горизонтальна стабільність при зміні масштабу та ширини вікна */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:0}
+.wrap{width:100%;min-width:0;max-width:1520px;margin-inline:auto}
+.wrap>*{min-width:0;max-width:100%}
+.layout,.market-grid,.signal-board,.cards,.flow-grid{min-width:0}
+.layout>*,.market-grid>*,.signal-board>*{min-width:0}
+.chartbox,.indicator-panel,.indicator-chart,.price-chart{min-width:0;max-width:100%}
+.tablewrap{max-width:100%;overscroll-behavior-x:contain}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Технічний аналіз ринку · таймфрейм 4 години · тільки читання</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни Binance у реальному часі">Binance LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
