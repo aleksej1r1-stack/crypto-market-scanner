@@ -63,13 +63,33 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add signal-state.json
             git commit -m "Update active Telegram signal state"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then
+                exit 0
+              fi
+              echo "Push conflict; retry $attempt/3"
+              sleep $((attempt * 2))
+            done
+            echo "Could not push state after 3 attempts."
+            exit 1
           elif [ -f signal-state.json ] && [ -n "$(git status --porcelain -- signal-state.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add signal-state.json
             git commit -m "Update active Telegram signal state"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then
+                exit 0
+              fi
+              echo "Push conflict; retry $attempt/3"
+              sleep $((attempt * 2))
+            done
+            echo "Could not push state after 3 attempts."
+            exit 1
           else
             echo "No Telegram signal state changes."
           fi
@@ -80,7 +100,17 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add whale-history.json
             git commit -m "Update hourly whale flow history"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then
+                exit 0
+              fi
+              echo "Push conflict; retry $attempt/3"
+              sleep $((attempt * 2))
+            done
+            echo "Could not push state after 3 attempts."
+            exit 1
           else
             echo "No whale history changes."
           fi
