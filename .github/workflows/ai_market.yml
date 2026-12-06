@@ -2,7 +2,7 @@ name: Market overview and Pages deploy
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/15 * * * *"
   push:
     branches: [main]
     paths:
