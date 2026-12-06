@@ -603,47 +603,151 @@ def notify_telegram(signals):
         json.dump(active,f,ensure_ascii=False,indent=2)
 
 def update_whale_history(flow):
-    """Store hourly TOP-100 flow snapshots and detect current pressure plus sustained trends."""
+    """Persist hourly snapshots and score whale-like flow using independent evidence."""
     path = "whale-history.json"
     try:
-        with open(path, encoding="utf-8") as f: history = json.load(f)
-        if not isinstance(history, dict): history = {}
-    except Exception: history = {}
+        with open(path, encoding="utf-8") as f:
+            history = json.load(f)
+        if not isinstance(history, dict):
+            history = {}
+    except Exception:
+        history = {}
     now = datetime.now(timezone.utc)
     stamp = now.isoformat()
-    for a in flow.get("assets", []):
-        sym = str(a.get("symbol") or "").upper()
-        if not sym or a.get("buy_score") is None or a.get("sample_trades", 0) < 100: continue
+    for asset in flow.get("assets", []):
+        sym = str(asset.get("symbol") or "").upper()
+        if not sym or asset.get("buy_score") is None or int(asset.get("sample_trades") or 0) < 100:
+            continue
+        period = asset.get("period_flow") or {}
+        windows = period.get("windows") or {}
+        w1, w4, w24 = windows.get("1h") or {}, windows.get("4h") or {}, windows.get("24h") or {}
         rows = history.setdefault(sym, [])
-        sample = {"time": stamp, "buy_score": a.get("buy_score"), "sell_score": a.get("sell_score"), "buy_share_pct": a.get("buy_share_pct"), "sell_share_pct": a.get("sell_share_pct"), "large_buy_quote": a.get("large_buy_quote"), "large_sell_quote": a.get("large_sell_quote"), "price": a.get("price"), "change24": a.get("change24")}
+        sample = {
+            "time": stamp, "buy_score": asset.get("buy_score"), "sell_score": asset.get("sell_score"),
+            "buy_share_pct": asset.get("buy_share_pct"), "sell_share_pct": asset.get("sell_share_pct"),
+            "large_buy_quote": asset.get("large_buy_quote"), "large_sell_quote": asset.get("large_sell_quote"),
+            "large_buy_count": asset.get("large_buy_count"), "large_sell_count": asset.get("large_sell_count"),
+            "sample_trades": asset.get("sample_trades"), "price": asset.get("price"), "change24": asset.get("change24"),
+            "buy_share_1h": w1.get("buy_share_pct"), "buy_share_4h": w4.get("buy_share_pct"),
+            "buy_share_24h": w24.get("buy_share_pct"), "price_change_1h": w1.get("price_change_pct"),
+            "price_change_4h": w4.get("price_change_pct"), "price_change_24h": w24.get("price_change_pct"),
+            "volume_ratio_1h": period.get("last_hour_volume_ratio"),
+            "quote_volume_1h": w1.get("quote_volume"), "quote_volume_4h": w4.get("quote_volume"),
+            "quote_volume_24h": w24.get("quote_volume")
+        }
         hour = now.strftime("%Y-%m-%dT%H")
-        if rows and str(rows[-1].get("time", ""))[:13] == hour: rows[-1] = sample
-        else: rows.append(sample)
+        if rows and str(rows[-1].get("time", ""))[:13] == hour:
+            rows[-1] = sample
+        else:
+            rows.append(sample)
         history[sym] = rows[-72:]
+
+    def number(row, key):
+        try:
+            value = float(row.get(key))
+            return value if value == value and abs(value) != float("inf") else None
+        except (TypeError, ValueError):
+            return None
+
+    def clamp(value):
+        return max(0.0, min(1.0, value))
+
     signals = []
     for sym, rows in history.items():
-        recent = [x for x in rows[-6:] if x.get("buy_score") is not None]
-        if not recent: continue
-        avg_buy = sum(float(x.get("buy_score", 50)) for x in recent) / len(recent)
-        avg_sell = sum(float(x.get("sell_score", 50)) for x in recent) / len(recent)
-        buy_hits = sum(1 for x in recent if float(x.get("buy_score", 50)) >= 60 and float(x.get("buy_share_pct", 50)) > 52)
-        sell_hits = sum(1 for x in recent if float(x.get("sell_score", 50)) >= 60 and float(x.get("sell_share_pct", 50)) > 52)
-        last = recent[-1]
-        last_buy = float(last.get("buy_score", 50))
-        last_sell = float(last.get("sell_score", 50))
-        last_buy_share = float(last.get("buy_share_pct", 50))
-        last_sell_share = float(last.get("sell_share_pct", 50))
-        if len(recent) >= 4 and buy_hits >= 4 and avg_buy >= 62: status = "ACCUMULATION"
-        elif len(recent) >= 4 and sell_hits >= 4 and avg_sell >= 62: status = "DISTRIBUTION"
-        elif last_buy >= 60 and last_buy_share > 52: status = "BUYING"
-        elif last_sell >= 60 and last_sell_share > 52: status = "SELLING"
-        else: continue
-        signals.append({"symbol": sym, "status": status, "score": round(avg_buy if status in ("ACCUMULATION", "BUYING") else avg_sell), "samples": len(recent), "buy_share_pct": round(sum(float(x.get("buy_share_pct", 0)) for x in recent) / len(recent), 1), "sell_share_pct": round(sum(float(x.get("sell_share_pct", 0)) for x in recent) / len(recent), 1), "large_buy_quote": last.get("large_buy_quote"), "large_sell_quote": last.get("large_sell_quote"), "price": last.get("price"), "change24": last.get("change24"), "last_seen": last.get("time")})
-    with open(path, "w", encoding="utf-8") as f: json.dump(history, f, ensure_ascii=False, separators=(",", ":"))
+        recent = [row for row in rows[-6:] if number(row, "buy_score") is not None]
+        if not recent:
+            continue
+        latest = recent[-1]
+        avg_buy_share = sum(number(row, "buy_share_pct") or 50 for row in recent) / len(recent)
+        avg_sell_share = 100 - avg_buy_share
+        large_buy = sum(number(row, "large_buy_quote") or 0 for row in recent)
+        large_sell = sum(number(row, "large_sell_quote") or 0 for row in recent)
+        large_total = large_buy + large_sell
+        large_buy_count = sum(int(number(row, "large_buy_count") or 0) for row in recent)
+        large_sell_count = sum(int(number(row, "large_sell_count") or 0) for row in recent)
+        large_count = large_buy_count + large_sell_count
+        large_buy_ratio = large_buy / large_total if large_total else None
+
+        def side_metrics(is_buy):
+            share_key = "buy_share_pct" if is_buy else "sell_share_pct"
+            score_key = "buy_score" if is_buy else "sell_score"
+            avg_share = avg_buy_share if is_buy else avg_sell_share
+            p1, p4, p24 = (number(latest, key) for key in ("buy_share_1h", "buy_share_4h", "buy_share_24h"))
+            if not is_buy:
+                p1 = None if p1 is None else 100 - p1
+                p4 = None if p4 is None else 100 - p4
+                p24 = None if p24 is None else 100 - p24
+            def side_period(row):
+                value = number(row, "buy_share_4h")
+                return None if value is None else (value if is_buy else 100 - value)
+            hits = sum(1 for row in recent if (number(row, score_key) or 0) >= 60
+                and (number(row, share_key) or 50) >= 53 and (side_period(row) or 0) >= 51)
+            persistence = round(hits / 6 * 20)
+            pressure = round(clamp((avg_share - 50) / 15) * 15 + clamp(((p4 if p4 is not None else 50) - 50) / 15) * 10)
+            large_ratio = large_buy_ratio if is_buy else (None if large_buy_ratio is None else 1 - large_buy_ratio)
+            large_points = round(clamp(((large_ratio or 0.5) - 0.5) / 0.25) * 20) if large_count else 0
+            window_points = sum(5 for value in (p1, p4, p24) if value is not None and value >= 53)
+            volume_ratio = number(latest, "volume_ratio_1h")
+            volume_points = 10 if volume_ratio is not None and volume_ratio >= 1.5 else 6 if volume_ratio is not None and volume_ratio >= 1 else 3 if volume_ratio is not None and volume_ratio >= 0.75 else 0
+            price4 = number(latest, "price_change_4h")
+            price_aligned = price4 is not None and (price4 > 0.3 if is_buy else price4 < -0.3)
+            price_flat = price4 is not None and abs(price4) <= 0.5 and volume_ratio is not None and volume_ratio >= 1.2
+            price_points = 10 if price_aligned else 6 if price_flat and avg_share >= 55 else 0
+            parts = [
+                {"label": "Стійкість за 6 годин", "points": persistence, "max": 20, "reason": f"{hits} із 6 погодинних знімків підтверджують цей бік потоку"},
+                {"label": "Перевага taker-потоку", "points": pressure, "max": 25, "reason": f"Середня частка {avg_share:.1f}% · 4H зараз {p4:.1f}%" if p4 is not None else f"Середня частка {avg_share:.1f}% · 4H недоступний"},
+                {"label": "Великі угоди ≥ $25k", "points": large_points, "max": 20, "reason": f"Покупки \${large_buy:,.0f} · продажі \${large_sell:,.0f} · {large_count} великих угод"},
+                {"label": "Узгодженість 1H / 4H / 24H", "points": window_points, "max": 15, "reason": "Періоди: " + " · ".join(f"{label} {value:.1f}%" if value is not None else f"{label} н/д" for label, value in (("1H", p1), ("4H", p4), ("24H", p24)))},
+                {"label": "Підтвердження обсягом", "points": volume_points, "max": 10, "reason": f"Остання 1H: {volume_ratio:.2f}× від середньої" if volume_ratio is not None else "Обсяг 1H недоступний"},
+                {"label": "Реакція ціни за 4H", "points": price_points, "max": 10, "reason": f"Зміна ціни 4H {price4:+.2f}%" if price4 is not None else "Зміна ціни 4H недоступна"}
+            ]
+            score = sum(part["points"] for part in parts)
+            coverage_fields = [len(recent) >= 4, p1 is not None, p4 is not None, p24 is not None, large_count > 0, volume_ratio is not None, price4 is not None]
+            coverage = round(sum(coverage_fields) / len(coverage_fields) * 100)
+            return {"score": score, "hits": hits, "avg_share": avg_share, "p1": p1, "p4": p4, "p24": p24,
+                "price4": price4, "price24": number(latest, "price_change_24h"), "volume_ratio": volume_ratio,
+                "large_ratio": large_ratio, "large_count": large_count, "parts": parts, "coverage": coverage,
+                "absorption": bool(price_flat and avg_share >= 55 and volume_ratio is not None and volume_ratio >= 1.2)}
+
+        buy, sell = side_metrics(True), side_metrics(False)
+        is_buy = buy["score"] >= sell["score"]
+        chosen = buy if is_buy else sell
+        if chosen["score"] < 42:
+            continue
+        status = "BUYING" if is_buy else "SELLING"
+        current_share, price4 = chosen["p4"], chosen["price4"]
+        large_confirm = chosen["large_ratio"] is not None and chosen["large_ratio"] >= 0.52
+        if is_buy:
+            sustained = chosen["hits"] >= 4 and chosen["avg_share"] >= 53 and current_share is not None and current_share >= 52 and large_confirm and (price4 is None or price4 > -0.8)
+        else:
+            sustained = chosen["hits"] >= 4 and chosen["avg_share"] >= 53 and current_share is not None and current_share >= 52 and large_confirm and (price4 is None or price4 < 0.8)
+        if sustained and chosen["score"] >= 65:
+            status = "ACCUMULATION" if is_buy else "DISTRIBUTION"
+        warning = None
+        if chosen["absorption"]:
+            warning = "Можливе поглинання: сильний потік, але ціна майже не рухається. Це не доказ накопичення."
+        elif chosen["p4"] is not None and price4 is not None:
+            if (is_buy and chosen["p4"] >= 53 and price4 < -0.8) or (not is_buy and chosen["p4"] >= 53 and price4 > 0.8):
+                warning = "Розбіжність потоку й ціни: великий зустрічний попит/пропозиція може поглинати агресивні угоди."
+        signals.append({
+            "symbol": sym, "status": status, "side": "BUY" if is_buy else "SELL", "score": chosen["score"],
+            "confidence": chosen["coverage"], "samples": len(recent), "hits": chosen["hits"],
+            "buy_share_pct": round(avg_buy_share, 1), "sell_share_pct": round(avg_sell_share, 1),
+            "large_buy_quote": number(latest, "large_buy_quote") or 0, "large_sell_quote": number(latest, "large_sell_quote") or 0,
+            "large_buy_count": int(number(latest, "large_buy_count") or 0), "large_sell_count": int(number(latest, "large_sell_count") or 0),
+            "large_buy_6h": round(large_buy, 2), "large_sell_6h": round(large_sell, 2), "large_count_6h": large_count,
+            "sample_trades": int(number(latest, "sample_trades") or 0),
+            "buy_share_1h": chosen["p1"], "buy_share_4h": chosen["p4"], "buy_share_24h": chosen["p24"],
+            "price_change_4h": chosen["price4"], "price_change_24h": chosen["price24"],
+            "volume_ratio_1h": chosen["volume_ratio"], "warning": warning, "points": chosen["parts"], "last_seen": latest.get("time")
+        })
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(history, f, ensure_ascii=False, separators=(",", ":"))
     order = {"ACCUMULATION": 0, "DISTRIBUTION": 1, "BUYING": 2, "SELLING": 3}
-    signals.sort(key=lambda x: (order.get(x["status"], 9), -x["score"]))
+    signals.sort(key=lambda item: (-item.get("score", 0), order.get(item.get("status"), 9)))
     flow["whale_activity"] = signals[:12]
     flow["history_updatedAt"] = stamp
+    flow["whale_method"] = "Оцінка за погодинною історією Binance Spot aggTrades, великими угодами ≥$25k, taker-потоком 1H/4H/24H, обсягом і реакцією ціни. Не є ідентифікацією гаманців або доказом власника."
     return flow
 
 def main():
