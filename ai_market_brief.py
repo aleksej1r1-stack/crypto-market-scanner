@@ -202,7 +202,9 @@ def main():
             print("CoinMarketCap warning; trying public fallback:",str(e)[:160],file=sys.stderr)
     # CoinGecko public global endpoint is a fallback if CMC is missing or incomplete.
     cmc_volume_available = bool(global_data.get("totalVolume24hUsd"))
-    if not global_data.get("totalVolume24hUsd") or not global_data.get("totalMarketCapUsd"):
+    if (not global_data.get("totalVolume24hUsd")
+            or not global_data.get("totalMarketCapUsd")
+            or global_data.get("marketCapChange24hPct") is None):
         try:
             cg=get_json("https://api.coingecko.com/api/v3/global")
             cgdata=cg.get("data",{})
