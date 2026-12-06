@@ -669,9 +669,14 @@ def main():
 
     signals=build_signals(assets,btc_change20)
     notify_telegram(signals)
-    top100_flow=update_whale_history(fetch_top100_flow())
-    output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + Binance USD-M Futures", "top100Flow":top100_flow,
+    # Publish core coin data before the slower optional TOP-100 whale-flow scan.
+    # This keeps the dashboard usable even if an external market-flow API is slow.
+    output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + Binance USD-M Futures",
+        "top100Flow":{"assets":[],"loading":True},
         "globalProvider":"CoinMarketCap (ai-market.json)","assets":assets,"signals":signals,"errors":errors}
+    with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
+    top100_flow=update_whale_history(fetch_top100_flow())
+    output["top100Flow"]=top100_flow
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     def fmt(v,n=4):return "н/д" if v is None else f"{v:.{n}f}"
     lines=["# Звіт крипторинку — Binance · 4H","",
