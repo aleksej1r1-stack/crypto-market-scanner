@@ -493,7 +493,9 @@ def build_signals(assets, btc_change20):
         if distance<=3 and rsi_value<72 and long_score>=80:
             stops=[float(x)-0.25*atr_value for x in (support,ma50) if x is not None and 0<float(x)<price]
             stops.append(price-1.5*atr_value)
-            stop=max(x for x in stops if 0<x<price)
+            stops=[x for x in stops if 0<x<price]
+            if not stops:continue
+            stop=max(stops)
             stop=min(stop,price-0.75*atr_value)
             risk=price-stop
             if resistance is not None and float(resistance)>price:
