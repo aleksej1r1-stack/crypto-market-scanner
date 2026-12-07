@@ -765,6 +765,53 @@ input,select,button,textarea{max-width:100%;font:inherit}
  .whale-evidence small,.accordion-meta{font-size:12px!important}
 }
 
+
+/* FINAL TYPOGRAPHY OVERRIDE: target actual rendered content, including nested labels */
+#signalLong,#signalShort,#signalLong * ,#signalShort *{
+ font-size:15px!important;line-height:1.55!important
+}
+#signalLong .signal-title,#signalShort .signal-title,
+#signalLong .signal-item-head,#signalShort .signal-item-head{
+ font-size:17px!important
+}
+#signalLong .signal-breakdown-row,#signalShort .signal-breakdown-row,
+#signalLong .signal-item small,#signalShort .signal-item small{
+ font-size:14px!important
+}
+#flowGrid .flow-card,#flowGrid .flow-card *,
+#whaleActivityGrid .flow-card,#whaleActivityGrid .flow-card *,
+#whalePeriodGrid .flow-card,#whalePeriodGrid .flow-card *,
+#earlyList .early-card,#earlyList .early-card *{
+ font-size:15px!important;line-height:1.55!important
+}
+#flowGrid .flow-score,#whaleActivityGrid .flow-score,#whalePeriodGrid .flow-score{
+ font-size:19px!important
+}
+#flowGrid .flow-meta,#whaleActivityGrid .flow-meta,#whalePeriodGrid .flow-meta,
+#flowGrid .flow-note,#whaleActivityGrid .flow-note,#whalePeriodGrid .flow-note{
+ font-size:14px!important
+}
+.stats .stat span{font-size:14px!important}
+.stats .stat b{font-size:18px!important}
+.breadth-coins{font-size:15px!important}
+@media(max-width:600px){
+ #signalLong,#signalShort,#signalLong * ,#signalShort *{font-size:14px!important;line-height:1.5!important}
+ #signalLong .signal-title,#signalShort .signal-title,
+ #signalLong .signal-item-head,#signalShort .signal-item-head{font-size:16px!important}
+ #signalLong .signal-breakdown-row,#signalShort .signal-breakdown-row,
+ #signalLong .signal-item small,#signalShort .signal-item small{font-size:13px!important}
+ #flowGrid .flow-card,#flowGrid .flow-card *,
+ #whaleActivityGrid .flow-card,#whaleActivityGrid .flow-card *,
+ #whalePeriodGrid .flow-card,#whalePeriodGrid .flow-card *,
+ #earlyList .early-card,#earlyList .early-card *{font-size:14px!important;line-height:1.5!important}
+ #flowGrid .flow-score,#whaleActivityGrid .flow-score,#whalePeriodGrid .flow-score{font-size:17px!important}
+ #flowGrid .flow-meta,#whaleActivityGrid .flow-meta,#whalePeriodGrid .flow-meta,
+ #flowGrid .flow-note,#whaleActivityGrid .flow-note,#whalePeriodGrid .flow-note{font-size:13px!important}
+ .stats .stat span{font-size:13px!important}
+ .stats .stat b{font-size:17px!important}
+ .breadth-coins{font-size:14px!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
