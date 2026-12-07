@@ -809,14 +809,24 @@ function renderAIMarket(d){
  const fearCard=$('fearValue').closest('.card');let fearViz=fearCard.querySelector('.visual-row');if(!fearViz){fearViz=document.createElement('div');fearViz.className='visual-row';fearCard.appendChild(fearViz);}const fv=fg?Math.max(0,Math.min(100,Number(fg.value))):0,fc=fv<25?'var(--red)':fv>75?'var(--green)':'var(--yellow)';fearViz.innerHTML='<div class="gauge" style="--gauge-value:'+fv+'%;--gauge-color:'+fc+'"><b>'+(fg?fv:'—')+'</b></div><div class="visual-caption"><b>'+(fg?(fv<25?'Екстремальний страх':fv<45?'Страх':fv<56?'Нейтрально':fv<76?'Жадібність':'Екстремальна жадібність'):'Немає даних')+'</b><br>Шкала настрою ринку від 0 до 100</div>';
  const g=d.global||{};
  const capChange=g.marketCapChange24hPct==null?null:Number(g.marketCapChange24hPct);
- const capDirection=capChange==null||!Number.isFinite(capChange)?'':capChange>0?'green':capChange<0?'red':'yellow';
+ const volumeChange=g.volumeChange24hPct==null?null:Number(g.volumeChange24hPct);
+ const movement=(value,kind)=>{
+   if(value==null||!Number.isFinite(value))return {text:'Зміна недоступна',color:'var(--muted)'};
+   const thresholds=kind==='volume'?[5,15]:[1,3];
+   const strength=Math.abs(value)<thresholds[0]?'СЛАБКО':Math.abs(value)<thresholds[1]?'СЕРЕДНЬО':'СИЛЬНО';
+   const direction=value>0.15?'ЗРОСТАННЯ':value< -0.15?'ЗНИЖЕННЯ':'БЕЗ ЗМІН';
+   const arrow=value>0.15?'↑ ':value< -0.15?'↓ ':'→ ';
+   const color=value>0.15?'var(--green)':value< -0.15?'var(--red)':'var(--yellow)';
+   return {text:arrow+direction+' · '+strength+' · '+signed(value),color};
+ };
+ const capMove=movement(capChange,'cap'),volumeMove=movement(volumeChange,'volume');
  $('marketCap').textContent=moneyShort(g.totalMarketCapUsd);
- $('marketCap').style.color=capDirection==='green'?'var(--green)':capDirection==='red'?'var(--red)':'var(--text)';
- $('marketCapChange').style.color=capDirection==='green'?'var(--green)':capDirection==='red'?'var(--red)':'var(--muted)';
- $('marketCapChange').textContent=(capDirection==='green'?'▲ ':capDirection==='red'?'▼ ':'')+(capChange==null?'зміна недоступна':'24H '+signed(capChange))+(d.generatedAt?' · '+new Date(d.generatedAt).toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit'}):'');
+ $('marketCap').style.color=capMove.color;
+ $('marketCapChange').style.color=capMove.color;
+ $('marketCapChange').textContent=capMove.text+(d.generatedAt?' · '+new Date(d.generatedAt).toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit'}):'');
  $('marketVolume').textContent=moneyShort(g.totalVolume24hUsd);
- 
- $('marketVolumeMeta').textContent=g.totalVolume24hUsd!=null?'За 24 години':'Обсяг тимчасово недоступний';
+ $('marketVolumeMeta').style.color=volumeMove.color;
+ $('marketVolumeMeta').textContent=(g.totalVolume24hUsd!=null?'24H · ':'')+volumeMove.text;
  const volumeRatio=(g.totalVolume24hUsd!=null&&g.totalMarketCapUsd)?Number(g.totalVolume24hUsd)/Number(g.totalMarketCapUsd)*100:null;
  $('volumeRatio').textContent=volumeRatio==null?'Немає даних':volumeRatio.toFixed(1)+'%';
  $('volumeFill').style.width=volumeRatio==null?'0%':Math.max(0,Math.min(100,volumeRatio/20*100))+'%';
