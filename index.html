@@ -704,6 +704,35 @@ input,select,button,textarea{max-width:100%;font:inherit}
 .whale-warning{margin-top:8px;padding:8px 10px;border:1px solid rgba(246,198,91,.25);border-radius:9px;background:rgba(246,198,91,.07);color:#f6d58a;font-size:11px;line-height:1.5}
 @media(min-width:1200px){.whale-evidence{font-size:12px;padding:11px 12px}.whale-evidence small{font-size:11px}.whale-warning{font-size:12px}}
 
+
+/* Readability pass: larger text inside information and signal blocks */
+.signal-panel,.signal-list,.signal-item,.flow-card,.early-card,.compact-inner,.whale-evidence,.whale-warning{
+ font-size:14px;line-height:1.55
+}
+.signal-title,.signal-item-head,.flow-top,.flow-score,.early-summary{
+ font-size:15px
+}
+.signal-main,.signal-breakdown,.signal-breakdown-row,.flow-meta,.flow-note,.early-evidence,
+.accordion-meta,.whale-evidence small,.whale-warning{
+ font-size:12px;line-height:1.55
+}
+.signal-grade{font-size:12px}
+.stat span{font-size:13px}
+.stat b{font-size:15px}
+.breadth-coins{font-size:13px;line-height:1.55}
+@media(max-width:600px){
+ .signal-panel,.signal-list,.signal-item,.flow-card,.early-card,.compact-inner,.whale-evidence,.whale-warning{
+  font-size:13px;line-height:1.55
+ }
+ .signal-title,.signal-item-head,.flow-top,.flow-score,.early-summary{font-size:14px}
+ .signal-main,.signal-breakdown,.signal-breakdown-row,.flow-meta,.flow-note,.early-evidence,
+ .accordion-meta,.whale-evidence small,.whale-warning{font-size:12px;line-height:1.5}
+ .signal-grade{font-size:11px}
+ .stat span{font-size:13px}
+ .stat b{font-size:15px}
+ .breadth-coins{font-size:13px;line-height:1.55}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
