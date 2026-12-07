@@ -204,7 +204,8 @@ def main():
     cmc_volume_available = bool(global_data.get("totalVolume24hUsd"))
     if (not global_data.get("totalVolume24hUsd")
             or not global_data.get("totalMarketCapUsd")
-            or global_data.get("marketCapChange24hPct") is None):
+            or global_data.get("marketCapChange24hPct") is None
+            or global_data.get("btcDominancePct") is None):
         try:
             cg=get_json("https://api.coingecko.com/api/v3/global")
             cgdata=cg.get("data",{})
@@ -223,6 +224,11 @@ def main():
                 print("Global market metrics loaded from CoinGecko fallback")
         except Exception as e:
             print("CoinGecko global fallback warning:",str(e)[:160],file=sys.stderr)
+    print("Global metrics availability:",
+          "market_cap=" + ("yes" if global_data.get("totalMarketCapUsd") is not None else "no"),
+          "volume24h=" + ("yes" if global_data.get("totalVolume24hUsd") is not None else "no"),
+          "btc_dominance=" + ("yes" if global_data.get("btcDominancePct") is not None else "no"),
+          "eth_dominance=" + ("yes" if global_data.get("ethDominancePct") is not None else "no"))
     news=[]
     news += rss_news("https://www.coindesk.com/arc/outboundfeeds/rss/","CoinDesk",8)
     news += rss_news("https://cointelegraph.com/rss","Cointelegraph",8)
