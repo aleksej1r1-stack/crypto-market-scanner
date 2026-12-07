@@ -1217,8 +1217,10 @@ function renderMarketContext(){
  const bull=mas.length>=3&&above>=3,bear=mas.length>=3&&below>=3;
  const regime=$('btcContextRegime');regime.textContent=bull?'Позитивний':bear?'Негативний':'Змішаний';regime.className=bull?'green':bear?'red':'yellow';
  $('btcContextMas').textContent=above+'/'+mas.length+' вище · '+below+'/'+mas.length+' нижче';
-  const alignedCoins=COINS.filter(s=>s!=='BTC'&&state.data[s]&&!state.data[s].error).filter(s=>{const d=state.data[s];return [d.ma20,d.ma50,d.ma100,d.ma200].every(v=>v!=null&&Number.isFinite(Number(v)))&&d.price!=null&&Number.isFinite(Number(d.price))&&Number(d.price)>Number(d.ma20)&&Number(d.price)>Number(d.ma50)&&Number(d.price)>Number(d.ma100)&&Number(d.price)>Number(d.ma200);});
-  $('btcContextMasCoins').textContent=alignedCoins.length?alignedCoins.join(' · '):'Немає монет';
+  const altData=COINS.filter(s=>s!=='BTC'&&state.data[s]&&!state.data[s].error);
+  const evaluatedCoins=altData.filter(s=>{const d=state.data[s];return [d.price,d.ma20,d.ma50,d.ma100,d.ma200].every(v=>v!=null&&Number.isFinite(Number(v)));});
+  const alignedCoins=evaluatedCoins.filter(s=>{const d=state.data[s];return Number(d.price)>Number(d.ma20)&&Number(d.price)>Number(d.ma50)&&Number(d.price)>Number(d.ma100)&&Number(d.price)>Number(d.ma200);});
+  $('btcContextMasCoins').textContent=alignedCoins.length?alignedCoins.join(' · '):evaluatedCoins.length?'Немає монет':'Недостатньо даних';
  $('btcContextMomentum').textContent='RSI '+fmt(btc.rsi,1)+' · обсяг '+fmt(btc.volRatio,2)+'×';
  const alts=COINS.filter(s=>s!=='BTC'&&state.data[s]&&!state.data[s].error),strongCoins=alts.filter(s=>{const d=state.data[s];return d.price!=null&&d.ma20!=null&&d.ma50!=null&&d.price>d.ma20&&d.price>d.ma50;}),strong=strongCoins.length;
  $('btcContextBreadth').textContent=strong+' / '+alts.length+' ('+(alts.length?Math.round(strong/alts.length*100):0)+'%)';
