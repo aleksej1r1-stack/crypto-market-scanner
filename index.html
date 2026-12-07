@@ -733,6 +733,38 @@ input,select,button,textarea{max-width:100%;font:inherit}
  .breadth-coins{font-size:13px;line-height:1.55}
 }
 
+
+/* FORCE readable typography in dashboard information blocks */
+.card .kicker,.card .muted,.card .small{font-size:14px!important;line-height:1.5!important}
+.stat span{font-size:14px!important;line-height:1.45!important}
+.stat b{font-size:17px!important;line-height:1.4!important}
+.breadth-coins{font-size:15px!important;line-height:1.6!important}
+.signal-board,.signal-panel,.signal-title,.signal-list,.signal-item,
+.signal-main,.signal-item-head,.signal-grade,.signal-breakdown,.signal-breakdown-row,
+.flow-panel,.flow-grid,.flow-card,.flow-top,.flow-meta,.flow-note,
+.early-panel,.early-card,.early-summary,.early-evidence,.early-warning,
+.whale-evidence,.whale-warning{
+ font-size:14px!important;line-height:1.6!important
+}
+.signal-title,.signal-item-head,.flow-top,.early-summary{font-size:16px!important}
+.signal-breakdown-row,.flow-meta,.flow-note,.early-evidence,
+.whale-evidence small,.accordion-meta{font-size:13px!important;line-height:1.55!important}
+.signal-grade{font-size:13px!important}
+@media(max-width:600px){
+ .card .kicker,.card .muted,.card .small{font-size:12px!important;line-height:1.5!important}
+ .stat span{font-size:13px!important}
+ .stat b{font-size:16px!important}
+ .breadth-coins{font-size:14px!important;line-height:1.6!important}
+ .signal-board,.signal-panel,.signal-title,.signal-list,.signal-item,
+ .signal-main,.signal-item-head,.signal-grade,.signal-breakdown,.signal-breakdown-row,
+ .flow-panel,.flow-grid,.flow-card,.flow-top,.flow-meta,.flow-note,
+ .early-panel,.early-card,.early-summary,.early-evidence,.early-warning,
+ .whale-evidence,.whale-warning{font-size:13px!important;line-height:1.55!important}
+ .signal-title,.signal-item-head,.flow-top,.early-summary{font-size:15px!important}
+ .signal-breakdown-row,.flow-meta,.flow-note,.early-evidence,
+ .whale-evidence small,.accordion-meta{font-size:12px!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
