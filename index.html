@@ -812,6 +812,27 @@ input,select,button,textarea{max-width:100%;font:inherit}
  .breadth-coins{font-size:14px!important}
 }
 
+
+/* Correct container IDs for LONG/SHORT and early-candidate cards */
+#longCandidates,#shortCandidates,#earlyCandidates,
+#longCandidates * ,#shortCandidates * ,#earlyCandidates *{
+ font-size:15px!important;line-height:1.55!important
+}
+#longCandidates .signal-item-head,#shortCandidates .signal-item-head,
+#earlyCandidates .signal-item-head{font-size:17px!important}
+#longCandidates .signal-breakdown-row,#shortCandidates .signal-breakdown-row,
+#longCandidates small,#shortCandidates small,#earlyCandidates small{font-size:14px!important}
+@media(max-width:600px){
+ #longCandidates,#shortCandidates,#earlyCandidates,
+ #longCandidates * ,#shortCandidates * ,#earlyCandidates *{
+  font-size:14px!important;line-height:1.5!important
+ }
+ #longCandidates .signal-item-head,#shortCandidates .signal-item-head,
+ #earlyCandidates .signal-item-head{font-size:16px!important}
+ #longCandidates .signal-breakdown-row,#shortCandidates .signal-breakdown-row,
+ #longCandidates small,#shortCandidates small,#earlyCandidates small{font-size:13px!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
