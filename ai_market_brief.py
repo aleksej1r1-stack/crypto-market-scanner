@@ -193,6 +193,7 @@ def main():
             global_data={"totalMarketCapUsd":usd.get("total_market_cap"),
                          "totalVolume24hUsd":usd.get("volume_24h"),
                          "marketCapChange24hPct":usd.get("total_market_cap_yesterday_percentage_change"),
+                         "volumeChange24hPct":usd.get("total_volume_24h_yesterday_percentage_change"),
                          "btcDominancePct":d.get("btc_dominance"),
                          "ethDominancePct":d.get("eth_dominance"),
                          "activeCryptocurrencies":d.get("active_cryptocurrencies"),
