@@ -2,7 +2,7 @@ name: Market overview and Pages deploy
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7 * * * *"
   push:
     branches: [main]
     paths:
@@ -57,6 +57,32 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scanner.py
+      - name: Validate generated market data
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          path = Path("scanner-data.json")
+          if not path.is_file():
+              raise SystemExit("scanner-data.json was not created")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          stamp = data.get("generatedAt")
+          if not stamp:
+              raise SystemExit("generatedAt is missing")
+          generated = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+          age = (datetime.now(timezone.utc) - generated).total_seconds()
+          if age < -300 or age > 600:
+              raise SystemExit(f"Market data is stale or has an invalid timestamp: age={age:.0f}s")
+          assets = data.get("assets")
+          if not isinstance(assets, list) or len(assets) != 16:
+              raise SystemExit(f"Expected 16 tracked assets, got {len(assets) if isinstance(assets, list) else 'invalid'}")
+          btc = next((item for item in assets if item.get("symbol") == "BTC"), None)
+          if not btc or not (btc.get("spot") or {}).get("close"):
+              raise SystemExit("BTC spot price is missing")
+          print(f"Validated {len(assets)} assets; data age {age:.0f}s; BTC price present.")
+          PY
       - name: Persist Telegram alert state
         run: |
           if [ -f signal-state.json ] && ! git diff --quiet -- signal-state.json; then
