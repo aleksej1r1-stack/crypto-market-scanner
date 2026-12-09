@@ -833,9 +833,115 @@ input,select,button,textarea{max-width:100%;font:inherit}
  #longCandidates small,#shortCandidates small,#earlyCandidates small{font-size:13px!important}
 }
 
-.chart-ma-panel{margin:10px 0;padding:11px 12px;border:1px solid rgba(139,169,220,.2);border-radius:11px;background:rgba(7,13,24,.55)}.chart-ma-title{font-size:11px;color:var(--muted);margin-bottom:8px}.chart-ma-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.chart-ma-values span{padding:8px;border-radius:8px;background:#0e1729;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.chart-ma-cross{font-size:11px;line-height:1.5;color:var(--muted);margin-top:8px}@media(max-width:520px){.chart-ma-values{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
+.chart-ma-panel{margin:10px 0;padding:11px 12px;border:1px solid rgba(139,169,220,.2);border-radius:11px;background:rgba(7,13,24,.55)}.chart-ma-title{font-size:11px;color:var(--muted);margin-bottom:8px}.chart-ma-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.chart-ma-values span{padding:8px;border-radius:8px;background:#0e1729;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.chart-ma-cross{font-size:11px;line-height:1.5;color:var(--muted);margin-top:8px}@media(max-width:520px){.chart-ma-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== PREMIUM OBSIDIAN + CHAMPAGNE GOLD THEME ===== */
+:root{
+ --bg:#08090c;--panel:#111317;--panel2:#191c21;--line:rgba(198,166,104,.22);
+ --muted:#a5a19a;--text:#f4f0e8;--green:#42d6a0;--red:#f16f78;
+ --yellow:#d8b56d;--blue:#c9a96e;--gold:#c9a96e;--gold-bright:#ead39b;
+ --glow:0 18px 48px rgba(0,0,0,.38)
+}
+html{background:#08090c}
+body{
+ color:var(--text);
+ background-color:var(--bg);
+ background-image:
+  radial-gradient(ellipse at 50% -20%,rgba(174,137,66,.13),transparent 48%),
+  radial-gradient(ellipse at 100% 35%,rgba(122,96,51,.07),transparent 34%),
+  linear-gradient(180deg,#0b0c0f 0%,#08090c 72%);
+}
+.wrap{max-width:1660px}
+.top{
+ border-color:rgba(201,169,110,.28);
+ background:linear-gradient(110deg,rgba(25,25,24,.98),rgba(15,16,18,.97) 62%,rgba(31,27,20,.94));
+ box-shadow:0 18px 46px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.035)
+}
+.top:after{background:linear-gradient(90deg,transparent,#8d7040 24%,#e1c58c 50%,#8d7040 76%,transparent);opacity:.72}
+.logo{
+ background:linear-gradient(145deg,#e5cf9d,#a9874d 58%,#6e542e);
+ color:#17130c;border:1px solid rgba(255,231,183,.48);
+ box-shadow:0 7px 25px rgba(166,128,62,.2)
+}
+.logo:after{border-color:rgba(255,244,218,.45)}
+.brand h1{color:#f4f0e8;letter-spacing:1.7px}
+.brand h1 span{color:var(--gold-bright)!important}
+.sub{color:#a9a293}
+.status{border-color:rgba(201,169,110,.18);background:rgba(5,6,8,.48)}
+#clock{color:#e2d1aa}
+.btn,select,.toolbar input,.toolbar select{
+ color:#eee8dc;border-color:rgba(201,169,110,.24);
+ background:linear-gradient(145deg,#1d1c19,#141518)
+}
+.btn{box-shadow:0 5px 16px rgba(0,0,0,.22)}
+.btn:hover,select:focus,.toolbar input:focus,.toolbar select:focus{
+ border-color:rgba(234,211,155,.68);box-shadow:0 0 0 3px rgba(201,169,110,.10)
+}
+#refresh{background:linear-gradient(135deg,#80683d,#4b3a20);border-color:rgba(234,211,155,.52);color:#fff7e7}
+.cards .card,.panel{
+ background:linear-gradient(145deg,rgba(23,24,25,.98),rgba(14,15,17,.98));
+ border-color:rgba(201,169,110,.17);
+ box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.025)
+}
+.card:before,.panel:before{
+ background:linear-gradient(90deg,transparent,rgba(201,169,110,.12),rgba(234,211,155,.72),rgba(201,169,110,.12),transparent)
+}
+.card:hover{border-color:rgba(201,169,110,.34);box-shadow:0 16px 36px rgba(0,0,0,.34)}
+.card .kicker{color:#b8aa8e}
+.big{text-shadow:0 2px 18px rgba(201,169,110,.08)}
+.kicker,.section-head>.muted,#aiMeta{color:#b8aa8e}
+.section-head{border-bottom-color:rgba(201,169,110,.14)}
+#coinCount{background:rgba(201,169,110,.12);color:#e4d0a4}
+.toolbar{border-bottom-color:rgba(201,169,110,.16)}
+.tablewrap{border-color:rgba(201,169,110,.15);background:rgba(5,6,8,.35)}
+thead{background:#211e18}
+th{background:#211e18;color:#cbbb9b;border-bottom-color:rgba(201,169,110,.24)}
+td{border-bottom-color:rgba(201,169,110,.09)}
+th:first-child,td:first-child{background:#171817}
+tbody tr:hover td,tbody tr.active td{background:rgba(111,87,48,.22)}
+tbody tr:hover td:first-child,tbody tr.active td:first-child{background:#292319}
+tbody tr.active{border-left-color:var(--gold-bright)}
+.pill.wait{background:rgba(216,181,109,.13);color:#e5c986;border-color:rgba(216,181,109,.25)}
+.stat,.tech-visuals,.indicator-controls,.chart-ma-panel{
+ background:linear-gradient(145deg,rgba(10,11,12,.9),rgba(22,22,20,.85));
+ border-color:rgba(201,169,110,.15)
+}
+.stat,.chart-ma-values span{border-color:rgba(201,169,110,.12)}
+.chart-ma-values span{background:#171714;color:#e9dfc9}
+.chartbox{background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.04));border-color:rgba(201,169,110,.12)}
+.legend{background:rgba(7,8,9,.58);color:#c1b69f}
+.indicator-controls{background:rgba(8,9,10,.72)}
+.indicator-toggles label{border-color:rgba(201,169,110,.18)}
+.indicator-toggles input{accent-color:#c9a96e}
+.ma-pill{background:#26231d;border-color:rgba(201,169,110,.15)}
+.news-item{background:rgba(7,8,9,.42);border-color:rgba(201,169,110,.13)}
+.news-item a{color:#e7dcc4}
+.news-item a:hover{color:#f1d69c}
+.ai-comment{color:#eee8dc}
+.ai-disclaimer,.muted,.small{color:var(--muted)}
+.foot{background:rgba(19,18,15,.72);border-color:rgba(201,169,110,.14);border-left-color:#b89658}
+.quick-nav{
+ border:1px solid rgba(201,169,110,.17);border-radius:14px;
+ background:linear-gradient(120deg,rgba(24,23,20,.96),rgba(13,14,15,.96));
+ box-shadow:0 10px 28px rgba(0,0,0,.2)
+}
+.quick-nav a{color:#d9c9a5}
+.quick-nav a:hover{color:#fff0c9;background:rgba(201,169,110,.12)}
+.quick-nav-label{color:#b8aa8e}
+.compact-accordion{border-color:rgba(201,169,110,.18);background:#111210}
+.compact-accordion>summary{color:#e8dfcc}
+.compact-accordion>summary:hover{background:rgba(201,169,110,.07)}
+.accordion-meta{color:#d8bd85}
+.error{border-color:rgba(241,111,120,.38)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline-color:#e4c98f}
+@media(max-width:600px){
+ .top{background:linear-gradient(145deg,#191916,#101113)}
+ .card,.panel{box-shadow:0 8px 22px rgba(0,0,0,.25)}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important}}
+
+</style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#83aaff">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
+<header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
 <div id="error" class="error"></div>
 <section class="cards">
 <div class="card"><div class="kicker">BITCOIN · BTC/USDT</div><div class="big" id="btcPrice">—</div><div id="btcChange" class="muted">CMC не надає цей індекс</div></div>
