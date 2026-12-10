@@ -65,3 +65,10 @@ Dashboard зберігає історію сигналів у localStorage. Во
 
 ## 5. Межі аудиту
 Не виконано повний історичний backtest, повне тестування всіх біржових API fallback у кожному ринковому стані, ручну перевірку UI на різних реальних телефонах/браузерах або security review налаштувань GitHub account. Не робити висновок про прибутковість сигналів лише з успішних unit-тестів.
+
+
+### P1 — hourly schedule cadence not demonstrated
+The workflow is active and its YAML declares `7 * * * *`, but the GitHub Actions run history query returned only 8 schedule-triggered runs since Dec 6. The latest visible scheduled run was `48502404845` at 08:12 UTC on Dec 10; no later hourly schedule runs were present in the checked history. Push-triggered builds/deploys work. This is not yet proof that cron is disabled, but hourly freshness must not be assumed. Investigate GitHub schedule delivery and verify subsequent scheduled runs.
+
+### P2 — strict generated-data contract and fallback regression coverage
+PR #7 added mocked tests for Bybit, OKX and Bitget Funding/OI parsing, plus OI history field variants. It also added `validate_market_data.py`, which checks the exact ordered 16-asset list, freshness, source labels, funding rates/statuses, OI units/sources and finite numeric values before Pages upload. PR CI run `48582994288` passed with 32 unit tests, JS syntax, 80 DOM ID checks and YAML validation. Main Pages run `48583086237` must confirm that the real generated payload passes this stricter contract.
