@@ -19,7 +19,7 @@
 
 Подібний pattern був у run 48364968350 (9.12.2026). Попередній run 48378512696 завершився успішно. Потрібно перевірити повторний запуск невдалого deploy та наступні погодинні запуски.
 
-Workflow зараз задає власну назву Pages artifact і не має кроку `actions/configure-pages@v5`. У гілці аудиту підготовлено перехід до стандартної послідовності configure-pages → upload-pages-artifact → deploy-pages зі стандартною назвою `github-pages`. Також об’єднано concurrency group головного та hotfix workflow, щоб уникнути паралельних публікацій. Повторний запуск попереднього невдалого deploy job завершився успішно без змін коду — це підтверджує тимчасову проблему пошуку/видимості artifact.
+У головному workflow додано `actions/configure-pages@v5`, стандартну назву artifact `github-pages` та спільну concurrency group. Однак новий run `48578123110` знову завершився помилкою `No artifacts named "github-pages" were found`, хоча upload завершився успішно й артефакт отримав ID `16419578345`. Повторний запуск попереднього run `48502404845` завершився успішно. Отже, проста зміна назви/configure-pages не усунула проблему. Наступне виправлення — розділити build/upload та deploy на окремі jobs, щоб deploy стартував після завершення build job і появи artifact у списку run. Це виправлення вважати підтвердженим лише після успішного нового Pages deploy.
 
 ### P1 — документація Spot fallback не відповідає коду
 
@@ -47,7 +47,7 @@ README описує Spot джерела як Bybit → OKX → Kraken. Факт�
 
 ### P2 — відсутність повноцінного тестового набору
 
-Workflow перевіряє синтаксис Python/JavaScript, DOM ID references, свіжість timestamp і кількість активів. До гілки аудиту додано 12 unit-тестів: перевірки SMA/RSI/ATR/відсоткової зміни/нормалізації timestamp, а також Strategy Registry і валідації контракту сигналу. Окремих unit-тестів для Funding/OI нормалізації, чинного scoring, стопів/цілей та повної 4H логіки сигналів усе ще немає. Новий `tests.yml` запускає compile, unit-тести та JavaScript/DOM перевірки для PR і push у main.
+Workflow перевіряє синтаксис Python/JavaScript, DOM ID references, свіжість timestamp і кількість активів. Додано 12 unit-тестів: SMA/RSI/ATR/відсоткова зміна/нормалізація timestamp, Strategy Registry та валідація контракту сигналу. Окремих unit-тестів для Funding/OI нормалізації, чинного scoring, стопів/цілей та повної 4H логіки сигналів усе ще немає. `tests.yml` запускає compile, unit-тести, JavaScript/DOM перевірки та синтаксичний розбір YAML workflow файлів для PR і push у main.
 
 ### P2 — історія сигналів у браузері
 
