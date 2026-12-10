@@ -29,6 +29,7 @@ on:
       - "audit_historical_coverage.py"
       - "tests/**"
       - ".github/workflows/tests.yml"
+      - ".github/workflows/historical_coverage.yml"
 permissions:
   contents: read
 jobs:
