@@ -106,15 +106,17 @@
 ## Реалізовано в першій ізольованій ітерації
 
 - backtest_core.py: строгий валідатор OHLCV, next-bar-open execution, fee/slippage, gap-through-stop, stop-first для неоднозначної OHLC свічки, базові trade metrics.
-- historical_data.py: CSV adapter, перевірка схеми/інтервалу/пропусків і SHA-256 provenance metadata.
+- historical_data.py: CSV adapter, перевірка схеми/інтервалу/пропусків, SHA-256 provenance metadata та пагіноване завантаження Binance Spot 4H до 1000 свічок за запит. Завантажувач не підміняє біржу/символ і завершується помилкою при некоректній відповіді.
 - Тести на некоректні OHLCV, часові пропуски, дублікати, next-bar entry, SL/TP ambiguity, gap і торгові витрати.
 
 ## Наступні технічні кроки
 
 1. Перевірити доступні джерела історичних 4H свічок і максимальну глибину для кожного з 16 активів.
-2. Підготувати контрольоване завантаження CSV datasets з чітким source/symbol/timeframe metadata.
-3. Реалізувати point-in-time indicator replay та сигнал-реплей чинної 4H логіки.
-4. Додати тести, що зміна майбутніх свічок не змінює попередні сигнали.
-5. Реалізувати portfolio accounting, funding-aware Futures replay та walk-forward report.
-6. Запустити перший baseline backtest; зберігати звіт як artifact, не вбудовуючи його в live dashboard.
-7. За результатами оновити Strategy Architecture, не змінюючи production logic без окремого рішення.
+2. Перевірити доступність кожного з 16 USDT-ринків на Binance; для IRYS та будь-яких відсутніх ринків визначити окреме підтверджене джерело, не підміняючи дані.
+3. Завантажити повні історичні 4H ряди й виміряти фактичну глибину/пропуски.
+4. Підготувати контрольоване збереження CSV datasets з чітким source/symbol/timeframe metadata.
+5. Реалізувати point-in-time indicator replay та сигнал-реплей чинної 4H логіки.
+6. Додати тести, що зміна майбутніх свічок не змінює попередні сигнали.
+7. Реалізувати portfolio accounting, funding-aware Futures replay та walk-forward report.
+8. Запустити перший baseline backtest; зберігати звіт як artifact, не вбудовуючи його в live dashboard.
+9. За результатами оновити Strategy Architecture, не змінюючи production logic без окремого рішення.
