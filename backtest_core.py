@@ -181,25 +181,30 @@ def simulate_trade(
     )
 
 
-def summarize_trades(trades: Iterable[TradeResult]) -> dict:
+def summarize_trades(trades: Iterable[TradeResult], *, initial_equity: float = 10_000.0) -> dict:
+    """Summarize net trade results against an explicit starting account equity."""
     items = list(trades)
+    if not math.isfinite(initial_equity) or initial_equity <= 0:
+        raise ValueError("initial_equity must be finite and positive")
     wins = [trade.net_pnl for trade in items if trade.net_pnl > 0]
     losses = [trade.net_pnl for trade in items if trade.net_pnl < 0]
-    gross_profit, gross_loss = sum(wins), abs(sum(losses))
-    equity, peak, max_drawdown = 0.0, 0.0, 0.0
+    net_profit, net_loss = sum(wins), abs(sum(losses))
+    equity = peak = initial_equity
+    max_drawdown = 0.0
     for trade in items:
         equity += trade.net_pnl
         peak = max(peak, equity)
-        if peak > 0:
-            max_drawdown = max(max_drawdown, (peak - equity) / peak)
+        max_drawdown = max(max_drawdown, (peak - equity) / peak)
     count = len(items)
     return {
         "trade_count": count,
         "win_rate_pct": (len(wins) / count * 100) if count else 0.0,
-        "gross_profit": gross_profit,
-        "gross_loss": gross_loss,
-        "profit_factor": gross_profit / gross_loss if gross_loss else (math.inf if gross_profit else 0.0),
+        "net_profit_from_winners": net_profit,
+        "net_loss_from_losers": net_loss,
+        "profit_factor": net_profit / net_loss if net_loss else (None if not net_profit else "undefined_no_losses"),
         "net_pnl": sum(trade.net_pnl for trade in items),
         "expectancy": sum(trade.net_pnl for trade in items) / count if count else 0.0,
         "max_drawdown_pct": max_drawdown * 100,
+        "ending_equity": equity,
+        "initial_equity": initial_equity,
     }
