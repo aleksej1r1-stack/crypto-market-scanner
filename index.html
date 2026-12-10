@@ -1048,7 +1048,7 @@ function renderAIMarket(d){
  const movement=(value,kind)=>{
    if(value==null||!Number.isFinite(value))return {text:'Зміна недоступна',color:'var(--muted)'};
    const thresholds=kind==='volume'?[5,15]:[1,3];
-   const strength=Math.abs(value)<thresholds[0]?'СЛАБКО':Math.abs(value)<thresholds[1]?'СЕРЕДНЬО':'СИЛЬНО';
+   const strength=Math.abs(value)<thresholds[0]?'НЕВЕЛИКА ЗМІНА':Math.abs(value)<thresholds[1]?'СЕРЕДНЯ ЗМІНА':'СИЛЬНО';
    const strengthColor=strength==='СИЛЬНО'?'var(--green)':strength==='СЕРЕДНЬО'?'var(--yellow)':'var(--red)';
    const direction=value>0.15?'ЗРОСТАННЯ':value< -0.15?'ЗНИЖЕННЯ':'БЕЗ ЗМІН';
    const arrow=value>0.15?'↑ ':value< -0.15?'↓ ':'→ ';
