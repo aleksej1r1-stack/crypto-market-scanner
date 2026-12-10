@@ -72,3 +72,15 @@
 - PR #6 злитий у main commit `7dcc6d7b4e7f841ca0b4cd50c4fbb90306efea99`.
 - Pages run `48581580575` після цього merge на момент запису ще виконував build; фінальний deploy потрібно підтвердити.
 - Торгові сигнали 4H та їхні пороги не змінювалися.
+
+### 2026-12-10 — Funding/OI fallback tests and strict data contract
+- PR #7: https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/7 — added mocked regression tests for Bybit, OKX and Bitget Funding/OI fallback parsing and provider-specific OI history fields.
+- Added `validate_market_data.py`; workflow now validates the exact ordered 16-asset list, freshness, Spot provider labels, Funding values/status/source, OI base-coin units/source, OI USD estimates and OI history fields before upload.
+- PR CI run `48582994288` passed: 32 unit tests, dashboard JavaScript syntax, 80 DOM IDs and workflow YAML validation.
+- PR #7 merged to main commit `c7f8c755c08b80b2e9d0a5b06f9b833b78a6800b`. Push-triggered Pages run `48583086237` started; strict runtime data validation and final deployment still need confirmation.
+- No production signal scoring, thresholds, entry/stop/target logic, or exchange fallback priority changed.
+
+### 2026-12-10 — hourly schedule monitoring finding
+- Workflow `.github/workflows/ai_market.yml` is active and declares cron `7 * * * *`.
+- GitHub Actions run history query returned only 8 schedule-triggered runs since Dec 6; latest was `48502404845` at 08:12 UTC on Dec 10. No hourly schedule runs were present for the later hours checked.
+- Push-triggered builds/deploys are working, but hourly automatic execution is not yet demonstrated. Investigate schedule delivery before treating the dashboard as reliably hourly refreshed.
