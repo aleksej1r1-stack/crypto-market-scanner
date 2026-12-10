@@ -82,7 +82,7 @@
 
 ### 2026-12-10 — hourly schedule monitoring finding
 - Workflow `.github/workflows/ai_market.yml` is active and declares cron `7 * * * *`.
-- GitHub Actions run history query returned only 8 schedule-triggered runs since Dec 6; latest was `48502404845` at 08:12 UTC on Dec 10. No hourly schedule runs were present for the later hours checked.
+- GitHub Actions filtered history returned 12 schedule-triggered runs since Dec 5, with large gaps rather than an hourly series. Latest scheduled trigger is run `48502404845`, created at 08:12 UTC on Dec 10; attempt 1 failed at deploy, then attempt 2 was manually rerun at 15:07 UTC and succeeded. The 15:07 run is a rerun of the 08:12 trigger, not a new hourly schedule event. No later distinct scheduled trigger was present in the checked history.
 - Push-triggered builds/deploys are working, but hourly automatic execution is not yet demonstrated. Investigate schedule delivery before treating the dashboard as reliably hourly refreshed.
 
 ### 2026-12-10 — responsive chart height
