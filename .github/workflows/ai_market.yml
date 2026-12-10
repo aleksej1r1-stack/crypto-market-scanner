@@ -27,6 +27,13 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - name: Restore news translation cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/crypto-scanner/news-translation-cache.json
+          key: news-translation-cache-${{ github.run_id }}
+          restore-keys: |
+            news-translation-cache-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
