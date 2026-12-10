@@ -39,6 +39,36 @@ class DashboardContractTests(unittest.TestCase):
 
         self.assertIn("strength==='СЕРЕДНЯ ЗМІНА'?'var(--yellow)'", dashboard)
 
+    def test_log_scale_toggle_is_connected_to_price_scale(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn('data-indicator="logScale"', dashboard)
+        self.assertIn("mode:enabled.logScale?1:0", dashboard)
+
+    def test_indicator_panels_follow_visibility_toggles(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("$('rsiPanel').hidden=!enabled.rsi", dashboard)
+        self.assertIn("$('macdPanel').hidden=!enabled.macd", dashboard)
+        self.assertIn("$('adxPanel').hidden=!enabled.adx", dashboard)
+        self.assertIn("show('rsi',enabled.rsi)", dashboard)
+        self.assertIn("['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))", dashboard)
+        self.assertIn("['adx','diPlus','diMinus'].forEach(k=>show(k,enabled.adx))", dashboard)
+
+    def test_chart_panels_share_time_range_and_center_latest_candle(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("syncChartTimeScales([pc,rc,mc,ac])", dashboard)
+        self.assertIn("target.timeScale().setVisibleLogicalRange(range)", dashboard)
+        self.assertIn("chart.timeScale().setVisibleLogicalRange({from:Math.max(-1,lastIndex-half),to:lastIndex+half})", dashboard)
+
+    def test_live_candle_updates_price_volume_and_indicators(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("state.candleSeries?.update(candle)", dashboard)
+        self.assertIn("state.volumeSeries?.update({time,value:+k.v", dashboard)
+        self.assertIn("refreshLiveChartIndicators(time)", dashboard)
+
     def test_chart_resize_tracks_responsive_height_as_well_as_width(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
