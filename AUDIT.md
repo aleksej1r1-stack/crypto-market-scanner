@@ -7,7 +7,7 @@
 - Основні компоненти: `index.html`, `scanner.py`, `ai_market_brief.py`, `wallet_tracker.py`, `strategy_engine.py`.
 - Основний workflow: `.github/workflows/ai_market.yml`; schedule заданий як `7 * * * *`.
 - Останній перевірений Pages run `48578966398` завершився успішно з окремими jobs `build` та `deploy`.
-- PR #3 додав 6 тестів чинної 4H логіки й OI history; CI завершився успішно з 18 тестами загалом. PR злитий у main commit `668335effee178ad2913e97a74382fe9622d6868`.
+- PR #3 додав 6 тестів чинної 4H логіки й OI history. PR #4 повернув IRYS у dashboard з OKX Spot chart/ticker adapter. PR #6 позначив недоступні для OKX Spot taker-поля як `н/д`. Після цих змін CI має 20 успішних unit-тестів.
 
 ## 2. Підтверджені проблеми та ризики
 
@@ -29,12 +29,16 @@
 ### P2 — Funding/OI fallback залежить від біржових контрактів
 Funding/OI отримуються з Binance USD-M Futures з резервними джерелами Bybit, OKX та Bitget. Runtime-звіт run `48578966398` містив дані для 16 активів; джерела були змішаними й позначалися окремо. Для частини монет використовувалися OKX/Bitget, отже не можна трактувати всі значення як Binance. Потрібні окремі unit-тести нормалізації кожного API fallback і перевірка одиниць вимірювання на різних контрактах.
 
+### P2 — відмінності Spot chart провайдерів
+Frontend раніше не показував IRYS, хоча backend генерував для нього дані. PR #4 виправив список монет і додав OKX Spot REST/WebSocket адаптер. OKX не надає 8H свічок; цей інтервал для IRYS недоступний. OKX Spot candles не надають taker buy volume/trade count у форматі Binance; PR #6 позначає такі значення як `н/д`, не створюючи фальшивий sell flow.
+
 ### P2 — тестове покриття ще не повне
-Після PR #3 наявні 18 unit-тестів:
+Після PR #6 наявні 20 unit-тестів:
 - SMA, RSI, ATR, процентна зміна та timestamp normalization;
 - Strategy Registry і валідація сигналу;
 - LONG/SHORT кандидат, напрямки stop/target, R/R, live-price drift guard та BTC context;
-- OI timestamp alignment і відхилення застарілих даних.
+- OI timestamp alignment і відхилення застарілих даних;
+- відповідність списку монет frontend/backend та IRYS OKX source contract.
 Ще не покриті повністю Funding API fallback parsing, різні одиниці OI у кожного провайдера, JSON schema всіх 16 активів, граничні випадки scoring, повний backtest сигналів та якість результатів на історичних даних.
 
 ### P2 — історія сигналів локальна
@@ -47,13 +51,15 @@ Dashboard зберігає історію сигналів у localStorage. Во
 - CMC global metrics завантажилися; також був доступний CoinGecko fallback.
 - Python compile, JavaScript syntax check і перевірка 80 DOM ID references пройшли.
 - PR #3 CI: 18 unit-тестів пройшли; YAML workflow validation пройшла.
+- PR #4: виправлено frontend watchlist, який пропускав IRYS; додано OKX REST candle data, OKX public ticker WebSocket і OKX business candle WebSocket. Run `48581158272` завершився успішним Pages deploy.
+- PR #6: OKX Spot candle не має Binance-подібних taker buy/trade count; UI для IRYS показує ці поля як `н/д`, а не як нульові/помилкові продажі. CI run `48581485122` пройшов із 20 тестами. PR злитий commit `7dcc6d7b4e7f841ca0b4cd50c4fbb90306efea99`; Pages run `48581580575` ще виконувався на момент цього аудиту.
 
 ## 4. Наступний план
 1. Перевірити найближчі погодинні schedule runs та Pages deploy після останніх merge.
 2. Додати unit-тести для Funding API fallback parsing і перевірки одиниць OI.
 3. Додати повну JSON schema validation для кожного активу, а не лише загальну кількість 16 і BTC price.
 4. Перевірити scoring на граничних значеннях і додати backtest на історичних даних до зміни порогів.
-5. Провести browser/mobile runtime-аудит графіка, індикаторів, масштабування та оновлення.
+5. Провести browser/mobile runtime-аудит графіка, індикаторів, масштабування та оновлення. Окремо вручну перевірити IRYS chart через OKX; 8H candle interval OKX не підтримує.
 6. Дослідити кешування/429 перекладу новин.
 7. Лише після стабілізації базової 4H системи починати інтеграцію Strategy Engine.
 
