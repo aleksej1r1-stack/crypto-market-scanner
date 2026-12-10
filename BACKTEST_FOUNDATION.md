@@ -1,6 +1,6 @@
 # Backtest і підготовка Strategy Engine — технічний план
 
-Статус: специфікація; реалізація backtest ще не починалася. Документ не змінює production scanner та не є торговою рекомендацією.
+Статус: специфікація + перші ізольовані data/execution primitives у backtest_core.py та historical_data.py. Повний historical signal-replay backtest ще не реалізований. Документ і модулі не змінюють production scanner та не є торговою рекомендацією.
 
 ## Мета
 
@@ -103,11 +103,18 @@
 - Paper trading підтвердив відповідність реального потоку сигналів симуляції.
 - Жодна стратегія не переходить у production автоматично після успішного unit test.
 
+## Реалізовано в першій ізольованій ітерації
+
+- backtest_core.py: строгий валідатор OHLCV, next-bar-open execution, fee/slippage, gap-through-stop, stop-first для неоднозначної OHLC свічки, базові trade metrics.
+- historical_data.py: CSV adapter, перевірка схеми/інтервалу/пропусків і SHA-256 provenance metadata.
+- Тести на некоректні OHLCV, часові пропуски, дублікати, next-bar entry, SL/TP ambiguity, gap і торгові витрати.
+
 ## Наступні технічні кроки
 
 1. Перевірити доступні джерела історичних 4H свічок і максимальну глибину для кожного з 16 активів.
-2. Обрати стабільний формат локального/CI dataset і зафіксувати його provenance.
-3. Реалізувати окремі модулі data validation, indicator replay та execution simulator.
-4. Додати синтетичні тести на look-ahead та виконання.
-5. Запустити перший baseline backtest; опублікувати звіт як artifact, не вбудовуючи його в live dashboard.
-6. За результатами оновити Strategy Architecture, не змінюючи production logic без окремого рішення.
+2. Підготувати контрольоване завантаження CSV datasets з чітким source/symbol/timeframe metadata.
+3. Реалізувати point-in-time indicator replay та сигнал-реплей чинної 4H логіки.
+4. Додати тести, що зміна майбутніх свічок не змінює попередні сигнали.
+5. Реалізувати portfolio accounting, funding-aware Futures replay та walk-forward report.
+6. Запустити перший baseline backtest; зберігати звіт як artifact, не вбудовуючи його в live dashboard.
+7. За результатами оновити Strategy Architecture, не змінюючи production logic без окремого рішення.
