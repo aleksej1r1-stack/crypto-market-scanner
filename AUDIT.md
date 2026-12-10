@@ -47,7 +47,7 @@ README описує Spot джерела як Bybit → OKX → Kraken. Факт�
 
 ### P2 — відсутність повноцінного тестового набору
 
-Workflow перевіряє синтаксис Python/JavaScript, DOM ID references, свіжість timestamp і кількість активів. До гілки аудиту додано перші п’ять unit-тестів для Strategy Registry і валідації контракту сигналу. Окремих unit-тестів для RSI/ATR/MA, Funding/OI нормалізації, чинного scoring, стопів/цілей та 4H сигналів усе ще немає. Потрібні тести з фіксованими даними й граничними сценаріями.
+Workflow перевіряє синтаксис Python/JavaScript, DOM ID references, свіжість timestamp і кількість активів. До гілки аудиту додано 12 unit-тестів: перевірки SMA/RSI/ATR/відсоткової зміни/нормалізації timestamp, а також Strategy Registry і валідації контракту сигналу. Окремих unit-тестів для Funding/OI нормалізації, чинного scoring, стопів/цілей та повної 4H логіки сигналів усе ще немає. Новий `tests.yml` запускає compile, unit-тести та JavaScript/DOM перевірки для PR і push у main.
 
 ### P2 — історія сигналів у браузері
 
