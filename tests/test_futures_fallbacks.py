@@ -116,7 +116,7 @@ class FuturesFallbackTests(unittest.TestCase):
                 return {"code": -1000, "msg": "temporarily unavailable"}
             if "api.bybit.com/v5/market/tickers" in url:
                 return {"result": {"list": []}}
-            if "api.okx.com/api/v5/public/funding-rate" in url:
+            if "www.okx.com/api/v5/public/funding-rate" in url:
                 return {"code": "0", "data": [{
                     "fundingRate": "0.0003",
                     "fundingTime": str(upcoming),
@@ -144,7 +144,7 @@ class FuturesFallbackTests(unittest.TestCase):
                 return {"code": -1000, "msg": "temporarily unavailable"}
             if "api.bybit.com/v5/market/tickers" in url:
                 return {"result": {"list": []}}
-            if "api.okx.com/api/v5/public/funding-rate" in url:
+            if "www.okx.com/api/v5/public/funding-rate" in url:
                 return {"code": "50000", "data": []}
             if "api.bitget.com/api/v2/mix/market/current-fund-rate" in url:
                 return {"code": "00000", "data": [{
@@ -184,7 +184,7 @@ class FuturesFallbackTests(unittest.TestCase):
                 return {"code": "00000", "data": {"list": []}}
             if "api.bitget.com/api/v2/mix/market/open-interest" in url:
                 return {"code": "00000", "data": {"openInterestList": []}}
-            if "api.okx.com/api/v5/public/open-interest" in url:
+            if "www.okx.com/api/v5/public/open-interest" in url:
                 return {"code": "0", "data": [{
                     "oiCcy": "25.5", "oiUsd": "765.25",
                 }]}
