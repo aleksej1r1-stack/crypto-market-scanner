@@ -5,7 +5,7 @@
 ## 1. Стан репозиторію
 - Репозиторій: `aleksej1r1-stack/crypto-market-scanner`, гілка `main`.
 - Основні компоненти: `index.html`, `scanner.py`, `ai_market_brief.py`, `wallet_tracker.py`, `strategy_engine.py`.
-- Основний workflow: `.github/workflows/ai_market.yml`; schedule заданий як `7 * * * *`.
+- Основний workflow: `.github/workflows/ai_market.yml`; schedule заданий як `23 * * * *`.
 - Останній перевірений Pages run `48578966398` завершився успішно з окремими jobs `build` та `deploy`.
 - PR #3 додав 6 тестів чинної 4H логіки й OI history. PR #4 повернув IRYS у dashboard з OKX Spot chart/ticker adapter. PR #6 позначив недоступні для OKX Spot taker-поля як `н/д`. Після цих змін CI має 20 успішних unit-тестів.
 
@@ -68,7 +68,7 @@ Dashboard зберігає історію сигналів у localStorage. Во
 
 
 ### P1 — hourly schedule cadence not demonstrated
-The workflow is active and its YAML declares `7 * * * *`, but GitHub Actions filtered history returned only 12 schedule-triggered runs since Dec 5, with large gaps rather than an hourly series. Latest scheduled trigger `48502404845` was created at 08:12 UTC on Dec 10; attempt 1 failed at deploy, then attempt 2 was manually rerun at 15:07 UTC and succeeded. That rerun is not a new hourly trigger. Push-triggered builds/deploys work. This is not proof that cron is disabled, but hourly freshness must not be assumed. Investigate schedule delivery and verify distinct future scheduled triggers.
+The workflow is active and its YAML declares `23 * * * *`, but GitHub Actions filtered history returned only 12 schedule-triggered runs since Dec 5, with large gaps rather than an hourly series. Latest scheduled trigger `48502404845` was created at 08:12 UTC on Dec 10; attempt 1 failed at deploy, then attempt 2 was manually rerun at 15:07 UTC and succeeded. That rerun is not a new hourly trigger. Push-triggered builds/deploys work. This is not proof that cron is disabled, but hourly freshness must not be assumed. Investigate schedule delivery and verify distinct future scheduled triggers.
 
 ### P2 — strict generated-data contract and fallback regression coverage
 PR #7 added mocked tests for Bybit, OKX and Bitget Funding/OI parsing, plus OI history field variants. It also added `validate_market_data.py`, which checks the exact ordered 16-asset list, freshness, source labels, funding rates/statuses, OI units/sources and finite numeric values before Pages upload. PR CI run `48582994288` passed with 32 unit tests, JS syntax, 80 DOM ID checks and YAML validation. Main Pages run `48583086237` also passed the strict validator against the real generated payload, uploaded the artifact and deployed Pages successfully.
@@ -80,3 +80,10 @@ PR #7 added mocked tests for Bybit, OKX and Bitget Funding/OI parsing, plus OI h
 
 ### P1 — hourly schedule mitigation applied
 PR #9 moved cron from minute 7 to minute 23, following GitHub's official guidance to avoid schedule peaks at the start of each hour. PR CI run `48584201121` passed with 33 tests, JS syntax, 80 DOM IDs and YAML validation. Merged commit `c9743a6ee86d43b8fe1402370bde163943e92482`; Pages workflow run `48584283249` queued. This is only a mitigation; monitor future distinct `schedule` event runs to prove hourly cadence.
+
+
+### P2 — Spot indicator payload validation strengthened
+PR #10 found and closed a gap in the strict market-data validator: when Spot price existed, MA20/50/100/200, RSI, volume ratio, ATR, support/resistance and key market metrics were not all checked for presence, finite values and valid ranges. Added checks and regression tests; CI run `48585192399` passed and PR #10 merged to main commit `433517f3a4ef3fbc630acf56f194629fa2b8c65f`. Production signal scoring and stop/target logic were not changed.
+
+### P2 — static chart and 4H logic review
+Static source inspection confirms separate RSI/MACD/ADX panels, visibility toggles, synchronized time scales, latest-candle centering, live updates and responsive width/height resizing. This does not prove browser runtime behavior; mobile and desktop manual tests remain open. The 4H engine uses six weighted conditions (20/20/15/20/15/10), threshold 80/100, closed-candle indicators, live entry price and minimum R/R 1.5. Boundary-score tests and historical backtesting remain outstanding; no production thresholds were changed.
