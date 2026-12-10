@@ -60,3 +60,21 @@
 ## 4. Межі аудиту
 
 Успішні unit-тести та CI підтверджують коректність перевірених контрактів і сценаріїв, але не доводять прибутковість сигналів. Не виконано повний backtest, ручне тестування всіх UI-елементів на різних пристроях, повну security review GitHub account або незалежну перевірку всіх біржових API під час екстремального навантаження.
+
+
+### P2 — Global market movement label/color
+PR #13 corrected the medium-movement color comparison so `СЕРЕДНЯ ЗМІНА` is yellow, matching the UI's three-level scale. Regression test added; main deployment run `48586820687` succeeded.
+
+### P1 — Spot percentage-change validation edge case
+PR #14 corrected an over-restrictive validator: signed percentage changes such as -6.11% are legitimate. They remain finite-number checked but may be negative. Positive price/MA/ATR/level constraints and non-negative volume constraints remain. Main run `48587121853` successfully completed the 16-asset validation and Pages deployment.
+
+### P2 — News translation request reduction
+PR #17 adds persistent Actions cache for successful Ukrainian headline translations (30-day TTL, 1,000-entry cap), reuses cached values and leaves failed/original translations uncached. PR CI `48587857403` passed and PR merged to main `d4f45c7af4d4be63c7c93df73c39e7a84841555c`. Confirm a main deployment for this SHA before treating the cache as live.
+
+### P1 — Hourly schedule reliability remains unverified
+Cron is `23 * * * *`. The schedule event history still has only one Dec 10 scheduled event; run attempts, manual reruns and push-triggered workflows are not separate schedule events. Continue monitoring future scheduled triggers.
+
+### Open validation work
+- Manual desktop/mobile browser test of RSI/MACD/ADX panel visibility, resize, time-scale sync, log scale, volume and latest-candle placement.
+- Historical 4H signal backtest and edge-case review; production score weights/threshold remain unchanged.
+- Verify global metric fallback/provenance and current output freshness.
