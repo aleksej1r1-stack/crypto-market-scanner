@@ -145,3 +145,5 @@
 - Remaining work before any performance claims: confirm historical coverage for all 16 assets (IRYS source must be handled explicitly), implement point-in-time indicator/signal replay and look-ahead tests, then portfolio/walk-forward simulation. This is not yet a completed 4H backtest.
 
 - Follow-up hardening: the 4H candle validator now also rejects timestamps shifted off the UTC interval boundary; portfolio drawdown is calculated from explicit starting equity. Latest CI run `48591900182` passed all 69 tests.
+
+- Extended historical coverage tooling: added a full 16-asset audit that writes per-asset CSVs and a JSON manifest, records unsupported markets explicitly, and uses an explicit OKX Spot 4H history adapter for IRYS-USDT. Added OKX history pagination tests and source-override tests. CI run `48592365386` passed 72 tests, dashboard JavaScript/80 DOM IDs and workflow YAML validation.
