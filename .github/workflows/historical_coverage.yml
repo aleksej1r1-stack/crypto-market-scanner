@@ -1,9 +1,6 @@
 name: Historical 4H coverage audit
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - fix/zec-historical-source
 permissions:
   contents: read
 jobs:
