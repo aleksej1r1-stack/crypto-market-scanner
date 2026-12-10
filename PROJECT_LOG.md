@@ -107,3 +107,17 @@
 - PR #10: https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/10 adds required finite-value and range checks for successful Spot payloads, plus regression tests for missing fields, NaN RSI, out-of-range RSI, inverted levels and negative ATR/volume.
 - PR CI run `48585192399` passed. PR #10 merged to main commit `433517f3a4ef3fbc630acf56f194629fa2b8c65f`. No production signal behavior or thresholds changed.
 - The hourly cron remains `23 * * * *`; successful push deployment is confirmed by run `48584283249`, but distinct future `schedule` events still need monitoring before claiming stable hourly updates.
+
+
+### 2026-12-10 — expanded validation, chart and market UI audits
+- PR #10 added complete Spot indicator validation (MA20/50/100/200, RSI, volume ratio, ATR, support/resistance and market metrics) plus regression tests. PR CI run `48585192399` passed; merged commit `433517f3a4ef3fbc630acf56f194629fa2b8c65f`.
+- The first real runs after the stricter validator (runs `48586045642` and `48586245745`) correctly stopped publication because the validator incorrectly required the signed 24H percentage change to be non-negative. Real BTC data was `-6.11%`; this was a validator bug, not malformed market data.
+- PR #14 corrected the signed percentage rule and added regression coverage; CI run `48586497919` passed. Merged commit `53ff00fcc071ee7872db62ed3df546faafaf1ece`.
+- PR #15 added `validate_market_data.py` to the market workflow's push path filters so validator changes trigger a real scan/validation/deploy; CI run `48586683857` passed. Merged commit `93aabe17454520e0f6697bcb5c5a44baead7a34e`.
+- Main run `48586820687` then passed real 16-asset generation, strict validation, market brief, artifact upload and Pages deploy.
+- PR #11 added 4H score-boundary tests: exact 80/100 LONG and SHORT acceptance, rejection below threshold and maximum five candidates per side. CI run `48585599383` passed; merged commit `da7f01d60706e137d750b1a7a9e69c6bbb9839ee`.
+- The boundary test confirmed an 80-point candidate may pass when the 20-point BTC-regime condition is false. No scoring behavior was changed. PR #12 corrected the overconfident signal reason text so it describes a weighted candidate rather than claiming every condition is confirmed; CI run `48585863426` passed; merged commit `a6ca45ba15016d0dff9825c1f99d5d30fd976ab2`.
+- PR #13 fixed a text-label mismatch that colored medium global market-cap/volume movement red instead of yellow; CI run `48586138593` passed; merged commit `feeb82c22ec99787b4278d8032246211e4ca1d25`.
+- PR #16 added a 30-day, 1,000-entry persistent translation cache for Ukrainian news headlines, with retry after failed translations and GitHub Actions cache storage outside the Pages artifact. CI run `48586969588` passed; merged commit `808b2921b6b6e91f553d999ca1d47dd667a77122`.
+- Main CI run `48587121793` passed with 46 unit tests. Pages run `48587121853` passed end-to-end: 16-asset scan, strict validation, market brief, artifact upload and deploy. Its cache post-step saved `news-translation-cache-48587121853` successfully.
+- Hourly cron remains `23 * * * *`. The latest distinct scheduled event in the checked history is still `48502404845` at 08:12 UTC; future scheduled events after the minute-23 change must still be observed before claiming stable hourly cadence.
