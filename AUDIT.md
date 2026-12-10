@@ -75,7 +75,7 @@ PR #7 added mocked tests for Bybit, OKX and Bitget Funding/OI parsing, plus OI h
 
 
 ### P2 — responsive chart sizing
-Статичний огляд виявив, що ResizeObserver оновлював лише ширину Lightweight Charts, хоча CSS змінює висоту price/RSI/MACD/ADX панелей на вузьких екранах. PR #8 оновлює ширину та висоту разом і додає regression check. PR CI run `48583903032` пройшов із 33 тестами, JS syntax, 80 DOM IDs та YAML validation. Main Pages run `48583985141` очікує підтвердження deploy. Реальна ручна перевірка в мобільному браузері залишається потрібною.
+Статичний огляд виявив, що ResizeObserver оновлював лише ширину Lightweight Charts, хоча CSS змінює висоту price/RSI/MACD/ADX панелей на вузьких екранах. PR #8 оновлює ширину та висоту разом і додає regression check. PR CI run `48583903032` пройшов із 33 тестами, JS syntax, 80 DOM IDs та YAML validation. Main Pages run `48583985141` успішно завершив build, strict data validation, upload та deploy. Реальна ручна перевірка в мобільному браузері залишається потрібною.
 
 
 ### P1 — hourly schedule mitigation applied
