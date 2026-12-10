@@ -72,6 +72,8 @@ def validate_candles(rows: Iterable[dict], interval_ms: int = FOUR_HOURS_MS) -> 
     candles = [row if isinstance(row, Candle) else Candle.from_mapping(row) for row in rows]
     if interval_ms <= 0:
         raise ValueError("interval_ms must be positive")
+    if candles and candles[0].timestamp % interval_ms != 0:
+        raise ValueError("first candle timestamp is not aligned to the requested interval")
     for previous, current in zip(candles, candles[1:]):
         delta = current.timestamp - previous.timestamp
         if delta <= 0:
