@@ -1,6 +1,6 @@
 import unittest
 
-from backtest_core import Candle, FOUR_HOURS_MS, simulate_trade, summarize_trades, validate_candles
+from backtest_core import Candle, FOUR_HOURS_MS, TradeResult, simulate_trade, summarize_trades, validate_candles
 
 
 def candles(rows):
@@ -83,6 +83,21 @@ class ExecutionSimulationTests(unittest.TestCase):
         result = simulate_trade(rows, signal_index=0, side="SHORT", stop=105, target=95, quantity=1, fee_bps=0, slippage_bps=0)
         self.assertEqual(result.exit_reason, "TARGET")
         self.assertEqual(result.exit_price, 95)
+
+
+    def test_drawdown_uses_explicit_starting_equity(self):
+        trades = [
+            TradeResult("LONG", 1, 2, 100, 110, 1, "TARGET", 10, 0, 100, 1),
+            TradeResult("SHORT", 3, 4, 100, 110, 1, "STOP", -10, 0, -200, -2),
+        ]
+        summary = summarize_trades(trades, initial_equity=1000)
+        self.assertAlmostEqual(summary["max_drawdown_pct"], (200 / 1100) * 100)
+        self.assertEqual(summary["ending_equity"], 900)
+        self.assertEqual(summary["profit_factor"], 0.5)
+
+    def test_summary_rejects_invalid_starting_equity(self):
+        with self.assertRaisesRegex(ValueError, "initial_equity"):
+            summarize_trades([], initial_equity=0)
 
     def test_summary_reports_empty_and_nonempty_samples(self):
         self.assertEqual(summarize_trades([])["trade_count"], 0)
