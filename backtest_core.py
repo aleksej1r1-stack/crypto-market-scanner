@@ -120,9 +120,11 @@ def simulate_trade(
 
     entry_candle = candles[signal_index + 1]
     raw_entry = entry_candle.open
-    if (side == "LONG" and not stop < raw_entry < target) or (
-        side == "SHORT" and target < raw_entry < stop
-    ):
+    if side == "LONG":
+        entry_is_bracketed = stop < raw_entry and raw_entry < target
+    else:
+        entry_is_bracketed = target < raw_entry and raw_entry < stop
+    if not entry_is_bracketed:
         raise ValueError("stop/target must bracket the next-bar entry price")
 
     entry = _adverse_fill(raw_entry, side, "ENTRY", slippage_bps)
