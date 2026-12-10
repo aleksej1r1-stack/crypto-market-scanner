@@ -56,3 +56,19 @@
 - PR #3 злитий у main (squash commit `668335effee178ad2913e97a74382fe9622d6868`).
 - Production scanner.py і пороги чинних сигналів не змінювалися. Зміни лише додають автоматизовані тести.
 - Pages deploy після цього merge ще потрібно перевірити окремо; зміна тестового файлу не входить до Pages workflow paths, але запускає Scanner tests.
+
+### 2026-12-10 — повернення IRYS у dashboard
+- У статичному аудиті знайдено розбіжність: backend містив 16 активів, а frontend `COINS` — лише 15; IRYS не показувався в таблиці та selector.
+- PR #4: https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/4 — повернуто IRYS у список UI; backend і frontend watchlists тепер мають збігатися.
+- Для IRYS додано окреме джерело live ticker OKX та свічки OKX REST/WebSocket; IRYS виключено з Binance exchangeInfo precision та Binance ticker stream.
+- OKX chart WebSocket використовує актуальний `wss://ws.okx.com/ws/v5/business` без застарілого порту 8443. OKX не має 8H свічок; UI показує зрозуміле повідомлення для цього інтервалу.
+- Виправлено відображення Spot provider: UI бере його з фактичного backend payload.
+- PR #4 злитий у main commit `17167b08dae2c08e2acf0dd7f50828f0776061ca`; Pages run `48581158272` повністю успішний: build/upload/deploy.
+- Додано `tests/test_dashboard_contract.py`: перевірка повного збігу frontend/backend списків монет. Разом із тестами 4H/OI тепер 20 unit-тестів.
+
+### 2026-12-10 — точність candle flow для IRYS
+- PR #6: https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/6 — оскільки OKX Spot candles не дають per-candle taker-buy volume/trade count у форматі Binance, для IRYS ці значення тепер показуються як `н/д`, а не як фальшиві нулі/продажі.
+- Додано regression assertion; PR CI run `48581485122` успішний: 20 unit-тестів, JavaScript syntax/80 DOM ID checks та YAML validation.
+- PR #6 злитий у main commit `7dcc6d7b4e7f841ca0b4cd50c4fbb90306efea99`.
+- Pages run `48581580575` після цього merge на момент запису ще виконував build; фінальний deploy потрібно підтвердити.
+- Торгові сигнали 4H та їхні пороги не змінювалися.
