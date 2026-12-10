@@ -25,6 +25,14 @@ class DashboardContractTests(unittest.TestCase):
             "Dashboard and backend must expose the same ordered asset list",
         )
 
+    def test_irys_uses_okx_data_without_fake_taker_markers(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("provider:s.provider||'Binance Spot'", dashboard)
+        self.assertIn("wss://ws.okx.com/ws/v5/public", dashboard)
+        self.assertIn("wss://ws.okx.com/ws/v5/business", dashboard)
+        self.assertIn("cs.setMarkers(coin==='IRYS'?[]:orderFlowMarkers(raw));", dashboard)
+
 
 if __name__ == "__main__":
     unittest.main()
