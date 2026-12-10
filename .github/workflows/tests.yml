@@ -23,6 +23,9 @@ on:
       - "ai_market_brief.py"
       - "wallet_tracker.py"
       - "strategy_engine.py"
+      - "backtest_core.py"
+      - "historical_data.py"
+      - "audit_historical_coverage.py"
       - "tests/**"
       - ".github/workflows/tests.yml"
 permissions:
