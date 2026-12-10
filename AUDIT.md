@@ -81,3 +81,12 @@ Cron is `23 * * * *`. The schedule event history still has only one Dec 10 sched
 
 - News cache deployment confirmed by market run `48587121853`: cache action ran and saved key `news-translation-cache-48587121853` after a first-run miss; verify that the next hourly run restores it.
 - PR #18 chart contract tests passed in run `48588754165` and were merged to main `b073ede643aa7138e5cc16f29726f1a3b4ffc7ab`. Covers Log, indicator visibility, synchronized scales, latest-candle centering, and live series update wiring. Browser/mobile runtime testing remains open.
+
+
+## Historical backtest foundation status — 2026-12-10
+
+- Draft PR #19 introduces isolated historical data/execution primitives. It is intentionally not connected to production scanning.
+- CI run 48591613053 passed 68 tests.
+- Implemented: strict OHLCV/CSV validation, Binance Spot 4H paginated retrieval, SHA-256 dataset metadata, next-bar entry, fee/slippage, gap handling and conservative same-candle stop/target resolution.
+- Not implemented yet: verified coverage for all 16 assets, point-in-time replay of production 4H indicators/signals, look-ahead regression tests, portfolio constraints, Futures funding simulation, walk-forward/out-of-sample reports.
+- No profitability claim is justified at this stage. Do not activate Scalping or other strategy modules until the baseline research and paper-trading gates are passed.

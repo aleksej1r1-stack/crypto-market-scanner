@@ -1,0 +1,36 @@
+name: Historical 4H coverage audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate isolated audit modules
+        run: python -m py_compile backtest_core.py historical_data.py audit_historical_coverage.py
+      - name: Download and audit full 16-asset history
+        id: audit
+        continue-on-error: true
+        run: |
+          START_MS=$(python -c 'from datetime import datetime, timezone; print(int(datetime(2020, 1, 1, tzinfo=timezone.utc).timestamp() * 1000))')
+          END_MS=$(python -c 'from datetime import datetime, timezone; print(int(datetime.now(timezone.utc).timestamp() * 1000))')
+          python audit_historical_coverage.py --start-ms "$START_MS" --end-ms "$END_MS" --output-dir historical-data
+      - name: Upload historical datasets and coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-4h-coverage
+          path: historical-data/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Mark incomplete universe audit as failed
+        if: steps.audit.outcome == 'failure'
+        run: |
+          echo "One or more assets were unavailable. Inspect the uploaded coverage-report.json; no missing asset was silently substituted."
+          exit 1
