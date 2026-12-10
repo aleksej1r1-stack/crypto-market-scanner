@@ -52,14 +52,14 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("$('macdPanel').hidden=!enabled.macd", dashboard)
         self.assertIn("$('adxPanel').hidden=!enabled.adx", dashboard)
         self.assertIn("show('rsi',enabled.rsi)", dashboard)
-        self.assertIn("show('macdHist',enabled.macd)", dashboard)
+        self.assertIn("['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))", dashboard)
         self.assertIn("show('adx',enabled.adx)", dashboard)
 
     def test_chart_panels_share_time_range_and_center_latest_candle(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
         self.assertIn("syncChartTimeScales([pc,rc,mc,ac])", dashboard)
-        self.assertIn("chart.timeScale().setVisibleLogicalRange(range)", dashboard)
+        self.assertIn("target.timeScale().setVisibleLogicalRange(range)", dashboard)
         self.assertIn("chart.timeScale().setVisibleLogicalRange({from:Math.max(-1,lastIndex-half),to:lastIndex+half})", dashboard)
 
     def test_live_candle_updates_price_volume_and_indicators(self):
