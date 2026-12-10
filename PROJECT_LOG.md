@@ -133,3 +133,13 @@
 
 - Follow-up deployment verification: market run `48587121853` contains the news-cache implementation and completed all stages including Pages deploy. First cache run correctly reported a miss and saved cache key `news-translation-cache-48587121853`; the next hourly run must confirm restoration/reuse.
 - PR #18 added chart contract tests for Log scale, RSI/MACD/ADX visibility, synchronized chart time ranges, latest-candle centering, and live candle/volume/indicator updates. Initial tests exposed two test expectation mismatches (the implementation groups MACD/ADX series and uses a target variable); tests were corrected to match the actual implementation. Final PR CI run `48588754165` passed and PR #18 merged to `b073ede643aa7138e5cc16f29726f1a3b4ffc7ab`. This is static regression coverage, not a manual browser test.
+
+
+### 2026-12-10 — isolated backtest foundation (PR #19, draft)
+- Added `BACKTEST_FOUNDATION.md` defining the no-look-ahead, next-bar execution, cost, portfolio, walk-forward and independent-strategy readiness requirements.
+- Added `backtest_core.py` outside the production scanner import path: strict OHLCV validation, next-bar-open entry, directional fees/slippage, gap-through-stop handling, conservative stop-first treatment when both SL and TP are touched in one OHLC candle, and basic net trade/equity metrics.
+- Added `historical_data.py`: strict CSV loader, SHA-256 dataset provenance and paginated Binance Spot 4H kline retrieval (up to 1000 rows per request). Unsupported markets/API errors are not silently replaced with another source.
+- Added tests for timestamp gaps/order, malformed OHLCV, CSV schema, Binance response normalization, next-bar entry, stop/target ambiguity, stop gaps, fees/slippage and portfolio drawdown.
+- CI run `48591613053` passed: 68 unit tests, Python/dashboard JavaScript contract validation and workflow checks.
+- PR #19 remains draft and unmerged. No production scanner logic, scoring, signal thresholds, scheduled workflow, dashboard, Telegram alerts or order execution were changed.
+- Remaining work before any performance claims: confirm historical coverage for all 16 assets (IRYS source must be handled explicitly), implement point-in-time indicator/signal replay and look-ahead tests, then portfolio/walk-forward simulation. This is not yet a completed 4H backtest.
