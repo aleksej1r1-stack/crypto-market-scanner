@@ -58,6 +58,7 @@ class ExecutionSimulationTests(unittest.TestCase):
     def test_gap_through_long_stop_fills_at_worse_open(self):
         rows = candles([
             (100, 102, 99, 101, 10),
+            (100, 103, 98, 101, 10),
             (90, 94, 88, 92, 10),
         ])
         result = simulate_trade(rows, signal_index=0, side="LONG", stop=95, target=115, quantity=1, fee_bps=0, slippage_bps=0)
