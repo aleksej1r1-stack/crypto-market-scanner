@@ -116,3 +116,8 @@ BTC, TAO, FET, RENDER, VIRTUAL, GRT, ETH, SOL, INJ, NEAR, APT, SEI, ACE, ZEC, IR
 - Після злиття PR #1 run `48578123075` (Scanner tests) завершився успішно.
 - Run `48578123110` успішно виконав перевірку коду, генерацію даних для 16 активів, валідацію JSON, market brief, configure-pages та upload artifact `github-pages` (ID `16419578345`), але `deploy-pages` знову повернув `No artifacts named "github-pages" were found`.
 - Отже, зміна назви artifact і додавання configure-pages не вирішили проблему. У гілці `fix/pages-deploy-job-separation` build/upload і deploy розділено на два jobs; також додано YAML syntax validation у CI. Очікується перевірка цього виправлення новим Pages deploy.
+### 2026-12-10 — розділення Pages build/deploy
+- PR #2 злитий у main (commit `8b7771c05aef629e7ecd59bde65a936868e1012c`).
+- Головний workflow тепер має окремі jobs `build` і `deploy`; deploy залежить від успішного завершення build. Такий самий поділ зроблено для ручного hotfix workflow.
+- CI run `48578889708` завершився успішно: Python compile, 12 unit-тестів, JavaScript/DOM і YAML syntax validation пройшли.
+- Після злиття запущено run `48578966398`. На момент запису build ще виконував крок `Generate 4H scan data`; остаточний результат Pages deploy ще не підтверджено.
