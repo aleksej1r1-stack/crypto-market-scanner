@@ -91,3 +91,10 @@
 - PR CI run `48583903032` успішний: 33 unit-тести, JS syntax, 80 DOM IDs і YAML validation.
 - PR #8 злитий у main commit `bb4e729d5803000ebcbdde3af9852366adfa99c5`. Push-triggered Pages run `48583985141` запущений; завершення deploy ще потрібно підтвердити.
 - Це статичне виправлення responsive sizing; ручний browser/mobile runtime test на реальних пристроях ще не виконаний.
+
+### 2026-12-10 — schedule minute offset
+- GitHub's official Actions troubleshooting guidance says scheduled events may be delayed or dropped during high load around the start of each hour and recommends choosing another minute.
+- PR #9: https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/9 moved the hourly cron from minute 7 to minute 23; cadence remains once per hour.
+- PR CI run `48584201121` passed with 33 unit tests, dashboard JavaScript syntax, 80 DOM IDs and YAML validation.
+- PR #9 merged to main commit `c9743a6ee86d43b8fe1402370bde163943e92482`. Main workflow run `48584283249` queued to publish the cron update.
+- This offset is a mitigation, not proof of hourly delivery; verify distinct schedule-triggered runs after the next scheduled time.
