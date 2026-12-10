@@ -65,6 +65,9 @@ def main() -> int:
     args = parser.parse_args()
     report = audit_universe(args.start_ms, args.end_ms, args.output_dir, source_overrides={
         "IRYS": ("OKX Spot", lambda market, start, end: fetch_okx_4h("IRYS-USDT", start, end)),
+        # Binance Spot has a confirmed missing 4H candle in ZECUSDT history.
+        # Use the explicitly identified OKX Spot market instead of fabricating a candle.
+        "ZEC": ("OKX Spot", lambda market, start, end: fetch_okx_4h("ZEC-USDT", start, end)),
     })
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["assets_unavailable"] == 0 else 2
