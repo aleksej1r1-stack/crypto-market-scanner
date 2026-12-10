@@ -18,6 +18,15 @@ class HistoricalDataValidationTests(unittest.TestCase):
         ]))
         self.assertEqual(len(result), 2)
 
+
+    def test_rejects_candles_shifted_off_utc_interval_boundary(self):
+        shifted = [
+            Candle(60_000, 100, 105, 95, 102, 10),
+            Candle(FOUR_HOURS_MS + 60_000, 102, 106, 101, 104, 11),
+        ]
+        with self.assertRaisesRegex(ValueError, "not aligned"):
+            validate_candles(shifted)
+
     def test_rejects_duplicate_or_out_of_order_timestamps(self):
         rows = candles([(100, 105, 95, 102, 10), (102, 106, 101, 104, 11)])
         with self.assertRaisesRegex(ValueError, "chronological"):
