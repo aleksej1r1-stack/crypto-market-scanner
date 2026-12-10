@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from backtest_core import FOUR_HOURS_MS
-from historical_data import dataset_metadata, fetch_binance_4h
+from historical_data import dataset_metadata, fetch_binance_4h, fetch_okx_4h
 
 UNIVERSE = [
     "BTC", "TAO", "FET", "RENDER", "VIRTUAL", "GRT", "ETH", "SOL",
@@ -20,7 +20,7 @@ UNIVERSE = [
 ]
 
 
-def audit_universe(start_ms: int, end_ms: int, output_dir: str | Path, fetcher=fetch_binance_4h) -> dict:
+def audit_universe(start_ms: int, end_ms: int, output_dir: str | Path, fetcher=fetch_binance_4h, source_overrides=None) -> dict:
     if start_ms < 0 or end_ms <= start_ms:
         raise ValueError("invalid historical time range")
     destination = Path(output_dir)
@@ -28,8 +28,9 @@ def audit_universe(start_ms: int, end_ms: int, output_dir: str | Path, fetcher=f
     results = []
     for asset in UNIVERSE:
         market = asset + "USDT"
+        source, asset_fetcher = (source_overrides or {}).get(asset, ("Binance Spot", fetcher))
         try:
-            candles = fetcher(market, start_ms, end_ms)
+            candles = asset_fetcher(market, start_ms, end_ms)
             if not candles:
                 raise RuntimeError("no completed candles returned for requested period")
             path = destination / f"{asset.lower()}_4h.csv"
@@ -37,10 +38,10 @@ def audit_universe(start_ms: int, end_ms: int, output_dir: str | Path, fetcher=f
                 writer = csv.writer(handle)
                 writer.writerow(("timestamp", "open", "high", "low", "close", "volume"))
                 writer.writerows((c.timestamp, c.open, c.high, c.low, c.close, c.volume) for c in candles)
-            metadata = dataset_metadata(path, candles, symbol=market, source="Binance Spot")
+            metadata = dataset_metadata(path, candles, symbol=market, source=source)
             results.append({"asset": asset, "status": "available", **metadata})
         except Exception as exc:  # record one market failure; continue auditing the remaining universe
-            results.append({"asset": asset, "status": "unavailable", "source": "Binance Spot", "error": str(exc)[:300]})
+            results.append({"asset": asset, "status": "unavailable", "source": source, "error": str(exc)[:300]})
     report = {
         "interval": "4h",
         "requested_start_ms": start_ms,
@@ -62,7 +63,7 @@ def main() -> int:
     parser.add_argument("--end-ms", type=int, required=True, help="UTC end timestamp in milliseconds")
     parser.add_argument("--output-dir", default="historical-data")
     args = parser.parse_args()
-    report = audit_universe(args.start_ms, args.end_ms, args.output_dir)
+    report = audit_universe(args.start_ms, args.end_ms, args.output_dir, source_overrides={\n        "IRYS": ("OKX Spot", lambda market, start, end: fetch_okx_4h("IRYS-USDT", start, end)),\n    })
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["assets_unavailable"] == 0 else 2
 
