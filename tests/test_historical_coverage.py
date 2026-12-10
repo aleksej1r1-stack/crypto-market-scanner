@@ -20,7 +20,7 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
             self.assertEqual(symbol, "IRYSUSDT")
             return rows
         def zec_okx_fetcher(symbol, start_ms, end_ms):
-            self.assertEqual(symbol, "ZEC-USDT")
+            self.assertEqual(symbol, "ZECUSDT")
             return rows
         with tempfile.TemporaryDirectory() as tmp:
             report = audit_universe(
