@@ -149,3 +149,14 @@
 - Extended historical coverage tooling: added a full 16-asset audit that writes per-asset CSVs and a JSON manifest, records unsupported markets explicitly, and uses an explicit OKX Spot 4H history adapter for IRYS-USDT. Added OKX history pagination tests and source-override tests. CI run `48592365386` passed 72 tests, dashboard JavaScript/80 DOM IDs and workflow YAML validation.
 
 - Added manual GitHub Actions workflow `.github/workflows/historical_coverage.yml`: on-demand full-history audit from 2020-01-01 to current UTC, per-asset CSV + JSON coverage manifest artifact (7-day retention), and explicit failure when any asset is unavailable. The workflow is isolated from the hourly production market scan. CI run `48592613281` passed all 72 tests and validated all workflow YAML files.
+
+
+### 2026-12-10 — затверджено багатостратегійний розвиток Crypto Scanner Pro
+- Затверджено ціль: перетворити поточний інформаційний сканер на багатостратегійний аналітичний інструмент із незалежними модулями.
+- Порядок реалізації: Scalping → Day Trading → Swing Trading → Position Trading.
+- Затверджено два окремі режими аналізу: SPOT і FUTURES. Для них не змішувати сигнали, налаштування та статистику.
+- Спільні шари: нормалізація ринкових даних, індикатори, реєстр стратегій, валідація сигналів і ризику, історія сигналів, dashboard/alerts.
+- Обов'язкові етапи перевірки кожної стратегії: unit-тести, backtest без look-ahead bias із комісіями та прослизанням, out-of-sample і paper trading.
+- Спочатку стабілізувати поточні ринкові дані й автоматичне оновлення; нові стратегії підключати послідовно, по одній.
+- Автоматичне виконання ордерів не затверджувалося. Програма залишається read-only та формує аналітичні сигнали.
+- Таймфрейми й точні правила кожної стратегії будуть визначені окремо під час її реалізації.
