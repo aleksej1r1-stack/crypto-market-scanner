@@ -64,9 +64,13 @@ def main() -> int:
     parser.add_argument("--output-dir", default="historical-data")
     args = parser.parse_args()
     report = audit_universe(args.start_ms, args.end_ms, args.output_dir, source_overrides={
+        # Binance Spot has a confirmed shared 4H gap on 2020-02-19 for BTC, ETH and FET.
+        # Use explicit OKX Spot markets for these assets; never fabricate candles.
+        "BTC": ("OKX Spot", lambda market, start, end: fetch_okx_4h("BTC-USDT", start, end)),
+        "ETH": ("OKX Spot", lambda market, start, end: fetch_okx_4h("ETH-USDT", start, end)),
+        "FET": ("OKX Spot", lambda market, start, end: fetch_okx_4h("FET-USDT", start, end)),
         "IRYS": ("OKX Spot", lambda market, start, end: fetch_okx_4h("IRYS-USDT", start, end)),
         # Binance Spot has a confirmed missing 4H candle in ZECUSDT history.
-        # Use the explicitly identified OKX Spot market instead of fabricating a candle.
         "ZEC": ("OKX Spot", lambda market, start, end: fetch_okx_4h("ZEC-USDT", start, end)),
     })
     print(json.dumps(report, ensure_ascii=False, indent=2))
