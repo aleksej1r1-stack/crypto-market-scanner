@@ -1,5 +1,7 @@
 import unittest
+from unittest.mock import patch
 
+import scanner
 from scanner import atr, normalize_timestamp, pct, rsi, sma
 
 
@@ -25,6 +27,30 @@ class ScannerIndicatorTests(unittest.TestCase):
     def test_percent_change(self):
         self.assertAlmostEqual(pct(100, 110), 10.0)
         self.assertIsNone(pct(0, 110))
+
+    def test_okx_4h_timestamps_represent_candle_close_not_open(self):
+        now_ms = 1_800_000_000_000
+        opened = now_ms - 8 * 60 * 60 * 1000
+        confirmed = [
+            str(opened), "100", "105", "95", "102", "10", "10", "1000", "1"
+        ]
+        unconfirmed = [
+            str(opened + 4 * 60 * 60 * 1000), "102", "106", "101", "104",
+            "11", "11", "1100", "0"
+        ]
+        with patch("scanner.time.time", return_value=now_ms / 1000), patch(
+            "scanner.request_json", return_value={"code": "0", "data": [unconfirmed, confirmed]}
+        ):
+            closes, highs, lows, volumes, timestamps = scanner.fetch_okx_klines("IRYS-USDT")
+        self.assertEqual(closes, [102.0])
+        self.assertEqual(highs, [105.0])
+        self.assertEqual(lows, [95.0])
+        self.assertEqual(volumes, [1000.0])
+        expected_close_ms = opened + 4 * 60 * 60 * 1000 - 1
+        self.assertEqual(
+            timestamps,
+            [scanner.datetime.fromtimestamp(expected_close_ms / 1000, scanner.timezone.utc).isoformat()],
+        )
 
     def test_timestamp_normalization_supports_seconds_and_milliseconds(self):
         self.assertEqual(normalize_timestamp("1700000000"), 1700000000000)

@@ -83,7 +83,7 @@ def fetch_okx_klines(inst_id):
     highs=[float(r[2]) for r in rows]
     lows=[float(r[3]) for r in rows]
     quote_volumes=[float(r[7]) for r in rows]
-    timestamps=[datetime.fromtimestamp(int(r[0])/1000,timezone.utc).isoformat() for r in rows]
+    timestamps=[datetime.fromtimestamp((int(r[0])+4*60*60*1000-1)/1000,timezone.utc).isoformat() for r in rows]
     return closes,highs,lows,quote_volumes,timestamps
 
 def fetch_okx_24h(inst_id):
