@@ -66,7 +66,7 @@ class StrategyRegistryTests(unittest.TestCase):
 
     def test_reject_strategy_without_declared_market_modes(self):
         strategy = FakeStrategy()
-        del strategy.supported_market_modes
+        strategy.supported_market_modes = ()
         with self.assertRaisesRegex(ValueError, "supported_market_modes"):
             self.registry.register(strategy)
 
