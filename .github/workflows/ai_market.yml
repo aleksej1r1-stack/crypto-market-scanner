@@ -8,6 +8,7 @@ on:
     paths:
       - "ai_market_brief.py"
       - "scanner.py"
+      - "validate_market_data.py"
       - ".github/workflows/ai_market.yml"
       - ".github/workflows/deploy-pages-hotfix.yml"
       - "index.html"
