@@ -121,3 +121,102 @@ class StrategyRegistry:
             raise ValueError("SHORT candidate must satisfy take_profit < entry < stop_loss")
         if candidate.score is not None and (not isfinite(candidate.score) or not 0 <= candidate.score <= 100):
             raise ValueError("Candidate score must be between 0 and 100")
+
+
+@dataclass(frozen=True)
+class RiskAssessment:
+    """Transparent pre-trade geometry and cost estimate; not an execution guarantee."""
+
+    gross_reward_risk: float
+    estimated_net_reward_risk: float
+    stop_distance_pct: float
+    estimated_round_trip_cost_bps: float
+    risk_per_unit: float
+    reward_per_unit: float
+    passed: bool
+    reasons: tuple[str, ...]
+
+
+def assess_candidate_risk(
+    candidate: SignalCandidate,
+    *,
+    max_stop_distance_pct: float,
+    min_reward_risk: float,
+    estimated_round_trip_cost_bps: float = 0.0,
+) -> RiskAssessment:
+    """Check candidate geometry against explicit limits and conservative cost estimate.
+
+    Costs are modeled as a percentage of entry price and deducted once from
+    both per-unit risk and reward. Funding, spread dynamics, market impact,
+    leverage and liquidation are not modeled by this generic helper.
+    """
+    limits = (max_stop_distance_pct, min_reward_risk, estimated_round_trip_cost_bps)
+    if not all(isfinite(value) for value in limits):
+        raise ValueError("risk limits and estimated costs must be finite")
+    if max_stop_distance_pct <= 0:
+        raise ValueError("max_stop_distance_pct must be positive")
+    if min_reward_risk <= 0:
+        raise ValueError("min_reward_risk must be positive")
+    if estimated_round_trip_cost_bps < 0:
+        raise ValueError("estimated_round_trip_cost_bps cannot be negative")
+
+    if candidate.side not in {"LONG", "SHORT"}:
+        raise ValueError("candidate side must be LONG or SHORT")
+    entry, stop, target = candidate.entry, candidate.stop_loss, candidate.take_profit
+    if not all(isfinite(value) and value > 0 for value in (entry, stop, target)):
+        raise ValueError("candidate prices must be finite and positive")
+    if candidate.side == "LONG":
+        if not stop < entry < target:
+            raise ValueError("invalid LONG stop/entry/target geometry")
+        gross_risk = entry - stop
+        gross_reward = target - entry
+    else:
+        if not target < entry < stop:
+            raise ValueError("invalid SHORT stop/entry/target geometry")
+        gross_risk = stop - entry
+        gross_reward = entry - target
+
+    cost_per_unit = entry * estimated_round_trip_cost_bps / 10_000
+    risk_per_unit = gross_risk + cost_per_unit
+    reward_per_unit = gross_reward - cost_per_unit
+    gross_rr = gross_reward / gross_risk
+    net_rr = reward_per_unit / risk_per_unit if risk_per_unit > 0 else 0.0
+    stop_pct = gross_risk / entry * 100
+
+    reasons: list[str] = []
+    if stop_pct > max_stop_distance_pct:
+        reasons.append("stop_distance_exceeds_limit")
+    if reward_per_unit <= 0:
+        reasons.append("estimated_costs_exceed_gross_reward")
+    if net_rr < min_reward_risk:
+        reasons.append("net_reward_risk_below_minimum")
+
+    return RiskAssessment(
+        gross_reward_risk=gross_rr,
+        estimated_net_reward_risk=net_rr,
+        stop_distance_pct=stop_pct,
+        estimated_round_trip_cost_bps=estimated_round_trip_cost_bps,
+        risk_per_unit=risk_per_unit,
+        reward_per_unit=reward_per_unit,
+        passed=not reasons,
+        reasons=tuple(reasons),
+    )
+
+
+def calculate_position_size(
+    *,
+    risk_budget: float,
+    risk_per_unit: float,
+    max_quantity: float | None = None,
+) -> float:
+    """Return quantity sized to a quote-currency risk budget, before venue constraints."""
+    if not isfinite(risk_budget) or risk_budget <= 0:
+        raise ValueError("risk_budget must be finite and positive")
+    if not isfinite(risk_per_unit) or risk_per_unit <= 0:
+        raise ValueError("risk_per_unit must be finite and positive")
+    quantity = risk_budget / risk_per_unit
+    if max_quantity is not None:
+        if not isfinite(max_quantity) or max_quantity <= 0:
+            raise ValueError("max_quantity must be finite and positive")
+        quantity = min(quantity, max_quantity)
+    return quantity

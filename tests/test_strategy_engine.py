@@ -1,6 +1,7 @@
 import unittest
 
-from strategy_engine import MarketContext, SignalCandidate, StrategyRegistry
+from strategy_engine import (MarketContext, SignalCandidate, StrategyRegistry,
+                             assess_candidate_risk, calculate_position_size)
 
 
 class FakeStrategy:
@@ -95,6 +96,95 @@ class StrategyRegistryTests(unittest.TestCase):
         strategy.enabled = False
         self.registry.register(strategy)
         self.assertEqual(self.registry.evaluate(self.context), [])
+
+
+class RiskAssessmentTests(unittest.TestCase):
+    def candidate(self, side="LONG", entry=100.0, stop=95.0, target=110.0):
+        return SignalCandidate(
+            strategy_id="risk-test", strategy_version="1.0", symbol="BTC",
+            timeframe="4h", side=side, entry=entry, stop_loss=stop,
+            take_profit=target,
+        )
+
+    def test_long_risk_reward_and_cost_adjustment(self):
+        result = assess_candidate_risk(
+            self.candidate(), max_stop_distance_pct=6.0,
+            min_reward_risk=1.5, estimated_round_trip_cost_bps=10.0,
+        )
+        self.assertAlmostEqual(result.gross_reward_risk, 2.0)
+        self.assertAlmostEqual(result.stop_distance_pct, 5.0)
+        self.assertAlmostEqual(result.risk_per_unit, 5.1)
+        self.assertAlmostEqual(result.reward_per_unit, 9.9)
+        self.assertAlmostEqual(result.estimated_net_reward_risk, 9.9 / 5.1)
+        self.assertTrue(result.passed)
+
+    def test_short_geometry_is_directionally_correct(self):
+        result = assess_candidate_risk(
+            self.candidate("SHORT", 100.0, 105.0, 90.0),
+            max_stop_distance_pct=6.0, min_reward_risk=1.5,
+        )
+        self.assertAlmostEqual(result.gross_reward_risk, 2.0)
+        self.assertTrue(result.passed)
+
+    def test_reject_stop_distance_over_limit(self):
+        result = assess_candidate_risk(
+            self.candidate(), max_stop_distance_pct=4.0, min_reward_risk=1.0,
+        )
+        self.assertFalse(result.passed)
+        self.assertIn("stop_distance_exceeds_limit", result.reasons)
+
+    def test_reject_net_reward_risk_below_minimum(self):
+        result = assess_candidate_risk(
+            self.candidate(), max_stop_distance_pct=6.0, min_reward_risk=2.0,
+            estimated_round_trip_cost_bps=20.0,
+        )
+        self.assertFalse(result.passed)
+        self.assertIn("net_reward_risk_below_minimum", result.reasons)
+
+    def test_reject_costs_that_consume_all_reward(self):
+        result = assess_candidate_risk(
+            self.candidate(), max_stop_distance_pct=6.0, min_reward_risk=0.1,
+            estimated_round_trip_cost_bps=1100.0,
+        )
+        self.assertFalse(result.passed)
+        self.assertIn("estimated_costs_exceed_gross_reward", result.reasons)
+
+    def test_reject_invalid_price_geometry(self):
+        with self.assertRaisesRegex(ValueError, "geometry"):
+            assess_candidate_risk(
+                self.candidate(stop=101.0), max_stop_distance_pct=6.0,
+                min_reward_risk=1.0,
+            )
+
+    def test_reject_invalid_risk_limits_and_costs(self):
+        for kwargs in (
+            {"max_stop_distance_pct": 0, "min_reward_risk": 1},
+            {"max_stop_distance_pct": 5, "min_reward_risk": 0},
+            {"max_stop_distance_pct": 5, "min_reward_risk": 1,
+             "estimated_round_trip_cost_bps": -1},
+        ):
+            with self.assertRaises(ValueError):
+                assess_candidate_risk(self.candidate(), **kwargs)
+
+    def test_position_size_uses_risk_budget(self):
+        self.assertAlmostEqual(
+            calculate_position_size(risk_budget=25.0, risk_per_unit=5.0), 5.0
+        )
+
+    def test_position_size_respects_optional_quantity_cap(self):
+        self.assertAlmostEqual(
+            calculate_position_size(risk_budget=100.0, risk_per_unit=2.0,
+                                    max_quantity=10.0), 10.0
+        )
+
+    def test_position_size_rejects_invalid_inputs(self):
+        for kwargs in (
+            {"risk_budget": 0, "risk_per_unit": 1},
+            {"risk_budget": 1, "risk_per_unit": 0},
+            {"risk_budget": 1, "risk_per_unit": 1, "max_quantity": 0},
+        ):
+            with self.assertRaises(ValueError):
+                calculate_position_size(**kwargs)
 
 
 if __name__ == "__main__":

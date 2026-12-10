@@ -167,3 +167,11 @@
 - Кожна стратегія тепер зобов'язана декларувати підтримувані режими. Registry пропускає непідтримуваний режим і відхиляє кандидата з режимом, що не збігається з контекстом.
 - Додано regression tests для незалежного оцінювання SPOT/FUTURES, невідомого режиму, відсутньої декларації та перехресного сигналу.
 - Зміни ізольовані в strategy_engine.py і тестах; production scanner та чинні сигнали не змінюються.
+
+
+### 2026-12-10 — Strategy Engine: спільна перевірка ризику
+- Додано assess_candidate_risk: gross/net R/R, stop distance, round-trip cost estimate, явні пороги та причини відхилення.
+- Додано calculate_position_size на основі явно переданого risk budget і risk per unit; передбачено optional cap кількості.
+- Додано regression tests для LONG/SHORT, комісійних витрат, порушення лімітів, некоректної геометрії та position sizing.
+- Не моделюються funding, leverage/liquidation, spread dynamics, market impact і біржові лотні обмеження; це позначено як окремі вимоги для futures execution simulation.
+- Production scanner не змінено; модуль Strategy Engine залишається ізольованим.
