@@ -173,12 +173,11 @@ jobs:
           if ! python ai_market_brief.py; then
             echo '{"model":"Автоматичний аналіз · дані тимчасово недоступні","commentary":"Звіт тимчасово не сформовано: джерело даних заблокувало запит. Основна панель Binance продовжує оновлюватися окремо."}' > ai-market.json
           fi
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
       - name: Upload website with market brief
         uses: actions/upload-pages-artifact@v3
         with:
-          name: crypto-dashboard-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: .
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: crypto-dashboard-pages-${{ github.run_id }}-${{ github.run_attempt }}
