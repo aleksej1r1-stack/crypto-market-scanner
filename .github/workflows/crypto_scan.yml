@@ -12,9 +12,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Run market scanner
@@ -27,7 +27,7 @@ jobs:
         run: python wallet_tracker.py
       - name: Save report artifacts
         if: always() && (hashFiles('report.md') != '' || hashFiles('wallet-tracker.md') != '')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: crypto-reports
           path: |
