@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 import json
 
-from historical_data import dataset_metadata, fetch_binance_4h, load_ohlcv_csv
+from historical_data import dataset_metadata, fetch_binance_4h, fetch_okx_4h, load_ohlcv_csv
 from backtest_core import FOUR_HOURS_MS
 
 
@@ -33,6 +33,25 @@ class HistoricalCsvAdapterTests(unittest.TestCase):
         self.assertEqual(rows[0].timestamp, 0)
         self.assertEqual(rows[0].close, 102.0)
         self.assertIn("limit=1000", calls[0])
+
+
+    def test_fetches_only_confirmed_okx_4h_candles(self):
+        payload = {"code": "0", "data": [
+            ["14400000", "102", "106", "101", "104", "11", "1144", "1144", "1"],
+            ["0", "100", "105", "95", "102", "10", "1020", "1020", "0"],
+        ]}
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps(payload).encode()
+        def opener(request, timeout):
+            self.assertIn("history-candles", request.full_url)
+            self.assertIn("instId=IRYS-USDT", request.full_url)
+            return Response()
+        rows = fetch_okx_4h("IRYS-USDT", 0, FOUR_HOURS_MS * 2, opener=opener)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].timestamp, FOUR_HOURS_MS)
+        self.assertEqual(rows[0].volume, 11.0)
 
     def test_fetcher_rejects_implicit_or_invalid_market(self):
         with self.assertRaisesRegex(ValueError, "explicit USDT"):
