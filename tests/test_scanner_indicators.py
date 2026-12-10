@@ -23,7 +23,7 @@ class ScannerIndicatorTests(unittest.TestCase):
         self.assertEqual(atr([11, 12, 13], [9, 10, 11], [10, 11, 12], 2), 2.0)
 
     def test_percent_change(self):
-        self.assertEqual(pct(100, 110), 10.0)
+        self.assertAlmostEqual(pct(100, 110), 10.0)
         self.assertIsNone(pct(0, 110))
 
     def test_timestamp_normalization_supports_seconds_and_milliseconds(self):
