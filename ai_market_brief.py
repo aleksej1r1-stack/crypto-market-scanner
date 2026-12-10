@@ -1,9 +1,66 @@
 #!/usr/bin/env python3
 """Build a scheduled rule-based crypto-market brief. No API key required."""
 import concurrent.futures, datetime, difflib, email.utils, html as html_lib, json, os, re, sys, time, urllib.request, urllib.error, urllib.parse, xml.etree.ElementTree as ET
+from pathlib import Path
 
 COINS = ["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
 UA = "CryptoMarketScanner/1.0"
+
+TRANSLATION_CACHE_PATH = Path.home() / ".cache" / "crypto-scanner" / "news-translation-cache.json"
+TRANSLATION_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60
+TRANSLATION_CACHE_MAX_ENTRIES = 1000
+TRANSLATION_CACHE = {}
+
+
+def load_translation_cache():
+    """Load recent headline translations from the persistent Actions cache."""
+    TRANSLATION_CACHE.clear()
+    try:
+        raw = json.loads(TRANSLATION_CACHE_PATH.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return 0
+        now = time.time()
+        for key, item in raw.items():
+            if not isinstance(key, str) or not isinstance(item, dict):
+                continue
+            try:
+                cached_at = float(item.get("cachedAt", 0))
+            except (TypeError, ValueError):
+                continue
+            translation = clean_headline(item.get("translation", ""))
+            age = now - cached_at
+            if translation and -300 <= age <= TRANSLATION_CACHE_TTL_SECONDS:
+                TRANSLATION_CACHE[key] = {
+                    "translation": translation,
+                    "cachedAt": cached_at,
+                }
+    except FileNotFoundError:
+        pass
+    except Exception as error:
+        print("News translation cache warning:", str(error)[:120], file=sys.stderr)
+    return len(TRANSLATION_CACHE)
+
+
+def save_translation_cache():
+    """Prune expired entries and atomically save the newest translations."""
+    now = time.time()
+    valid = {
+        key: item for key, item in TRANSLATION_CACHE.items()
+        if isinstance(item, dict)
+        and isinstance(item.get("translation"), str)
+        and item.get("translation")
+        and -300 <= now - float(item.get("cachedAt", 0)) <= TRANSLATION_CACHE_TTL_SECONDS
+    }
+    newest = sorted(valid.items(), key=lambda pair: pair[1]["cachedAt"], reverse=True)
+    saved = dict(newest[:TRANSLATION_CACHE_MAX_ENTRIES])
+    TRANSLATION_CACHE.clear()
+    TRANSLATION_CACHE.update(saved)
+    TRANSLATION_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temporary = TRANSLATION_CACHE_PATH.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(TRANSLATION_CACHE, ensure_ascii=False), encoding="utf-8")
+    temporary.replace(TRANSLATION_CACHE_PATH)
+
+
 
 def get_json(url, timeout=18):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept":"application/json"})
@@ -24,10 +81,19 @@ def clean_headline(value):
     return value
 
 def translate_to_ukrainian(text):
-    """Translate a short news headline to Ukrainian with a secondary Google endpoint."""
+    """Translate a headline once, then reuse the cached Ukrainian result."""
     text = clean_headline(text)
     if not text:
         return text
+    cache_key = text.casefold()
+    cached = TRANSLATION_CACHE.get(cache_key)
+    if cached:
+        try:
+            age = time.time() - float(cached.get("cachedAt", 0))
+        except (TypeError, ValueError):
+            age = TRANSLATION_CACHE_TTL_SECONDS + 1
+        if -300 <= age <= TRANSLATION_CACHE_TTL_SECONDS:
+            return cached["translation"]
     endpoints = (
         "https://translate.googleapis.com/translate_a/single",
         "https://translate.google.com/translate_a/single",
@@ -43,6 +109,10 @@ def translate_to_ukrainian(text):
                 part[0] for part in data[0] if part and part[0]
             ))
             if translated and len(translated) >= max(5, int(len(text) * 0.25)):
+                TRANSLATION_CACHE[cache_key] = {
+                    "translation": translated,
+                    "cachedAt": time.time(),
+                }
                 return translated
             errors.append(endpoint.split("/")[2] + ": empty/short translation")
         except Exception as e:
@@ -143,6 +213,8 @@ def rule_comment(p):
     return '\n'.join(lines)
 
 def main():
+    cached_count = load_translation_cache()
+    print("Loaded cached news translations:", cached_count)
     now=datetime.datetime.now(datetime.timezone.utc)
     # All market price/technical data comes from the CoinMarketCap scanner artifact.
     assets=[]
@@ -280,6 +352,10 @@ def main():
         item["originalTitle"]=original
         item["title"]=translate_to_ukrainian(original)
         item["titleLanguage"]="uk" if item["title"] != original else "original"
+    try:
+        save_translation_cache()
+    except Exception as error:
+        print("Could not save news translation cache:", str(error)[:120], file=sys.stderr)
     payload={"generatedAt":now.isoformat(),"fearGreed":fear,"global":global_data,"assets":assets,"news":unique}
     comment,model=openai_comment('',payload)
     output={"generatedAt":now.isoformat(),"model":model,"commentary":comment,
