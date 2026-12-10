@@ -98,3 +98,12 @@
 - PR CI run `48584201121` passed with 33 unit tests, dashboard JavaScript syntax, 80 DOM IDs and YAML validation.
 - PR #9 merged to main commit `c9743a6ee86d43b8fe1402370bde163943e92482`. Main workflow run `48584283249` queued to publish the cron update.
 - This offset is a mitigation, not proof of hourly delivery; verify distinct schedule-triggered runs after the next scheduled time.
+
+
+### 2026-12-10 — complete Spot indicator data validation
+- Static chart review confirmed separate RSI, MACD and ADX panels, indicator visibility controls, synchronized time scales, latest-candle centering, live candle updates and responsive width/height resizing. This is source-code inspection only; real browser/mobile runtime verification remains open.
+- 4H scoring review confirmed six weighted checks (20/20/15/20/15/10), an 80/100 candidate threshold, closed-candle indicators, live-price entry, ATR-based stop/target and minimum R/R 1.5. No production scoring or risk calculation was changed. Boundary-score coverage and historical backtest are still outstanding.
+- Found that the strict payload validator checked Funding/OI thoroughly but did not fully validate the Spot indicator fields used by 4H scoring. A malformed/missing MA, RSI, volume ratio, ATR or support/resistance value could therefore pass the pre-deploy gate.
+- PR #10: https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/10 adds required finite-value and range checks for successful Spot payloads, plus regression tests for missing fields, NaN RSI, out-of-range RSI, inverted levels and negative ATR/volume.
+- PR CI run `48585192399` passed. PR #10 merged to main commit `433517f3a4ef3fbc630acf56f194629fa2b8c65f`. No production signal behavior or thresholds changed.
+- The hourly cron remains `23 * * * *`; successful push deployment is confirmed by run `48584283249`, but distinct future `schedule` events still need monitoring before claiming stable hourly updates.
