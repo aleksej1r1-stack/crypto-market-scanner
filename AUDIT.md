@@ -78,3 +78,6 @@ Cron is `23 * * * *`. The schedule event history still has only one Dec 10 sched
 - Manual desktop/mobile browser test of RSI/MACD/ADX panel visibility, resize, time-scale sync, log scale, volume and latest-candle placement.
 - Historical 4H signal backtest and edge-case review; production score weights/threshold remain unchanged.
 - Verify global metric fallback/provenance and current output freshness.
+
+- News cache deployment confirmed by market run `48587121853`: cache action ran and saved key `news-translation-cache-48587121853` after a first-run miss; verify that the next hourly run restores it.
+- PR #18 chart contract tests passed in run `48588754165` and were merged to main `b073ede643aa7138e5cc16f29726f1a3b4ffc7ab`. Covers Log, indicator visibility, synchronized scales, latest-candle centering, and live series update wiring. Browser/mobile runtime testing remains open.
