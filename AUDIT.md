@@ -19,7 +19,7 @@
 
 Подібний pattern був у run 48364968350 (9.12.2026). Попередній run 48378512696 завершився успішно. Потрібно перевірити повторний запуск невдалого deploy та наступні погодинні запуски.
 
-Workflow зараз задає власну назву Pages artifact і не має кроку `actions/configure-pages@v5`. Рекомендовано перейти до стандартної послідовності configure-pages → upload-pages-artifact → deploy-pages зі стандартною назвою `github-pages`. Також об’єднати concurrency group головного та hotfix workflow, щоб уникнути паралельних публікацій.
+Workflow зараз задає власну назву Pages artifact і не має кроку `actions/configure-pages@v5`. У гілці аудиту підготовлено перехід до стандартної послідовності configure-pages → upload-pages-artifact → deploy-pages зі стандартною назвою `github-pages`. Також об’єднано concurrency group головного та hotfix workflow, щоб уникнути паралельних публікацій. Повторний запуск попереднього невдалого deploy job завершився успішно без змін коду — це підтверджує тимчасову проблему пошуку/видимості artifact.
 
 ### P1 — документація Spot fallback не відповідає коду
 
@@ -47,7 +47,7 @@ README описує Spot джерела як Bybit → OKX → Kraken. Факт�
 
 ### P2 — відсутність повноцінного тестового набору
 
-Workflow перевіряє синтаксис Python/JavaScript, DOM ID references, свіжість timestamp і кількість активів. Окремих unit-тестів для RSI/ATR/MA, Funding/OI нормалізації, scoring, стопів/цілей та сигналів у репозиторії не виявлено. Потрібні тести з фіксованими даними й граничними сценаріями.
+Workflow перевіряє синтаксис Python/JavaScript, DOM ID references, свіжість timestamp і кількість активів. До гілки аудиту додано перші п’ять unit-тестів для Strategy Registry і валідації контракту сигналу. Окремих unit-тестів для RSI/ATR/MA, Funding/OI нормалізації, чинного scoring, стопів/цілей та 4H сигналів усе ще немає. Потрібні тести з фіксованими даними й граничними сценаріями.
 
 ### P2 — історія сигналів у браузері
 
@@ -71,7 +71,8 @@ Workflow перевіряє синтаксис Python/JavaScript, DOM ID referen
 4. Замінити «СЛАБКО» на «НЕВЕЛИКА ЗМІНА» без зміни математики.
 5. Додати Python unit-тести для індикаторів і правил сигналів.
 6. Додати тест перевірки схеми scanner-data.json та валідності timestamp для кожного asset.
-7. Після стабілізації створити Strategy Engine за документом STRATEGY_ARCHITECTURE.md.
+7. Розширити unit-тести для індикаторів, Futures та чинних 4H сигналів.
+8. Після стабілізації підключити й розвивати Strategy Engine за документом STRATEGY_ARCHITECTURE.md.
 
 ## 5. Межі цього аудиту
 
