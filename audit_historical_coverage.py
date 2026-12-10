@@ -63,7 +63,9 @@ def main() -> int:
     parser.add_argument("--end-ms", type=int, required=True, help="UTC end timestamp in milliseconds")
     parser.add_argument("--output-dir", default="historical-data")
     args = parser.parse_args()
-    report = audit_universe(args.start_ms, args.end_ms, args.output_dir, source_overrides={\n        "IRYS": ("OKX Spot", lambda market, start, end: fetch_okx_4h("IRYS-USDT", start, end)),\n    })
+    report = audit_universe(args.start_ms, args.end_ms, args.output_dir, source_overrides={
+        "IRYS": ("OKX Spot", lambda market, start, end: fetch_okx_4h("IRYS-USDT", start, end)),
+    })
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["assets_unavailable"] == 0 else 2
 
