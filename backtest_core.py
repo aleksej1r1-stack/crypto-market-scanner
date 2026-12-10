@@ -201,7 +201,7 @@ def summarize_trades(trades: Iterable[TradeResult], *, initial_equity: float = 1
         "win_rate_pct": (len(wins) / count * 100) if count else 0.0,
         "net_profit_from_winners": net_profit,
         "net_loss_from_losers": net_loss,
-        "profit_factor": net_profit / net_loss if net_loss else (None if not net_profit else "undefined_no_losses"),
+        "profit_factor": net_profit / net_loss if net_loss else None,
         "net_pnl": sum(trade.net_pnl for trade in items),
         "expectancy": sum(trade.net_pnl for trade in items) / count if count else 0.0,
         "max_drawdown_pct": max_drawdown * 100,
