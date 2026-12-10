@@ -34,6 +34,11 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("cs.setMarkers(coin==='IRYS'?[]:orderFlowMarkers(raw));", dashboard)
         self.assertIn("flowAvailable:false", dashboard)
 
+    def test_global_market_medium_change_uses_yellow_strength_color(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("strength==='СЕРЕДНЯ ЗМІНА'?'var(--yellow)'", dashboard)
+
     def test_chart_resize_tracks_responsive_height_as_well_as_width(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
