@@ -72,8 +72,9 @@ def validate_market_data(data, *, now=None, max_age_seconds=600):
             )
             spot_values = {}
             for key in required_spot_fields:
+                minimum = None if key == "change24" else 0
                 value = _finite_number(
-                    spot.get(key), f"{prefix}.spot.{key}", minimum=0
+                    spot.get(key), f"{prefix}.spot.{key}", minimum=minimum
                 )
                 if value is None:
                     raise ValueError(f"{prefix}.spot.{key} is missing for a valid Spot price")
