@@ -32,6 +32,7 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("wss://ws.okx.com/ws/v5/public", dashboard)
         self.assertIn("wss://ws.okx.com/ws/v5/business", dashboard)
         self.assertIn("cs.setMarkers(coin==='IRYS'?[]:orderFlowMarkers(raw));", dashboard)
+        self.assertIn("flowAvailable:false", dashboard)
 
 
 if __name__ == "__main__":
