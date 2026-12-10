@@ -26,15 +26,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Restore news translation cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/crypto-scanner/news-translation-cache.json
           key: news-translation-cache-${{ github.run_id }}
           restore-keys: |
             news-translation-cache-
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validate Python and dashboard JavaScript
@@ -157,9 +157,9 @@ jobs:
             echo '{"model":"Автоматичний аналіз · дані тимчасово недоступні","commentary":"Звіт тимчасово не сформовано: джерело даних заблокувало запит. Основна панель Binance продовжує оновлюватися окремо."}' > ai-market.json
           fi
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Upload website with market brief
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: .
   deploy:
@@ -172,4 +172,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
