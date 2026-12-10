@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import urllib.parse
 import urllib.request
+import time
 
 from backtest_core import FOUR_HOURS_MS, Candle, validate_candles
 
@@ -181,5 +182,6 @@ def fetch_okx_4h(
         cursor = oldest
         if len(rows) < 100 or oldest <= start_ms:
             break
+        time.sleep(0.12)  # stay below the OKX public history endpoint rate limit
     ordered = [collected[key] for key in sorted(collected)]
     return validate_candles(ordered, interval_ms=FOUR_HOURS_MS)
