@@ -34,6 +34,13 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("cs.setMarkers(coin==='IRYS'?[]:orderFlowMarkers(raw));", dashboard)
         self.assertIn("flowAvailable:false", dashboard)
 
+    def test_chart_resize_tracks_responsive_height_as_well_as_width(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("height=el?.clientHeight||0", dashboard)
+        self.assertIn("size=width+'x'+height", dashboard)
+        self.assertIn("chart.applyOptions({width,height})", dashboard)
+
 
 if __name__ == "__main__":
     unittest.main()

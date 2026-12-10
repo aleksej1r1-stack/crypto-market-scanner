@@ -1657,8 +1657,8 @@ function resizeChartPanels(){
  state.chartResizeFrame=requestAnimationFrame(()=>{
   state.chartResizeFrame=null;
   for(const id of ['priceChart','rsiChart','macdChart','adxChart']){
-   const chart=state[id],el=$(id),width=el?.clientWidth||0;
-   if(chart&&width>0&&state.chartWidths[id]!==width){chart.applyOptions({width});state.chartWidths[id]=width;}
+   const chart=state[id],el=$(id),width=el?.clientWidth||0,height=el?.clientHeight||0,size=width+'x'+height;
+   if(chart&&width>0&&height>0&&state.chartWidths[id]!==size){chart.applyOptions({width,height});state.chartWidths[id]=size;}
   }
  });
 }
