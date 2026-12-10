@@ -143,3 +143,5 @@
 - CI run `48591613053` passed: 68 unit tests, Python/dashboard JavaScript contract validation and workflow checks.
 - PR #19 remains draft and unmerged. No production scanner logic, scoring, signal thresholds, scheduled workflow, dashboard, Telegram alerts or order execution were changed.
 - Remaining work before any performance claims: confirm historical coverage for all 16 assets (IRYS source must be handled explicitly), implement point-in-time indicator/signal replay and look-ahead tests, then portfolio/walk-forward simulation. This is not yet a completed 4H backtest.
+
+- Follow-up hardening: the 4H candle validator now also rejects timestamps shifted off the UTC interval boundary; portfolio drawdown is calculated from explicit starting equity. Latest CI run `48591900182` passed all 69 tests.
