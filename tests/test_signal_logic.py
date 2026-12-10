@@ -79,6 +79,52 @@ class FourHourSignalTests(unittest.TestCase):
         self.assertEqual(build_signals([], 0.0), [])
 
 
+    def test_long_score_threshold_accepts_exactly_80_even_without_btc_bull_regime(self):
+        assets = [
+            btc_asset(90.0, 90.0, 100.0, 95.0),
+            alt_asset("TEST", 108.5, 108.0, 106.5, 104.0, 60.0, 2.0),
+        ]
+
+        signals = build_signals(assets, -5.0)
+
+        self.assertEqual(len(signals), 1)
+        self.assertEqual(signals[0]["side"], "LONG")
+        self.assertEqual(signals[0]["score"], 80)
+
+    def test_long_candidate_below_80_is_rejected(self):
+        assets = [
+            btc_asset(110.0, 110.0, 100.0, 95.0),
+            alt_asset("TEST", 109.5, 109.5, 106.5, 104.0, 69.0, 2.0),
+        ]
+        assets[1]["spot"]["resistance"] = None
+
+        self.assertEqual(build_signals(assets, 5.0), [])
+
+    def test_short_score_threshold_accepts_exactly_80_without_btc_bear_regime(self):
+        assets = [
+            btc_asset(110.0, 110.0, 100.0, 95.0),
+            alt_asset("TEST", 91.5, 92.0, 94.0, 96.0, 40.0, -2.0),
+        ]
+
+        signals = build_signals(assets, 5.0)
+
+        self.assertEqual(len(signals), 1)
+        self.assertEqual(signals[0]["side"], "SHORT")
+        self.assertEqual(signals[0]["score"], 80)
+
+    def test_limits_signal_board_to_five_candidates_per_side(self):
+        assets = [btc_asset(110.0, 110.0, 100.0, 95.0)]
+        assets.extend(
+            alt_asset(f"TEST{i}", 108.5, 108.0, 106.5, 104.0, 60.0, 2.0)
+            for i in range(6)
+        )
+
+        signals = build_signals(assets, 5.0)
+
+        self.assertEqual(len(signals), 5)
+        self.assertTrue(all(item["side"] == "LONG" for item in signals))
+
+
 class OpenInterestHistoryTests(unittest.TestCase):
     def test_calculates_timestamp_aligned_changes(self):
         latest = int(time.time() * 1000) - 5 * 60 * 1000
