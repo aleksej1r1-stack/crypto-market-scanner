@@ -2,8 +2,9 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
+import json
 
-from historical_data import dataset_metadata, load_ohlcv_csv
+from historical_data import dataset_metadata, fetch_binance_4h, load_ohlcv_csv
 from backtest_core import FOUR_HOURS_MS
 
 
@@ -15,6 +16,27 @@ class HistoricalCsvAdapterTests(unittest.TestCase):
         tmp.close()
         self.addCleanup(Path(tmp.name).unlink, missing_ok=True)
         return Path(tmp.name)
+
+
+    def test_fetches_and_normalizes_binance_4h_candles(self):
+        payload = [[0, "100", "105", "95", "102", "10", 14399999]]
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps(payload).encode()
+        calls = []
+        def opener(request, timeout):
+            calls.append(request.full_url)
+            return Response()
+        rows = fetch_binance_4h("BTCUSDT", 0, FOUR_HOURS_MS - 1, opener=opener)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["timestamp"], 0)
+        self.assertEqual(rows[0]["close"], 102.0)
+        self.assertIn("limit=1000", calls[0])
+
+    def test_fetcher_rejects_implicit_or_invalid_market(self):
+        with self.assertRaisesRegex(ValueError, "explicit USDT"):
+            fetch_binance_4h("IRYS", 0, FOUR_HOURS_MS)
 
     def test_loads_and_validates_4h_csv(self):
         path = self.write_csv([
