@@ -537,7 +537,7 @@ def build_signals(assets, btc_change20):
                 signals.append({"symbol":asset["symbol"],"side":"LONG","score":long_score,
                     "entry":price,"signal_close":signal_price,"entry_drift_pct":drift,
                     "atr14":atr_value,"stop":stop,"target":target,"rr":rr,
-                    "reason":"Закрита 4H-свічка, BTC, MA20/50, RSI, обсяг і відносна сила підтверджують висхідний сценарій."})
+                    "reason":"Кандидат за зваженою оцінкою 4H (80/100+): враховано BTC-контекст, MA20/50, RSI, обсяг, відносну силу та відстань від MA20."})
         short_checks=[btc_bear,
             signal_price<ma20 and signal_price<ma50 and price<ma20 and price<ma50,
             28<=rsi_value<=50,volume_ratio>=1.2,
@@ -558,7 +558,7 @@ def build_signals(assets, btc_change20):
                 signals.append({"symbol":asset["symbol"],"side":"SHORT","score":short_score,
                     "entry":price,"signal_close":signal_price,"entry_drift_pct":drift,
                     "atr14":atr_value,"stop":stop,"target":target,"rr":rr,
-                    "reason":"Закрита 4H-свічка, BTC, MA20/50, RSI, обсяг і відносна слабкість підтверджують низхідний сценарій."})
+                    "reason":"Кандидат за зваженою оцінкою 4H (80/100+): враховано BTC-контекст, MA20/50, RSI, обсяг, відносну силу та відстань від MA20."})
     ranked=sorted(signals,key=lambda x:x["score"],reverse=True)
     longs=[x for x in ranked if x["side"]=="LONG"][:5]
     shorts=[x for x in ranked if x["side"]=="SHORT"][:5]
