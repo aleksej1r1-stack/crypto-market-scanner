@@ -120,3 +120,66 @@ def fetch_binance_4h(
         if len(payload) < 1000:
             break
     return validate_candles(output, interval_ms=interval_ms)
+
+
+def fetch_okx_4h(
+    inst_id: str,
+    start_ms: int,
+    end_ms: int,
+    *,
+    opener=urllib.request.urlopen,
+    base_url: str = "https://www.okx.com",
+) -> list[Candle]:
+    """Fetch confirmed OKX Spot 4H history using the history-candles cursor.
+
+    OKX returns newest-first rows; the adapter pages backward with 'after',
+    keeps only confirmed candles in the requested interval, then sorts and
+    validates the normalized series. Spot volume is reported in base currency.
+    """
+    if not inst_id or not inst_id.endswith("-USDT") or not inst_id.replace("-", "").isalnum():
+        raise ValueError("inst_id must be an explicit USDT spot instrument such as IRYS-USDT")
+    if start_ms < 0 or end_ms <= start_ms:
+        raise ValueError("invalid historical time range")
+    cursor = end_ms + 1
+    collected: dict[int, dict] = {}
+    while cursor > start_ms:
+        query = urllib.parse.urlencode({
+            "instId": inst_id,
+            "bar": "4H",
+            "after": cursor,
+            "limit": 100,
+        })
+        request = urllib.request.Request(
+            f"{base_url}/api/v5/market/history-candles?{query}",
+            headers={"Accept": "application/json", "User-Agent": "CryptoScannerBacktest/1.0"},
+        )
+        with opener(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        if not isinstance(payload, dict) or payload.get("code") != "0":
+            raise RuntimeError(f"OKX history candles failed for {inst_id}: {str(payload)[:300]}")
+        rows = payload.get("data") or []
+        if not rows:
+            break
+        timestamps = []
+        for row in rows:
+            if len(row) < 9:
+                raise RuntimeError(f"OKX returned a malformed candle for {inst_id}")
+            timestamp = int(row[0])
+            timestamps.append(timestamp)
+            if start_ms <= timestamp <= end_ms and str(row[8]) == "1":
+                collected[timestamp] = {
+                    "timestamp": timestamp,
+                    "open": float(row[1]),
+                    "high": float(row[2]),
+                    "low": float(row[3]),
+                    "close": float(row[4]),
+                    "volume": float(row[5]),
+                }
+        oldest = min(timestamps)
+        if oldest >= cursor:
+            raise RuntimeError(f"OKX pagination did not move backward for {inst_id}")
+        cursor = oldest
+        if len(rows) < 100 or oldest <= start_ms:
+            break
+    ordered = [collected[key] for key in sorted(collected)]
+    return validate_candles(ordered, interval_ms=FOUR_HOURS_MS)
