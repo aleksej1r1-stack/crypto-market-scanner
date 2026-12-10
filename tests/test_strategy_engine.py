@@ -1,6 +1,7 @@
 import unittest
 
-from strategy_engine import (MarketContext, SignalCandidate, StrategyRegistry,\n                             assess_candidate_risk, calculate_position_size)
+from strategy_engine import (MarketContext, SignalCandidate, StrategyRegistry,
+                             assess_candidate_risk, calculate_position_size)
 
 
 class FakeStrategy:
