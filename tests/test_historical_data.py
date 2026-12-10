@@ -35,6 +35,23 @@ class HistoricalCsvAdapterTests(unittest.TestCase):
         self.assertIn("limit=1000", calls[0])
 
 
+    def test_binance_gap_error_reports_exact_utc_boundaries(self):
+        payload = [
+            [0, "100", "105", "95", "102", "10", 14399999],
+            [2 * FOUR_HOURS_MS, "102", "106", "101", "104", "11", 43199999],
+        ]
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps(payload).encode()
+        with self.assertRaisesRegex(ValueError, "missing_4h_candles=1") as caught:
+            fetch_binance_4h(
+                "BTCUSDT", 0, 3 * FOUR_HOURS_MS - 1,
+                opener=lambda request, timeout: Response(),
+            )
+        self.assertIn("previous_open=1970-01-01T00:00:00+00:00", str(caught.exception))
+        self.assertIn("next_open=1970-01-01T08:00:00+00:00", str(caught.exception))
+
     def test_fetches_only_confirmed_okx_4h_candles(self):
         payload = {"code": "0", "data": [
             ["14400000", "102", "106", "101", "104", "11", "1144", "1144", "1"],

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import urllib.parse
@@ -120,7 +121,24 @@ def fetch_binance_4h(
         cursor = next_cursor
         if len(payload) < 1000:
             break
-    return validate_candles(output, interval_ms=interval_ms)
+    try:
+        return validate_candles(output, interval_ms=interval_ms)
+    except ValueError as exc:
+        # Preserve strict validation, but report the exact interval boundaries
+        # so real exchange-history gaps can be distinguished from pagination bugs.
+        for previous, current in zip(output, output[1:]):
+            delta = int(current["timestamp"]) - int(previous["timestamp"])
+            if delta != interval_ms:
+                missing = delta // interval_ms - 1 if delta > interval_ms and delta % interval_ms == 0 else None
+                previous_utc = datetime.fromtimestamp(int(previous["timestamp"]) / 1000, timezone.utc).isoformat()
+                current_utc = datetime.fromtimestamp(int(current["timestamp"]) / 1000, timezone.utc).isoformat()
+                detail = (
+                    f"symbol={symbol}; previous_open={previous_utc}; "
+                    f"next_open={current_utc}; delta_ms={delta}; "
+                    f"missing_4h_candles={missing if missing is not None else 'unknown'}"
+                )
+                raise ValueError(f"{exc}; {detail}") from exc
+        raise
 
 
 def fetch_okx_4h(
