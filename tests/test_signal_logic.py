@@ -90,6 +90,7 @@ class FourHourSignalTests(unittest.TestCase):
         self.assertEqual(len(signals), 1)
         self.assertEqual(signals[0]["side"], "LONG")
         self.assertEqual(signals[0]["score"], 80)
+        self.assertIn("зваженою оцінкою 4H", signals[0]["reason"])
 
     def test_long_candidate_below_80_is_rejected(self):
         assets = [
