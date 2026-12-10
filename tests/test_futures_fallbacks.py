@@ -17,6 +17,20 @@ def valid_market_payload():
                 "provider": "OKX Spot" if symbol == "IRYS" else "Binance Spot",
                 "close": 100.0,
                 "signal_close": 99.0,
+                "ma20": 98.0,
+                "ma50": 97.0,
+                "ma100": 96.0,
+                "ma200": 95.0,
+                "rsi": 55.0,
+                "vol_ratio": 1.3,
+                "atr14": 2.0,
+                "support": 90.0,
+                "resistance": 110.0,
+                "change24": 1.2,
+                "volume": 100000.0,
+                "quote_volume24": 100000.0,
+                "change20": 3.0,
+                "candle_volume": 2500.0,
             },
             "flow": {},
             "futures": {
@@ -74,6 +88,38 @@ class MarketDataSchemaTests(unittest.TestCase):
         data = valid_market_payload()
         data["assets"][1]["futures"]["funding"] = float("nan")
         with self.assertRaisesRegex(ValueError, "must be finite"):
+            validate_market_data(data)
+
+    def test_rejects_missing_spot_indicator_for_valid_price(self):
+        data = valid_market_payload()
+        del data["assets"][1]["spot"]["ma20"]
+        with self.assertRaisesRegex(ValueError, "spot.ma20 is missing"):
+            validate_market_data(data)
+
+    def test_rejects_non_finite_spot_indicator(self):
+        data = valid_market_payload()
+        data["assets"][1]["spot"]["rsi"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "spot.rsi must be finite"):
+            validate_market_data(data)
+
+    def test_rejects_out_of_range_rsi_and_inverted_levels(self):
+        data = valid_market_payload()
+        data["assets"][1]["spot"]["rsi"] = 101
+        with self.assertRaisesRegex(ValueError, "rsi must be between"):
+            validate_market_data(data)
+        data = valid_market_payload()
+        data["assets"][1]["spot"]["support"] = 120
+        with self.assertRaisesRegex(ValueError, "support must not exceed resistance"):
+            validate_market_data(data)
+
+    def test_rejects_negative_atr_or_volume(self):
+        data = valid_market_payload()
+        data["assets"][1]["spot"]["atr14"] = -1
+        with self.assertRaisesRegex(ValueError, "must be >= 0"):
+            validate_market_data(data)
+        data = valid_market_payload()
+        data["assets"][1]["spot"]["volume"] = -1
+        with self.assertRaisesRegex(ValueError, "must be >= 0"):
             validate_market_data(data)
 
 

@@ -64,11 +64,32 @@ def validate_market_data(data, *, now=None, max_age_seconds=600):
             provider = spot.get("provider")
             if provider not in ("Binance Spot", "OKX Spot"):
                 raise ValueError(f"{prefix}.spot.provider is unknown")
-            signal_close = _finite_number(
-                spot.get("signal_close"), f"{prefix}.spot.signal_close", minimum=0
+
+            required_spot_fields = (
+                "signal_close", "ma20", "ma50", "ma100", "ma200",
+                "rsi", "vol_ratio", "atr14", "support", "resistance",
+                "change24", "volume", "quote_volume24",
             )
-            if signal_close is not None and signal_close <= 0:
-                raise ValueError(f"{prefix}.spot.signal_close must be positive")
+            spot_values = {}
+            for key in required_spot_fields:
+                value = _finite_number(
+                    spot.get(key), f"{prefix}.spot.{key}", minimum=0
+                )
+                if value is None:
+                    raise ValueError(f"{prefix}.spot.{key} is missing for a valid Spot price")
+                spot_values[key] = value
+
+            for key in ("signal_close", "ma20", "ma50", "ma100", "ma200", "atr14", "support", "resistance"):
+                if spot_values[key] <= 0:
+                    raise ValueError(f"{prefix}.spot.{key} must be positive")
+            if not 0 <= spot_values["rsi"] <= 100:
+                raise ValueError(f"{prefix}.spot.rsi must be between 0 and 100")
+            if spot_values["support"] > spot_values["resistance"]:
+                raise ValueError(f"{prefix}.spot support must not exceed resistance")
+
+            for key in ("change20", "candle_volume"):
+                if key in spot:
+                    _finite_number(spot.get(key), f"{prefix}.spot.{key}", minimum=0 if key == "candle_volume" else None)
 
         futures = item.get("futures")
         if futures is None:
