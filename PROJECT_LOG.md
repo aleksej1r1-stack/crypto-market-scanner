@@ -84,3 +84,10 @@
 - Workflow `.github/workflows/ai_market.yml` is active and declares cron `7 * * * *`.
 - GitHub Actions run history query returned only 8 schedule-triggered runs since Dec 6; latest was `48502404845` at 08:12 UTC on Dec 10. No hourly schedule runs were present for the later hours checked.
 - Push-triggered builds/deploys are working, but hourly automatic execution is not yet demonstrated. Investigate schedule delivery before treating the dashboard as reliably hourly refreshed.
+
+### 2026-12-10 — responsive chart height
+- Статичний аудит виявив, що ResizeObserver змінював лише ширину Lightweight Charts, хоча CSS зменшує висоту графіків на вузьких екранах. Це могло залишати canvas завеликим і обрізаним на мобільному.
+- PR #8: https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/8 — resize handler тепер відстежує ширину й висоту та оновлює обидва параметри.
+- PR CI run `48583903032` успішний: 33 unit-тести, JS syntax, 80 DOM IDs і YAML validation.
+- PR #8 злитий у main commit `bb4e729d5803000ebcbdde3af9852366adfa99c5`. Push-triggered Pages run `48583985141` запущений; завершення deploy ще потрібно підтвердити.
+- Це статичне виправлення responsive sizing; ручний browser/mobile runtime test на реальних пристроях ще не виконаний.
