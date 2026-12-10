@@ -30,8 +30,8 @@ class HistoricalCsvAdapterTests(unittest.TestCase):
             return Response()
         rows = fetch_binance_4h("BTCUSDT", 0, FOUR_HOURS_MS - 1, opener=opener)
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["timestamp"], 0)
-        self.assertEqual(rows[0]["close"], 102.0)
+        self.assertEqual(rows[0].timestamp, 0)
+        self.assertEqual(rows[0].close, 102.0)
         self.assertIn("limit=1000", calls[0])
 
     def test_fetcher_rejects_implicit_or_invalid_market(self):
