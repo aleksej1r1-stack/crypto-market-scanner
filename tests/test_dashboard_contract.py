@@ -1,0 +1,30 @@
+import ast
+import re
+import unittest
+from pathlib import Path
+
+
+class DashboardContractTests(unittest.TestCase):
+    def test_dashboard_coin_list_matches_backend_watchlist(self):
+        scanner = Path("scanner.py").read_text(encoding="utf-8")
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        backend_match = re.search(r"^COINS=(\[.*?\])$", scanner, re.MULTILINE)
+        dashboard_match = re.search(
+            r"const COINS=(\[.*?\]);", dashboard
+        )
+        self.assertIsNotNone(backend_match, "Backend COINS list was not found")
+        self.assertIsNotNone(dashboard_match, "Dashboard COINS list was not found")
+
+        backend_coins = ast.literal_eval(backend_match.group(1))
+        dashboard_coins = ast.literal_eval(dashboard_match.group(1))
+
+        self.assertEqual(
+            dashboard_coins,
+            backend_coins,
+            "Dashboard and backend must expose the same ordered asset list",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
