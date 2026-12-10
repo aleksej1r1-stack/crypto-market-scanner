@@ -5,7 +5,11 @@ This module is intentionally not wired into the production scanner yet. The exis
 """
 from dataclasses import dataclass, field
 from math import isfinite
-from typing import Mapping, Protocol, Sequence
+from typing import Literal, Mapping, Protocol, Sequence
+
+
+MarketMode = Literal["SPOT", "FUTURES"]
+VALID_MARKET_MODES = ("SPOT", "FUTURES")
 
 
 @dataclass(frozen=True)
@@ -23,6 +27,7 @@ class MarketContext:
     symbol: str
     timeframe: str
     candles: tuple[Candle, ...]
+    market_mode: MarketMode = "SPOT"
     latest_price: float | None = None
     data_as_of: str | None = None
     metadata: Mapping[str, object] = field(default_factory=dict)
@@ -38,6 +43,7 @@ class SignalCandidate:
     entry: float
     stop_loss: float
     take_profit: float
+    market_mode: MarketMode = "SPOT"
     score: float | None = None
     reasons: tuple[str, ...] = ()
     warnings: tuple[str, ...] = ()
@@ -48,9 +54,10 @@ class Strategy(Protocol):
     version: str
     enabled: bool
     supported_timeframes: tuple[str, ...]
+    supported_market_modes: tuple[MarketMode, ...]
 
     def evaluate(self, context: MarketContext) -> Sequence[SignalCandidate]:
-        """Return candidates for one symbol and timeframe."""
+        """Return candidates for one symbol, timeframe and market mode."""
 
 
 class StrategyRegistry:
@@ -66,6 +73,11 @@ class StrategyRegistry:
             raise ValueError("Strategy must define non-empty id and version")
         if strategy_id in self._strategies:
             raise ValueError(f"Strategy already registered: {strategy_id}")
+        modes = tuple(getattr(strategy, "supported_market_modes", ()))
+        if not modes or any(mode not in VALID_MARKET_MODES for mode in modes):
+            raise ValueError("Strategy must declare supported_market_modes using SPOT and/or FUTURES")
+        if len(set(modes)) != len(modes):
+            raise ValueError("Strategy supported_market_modes must not contain duplicates")
         self._strategies[strategy_id] = strategy
 
     def get(self, strategy_id: str) -> Strategy | None:
@@ -75,9 +87,15 @@ class StrategyRegistry:
         return tuple(sorted(self._strategies))
 
     def evaluate(self, context: MarketContext) -> list[SignalCandidate]:
+        if context.market_mode not in VALID_MARKET_MODES:
+            raise ValueError(f"Unsupported market mode: {context.market_mode}")
         results: list[SignalCandidate] = []
         for strategy in self._strategies.values():
-            if not strategy.enabled or context.timeframe not in strategy.supported_timeframes:
+            if not strategy.enabled:
+                continue
+            if context.timeframe not in strategy.supported_timeframes:
+                continue
+            if context.market_mode not in strategy.supported_market_modes:
                 continue
             for candidate in strategy.evaluate(context):
                 self._validate_candidate(strategy, context, candidate)
@@ -90,6 +108,8 @@ class StrategyRegistry:
             raise ValueError("Candidate strategy identity/version does not match its registered strategy")
         if candidate.symbol != context.symbol or candidate.timeframe != context.timeframe:
             raise ValueError("Candidate symbol/timeframe does not match its market context")
+        if candidate.market_mode != context.market_mode:
+            raise ValueError("Candidate market mode does not match its market context")
         if candidate.side not in {"LONG", "SHORT"}:
             raise ValueError("Candidate side must be LONG or SHORT")
         prices = (candidate.entry, candidate.stop_loss, candidate.take_profit)
