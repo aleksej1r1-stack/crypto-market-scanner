@@ -107,6 +107,7 @@
 
 - backtest_core.py: строгий валідатор OHLCV, next-bar-open execution, fee/slippage, gap-through-stop, stop-first для неоднозначної OHLC свічки, базові trade metrics.
 - historical_data.py: CSV adapter, перевірка схеми/інтервалу/пропусків, SHA-256 provenance metadata та пагіноване завантаження Binance Spot 4H (до 1000 свічок/запит) і OKX Spot 4H history (до 100 свічок/запит). Coverage audit використовує явне джерело OKX для IRYS-USDT; інші невідомі/відсутні ринки позначаються unavailable. Жодної тихої підміни біржі/символу.
+- .github/workflows/historical_coverage.yml: ручний workflow для завантаження історії з 2020 року, створення CSV/JSON manifest та збереження artifact на 7 днів. Він не запускається в погодинному production workflow.
 - Тести на некоректні OHLCV, часові пропуски, дублікати, next-bar entry, SL/TP ambiguity, gap і торгові витрати.
 
 ## Наступні технічні кроки
