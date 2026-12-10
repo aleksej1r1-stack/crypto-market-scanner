@@ -121,3 +121,7 @@ BTC, TAO, FET, RENDER, VIRTUAL, GRT, ETH, SOL, INJ, NEAR, APT, SEI, ACE, ZEC, IR
 - Головний workflow тепер має окремі jobs `build` і `deploy`; deploy залежить від успішного завершення build. Такий самий поділ зроблено для ручного hotfix workflow.
 - CI run `48578889708` завершився успішно: Python compile, 12 unit-тестів, JavaScript/DOM і YAML syntax validation пройшли.
 - Після злиття запущено run `48578966398`. На момент запису build ще виконував крок `Generate 4H scan data`; остаточний результат Pages deploy ще не підтверджено.
+### 2026-12-10 — успішне розгортання після розділення jobs
+- Run `48578966398` завершився `success` повністю: build job пройшов перевірки, згенерував і перевірив дані 16 активів, зберіг Telegram/whale state, сформував market brief, налаштував Pages та завантажив artifact; окремий deploy job завершився успішно.
+- Повторюваний збій `No artifacts named ... were found` у цьому запуску не виник. Проблему вважати попередньо усуненою; перевірити ще кілька наступних погодинних запусків.
+- Live site: https://aleksej1r1-stack.github.io/crypto-market-scanner/
