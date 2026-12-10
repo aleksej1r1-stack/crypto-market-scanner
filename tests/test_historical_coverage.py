@@ -8,6 +8,27 @@ from audit_historical_coverage import UNIVERSE, audit_universe
 
 
 class HistoricalCoverageAuditTests(unittest.TestCase):
+
+    def test_uses_explicit_source_override_for_irys(self):
+        rows = [
+            Candle(0, 100, 105, 95, 102, 10),
+            Candle(FOUR_HOURS_MS, 102, 106, 101, 104, 11),
+        ]
+        def binance_fetcher(symbol, start_ms, end_ms):
+            return rows
+        def okx_fetcher(symbol, start_ms, end_ms):
+            self.assertEqual(symbol, "IRYSUSDT")
+            return rows
+        with tempfile.TemporaryDirectory() as tmp:
+            report = audit_universe(
+                0, 2 * FOUR_HOURS_MS, tmp,
+                fetcher=binance_fetcher,
+                source_overrides={"IRYS": ("OKX Spot", okx_fetcher)},
+            )
+            irys = next(item for item in report["results"] if item["asset"] == "IRYS")
+            self.assertEqual(irys["status"], "available")
+            self.assertEqual(irys["source"], "OKX Spot")
+
     def test_reports_each_asset_and_does_not_hide_unsupported_markets(self):
         def fake_fetcher(symbol, start_ms, end_ms):
             if symbol == "IRYSUSDT":
