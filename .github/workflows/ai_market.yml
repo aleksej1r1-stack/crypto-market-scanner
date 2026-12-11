@@ -8,6 +8,8 @@ on:
     paths:
       - "ai_market_brief.py"
       - "scanner.py"
+      - "strategy_catalog.py"
+      - "strategy-catalog.json"
       - "validate_market_data.py"
       - ".github/workflows/ai_market.yml"
       - ".github/workflows/deploy-pages-hotfix.yml"
@@ -39,7 +41,7 @@ jobs:
           python-version: "3.12"
       - name: Validate Python and dashboard JavaScript
         run: |
-          python -m py_compile scanner.py ai_market_brief.py strategy_engine.py
+          python -m py_compile scanner.py ai_market_brief.py strategy_engine.py strategy_catalog.py
           python -m unittest discover -s tests -v
           python - <<'PY'
           import re, subprocess, tempfile

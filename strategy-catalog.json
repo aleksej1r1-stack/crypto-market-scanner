@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "default_strategy_id": "classic_4h",
+  "strategies": [
+    {
+      "id": "classic_4h",
+      "name": "Classic 4H",
+      "status": "active",
+      "enabled": true,
+      "supported_timeframes": [
+        "4h"
+      ],
+      "supported_market_modes": [
+        "SPOT"
+      ],
+      "description": "Поточний production-сканер: чинна 4H логіка LONG/SHORT. Її пороги та розрахунки не змінені."
+    },
+    {
+      "id": "scalping",
+      "name": "Scalping",
+      "status": "planned",
+      "enabled": false,
+      "planned_timeframes": [
+        "1m",
+        "5m",
+        "15m"
+      ],
+      "planned_market_modes": [
+        "SPOT",
+        "FUTURES"
+      ],
+      "description": "Планується: сигнали 1m/5m із фільтром тренду 15m. Алгоритм ще не реалізований."
+    },
+    {
+      "id": "intraday",
+      "name": "Intraday",
+      "status": "planned",
+      "enabled": false,
+      "planned_timeframes": [
+        "15m",
+        "1h"
+      ],
+      "planned_market_modes": [
+        "SPOT",
+        "FUTURES"
+      ],
+      "description": "Планується: внутрішньоденний тренд, імпульс, обсяг та OI. Алгоритм ще не реалізований."
+    },
+    {
+      "id": "swing",
+      "name": "Swing",
+      "status": "planned",
+      "enabled": false,
+      "planned_timeframes": [
+        "4h",
+        "1d"
+      ],
+      "planned_market_modes": [
+        "SPOT",
+        "FUTURES"
+      ],
+      "description": "Планується: ширший тренд, MA та OBV. Алгоритм ще не реалізований."
+    }
+  ]
+}
