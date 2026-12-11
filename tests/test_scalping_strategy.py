@@ -8,8 +8,8 @@ def make_candles(direction="up", count=60, step=60):
     result = []
     price = 100.0
     for index in range(count):
-        drift = 0.025 if direction == "up" else -0.025
-        wobble = 0.018 if index % 2 == 0 else -0.018
+        drift = 0.01 if direction == "up" else -0.01
+        wobble = 0.03 if index % 2 == 0 else -0.03
         previous = price
         price = previous + drift + wobble
         volume = 250.0 if index == count - 1 else 100.0
@@ -58,7 +58,7 @@ class IndicatorTests(unittest.TestCase):
             Candle(1, 10, 11, 9, 10, 1),
             Candle(2, 20, 21, 19, 20, 3),
         )
-        self.assertAlmostEqual(vwap(candles, 2), 17.0)
+        self.assertAlmostEqual(vwap(candles, 2), 17.5)
 
 
 class ScalpingStrategyTests(unittest.TestCase):
