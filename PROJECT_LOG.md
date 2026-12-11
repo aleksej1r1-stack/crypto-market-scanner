@@ -184,3 +184,5 @@
 - Production pipeline не підключався до нового реєстру; чинні сигнали й автоматизація не змінені.
 - Додано тести каталогу та CI-перевірки нового Python-модуля.
 - Фактичний результат CI та PR зафіксувати після перевірки.
+
+- PR #43 успішно злито в `main` (merge commit `6c3c460265ab4208ebc8500fa0f74b542fdd1d6c`). PR CI та main push CI завершилися успішно: Python compile, unit-тести, JavaScript syntax/DOM IDs і YAML validation. Pages deploy run `48786891767` на момент запису ще виконував генерацію 4H market data; production deployment не оголошується завершеним до його успішного завершення.
