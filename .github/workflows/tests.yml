@@ -8,6 +8,7 @@ on:
       - "ai_market_brief.py"
       - "wallet_tracker.py"
       - "strategy_engine.py"
+      - "scalping_strategy.py"
       - "strategy_catalog.py"
       - "strategy-catalog.json"
       - "backtest_core.py"
@@ -26,6 +27,7 @@ on:
       - "ai_market_brief.py"
       - "wallet_tracker.py"
       - "strategy_engine.py"
+      - "scalping_strategy.py"
       - "strategy_catalog.py"
       - "strategy-catalog.json"
       - "backtest_core.py"
@@ -47,7 +49,7 @@ jobs:
           python-version: "3.12"
       - name: Validate Python and dashboard JavaScript
         run: |
-          python -m py_compile scanner.py ai_market_brief.py wallet_tracker.py strategy_engine.py strategy_catalog.py backtest_core.py historical_data.py audit_historical_coverage.py
+          python -m py_compile scanner.py ai_market_brief.py wallet_tracker.py strategy_engine.py strategy_catalog.py scalping_strategy.py backtest_core.py historical_data.py audit_historical_coverage.py
           python -m unittest discover -s tests -v
           python - <<'PY'
           import re, subprocess, tempfile
