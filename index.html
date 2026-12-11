@@ -1021,6 +1021,14 @@ tbody tr.active{border-left-color:#ff6a00!important}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline-color:#ff6a00!important}
 @media(max-width:600px){.top{background:linear-gradient(145deg,#191919,#101010)!important}.card,.panel{box-shadow:0 8px 20px rgba(0,0,0,.28)!important}}
 
+
+.strategy-switcher{display:grid;grid-template-columns:minmax(190px,.38fr) minmax(0,1fr);gap:14px;align-items:center;margin:14px 0}
+.strategy-switcher h2{font-size:14px;margin:0 0 6px}
+.strategy-switcher p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.strategy-switcher select{width:100%;min-width:0;margin-top:8px}
+.strategy-status{padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(8,15,28,.45);font-size:12px;line-height:1.5;color:var(--muted)}
+.strategy-status strong{color:var(--green)}
+@media(max-width:600px){.strategy-switcher{grid-template-columns:1fr;gap:9px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh">↻ Оновити</button></div></header>
@@ -1039,6 +1047,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <div class="card"><div class="kicker">ДОМІНАЦІЯ BTC</div><div class="big" id="btcDominance">—</div><div class="muted" id="ethDominance">ETH: —</div></div>
 </section>
 <section class="panel btc-context"><div class="section-head"><h2>Загальний стан ринку · BTC</h2><span class="muted">4H · підтверджені свічки</span></div><div class="stats"><div class="stat"><span>Режим BTC</span><b id="btcContextRegime">Очікування</b></div><div class="stat"><span>RSI BTC / обсяг 4H</span><b id="btcContextMomentum">н/д</b></div></div><div class="flow-note">Режим ринку — фільтр ризику, а не самостійний торговий сигнал. Домінація BTC та Fear & Greed показані вище.</div></section>
+<section class="panel strategy-switcher" aria-label="Вибір торгової стратегії">
+<div><h2>Торгова стратегія</h2><p>Незалежні модулі з власними таймфреймами та правилами.</p><select id="strategySelect" aria-label="Вибрати торгову стратегію"><option value="classic_4h">Classic 4H</option></select></div>
+<div id="strategyStatus" class="strategy-status"><strong>Активна стратегія: Classic 4H.</strong> Нові стратегії стануть доступними після реалізації та перевірки. Поточні сигнали не змінені.</div>
+</section>
 
 <nav class="quick-nav" aria-label="Швидкий перехід до блоків"><span class="quick-nav-label">ШВИДКИЙ ПЕРЕХІД</span><a href="#nav-market">Ринок</a><a href="#nav-signals">LONG / SHORT</a><a href="#nav-flow">Потік покупок</a><a href="#nav-whales">Рух китів</a><a href="#nav-capital">Потік капіталу</a><a href="#nav-early">Раннє виявлення</a><a href="#nav-history">Історія сигналів</a><a href="#nav-comment">Коментар ринку</a><a href="#nav-news">Криптоновини</a></nav>
 <details id="nav-market" class="compact-accordion"><summary><span>Ринок · 15 монет + BTC</span><span class="accordion-meta" id="coinCount">0 / 16</span></summary><div class="accordion-content"><div class="accordion-inner"><section class="panel compact-inner"><div class="toolbar"><strong>Фільтр монет</strong><input id="search" placeholder="Знайти монету…"><select id="filter"><option value="all">Усі монети</option><option value="long">LONG-кандидати</option><option value="short">SHORT-кандидати</option><option value="strong">Вище MA20/50</option><option value="oversold">RSI нижче 35</option></select></div><div class="tablewrap"><table><thead><tr><th>Монета</th><th>Ціна</th><th>24H</th><th>MA20</th><th>MA50</th><th>MA100</th><th>MA200</th><th>RSI</th><th>Обсяг ×</th><th>Δ до BTC</th><th>Funding</th><th>Стан</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="muted">Завантаження ринкових даних…</td></tr></tbody></table></div></section></div></div></details>
@@ -1062,8 +1074,38 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
 const COINS=['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','IRYS','APE'];
-const state={data:{},selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:(()=>{try{const saved=localStorage.getItem('csp_chart_interval');return ['1m','3m','5m','15m','30m','1h','2h','4h','6h','8h','12h','1d','3d','1w','1M'].includes(saved)?saved:'4h'}catch(_){return '4h'}})(),chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false};
+const state={data:{},activeStrategyId:'classic_4h',strategyCatalog:null,selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:(()=>{try{const saved=localStorage.getItem('csp_chart_interval');return ['1m','3m','5m','15m','30m','1h','2h','4h','6h','8h','12h','1d','3d','1w','1M'].includes(saved)?saved:'4h'}catch(_){return '4h'}})(),chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false};
 const $=id=>document.getElementById(id);
+
+const fallbackStrategyCatalog={"schema_version":1,"default_strategy_id":"classic_4h","strategies":[{"id":"classic_4h","name":"Classic 4H","status":"active","enabled":true,"supported_timeframes":["4h"],"supported_market_modes":["SPOT"],"description":"Поточний production-сканер: чинна 4H логіка LONG/SHORT. Її пороги та розрахунки не змінені."},{"id":"scalping","name":"Scalping","status":"planned","enabled":false,"planned_timeframes":["1m","5m","15m"],"planned_market_modes":["SPOT","FUTURES"],"description":"Планується: сигнали 1m/5m із фільтром тренду 15m. Алгоритм ще не реалізований."},{"id":"intraday","name":"Intraday","status":"planned","enabled":false,"planned_timeframes":["15m","1h"],"planned_market_modes":["SPOT","FUTURES"],"description":"Планується: внутрішньоденний тренд, імпульс, обсяг та OI. Алгоритм ще не реалізований."},{"id":"swing","name":"Swing","status":"planned","enabled":false,"planned_timeframes":["4h","1d"],"planned_market_modes":["SPOT","FUTURES"],"description":"Планується: ширший тренд, MA та OBV. Алгоритм ще не реалізований."}]};
+function applyStrategyCatalog(catalog){
+ const select=$('strategySelect'),status=$('strategyStatus');
+ if(!select||!status)return;
+ const strategies=Array.isArray(catalog?.strategies)?catalog.strategies:[];
+ const active=strategies.find(item=>item.id===catalog.default_strategy_id&&item.status==='active'&&item.enabled===true);
+ if(!active)throw Error('У каталозі немає активної базової стратегії');
+ select.innerHTML='';
+ strategies.forEach(item=>{
+  const option=document.createElement('option');
+  option.value=item.id;
+  option.textContent=item.status==='active'?item.name:item.name+' · готується';
+  option.disabled=item.status!=='active'||item.enabled!==true;
+  select.appendChild(option);
+ });
+ select.value=active.id;state.strategyCatalog=catalog;state.activeStrategyId=active.id;
+ const updateStatus=item=>{status.innerHTML='<strong>Активна стратегія: '+item.name+'.</strong> '+item.description+' Інші модулі залишаються недоступними до реалізації та перевірки.';};
+ updateStatus(active);
+ select.addEventListener('change',()=>{
+  const selected=strategies.find(item=>item.id===select.value);
+  if(!selected||selected.status!=='active'||selected.enabled!==true){select.value=state.activeStrategyId;return;}
+  state.activeStrategyId=selected.id;updateStatus(selected);
+ });
+}
+async function loadStrategyCatalog(){
+ try{const response=await fetch('./strategy-catalog.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);applyStrategyCatalog(await response.json());}
+ catch(error){try{applyStrategyCatalog(fallbackStrategyCatalog);$('strategyStatus').textContent='Резервний каталог стратегій. Не вдалося завантажити strategy-catalog.json.';}catch(_){$('strategyStatus').textContent='Каталог стратегій тимчасово недоступний.';}console.warn('Strategy catalog unavailable',error);}
+}
+
 let soundEnabled=true;
 try{soundEnabled=localStorage.getItem('csp_coin_click_sound')!=='off'}catch(_){}
 function syncSoundToggle(){
@@ -1845,6 +1887,7 @@ $('soundToggle').addEventListener('click',()=>{
 loadBinancePricePrecision();
 });
 syncSoundToggle();
+loadStrategyCatalog();
 $('refresh').addEventListener('click',refresh);$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').value=state.chartInterval;$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;try{localStorage.setItem('csp_chart_interval',state.chartInterval)}catch(_){}drawChart()});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(updatePrices,240000);setInterval(refresh,240000);
 
 /* Subtle press feedback on content cards; never scales the whole page or chart */

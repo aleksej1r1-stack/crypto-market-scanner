@@ -175,3 +175,12 @@
 - Додано regression tests для LONG/SHORT, комісійних витрат, порушення лімітів, некоректної геометрії та position sizing.
 - Не моделюються funding, leverage/liquidation, spread dynamics, market impact і біржові лотні обмеження; це позначено як окремі вимоги для futures execution simulation.
 - Production scanner не змінено; модуль Strategy Engine залишається ізольованим.
+
+
+## 2026-12-11 — Етап 2: архітектурний каркас Strategy Engine
+- Створено гілку `stage-2-strategy-architecture`; production `main` не змінювався напряму.
+- Додано каталог `strategy-catalog.json` і валідатор `strategy_catalog.py`.
+- Dashboard показує перемикач: Classic 4H — єдина активна стратегія; Scalping, Intraday та Swing — заплановані й заблоковані.
+- Production pipeline не підключався до нового реєстру; чинні сигнали й автоматизація не змінені.
+- Додано тести каталогу та CI-перевірки нового Python-модуля.
+- Фактичний результат CI та PR зафіксувати після перевірки.
