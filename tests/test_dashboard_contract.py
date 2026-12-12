@@ -77,5 +77,13 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("chart.applyOptions({width,height})", dashboard)
 
 
+    def test_chart_mouse_wheel_zoom_is_enabled_without_wheel_scrolling(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true}", dashboard)
+        self.assertIn("handleScroll:{", dashboard)
+        self.assertIn("mouseWheel:false", dashboard)
+
+
 if __name__ == "__main__":
     unittest.main()
