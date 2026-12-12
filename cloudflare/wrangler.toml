@@ -1,0 +1,9 @@
+name = "crypto-scanner-market-refresh"
+main = "market-refresh-worker.js"
+compatibility_date = "2026-12-12"
+
+[vars]
+GITHUB_REPOSITORY = "aleksej1r1-stack/crypto-market-scanner"
+
+[triggers]
+crons = ["*/10 * * * *"]
