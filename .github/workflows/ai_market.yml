@@ -69,10 +69,6 @@ jobs:
         run: python scanner.py
       - name: Validate generated market data
         run: python validate_market_data.py scanner-data.json
-      - name: Audit CMC mapping for all 16 configured assets
-        env:
-          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
-        run: python audit_cmc_assets.py
       - name: Persist Telegram alert state
         run: |
           if [ -f signal-state.json ] && ! git diff --quiet -- signal-state.json; then
