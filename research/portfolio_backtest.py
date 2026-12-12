@@ -165,8 +165,8 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0):
             if asset not in current:
                 continue
             _, candle = current[asset]
-            mark_equity += position["quantity"] * candle.close * (1.0 - fee)
-            adverse_equity += position["quantity"] * candle.low * (1.0 - fee)
+            mark_equity += position["quantity"] * candle.close * (1.0 - slip) * (1.0 - fee)
+            adverse_equity += position["quantity"] * candle.low * (1.0 - slip) * (1.0 - fee)
             gross_exposure += position["quantity"] * candle.close
 
         peak_equity = max(peak_equity, mark_equity)
@@ -224,6 +224,15 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0):
             "entry_fee": position["entry_fee"],
             "exit_fee": exit_fee,
         })
+    # Include the final slippage-adjusted liquidation value in drawdown.
+    peak_equity = max(peak_equity, cash)
+    if peak_equity > 0:
+        max_drawdown = max(max_drawdown, (peak_equity - cash) / peak_equity)
+    if equity_curve:
+        equity_curve[-1]["equity"] = cash
+        equity_curve[-1]["cash"] = cash
+        equity_curve[-1]["open_positions"] = 0
+        equity_curve[-1]["gross_exposure_pct"] = 0.0
 
     wins = [trade for trade in trades if trade["net_pnl"] > 0]
     losses = [trade for trade in trades if trade["net_pnl"] < 0]
