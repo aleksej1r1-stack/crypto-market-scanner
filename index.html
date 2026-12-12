@@ -1235,7 +1235,7 @@ async function loadAIMarket(){
 
 function updateClock(){$('clock').textContent=new Date().toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
 function connectBinanceLive(){
- const pairs=COINS.filter(s=>s!=='IRYS').map(s=>s+'USDT');
+ const pairs=COINS.map(s=>s+'USDT');
  const streams=pairs.map(s=>s.toLowerCase()+'@ticker').join('/');
  const restHosts=[
   'https://api.binance.com',
