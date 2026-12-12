@@ -88,3 +88,27 @@ ZEC is a useful cross-check: this replay gives buy-and-hold +2,264.50%, close to
 - `tests/test_research_backtest_v1.py`: indicator, signal and cost tests.
 - `.github/workflows/research_4h_v1.yml`: isolated workflow.
 - Workflow run: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49034198174
+
+
+## 7. Manual spot-check of one BTC trade
+
+The first BTC trade was independently checked against the downloaded raw Binance CSV and the indicator calculations:
+
+- Signal candle: 2024-01-27 20:00 UTC.
+- Previous MA20 / MA50: 40,783.1085 / 40,793.9620 (MA20 below MA50).
+- Signal-candle MA20 / MA50: 40,886.6045 / 40,818.4804 (bullish cross confirmed).
+- Signal-candle close: 42,120.63, above MA50.
+- Wilder RSI(14): 67.5952, inside the 50–70 entry band.
+- Entry: next candle open at 2024-01-28 00:00 UTC, 42,120.63.
+
+Exit spot-check:
+
+- Exit signal candle: 2024-02-06 04:00 UTC.
+- Previous MA20 / MA50: 42,933.0780 / 42,902.7338.
+- Signal-candle MA20 / MA50: 42,917.5780 / 42,919.9126 (bearish cross confirmed).
+- RSI(14): 50.6517, so the MA cross triggered the exit.
+- Exit: next candle open at 2024-02-06 08:00 UTC, 42,889.99.
+
+This verifies the first sampled trade's indicator conditions and next-open execution against the raw downloaded series. It is a spot-check, not a substitute for automated validation of every trade.
+
+**Re-entry assumption:** after a position is closed, the strategy may open a new position only after a later, fresh bullish MA20/MA50 crossover that also passes the close-above-MA50 and RSI 50–70 filters. It does not re-enter merely because MA20 remains above MA50.
