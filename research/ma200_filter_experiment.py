@@ -219,7 +219,8 @@ def run(start_date: str, end_date: str, output_dir: Path):
         "fee_bps_per_side": FEE_BPS,
         "slippage_bps_per_side": list(SLIPPAGE_BPS),
         "requested_start_utc": start_date, "requested_end_utc": end_date,
-        "assets": asset_audit, "control_v1_portfolio_scenarios": control_scenarios,\n        "experiment_a_portfolio_scenarios": scenarios,
+        "assets": asset_audit, "control_v1_portfolio_scenarios": control_scenarios,
+        "experiment_a_portfolio_scenarios": scenarios,
         "limitations": [
             "Experiment A changes entries only; all v1 exits remain unchanged.",
             "Daily SMA200 requires 200 completed daily closes; earlier 4H signals are rejected until warm-up is complete.",
