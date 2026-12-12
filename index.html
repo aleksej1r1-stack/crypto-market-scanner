@@ -1031,13 +1031,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 @media(max-width:600px){.strategy-switcher{grid-template-columns:1fr;gap:9px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button><button class="btn" id="refresh" type="button" title="Повторно завантажити останній опублікований звіт">↻ Перечитати</button><a class="btn" id="runCollection" href="https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/workflows/ai_market.yml" target="_blank" rel="noopener noreferrer" title="Відкрити GitHub Actions для запуску нового збору">⚡ Запустити збір</a></div></header>
+<header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button></div></header>
 <div id="error" class="error"></div>
 <section class="cards">
 <div class="card"><div class="kicker">BITCOIN · BTC/USDT</div><div class="big" id="btcPrice">—</div><div id="btcChange" class="muted">CMC не надає цей індекс</div></div>
 <div class="card"><div class="kicker">BTC ТРЕНД 4H</div><div class="big" id="btcTrend">—</div><div class="muted" id="btcMa">MA20 / MA50</div></div>
 
-<div class="card"><div class="kicker">ОСТАННЄ ОНОВЛЕННЯ</div><div class="big" id="updated" style="font-size:18px">—</div><div class="muted">Автоматичний збір за розкладом · ручний запуск через GitHub Actions</div></div>
+<div class="card"><div class="kicker">ОСТАННЄ ОНОВЛЕННЯ</div><div class="big" id="updated" style="font-size:18px">—</div><div class="muted">Оновлення автоматично · без ручного запуску</div></div>
 </section>
 
 <section class="cards market-cards">
@@ -1820,7 +1820,7 @@ loadBinancePricePrecision();
 });
 syncSoundToggle();
 loadStrategyCatalog();
-$('refresh').addEventListener('click',refresh);$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').value=state.chartInterval;$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;try{localStorage.setItem('csp_chart_interval',state.chartInterval)}catch(_){}drawChart()});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(updatePrices,240000);setInterval(refresh,240000);
+$('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').value=state.chartInterval;$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;try{localStorage.setItem('csp_chart_interval',state.chartInterval)}catch(_){}drawChart()});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(updatePrices,240000);setInterval(refresh,240000);
 
 /* Subtle press feedback on content cards; never scales the whole page or chart */
 (()=>{
