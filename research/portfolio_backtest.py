@@ -271,6 +271,25 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0):
     }
 
 
+def portfolio_buy_and_hold(datasets, *, fee_bps=FEE_BPS, slippage_bps=0.0):
+    """Equal initial capital per asset; later listings keep their allocation in cash until listed."""
+    fee = fee_bps / 10_000.0
+    slip = slippage_bps / 10_000.0
+    allocation = INITIAL_EQUITY / len(datasets)
+    ending_equity = 0.0
+    for candles in datasets.values():
+        entry_fill = candles[0].open * (1.0 + slip)
+        quantity = allocation / (entry_fill * (1.0 + fee))
+        exit_fill = candles[-1].close * (1.0 - slip)
+        ending_equity += quantity * exit_fill * (1.0 - fee)
+    return {
+        "ending_equity": ending_equity,
+        "total_return_pct": (ending_equity / INITIAL_EQUITY - 1.0) * 100.0,
+        "allocation_per_asset": allocation,
+        "method": "Equal initial allocation per asset; buy first available candle open; hold to final close; no rebalancing; same fees/slippage",
+    }
+
+
 def run(datasets_dir: Path, output_dir: Path):
     output_dir.mkdir(parents=True, exist_ok=True)
     datasets = {
@@ -316,6 +335,15 @@ def run(datasets_dir: Path, output_dir: Path):
             "No ranking is applied to simultaneous signals; capital is allocated equally and pro-rata to avoid arbitrary coin preference.",
             "Target allocation is a notional position-size rule, not a risk budget.",
             "No strategy optimization or production scanner changes are included.",
+        ],
+        "buy_and_hold_benchmark": [
+            {
+                "slippage_bps_per_side": slip_bps,
+                **portfolio_buy_and_hold(
+                    datasets, fee_bps=FEE_BPS, slippage_bps=slip_bps
+                ),
+            }
+            for slip_bps in SLIPPAGE_BPS
         ],
         "scenarios": scenarios,
     }
