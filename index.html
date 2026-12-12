@@ -1723,7 +1723,7 @@ function updateChartLivePrice(price){
 function connectChartKline(coin,interval,request){
  const old=state.chartKlineSocket;if(old){try{old.close()}catch(_){}state.chartKlineSocket=null;}
  let ws;
- try{ws=new WebSocket('wss://stream.binance.com:9443/ws/+coin.toLowerCase()+'usdt@kline_'+interval)}
+ try{ws=new WebSocket('wss://stream.binance.com:9443/ws/'+coin.toLowerCase()+'usdt@kline_'+interval)}
  catch(error){const msg=$('chartMessage');if(msg){msg.style.display='block';msg.textContent='Графік завантажено, але LIVE-з’єднання недоступне: '+(error.message||'WebSocket помилка')};return}
  state.chartKlineSocket=ws;
  ws.onmessage=e=>{
