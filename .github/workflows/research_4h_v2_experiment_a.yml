@@ -1,0 +1,58 @@
+name: Research 4H experiment A — daily SMA200 filter
+
+on:
+  push:
+    branches:
+      - research/4h-v2-experiments
+    paths:
+      - "research/ma200_filter_experiment.py"
+      - "research/portfolio_backtest.py"
+      - "research/backtest_v1.py"
+      - "tests/test_ma200_filter_experiment.py"
+      - "tests/test_research_backtest_v1.py"
+      - "tests/test_research_portfolio_backtest.py"
+      - "historical_data.py"
+      - "backtest_core.py"
+      - ".github/workflows/research_4h_v2_experiment_a.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  experiment-a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: research/4h-v2-experiments
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile research modules
+        run: |
+          python -m py_compile backtest_core.py historical_data.py research/backtest_v1.py research/portfolio_backtest.py research/ma200_filter_experiment.py
+      - name: Run research tests
+        run: |
+          python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
+          python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
+          python -m unittest discover -s tests -p 'test_ma200_filter_experiment.py' -v
+      - name: Fetch Binance 4H and daily data; run Experiment A and frozen v1 control
+        id: experiment
+        continue-on-error: true
+        run: |
+          python research/ma200_filter_experiment.py --start 2023-12-14 --end 2026-12-12 --output-dir experiment-a-output
+      - name: Upload datasets, ledgers, equity curves, and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: research-4h-experiment-a-ma200
+          path: experiment-a-output/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Fail incomplete Binance-only experiment
+        if: steps.experiment.outcome == 'failure'
+        run: |
+          echo "Experiment A did not complete the full Binance-only 15-asset universe. Inspect logs/artifact; no partial result is accepted."
+          exit 1
