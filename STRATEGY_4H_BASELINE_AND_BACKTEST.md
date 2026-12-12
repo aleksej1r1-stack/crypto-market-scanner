@@ -134,3 +134,54 @@
 - Ядро симулятора: https://github.com/aleksej1r1-stack/crypto-market-scanner/blob/main/backtest_core.py
 - Історичний адаптер: https://github.com/aleksej1r1-stack/crypto-market-scanner/blob/main/historical_data.py
 - Coverage audit: https://github.com/aleksej1r1-stack/crypto-market-scanner/blob/main/audit_historical_coverage.py
+
+
+## 9. Незалежний Binance-only повтор v1 (12.12.2026)
+
+Окрему дослідницьку гілку `research/4h-v1-audit` створено без змін production-гілки `main`.
+
+- GitHub Actions run: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49034198174
+- Повний звіт: https://github.com/aleksej1r1-stack/crypto-market-scanner/blob/research/4h-v1-audit/research/V1_REPRODUCTION_REPORT.md
+- Скрипт: https://github.com/aleksej1r1-stack/crypto-market-scanner/blob/research/4h-v1-audit/research/backtest_v1.py
+- Workflow: https://github.com/aleksej1r1-stack/crypto-market-scanner/blob/research/4h-v1-audit/.github/workflows/research_4h_v1.yml
+
+### Перевірка даних
+
+- Binance Spot only, 4H, період 14.12.2023–12.12.2026.
+- Отримано й перевірено 15/15 узгоджених монет; усі ряди без внутрішніх пропусків у фактичному доступному діапазоні.
+- Остання закрита свічка в наборі: 12.12.2026 20:00 UTC.
+- Пізніші дати початку TAO, RENDER, VIRTUAL та ACE задокументовані; історію до лістингу не вигадували.
+- Архів із CSV, угодами та JSON-звітом збережено як GitHub Actions artifact.
+
+### Методологія повтору
+
+- LONG only; SMA20/SMA50 crossover і Wilder RSI(14).
+- Вхід/вихід на open наступної 4H свічки після закриття сигнальної.
+- 10 bps fee на кожну сторону.
+- Основний сценарій 0 bps slippage; додаткові сценарії 2 та 5 bps на сторону.
+- Окремий рахунок 10 000 USDT на кожну монету, all-in позиція, compounding, одна позиція на символ.
+- Max drawdown mark-to-market за close з low як несприятливим внутрішньосвічковим рухом.
+- Це незалежна чітко описана інтерпретація v1; вона не доводить, що так саме рахувався попередній звіт.
+
+### Результат основного сценарію
+
+- Угоди: 727.
+- Trade-weighted win rate: 32,32%.
+- Середнє арифметичне 15 compounded per-coin returns: −48,72%; медіана: −53,06%.
+- Позитивна лише RENDER: +1,96%; NEAR −5,26%; BTC −38,86%; ETH −33,80%; TAO −53,06%.
+- Найгірша APT: −80,23%.
+- Середнє per-coin return за 2 bps slippage: −49,70%; за 5 bps: −51,13%.
+- ZEC buy-and-hold: +2264,50%; стратегія: −31,78%.
+
+### Розбіжність із раніше наданим результатом
+
+Попередній звіт користувача вказував 460 угод, 41% win rate і середній per-coin результат −26,3%, із позитивними BTC, TAO, NEAR та ETH. Новий незалежний replay дає 727 угод, 32,32% win rate і −48,72%, із позитивною лише RENDER.
+
+**Попередні 460 угод не відтворені.** У репозиторії не знайдено початкового скрипту/ledger/config, що їх породив; PROJECT_LOG.md також фіксував historical backtest як невиконаний на 10.12.2026. Попередні цифри залишаються непідтвердженими. Потрібно звірити MA/RSI семантику, формулу доходності, compounding, час виконання та джерело попереднього розрахунку перед будь-яким висновком про v1.
+
+### Поточне рішення
+
+- v1 не готова для користувачів.
+- Не змінювати production scanner та не зливати дослідницьку гілку в main.
+- Спочатку провести незалежну ручну перевірку кількох сигналів/угод та розібрати розбіжність 460 проти 727.
+- Лише після цього перейти до контрольованих експериментів MA200/ATR та портфельної моделі.
