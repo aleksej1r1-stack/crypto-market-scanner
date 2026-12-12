@@ -11,8 +11,12 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from backtest_core import Candle
 from research.backtest_v1 import _entry_signal, _exit_signal, rsi_wilder, sma_series
