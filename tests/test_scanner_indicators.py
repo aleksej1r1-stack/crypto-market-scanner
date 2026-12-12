@@ -42,6 +42,31 @@ class ScannerIndicatorTests(unittest.TestCase):
         self.assertAlmostEqual(pct(100, 110), 10.0)
         self.assertIsNone(pct(0, 110))
 
+    def test_binance_4h_klines_exclude_unclosed_candle(self):
+        now_ms = 1_800_000_000_000
+        opened = now_ms - 6 * 60 * 60 * 1000
+        completed = [
+            opened, "100", "105", "95", "102", "10",
+            opened + 4 * 60 * 60 * 1000 - 1, "1000", "10"
+        ]
+        live = [
+            opened + 4 * 60 * 60 * 1000, "102", "106", "101", "104", "11",
+            opened + 8 * 60 * 60 * 1000 - 1, "1100", "11"
+        ]
+        with patch("scanner.time.time", return_value=now_ms / 1000), patch(
+            "scanner.request_json", return_value=[live, completed]
+        ):
+            closes, highs, lows, volumes, timestamps = scanner.fetch_klines("BTCUSDT")
+        self.assertEqual(closes, [102.0])
+        self.assertEqual(highs, [105.0])
+        self.assertEqual(lows, [95.0])
+        self.assertEqual(volumes, [1000.0])
+        expected_close_ms = opened + 4 * 60 * 60 * 1000 - 1
+        self.assertEqual(
+            timestamps,
+            [scanner.datetime.fromtimestamp(expected_close_ms / 1000, scanner.timezone.utc).isoformat()],
+        )
+
     def test_okx_4h_timestamps_represent_candle_close_not_open(self):
         now_ms = 1_800_000_000_000
         opened = now_ms - 8 * 60 * 60 * 1000
