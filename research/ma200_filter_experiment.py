@@ -23,10 +23,10 @@ import sys
 sys.path.insert(0, str(ROOT))
 
 from backtest_core import Candle, validate_candles, FOUR_HOURS_MS
-from historical_data import fetch_binance_4h, dataset_metadata
+from historical_data import fetch_binance_4h
 from research.portfolio_backtest import (
     UNIVERSE, INITIAL_EQUITY, FEE_BPS, SLIPPAGE_BPS,
-    load_candles, run_portfolio,
+    run_portfolio,
 )
 
 DAY_MS = 86_400_000
@@ -183,7 +183,16 @@ def run(start_date: str, end_date: str, output_dir: Path):
         )
         control_trades = control.pop("trades")
         control_curve = control.pop("equity_curve")
-        control_scenarios.append({"scenario": f"slippage_{slip:g}_bps", **control})
+        control_label = f"slippage_{slip:g}_bps"
+        control_scenarios.append({"scenario": control_label, **control})
+        for folder, rows in (("control_trades", control_trades), ("control_equity", control_curve)):
+            if rows:
+                path = output_dir / folder / f"{control_label}.csv"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("w", newline="", encoding="utf-8") as handle:
+                    writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+                    writer.writeheader()
+                    writer.writerows(rows)
         result = run_portfolio(
             datasets, target_pct=TARGET_ALLOCATION_PCT,
             fee_bps=FEE_BPS, slippage_bps=slip, entry_filter_flags=filters,
@@ -206,6 +215,10 @@ def run(start_date: str, end_date: str, output_dir: Path):
                 writer = csv.DictWriter(handle, fieldnames=list(curve[0]))
                 writer.writeheader()
                 writer.writerows(curve)
+
+    for asset in UNIVERSE:
+        asset_audit[asset]["portfolio_v1_0bps"] = control_scenarios[0]["asset_results"][asset]
+        asset_audit[asset]["portfolio_ma200_0bps"] = scenarios[0]["asset_results"][asset]
 
     report = {
         "experiment": "A_daily_sma200_filter_only",
