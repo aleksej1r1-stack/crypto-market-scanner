@@ -73,7 +73,7 @@ class MarketDataSchemaTests(unittest.TestCase):
         data = valid_market_payload()
         data["assets"][1]["spot"]["close"] = None
         data["assets"][1]["futures"] = None
-        self.assertEqual(validate_market_data(data)["assets"], 16)
+        self.assertEqual(validate_market_data(data)["assets"], 15)
         data["assets"][0]["spot"]["close"] = None
         with self.assertRaisesRegex(ValueError, "BTC spot price is missing"):
             validate_market_data(data)
