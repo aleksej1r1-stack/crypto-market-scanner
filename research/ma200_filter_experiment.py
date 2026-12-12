@@ -119,7 +119,7 @@ def run(start_date: str, end_date: str, output_dir: Path):
     start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     start_ms = int(start.timestamp() * 1000)
-    end_ms = int((end.replace(hour=23, minute=59, second=59)).timestamp() * 1000)
+    end_ms = int((end.replace(hour=23, minute=59, second=59)).timestamp() * 1000) + 999
     warmup_start_ms = start_ms - (SMA_PERIOD + 10) * DAY_MS
     datasets, filters, asset_audit = {}, {}, {}
 
@@ -175,7 +175,15 @@ def run(start_date: str, end_date: str, output_dir: Path):
         )
 
     scenarios = []
+    control_scenarios = []
     for slip in SLIPPAGE_BPS:
+        control = run_portfolio(
+            datasets, target_pct=TARGET_ALLOCATION_PCT,
+            fee_bps=FEE_BPS, slippage_bps=slip,
+        )
+        control_trades = control.pop("trades")
+        control_curve = control.pop("equity_curve")
+        control_scenarios.append({"scenario": f"slippage_{slip:g}_bps", **control})
         result = run_portfolio(
             datasets, target_pct=TARGET_ALLOCATION_PCT,
             fee_bps=FEE_BPS, slippage_bps=slip, entry_filter_flags=filters,
@@ -211,7 +219,7 @@ def run(start_date: str, end_date: str, output_dir: Path):
         "fee_bps_per_side": FEE_BPS,
         "slippage_bps_per_side": list(SLIPPAGE_BPS),
         "requested_start_utc": start_date, "requested_end_utc": end_date,
-        "assets": asset_audit, "portfolio_scenarios": scenarios,
+        "assets": asset_audit, "control_v1_portfolio_scenarios": control_scenarios,\n        "experiment_a_portfolio_scenarios": scenarios,
         "limitations": [
             "Experiment A changes entries only; all v1 exits remain unchanged.",
             "Daily SMA200 requires 200 completed daily closes; earlier 4H signals are rejected until warm-up is complete.",
@@ -244,6 +252,16 @@ def run(start_date: str, end_date: str, output_dir: Path):
             f"| {s['trade_count']} | {s['ending_equity']:.2f} USDT "
             f"| {s['total_return_pct']:.2f}% | {s['max_drawdown_pct']:.2f}% "
             f"| {s['win_rate_pct']:.2f}% | {s['profit_factor']:.4f} | {s['total_fees']:.2f} USDT |"
+        )
+    lines += ["", "## Comparison with frozen v1 control", "",
+              "| Slippage/side | v1 return | MA200 return | Difference | v1 max DD | MA200 max DD |",
+              "|---:|---:|---:|---:|---:|---:|"]
+    for base, exp in zip(control_scenarios, scenarios):
+        lines.append(
+            f"| {base['scenario'].replace('slippage_', '').replace('_bps', ' bps')} "
+            f"| {base['total_return_pct']:.2f}% | {exp['total_return_pct']:.2f}% "
+            f"| {exp['total_return_pct'] - base['total_return_pct']:+.2f} pp "
+            f"| {base['max_drawdown_pct']:.2f}% | {exp['max_drawdown_pct']:.2f}% |"
         )
     lines += ["", "## Scope", "", "Research only. This experiment is not a production strategy and does not change the live scanner."]
     (output_dir / "EXPERIMENT_A_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
