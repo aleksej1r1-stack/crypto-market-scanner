@@ -165,14 +165,32 @@ class ScannerIndicatorTests(unittest.TestCase):
 
 
 
-    def test_cmc_symbol_resolution_skips_ambiguous_tickers(self):
+    def test_cmc_symbol_resolution_uses_verified_canonical_ids_for_collisions(self):
         rows = [
             {"id": 1, "symbol": "BTC", "is_active": 1},
+            {"id": 38692, "symbol": "BTC", "is_active": 1},
+            {"id": 1027, "symbol": "ETH", "is_active": 1},
+            {"id": 39555, "symbol": "ETH", "is_active": 1},
             {"id": 10, "symbol": "XYZ", "is_active": 1},
             {"id": 11, "symbol": "XYZ", "is_active": 1},
             {"id": 12, "symbol": "OLD", "is_active": 0},
         ]
-        self.assertEqual(scanner._cmc_unique_active_ids(rows, ["BTC", "XYZ", "OLD"]), {"BTC": 1})
+        self.assertEqual(
+            scanner._cmc_unique_active_ids(rows, ["BTC", "ETH", "XYZ", "OLD"],
+                                           {"BTC": 1, "ETH": 1027}),
+            {"BTC": 1, "ETH": 1027},
+        )
+
+    def test_cmc_canonical_id_must_exist_in_active_symbol_map(self):
+        rows = [
+            {"id": 38692, "symbol": "BTC", "is_active": 1},
+            {"id": 1027, "symbol": "ETH", "is_active": 1},
+        ]
+        self.assertEqual(
+            scanner._cmc_unique_active_ids(rows, ["BTC", "ETH"],
+                                           {"BTC": 1, "ETH": 1027}),
+            {"ETH": 1027},
+        )
 
     def test_cmc_market_data_fetches_quotes_by_resolved_id(self):
         map_response = MagicMock()
