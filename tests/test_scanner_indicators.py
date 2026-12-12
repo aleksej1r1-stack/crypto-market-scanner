@@ -1,7 +1,7 @@
 import json
 import os
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, patch
 
 import scanner
 from scanner import atr, normalize_timestamp, pct, rsi, sma
@@ -175,7 +175,7 @@ class ScannerIndicatorTests(unittest.TestCase):
         self.assertEqual(scanner._cmc_unique_active_ids(rows, ["BTC", "XYZ", "OLD"]), {"BTC": 1})
 
     def test_cmc_market_data_fetches_quotes_by_resolved_id(self):
-        map_response = Mock()
+        map_response = MagicMock()
         map_response.__enter__.return_value.read.return_value = json.dumps({
             "data": [
                 {"id": 1, "symbol": "BTC", "is_active": 1},
@@ -183,7 +183,7 @@ class ScannerIndicatorTests(unittest.TestCase):
                 {"id": 11, "symbol": "XYZ", "is_active": 1},
             ]
         }).encode()
-        quote_response = Mock()
+        quote_response = MagicMock()
         quote_response.__enter__.return_value.read.return_value = json.dumps({
             "data": {"1": {"id": 1, "symbol": "BTC", "cmc_rank": 1,
                 "quote": {"USD": {"market_cap": 100, "volume_24h": 5}}},
