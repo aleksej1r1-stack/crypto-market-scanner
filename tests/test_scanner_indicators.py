@@ -1,5 +1,7 @@
+import json
+import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import scanner
 from scanner import atr, normalize_timestamp, pct, rsi, sma
@@ -161,6 +163,41 @@ class ScannerIndicatorTests(unittest.TestCase):
         self.assertEqual(normalize_timestamp(1700000000000), 1700000000000)
         self.assertIsNone(normalize_timestamp("invalid"))
 
+
+
+    def test_cmc_symbol_resolution_skips_ambiguous_tickers(self):
+        rows = [
+            {"id": 1, "symbol": "BTC", "is_active": 1},
+            {"id": 10, "symbol": "XYZ", "is_active": 1},
+            {"id": 11, "symbol": "XYZ", "is_active": 1},
+            {"id": 12, "symbol": "OLD", "is_active": 0},
+        ]
+        self.assertEqual(scanner._cmc_unique_active_ids(rows, ["BTC", "XYZ", "OLD"]), {"BTC": 1})
+
+    def test_cmc_market_data_fetches_quotes_by_resolved_id(self):
+        map_response = MagicMock()
+        map_response.__enter__.return_value.read.return_value = json.dumps({
+            "data": [
+                {"id": 1, "symbol": "BTC", "is_active": 1},
+                {"id": 10, "symbol": "XYZ", "is_active": 1},
+                {"id": 11, "symbol": "XYZ", "is_active": 1},
+            ]
+        }).encode()
+        quote_response = MagicMock()
+        quote_response.__enter__.return_value.read.return_value = json.dumps({
+            "data": {"1": {"id": 1, "symbol": "BTC", "cmc_rank": 1,
+                "quote": {"USD": {"market_cap": 100, "volume_24h": 5}}},
+                "10": {"id": 10, "symbol": "XYZ", "cmc_rank": 10,
+                "quote": {"USD": {"market_cap": 999, "volume_24h": 9}}}}
+        }).encode()
+        with patch.dict(os.environ, {"CMC_API_KEY": "test-key"}), patch(
+            "scanner.urllib.request.urlopen", side_effect=[map_response, quote_response]
+        ) as urlopen:
+            result = scanner.fetch_cmc_market_data(["BTC", "XYZ"])
+        self.assertEqual(result, {"BTC": {"market_cap": 100, "volume_24h": 5, "cmc_rank": 1}})
+        quote_url = urlopen.call_args_list[1].args[0].full_url
+        self.assertIn("id=1", quote_url)
+        self.assertNotIn("symbol=", quote_url)
 
 if __name__ == "__main__":
     unittest.main()
