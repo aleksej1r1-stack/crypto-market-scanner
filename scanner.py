@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
 BASE="https://data-api.binance.vision"
 FUTURES="https://fapi.binance.com"
+# Canonical CoinMarketCap IDs verified against live CMC map + quote responses.
+# These tracked tickers have unrelated active assets sharing the same symbol.
+CMC_CANONICAL_IDS={"BTC":1,"ETH":1027,"SOL":5426,"ZEC":1437,"APE":18876}
 
 def request_json(url, timeout=20):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"CryptoMarketScanner/3.0"})
@@ -356,8 +359,8 @@ def fetch_futures(symbol):
                     result["oi_source"]="OKX USDT Swap"; result.pop("oi_error",None)
         except Exception as e:result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(e)[:120])[:240]
     return result
-def _cmc_unique_active_ids(map_rows, symbols):
-    """Resolve ticker symbols only when CMC has exactly one active matching asset."""
+def _cmc_unique_active_ids(map_rows, symbols, canonical_ids=None):
+    """Resolve unique tickers, preferring verified canonical CMC IDs for known collisions."""
     requested={str(symbol).upper() for symbol in symbols if symbol}
     matches={symbol:[] for symbol in requested}
     for coin in map_rows or []:
@@ -367,7 +370,16 @@ def _cmc_unique_active_ids(map_rows, symbols):
         coin_id=coin.get("id")
         if coin_id is not None:
             matches[symbol].append(int(coin_id))
-    return {symbol:ids[0] for symbol,ids in matches.items() if len(ids)==1}
+    canonical_ids=canonical_ids or {}
+    resolved={}
+    for symbol,ids in matches.items():
+        canonical=canonical_ids.get(symbol)
+        if canonical is not None:
+            if int(canonical) in ids:
+                resolved[symbol]=int(canonical)
+        elif len(ids)==1:
+            resolved[symbol]=ids[0]
+    return resolved
 
 
 def fetch_cmc_market_data(symbols):
@@ -385,7 +397,7 @@ def fetch_cmc_market_data(symbols):
         map_req=urllib.request.Request(map_url,headers=headers)
         with urllib.request.urlopen(map_req,timeout=18) as response:
             mapping=json.loads(response.read().decode("utf-8"))
-        ids_by_symbol=_cmc_unique_active_ids(mapping.get("data") or [],unique)
+        ids_by_symbol=_cmc_unique_active_ids(mapping.get("data") or [],unique,CMC_CANONICAL_IDS)
         if not ids_by_symbol:
             return {}
         id_to_symbol={str(coin_id):symbol for symbol,coin_id in ids_by_symbol.items()}
