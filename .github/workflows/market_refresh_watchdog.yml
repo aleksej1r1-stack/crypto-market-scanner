@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v7
       - name: Check deployed market data and recover stale refresh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
