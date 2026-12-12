@@ -356,25 +356,54 @@ def fetch_futures(symbol):
                     result["oi_source"]="OKX USDT Swap"; result.pop("oi_error",None)
         except Exception as e:result["oi_error"]=(result.get("oi_error","")+"; OKX: "+str(e)[:120])[:240]
     return result
+def _cmc_unique_active_ids(map_rows, symbols):
+    """Resolve ticker symbols only when CMC has exactly one active matching asset."""
+    requested={str(symbol).upper() for symbol in symbols if symbol}
+    matches={symbol:[] for symbol in requested}
+    for coin in map_rows or []:
+        symbol=str(coin.get("symbol","")).upper()
+        if symbol not in matches or coin.get("is_active") not in (1, True):
+            continue
+        coin_id=coin.get("id")
+        if coin_id is not None:
+            matches[symbol].append(int(coin_id))
+    return {symbol:ids[0] for symbol,ids in matches.items() if len(ids)==1}
+
+
 def fetch_cmc_market_data(symbols):
-    """Fetch per-coin market cap and 24h USD volume for the tracked watchlist."""
+    """Fetch market metrics by unambiguous CMC asset ID; never choose the first ticker match."""
     key=os.environ.get("CMC_API_KEY","").strip()
     if not key:
         return {}
     unique=list(dict.fromkeys(str(x).upper() for x in symbols if x))
     if not unique:
         return {}
-    req=urllib.request.Request(
-        "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?"+urllib.parse.urlencode({"symbol":",".join(unique),"convert":"USD"}),
-        headers={"X-CMC_PRO_API_KEY":key,"Accept":"application/json","User-Agent":"CryptoMarketScanner/3.0"})
+    headers={"X-CMC_PRO_API_KEY":key,"Accept":"application/json","User-Agent":"CryptoMarketScanner/3.0"}
     try:
-        with urllib.request.urlopen(req,timeout=18) as response:
+        map_url="https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?"+urllib.parse.urlencode(
+            {"symbol":",".join(unique),"listing_status":"active","aux":"is_active"})
+        map_req=urllib.request.Request(map_url,headers=headers)
+        with urllib.request.urlopen(map_req,timeout=18) as response:
+            mapping=json.loads(response.read().decode("utf-8"))
+        ids_by_symbol=_cmc_unique_active_ids(mapping.get("data") or [],unique)
+        if not ids_by_symbol:
+            return {}
+        id_to_symbol={str(coin_id):symbol for symbol,coin_id in ids_by_symbol.items()}
+        quote_url="https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?"+urllib.parse.urlencode(
+            {"id":",".join(str(x) for x in ids_by_symbol.values()),"convert":"USD"})
+        quote_req=urllib.request.Request(quote_url,headers=headers)
+        with urllib.request.urlopen(quote_req,timeout=18) as response:
             payload=json.loads(response.read().decode("utf-8"))
         result={}
-        for sym,items in (payload.get("data") or {}).items():
-            coin=items[0] if isinstance(items,list) and items else items
-            usd=((coin or {}).get("quote") or {}).get("USD") or {}
-            result[str(sym).upper()]={"market_cap":usd.get("market_cap"),"volume_24h":usd.get("volume_24h"),"cmc_rank":(coin or {}).get("cmc_rank")}
+        for coin_id,coin_data in (payload.get("data") or {}).items():
+            symbol=id_to_symbol.get(str(coin_id))
+            coin=coin_data[0] if isinstance(coin_data,list) and coin_data else coin_data
+            if not symbol or not isinstance(coin,dict):
+                continue
+            if int(coin.get("id") or 0)!=ids_by_symbol[symbol] or str(coin.get("symbol","")).upper()!=symbol:
+                continue
+            usd=((coin.get("quote") or {}).get("USD") or {})
+            result[symbol]={"market_cap":usd.get("market_cap"),"volume_24h":usd.get("volume_24h"),"cmc_rank":coin.get("cmc_rank")}
         return result
     except Exception as e:
         print("CMC per-coin market data warning:",str(e)[:180])
