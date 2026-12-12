@@ -50,6 +50,36 @@ class SignalRuleTests(unittest.TestCase):
 
 
 class ExecutionTests(unittest.TestCase):
+    def test_entry_executes_at_next_candle_open_after_signal_close(self):
+        closes = [100.0] * 60
+        pattern = [0.2, 0.2, 0.2, -0.2, -0.2, -0.2]
+        for i in range(80):
+            closes.append(closes[-1] + pattern[i % len(pattern)])
+        for i in range(80):
+            closes.append(closes[-1] - pattern[i % len(pattern)])
+        rows = []
+        for i, close in enumerate(closes):
+            open_price = close + (0.03 if i % 2 == 0 else -0.03)
+            rows.append(Candle(
+                i * FOUR_HOURS_MS,
+                open_price,
+                max(open_price, close) + 0.5,
+                min(open_price, close) - 0.5,
+                close,
+                1000,
+            ))
+        ma20 = sma_series(closes, 20)
+        ma50 = sma_series(closes, 50)
+        rsi = rsi_wilder(closes, 14)
+        signal_index = next(
+            i for i in range(1, len(rows) - 1)
+            if _entry_signal(i, closes, ma20, ma50, rsi)
+        )
+        result = backtest_v1(rows, fee_bps=0, slippage_bps=0)
+        self.assertGreater(len(result["trades"]), 0)
+        self.assertEqual(result["trades"][0]["entry_timestamp"], rows[signal_index + 1].timestamp)
+        self.assertAlmostEqual(result["trades"][0]["entry_price"], rows[signal_index + 1].open)
+
     def test_fee_and_slippage_cannot_improve_long_only_result(self):
         rows = []
         for i in range(100):
