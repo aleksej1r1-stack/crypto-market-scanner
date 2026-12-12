@@ -10,14 +10,31 @@ FUTURES="https://fapi.binance.com"
 # These tracked tickers have unrelated active assets sharing the same symbol.
 CMC_CANONICAL_IDS={"BTC":1,"ETH":1027,"SOL":5426,"ZEC":1437,"APE":18876}
 
-def request_json(url, timeout=20):
+def request_json(url, timeout=20, retries=3):
+    """Fetch JSON with bounded retries for rate limits and transient network/server errors."""
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"CryptoMarketScanner/3.0"})
-    try:
-        with urllib.request.urlopen(req,timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        detail=e.read().decode("utf-8",errors="replace")
-        raise RuntimeError(f"HTTP {e.code}: {detail[:500]}") from e
+    last_error=None
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(req,timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            detail=e.read().decode("utf-8",errors="replace")
+            last_error=RuntimeError(f"HTTP {e.code}: {detail[:500]}")
+            if e.code not in (408,425,429,500,502,503,504) or attempt+1>=retries:
+                raise last_error from e
+            retry_after=e.headers.get("Retry-After")
+            try:
+                delay=float(retry_after) if retry_after else 2**attempt
+            except (TypeError,ValueError):
+                delay=2**attempt
+            time.sleep(min(max(delay,1),12))
+        except (urllib.error.URLError,TimeoutError) as e:
+            last_error=e
+            if attempt+1>=retries:
+                raise RuntimeError(f"Network request failed after {retries} attempts: {e}") from e
+            time.sleep(2**attempt)
+    raise RuntimeError(f"JSON request failed: {last_error}")
 
 def binance_symbol(sym):
     return sym+"USDT"
