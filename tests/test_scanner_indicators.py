@@ -122,6 +122,40 @@ class ScannerIndicatorTests(unittest.TestCase):
         ]
         self.assertEqual(timestamps, expected)
 
+    def test_oi_history_rejects_stale_latest_observation(self):
+        now_ms = 1_800_000_000_000
+        rows = [
+            {"timestamp": now_ms - 4 * 60 * 60 * 1000, "sumOpenInterest": "100"},
+            {"timestamp": now_ms - 3 * 60 * 60 * 1000, "sumOpenInterest": "105"},
+        ]
+        with patch("scanner.time.time", return_value=now_ms / 1000):
+            self.assertIsNone(scanner._oi_history_changes(
+                rows, "test", ("sumOpenInterest",), ("timestamp",)
+            ))
+
+    def test_oi_history_rejects_future_latest_observation(self):
+        now_ms = 1_800_000_000_000
+        rows = [
+            {"timestamp": now_ms - 60 * 60 * 1000, "sumOpenInterest": "100"},
+            {"timestamp": now_ms + 6 * 60 * 1000, "sumOpenInterest": "105"},
+        ]
+        with patch("scanner.time.time", return_value=now_ms / 1000):
+            self.assertIsNone(scanner._oi_history_changes(
+                rows, "test", ("sumOpenInterest",), ("timestamp",)
+            ))
+
+    def test_oi_history_requires_timestamp_aligned_comparison(self):
+        now_ms = 1_800_000_000_000
+        latest = now_ms - 5 * 60 * 1000
+        rows = [
+            {"timestamp": latest - 90 * 60 * 1000, "sumOpenInterest": "100"},
+            {"timestamp": latest, "sumOpenInterest": "105"},
+        ]
+        with patch("scanner.time.time", return_value=now_ms / 1000):
+            self.assertIsNone(scanner._oi_history_changes(
+                rows, "test", ("sumOpenInterest",), ("timestamp",)
+            ))
+
     def test_timestamp_normalization_supports_seconds_and_milliseconds(self):
         self.assertEqual(normalize_timestamp("1700000000"), 1700000000000)
         self.assertEqual(normalize_timestamp(1700000000000), 1700000000000)
