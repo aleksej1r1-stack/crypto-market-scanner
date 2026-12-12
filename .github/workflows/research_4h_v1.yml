@@ -6,7 +6,9 @@ on:
       - research/4h-v1-audit
     paths:
       - "research/backtest_v1.py"
+      - "research/portfolio_backtest.py"
       - "tests/test_research_backtest_v1.py"
+      - "tests/test_research_portfolio_backtest.py"
       - "historical_data.py"
       - "backtest_core.py"
       - ".github/workflows/research_4h_v1.yml"
@@ -25,19 +27,26 @@ jobs:
           python-version: "3.12"
       - name: Validate modules and tests
         run: |
-          python -m py_compile backtest_core.py historical_data.py research/backtest_v1.py
+          python -m py_compile backtest_core.py historical_data.py research/backtest_v1.py research/portfolio_backtest.py
           python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
+          python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
       - name: Fetch Binance-only 4H history and replay v1
         id: replay
         continue-on-error: true
         run: |
           python research/backtest_v1.py --start 2023-12-14 --end 2026-12-12 --output-dir research-output
+      - name: Run shared-capital portfolio scenarios
+        if: steps.replay.outcome == 'success'
+        run: |
+          python research/portfolio_backtest.py --datasets-dir research-output/datasets --output-dir portfolio-output
       - name: Upload datasets, trades, and report
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: research-4h-v1-binance-only
-          path: research-output/
+          path: |
+            research-output/
+            portfolio-output/
           if-no-files-found: warn
           retention-days: 30
       - name: Mark incomplete Binance universe as failed
