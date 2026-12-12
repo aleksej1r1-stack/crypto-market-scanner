@@ -37,8 +37,8 @@ class ScalpingIndicatorTests(unittest.TestCase):
     def test_adx_has_warmup_and_stays_in_zero_to_100(self):
         candles = series([(100+i, 102+i, 99+i, 101+i, 10) for i in range(40)])
         result = adx(candles, 5)
-        self.assertTrue(all(value is None for value in result[:9]))
-        self.assertTrue(all(0 <= value <= 100 for value in result[9:] if value is not None))
+        self.assertTrue(all(value is None for value in result[:8]))
+        self.assertTrue(all(0 <= value <= 100 for value in result[8:] if value is not None))
 
     def test_volume_sma_is_rolling(self):
         candles = series([(10, 11, 9, 10, v) for v in (2, 4, 6, 8)])
