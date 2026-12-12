@@ -56,3 +56,13 @@ A first vectorized pandas rolling-mean cross-check flagged one ACE entry. Inspec
 - Trade artifact: `research-4h-v1-binance-only` (artifact ID `16642551789`)
 - Backtest implementation: `research/backtest_v1.py` on branch `research/4h-v1-audit`
 - Raw datasets and per-asset ledgers are contained in the artifact ZIP.
+
+
+## Follow-up: search for the historical 460-trade source (2026-12-13)
+
+- Reviewed repository commit history through 2026-12-05, relevant 4H signal commits, and available Actions artifacts.
+- Downloaded Actions artifact `crypto-report` ID `15950264193` (created 2026-12-05 20:08 UTC). It contains only a market brief `report.md` and 249 recent 4H candles per asset; it is not a three-year backtest, trade ledger, or strategy configuration.
+- Reviewed commits `946accfe` and `bb0de8a`. They document browser-local signal history, with TP/SL checked against current price while the page is open and without fees, slippage, or order execution. This is explicitly not an exchange backtest.
+- No original 460-trade ledger, complete backtest script, configuration, or matching workflow artifact was found in the repository history inspected.
+
+Conclusion: the source of the earlier 460-trade result remains unavailable and unreproducible from the inspected repository material. This does not prove that no external/local calculation existed. The 727-trade replay remains the only currently reproducible v1 ledger available in this repository. No strategy optimization should begin until the 460-trade source is recovered or formally retired as unverified.
