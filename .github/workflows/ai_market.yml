@@ -2,12 +2,15 @@ name: Market overview and Pages deploy
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "*/5 * * * *"
   push:
     branches: [main]
     paths:
       - "ai_market_brief.py"
       - "scanner.py"
+      - "data_collector.py"
+      - "data_updater.py"
+      - "data_watchdog.py"
       - "strategy_catalog.py"
       - "strategy-catalog.json"
       - "validate_market_data.py"
@@ -26,7 +29,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - name: Restore news translation cache
@@ -41,17 +44,17 @@ jobs:
           python-version: "3.12"
       - name: Validate Python and dashboard JavaScript
         run: |
-          python -m py_compile scanner.py ai_market_brief.py strategy_engine.py strategy_catalog.py
+          python -m py_compile scanner.py ai_market_brief.py strategy_engine.py strategy_catalog.py data_collector.py data_updater.py data_watchdog.py validate_market_data.py
           python -m unittest discover -s tests -v
           python - <<'PY'
           import re, subprocess, tempfile
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", html, re.I)
+          scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>", html, re.I)
           if len(scripts) != 1:
               raise SystemExit(f"Expected 1 inline script, found {len(scripts)}")
-          ids = set(re.findall(r"""\bid=["']([^"']+)["']""", html))
-          refs = set(re.findall(r"""\$\(["']([^"']+)["']\)""", scripts[0]))
+          ids = set(re.findall(r"""\\bid=["']([^"']+)["']""", html))
+          refs = set(re.findall(r"""\\$\\(["']([^"']+)["']\\)""", scripts[0]))
           missing = sorted(refs - ids)
           if missing:
               raise SystemExit("Missing DOM IDs: " + ", ".join(missing))
@@ -59,19 +62,19 @@ jobs:
               f.write(scripts[0])
               js_path = f.name
           subprocess.run(["node", "--check", js_path], check=True)
-          print(f"Validated Python, JavaScript, and {len(ids)} DOM IDs")
+          print(f"Validated dashboard JavaScript and {len(ids)} DOM IDs")
           PY
-      - name: Generate 4H scan data
+      - name: Collect and validate live market data
         env:
           CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scanner.py
-      - name: Validate generated market data
-        run: python validate_market_data.py scanner-data.json
+        run: python data_collector.py
+      - name: Write data freshness and quality report
+        run: python data_updater.py scanner-data.json
       - name: Persist Telegram alert state
         run: |
-          if [ -f signal-state.json ] && ! git diff --quiet -- signal-state.json; then
+          if [ -f signal-state.json ] && [ -n "$(git status --porcelain -- signal-state.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add signal-state.json
@@ -79,25 +82,7 @@ jobs:
             for attempt in 1 2 3; do
               git fetch origin main
               git rebase --autostash origin/main
-              if git push; then
-                exit 0
-              fi
-              echo "Push conflict; retry $attempt/3"
-              sleep $((attempt * 2))
-            done
-            echo "Could not push state after 3 attempts."
-            exit 1
-          elif [ -f signal-state.json ] && [ -n "$(git status --porcelain -- signal-state.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add signal-state.json
-            git commit -m "Update active Telegram signal state"
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase --autostash origin/main
-              if git push; then
-                exit 0
-              fi
+              if git push; then exit 0; fi
               echo "Push conflict; retry $attempt/3"
               sleep $((attempt * 2))
             done
@@ -130,7 +115,7 @@ jobs:
               for item in remote.get(symbol, []) + local.get(symbol, []):
                   by_time[item.get("time")] = item
               merged[symbol] = sorted(by_time.values(), key=lambda item: item.get("time", ""))[-500:]
-          Path("whale-history.json").write_text(json.dumps(merged, ensure_ascii=False, separators=(",", ":")) + "\n")
+          Path("whale-history.json").write_text(json.dumps(merged, ensure_ascii=False, separators=(",", ":")) + "\\n")
           PY
                   git add whale-history.json
                   GIT_EDITOR=true git rebase --continue
@@ -140,9 +125,7 @@ jobs:
                   exit 1
                 fi
               fi
-              if git push; then
-                exit 0
-              fi
+              if git push; then exit 0; fi
               echo "Push conflict; retry $attempt/3"
               sleep $((attempt * 2))
             done
@@ -151,7 +134,7 @@ jobs:
           else
             echo "No whale history changes."
           fi
-      - name: Generate automatic market brief
+      - name: Generate automatic market brief and news
         env:
           CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
         run: |
@@ -160,7 +143,7 @@ jobs:
           fi
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
-      - name: Upload website with market brief
+      - name: Upload website with market brief and data health
         uses: actions/upload-pages-artifact@v5
         with:
           path: .
