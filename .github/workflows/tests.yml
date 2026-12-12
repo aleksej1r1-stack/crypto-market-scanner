@@ -5,6 +5,9 @@ on:
     paths:
       - "index.html"
       - "scanner.py"
+      - "data_collector.py"
+      - "data_updater.py"
+      - "data_watchdog.py"
       - "ai_market_brief.py"
       - "wallet_tracker.py"
       - "strategy_engine.py"
@@ -16,6 +19,7 @@ on:
       - "tests/**"
       - ".github/workflows/tests.yml"
       - ".github/workflows/ai_market.yml"
+      - ".github/workflows/market_refresh_watchdog.yml"
       - ".github/workflows/deploy-pages-hotfix.yml"
       - ".github/workflows/historical_coverage.yml"
   push:
@@ -47,7 +51,7 @@ jobs:
           python-version: "3.12"
       - name: Validate Python and dashboard JavaScript
         run: |
-          python -m py_compile scanner.py ai_market_brief.py wallet_tracker.py strategy_engine.py strategy_catalog.py backtest_core.py historical_data.py audit_historical_coverage.py
+          python -m py_compile scanner.py ai_market_brief.py wallet_tracker.py strategy_engine.py strategy_catalog.py backtest_core.py historical_data.py audit_historical_coverage.py data_collector.py data_updater.py data_watchdog.py
           python -m unittest discover -s tests -v
           python - <<'PY'
           import re, subprocess, tempfile
@@ -67,4 +71,4 @@ jobs:
           subprocess.run(["node", "--check", js_path], check=True)
           print(f"Validated dashboard JavaScript and {len(ids)} DOM IDs")
           PY
-          ruby -e 'require "yaml"; ARGV.each { |path| YAML.parse_file(path) }; puts "Validated workflow YAML"' .github/workflows/ai_market.yml .github/workflows/deploy-pages-hotfix.yml .github/workflows/historical_coverage.yml .github/workflows/tests.yml
+          ruby -e 'require "yaml"; ARGV.each { |path| YAML.parse_file(path) }; puts "Validated workflow YAML"' .github/workflows/ai_market.yml .github/workflows/deploy-pages-hotfix.yml .github/workflows/historical_coverage.yml .github/workflows/market_refresh_watchdog.yml .github/workflows/tests.yml
