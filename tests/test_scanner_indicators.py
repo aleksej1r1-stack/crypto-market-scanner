@@ -27,7 +27,7 @@ class ScannerIndicatorTests(unittest.TestCase):
 
     def test_rsi_uses_wilder_smoothing_after_initial_window(self):
         prices = [100, 102, 101, 104, 103, 106, 105]
-        self.assertAlmostEqual(rsi(prices, 3), 82.46913580246914)
+        self.assertAlmostEqual(rsi(prices, 3), 66.66666666666667)
 
     def test_rsi_returns_none_when_history_is_too_short(self):
         self.assertIsNone(rsi([10, 11, 12], 3))
@@ -36,7 +36,7 @@ class ScannerIndicatorTests(unittest.TestCase):
         highs = [11, 13, 14, 16]
         lows = [9, 10, 12, 13]
         closes = [10, 12, 13, 15]
-        self.assertAlmostEqual(atr(highs, lows, closes, 2), 2.875)
+        self.assertAlmostEqual(atr(highs, lows, closes, 2), 2.625)
 
     def test_percent_change(self):
         self.assertAlmostEqual(pct(100, 110), 10.0)
