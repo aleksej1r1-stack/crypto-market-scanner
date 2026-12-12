@@ -78,7 +78,7 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, en
         if entry_filter_flags is not None:
             flags = entry_filter_flags.get(asset)
             if flags is None or len(flags) != len(candles):
-                raise ValueError(f\"missing or misaligned entry filter flags for {asset}\")
+                raise ValueError(f"missing or misaligned entry filter flags for {asset}")
             entries, exits = signals[asset]
             signals[asset] = ([entry and bool(allowed) for entry, allowed in zip(entries, flags)], exits)
         for index, candle in enumerate(candles):
