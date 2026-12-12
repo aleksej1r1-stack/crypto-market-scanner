@@ -44,7 +44,7 @@ class ScannerIndicatorTests(unittest.TestCase):
 
     def test_binance_4h_klines_exclude_unclosed_candle(self):
         now_ms = 1_800_000_000_000
-        opened = now_ms - 8 * 60 * 60 * 1000
+        opened = now_ms - 6 * 60 * 60 * 1000
         completed = [
             opened, "100", "105", "95", "102", "10",
             opened + 4 * 60 * 60 * 1000 - 1, "1000", "10"
