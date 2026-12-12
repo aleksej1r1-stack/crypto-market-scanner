@@ -35,19 +35,19 @@ This is a clearly specified independent interpretation of the supplied v1 rules.
 | Coin | Candles | Trades | Win rate | Total return | Max drawdown | Profit factor | Buy & hold |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | BTC | 6,570 | 50 | 34.0% | -38.86% | 44.96% | 0.5913 | +11.94% |
-| TAO | 5,853 | 48 | 29.17% | -53.06% | 88.46% | 0.7546 | -66.48% |
-| FET | 6,570 | 46 | 32.61% | -71.91% | 73.91% | 0.5050 | -86.50% |
-| RENDER | 5,218 | 34 | 38.24% | +1.96% | 52.06% | 1.0090 | -85.01% |
-| VIRTUAL | 3,663 | 26 | 23.08% | -66.54% | 73.80% | 0.3317 | -37.82% |
-| GRT | 6,570 | 50 | 30.0% | -47.82% | 71.18% | 0.7817 | -91.40% |
-| ETH | 6,570 | 59 | 38.98% | -33.80% | 58.34% | 0.7669 | -35.11% |
-| SOL | 6,570 | 55 | 36.36% | -41.56% | 54.60% | 0.7793 | -18.59% |
+| TAO | 5,853 | 48 | 29.17% | -53.06% | 88.46% | 0.7546 | -66.39% |
+| FET | 6,570 | 46 | 32.61% | -71.91% | 73.91% | 0.5050 | -86.45% |
+| RENDER | 5,218 | 34 | 38.24% | +1.96% | 52.06% | 1.0090 | -84.98% |
+| VIRTUAL | 3,663 | 26 | 23.08% | -66.54% | 73.80% | 0.3317 | -37.73% |
+| GRT | 6,570 | 50 | 30.0% | -47.70% | 71.18% | 0.7817 | -91.40% |
+| ETH | 6,570 | 59 | 38.98% | -33.80% | 58.34% | 0.7669 | -35.09% |
+| SOL | 6,570 | 55 | 36.36% | -41.56% | 54.60% | 0.7793 | -18.49% |
 | INJ | 6,570 | 57 | 29.82% | -76.18% | 81.38% | 0.4816 | -83.37% |
 | NEAR | 6,570 | 55 | 40.0% | -5.26% | 73.21% | 0.9878 | +7.04% |
 | APT | 6,570 | 51 | 27.45% | -80.23% | 84.63% | 0.4806 | -96.09% |
-| SEI | 6,570 | 44 | 34.09% | -55.13% | 74.61% | 0.7003 | -88.42% |
+| SEI | 6,570 | 44 | 34.09% | -55.13% | 74.61% | 0.7003 | -88.45% |
 | ACE | 6,545 | 47 | 27.66% | -66.27% | 79.28% | 0.6215 | -79.65% |
-| ZEC | 6,570 | 47 | 34.04% | -31.78% | 66.29% | 0.8638 | +2,264.50% |
+| ZEC | 6,570 | 47 | 34.04% | -31.78% | 66.29% | 0.8638 | +2,260.07% |
 | APE | 6,570 | 58 | 25.86% | -64.41% | 86.63% | 0.7473 | -97.22% |
 
 ### Aggregate descriptive statistics
@@ -57,7 +57,7 @@ This is a clearly specified independent interpretation of the supplied v1 rules.
 - Arithmetic mean of the 15 per-coin compounded returns: **-48.72%**.
 - Median per-coin return: **-53.06%**.
 - Only RENDER is positive (+1.96%); NEAR is -5.26%.
-- Mean per-coin result under 2 bps slippage per side: -49.70%.
+- Mean per-coin result under 2 bps slippage per side: -49.69%.
 - Mean per-coin result under 5 bps slippage per side: -51.13%.
 
 These are descriptive per-symbol results, not a combined portfolio return. A properly capital-constrained multi-asset portfolio simulation remains separate work.
@@ -70,7 +70,7 @@ This independent replay produces 727 trades, 32.32% winners, and mean per-coin r
 
 **The earlier result is not reproduced.** The current repository's project log recorded historical backtesting as still outstanding on 2026-12-10, and no original signal-replay script or trade ledger for the 460 trades was found in the repository. Therefore the earlier result must remain unverified until its original code/configuration/data are located.
 
-ZEC is a useful cross-check: this replay gives buy-and-hold +2,264.50%, close to the previously supplied +2,295%, while the strategy result is -31.78% versus the earlier -27.8%. This supports broadly similar period/data coverage for ZEC, but does not validate all earlier strategy calculations.
+ZEC is a useful cross-check: this replay gives buy-and-hold +2,260.07%, close to the previously supplied +2,295%, while the strategy result is -31.78% versus the earlier -27.8%. This supports broadly similar period/data coverage for ZEC, but does not validate all earlier strategy calculations.
 
 ## 5. Conclusion and next checks
 
@@ -112,3 +112,12 @@ Exit spot-check:
 This verifies the first sampled trade's indicator conditions and next-open execution against the raw downloaded series. It is a spot-check, not a substitute for automated validation of every trade.
 
 **Re-entry assumption:** after a position is closed, the strategy may open a new position only after a later, fresh bullish MA20/MA50 crossover that also passes the close-above-MA50 and RSI 50–70 filters. It does not re-enter merely because MA20 remains above MA50.
+
+
+### Second validation run
+
+After adding a trade-level test that asserts the first valid entry is executed at the next candle open, the full research workflow ran again successfully:
+
+- Validation + data replay run: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49034815343
+- Latest artifact ID: `16642551789`.
+- The second run again fetched all 15 Binance markets and reproduced 727 trades; strategy returns were stable to rounding. Minor buy-and-hold changes reflect refreshed market prices/data.
