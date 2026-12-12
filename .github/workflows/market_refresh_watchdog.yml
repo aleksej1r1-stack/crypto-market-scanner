@@ -2,11 +2,12 @@ name: Market refresh watchdog
 
 on:
   schedule:
-    - cron: "4-59/5 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
     paths:
+      - "data_watchdog.py"
       - ".github/workflows/market_refresh_watchdog.yml"
 
 permissions:
@@ -22,73 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Dispatch market refresh if scheduled run is stale
+      - name: Check deployed market data and recover stale refresh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPOSITORY: ${{ github.repository }}
           GH_API_URL: ${{ github.api_url }}
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          import sys
-          import urllib.request
-          from datetime import datetime, timezone
-
-          repo = os.environ["GH_REPOSITORY"]
-          api = os.environ["GH_API_URL"]
-          token = os.environ["GH_TOKEN"]
-          headers = {
-              "Accept": "application/vnd.github+json",
-              "Authorization": f"Bearer {token}",
-              "X-GitHub-Api-Version": "2022-11-28",
-          }
-
-          def request(url, method="GET", body=None):
-              data = json.dumps(body).encode() if body is not None else None
-              req = urllib.request.Request(url, data=data, headers=headers, method=method)
-              with urllib.request.urlopen(req, timeout=20) as response:
-                  payload = response.read()
-                  return json.loads(payload) if payload else {}
-
-          runs_url = f"{api}/repos/{repo}/actions/workflows/ai_market.yml/runs?per_page=50"
-          runs = request(runs_url).get("workflow_runs", [])
-          main_runs = [
-              run for run in runs
-              if run.get("head_branch") == "main" and run.get("event") != "pull_request"
-          ]
-
-          active = [
-              run for run in main_runs
-              if run.get("status") in ("queued", "in_progress")
-          ]
-          if active:
-              print("Market refresh is already running; watchdog will not start a duplicate.")
-              sys.exit(0)
-
-          successful = [
-              run for run in main_runs
-              if run.get("status") == "completed" and run.get("conclusion") == "success"
-          ]
-          if not successful:
-              age_seconds = None
-              print("No successful main-branch market refresh found.")
-          else:
-              latest = max(successful, key=lambda run: run["created_at"])
-              last_time = datetime.fromisoformat(latest["created_at"].replace("Z", "+00:00"))
-              age_seconds = (datetime.now(timezone.utc) - last_time).total_seconds()
-              print(f"Latest successful refresh: {latest['created_at']} ({age_seconds / 60:.1f} minutes ago).")
-
-          threshold_seconds = 45 * 60
-          if age_seconds is not None and age_seconds <= threshold_seconds:
-              print("Market data is recent enough; no fallback dispatch needed.")
-              sys.exit(0)
-
-          print("Market refresh is stale; dispatching the main workflow.")
-          request(
-              f"{api}/repos/{repo}/actions/workflows/ai_market.yml/dispatches",
-              method="POST",
-              body={"ref": "main"},
-          )
-          print("Fallback market refresh successfully dispatched.")
-          PY
+          MARKET_DATA_URL: https://aleksej1r1-stack.github.io/crypto-market-scanner/scanner-data.json
+        run: python data_watchdog.py
