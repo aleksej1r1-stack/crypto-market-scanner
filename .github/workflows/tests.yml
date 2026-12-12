@@ -27,6 +27,9 @@ on:
     paths:
       - "index.html"
       - "scanner.py"
+      - "data_collector.py"
+      - "data_updater.py"
+      - "data_watchdog.py"
       - "ai_market_brief.py"
       - "wallet_tracker.py"
       - "strategy_engine.py"
@@ -37,6 +40,8 @@ on:
       - "audit_historical_coverage.py"
       - "tests/**"
       - ".github/workflows/tests.yml"
+      - ".github/workflows/market_refresh_watchdog.yml"
+      - ".github/workflows/ai_market.yml"
       - ".github/workflows/historical_coverage.yml"
 permissions:
   contents: read
