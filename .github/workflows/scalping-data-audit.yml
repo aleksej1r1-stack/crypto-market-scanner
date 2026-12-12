@@ -1,0 +1,30 @@
+name: Scalping live 1m data audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scalping_data.py"
+      - "audit_scalping_history.py"
+      - ".github/workflows/scalping-data-audit.yml"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Number of recent UTC days to audit (1-30)"
+        required: false
+        default: "7"
+
+permissions:
+  contents: read
+
+jobs:
+  live-data-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Audit BTC, ETH and SOL 1m history from Binance Spot
+        run: python audit_scalping_history.py --days "${{ inputs.days || '7' }}"
