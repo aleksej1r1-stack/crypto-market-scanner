@@ -66,7 +66,7 @@ def prepare_asset(candles):
     return entries, exits
 
 
-def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0):
+def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None):
     fee = fee_bps / 10_000.0
     slip = slippage_bps / 10_000.0
     bars = {}
@@ -75,6 +75,12 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0):
     for asset, candles in datasets.items():
         bars[asset] = candles
         signals[asset] = prepare_asset(candles)
+        if entry_filter_flags is not None:
+            flags = entry_filter_flags.get(asset)
+            if flags is None or len(flags) != len(candles):
+                raise ValueError(f\"missing or misaligned entry filter flags for {asset}\")
+            entries, exits = signals[asset]
+            signals[asset] = ([entry and bool(allowed) for entry, allowed in zip(entries, flags)], exits)
         for index, candle in enumerate(candles):
             by_time[candle.timestamp][asset] = (index, candle)
 
