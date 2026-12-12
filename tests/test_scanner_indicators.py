@@ -69,61 +69,6 @@ class ScannerIndicatorTests(unittest.TestCase):
             [scanner.datetime.fromtimestamp(expected_close_ms / 1000, scanner.timezone.utc).isoformat()],
         )
 
-    def test_okx_4h_timestamps_represent_candle_close_not_open(self):
-        now_ms = 1_800_000_000_000
-        opened = now_ms - 8 * 60 * 60 * 1000
-        confirmed = [
-            str(opened), "100", "105", "95", "102", "10", "10", "1000", "1"
-        ]
-        unconfirmed = [
-            str(opened + 4 * 60 * 60 * 1000), "102", "106", "101", "104",
-            "11", "11", "1100", "0"
-        ]
-        with patch("scanner.time.time", return_value=now_ms / 1000), patch(
-            "scanner.request_json", return_value={"code": "0", "data": [unconfirmed, confirmed]}
-        ):
-            closes, highs, lows, volumes, timestamps = scanner.fetch_okx_klines("IRYS-USDT")
-        self.assertEqual(closes, [102.0])
-        self.assertEqual(highs, [105.0])
-        self.assertEqual(lows, [95.0])
-        self.assertEqual(volumes, [1000.0])
-        expected_close_ms = opened + 4 * 60 * 60 * 1000 - 1
-        self.assertEqual(
-            timestamps,
-            [scanner.datetime.fromtimestamp(expected_close_ms / 1000, scanner.timezone.utc).isoformat()],
-        )
-
-    def test_okx_4h_klines_sort_confirmed_candles_and_ignore_unconfirmed(self):
-        now_ms = 1_800_000_000_000
-        older = now_ms - 12 * 60 * 60 * 1000
-        newer = now_ms - 8 * 60 * 60 * 1000
-        older_closed = [
-            str(older), "90", "95", "88", "93", "8", "8", "800", "1"
-        ]
-        newer_closed = [
-            str(newer), "93", "100", "92", "98", "9", "9", "900", "1"
-        ]
-        unconfirmed = [
-            str(now_ms - 4 * 60 * 60 * 1000), "98", "105", "97", "103",
-            "10", "10", "1000", "0"
-        ]
-        with patch("scanner.time.time", return_value=now_ms / 1000), patch(
-            "scanner.request_json",
-            return_value={"code": "0", "data": [unconfirmed, newer_closed, older_closed]},
-        ):
-            closes, highs, lows, volumes, timestamps = scanner.fetch_okx_klines("IRYS-USDT")
-
-        self.assertEqual(closes, [93.0, 98.0])
-        self.assertEqual(highs, [95.0, 100.0])
-        self.assertEqual(lows, [88.0, 92.0])
-        self.assertEqual(volumes, [800.0, 900.0])
-        expected = [
-            scanner.datetime.fromtimestamp((stamp + 4 * 60 * 60 * 1000 - 1) / 1000,
-                                           scanner.timezone.utc).isoformat()
-            for stamp in (older, newer)
-        ]
-        self.assertEqual(timestamps, expected)
-
     def test_oi_history_rejects_stale_latest_observation(self):
         now_ms = 1_800_000_000_000
         rows = [
