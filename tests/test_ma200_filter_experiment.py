@@ -22,13 +22,13 @@ class DailySmaFilterTests(unittest.TestCase):
         # Signal closes four hours into day 200: day 200's daily candle
         # is still forming, so only the 200th completed daily close is usable.
         before_daily_close = [
-            Candle(200 * DAY_MS, 100, 100, 100, 100, 1),
+            Candle(199 * DAY_MS, 100, 100, 100, 100, 1),
         ]
-        # With the last completed daily close at 50, price is below its SMA.
+        # The current daily candle is still forming; the last completed close is 50, below its SMA.
         self.assertFalse(daily_filter_flags(before_daily_close, daily)[0])
         # Once day 200 is fully closed, the 10,000 close becomes eligible.
         after_daily_close = [
-            Candle(201 * DAY_MS, 100, 100, 100, 100, 1),
+            Candle(200 * DAY_MS, 100, 100, 100, 100, 1),
         ]
         self.assertTrue(daily_filter_flags(after_daily_close, daily)[0])
 
