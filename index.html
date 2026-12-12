@@ -1073,7 +1073,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <script>
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
-const COINS=['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','IRYS','APE'];
+const COINS=['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'];
 const state={data:{},activeStrategyId:'classic_4h',strategyCatalog:null,selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:(()=>{try{const saved=localStorage.getItem('csp_chart_interval');return ['1m','3m','5m','15m','30m','1h','2h','4h','6h','8h','12h','1d','3d','1w','1M'].includes(saved)?saved:'4h'}catch(_){return '4h'}})(),chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false};
 const $=id=>document.getElementById(id);
 
@@ -1139,7 +1139,7 @@ function fmtPrice(n,symbol=state.selected){
 }
 async function loadBinancePricePrecision(){
  try{
-  const symbols=COINS.filter(s=>s!=='IRYS').map(s=>s+'USDT');
+  const symbols=COINS.map(s=>s+'USDT');
   const res=await fetch('https://data-api.binance.vision/api/v3/exchangeInfo?symbols='+encodeURIComponent(JSON.stringify(symbols)),{cache:'force-cache'});
   if(!res.ok)throw Error('Binance exchangeInfo HTTP '+res.status);
   const info=await res.json();
@@ -1235,7 +1235,7 @@ async function loadAIMarket(){
 
 function updateClock(){$('clock').textContent=new Date().toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}
 function connectBinanceLive(){
- const pairs=COINS.filter(s=>s!=='IRYS').map(s=>s+'USDT');
+ const pairs=COINS.map(s=>s+'USDT');
  const streams=pairs.map(s=>s.toLowerCase()+'@ticker').join('/');
  const restHosts=[
   'https://api.binance.com',
@@ -1275,23 +1275,6 @@ function connectBinanceLive(){
    $('liveStatus').className='status red';
   }finally{restBusy=false;}
  }
- function openOkxTicker(){
-  let socket;
-  try{socket=new WebSocket('wss://ws.okx.com/ws/v5/public')}
-  catch(_){setTimeout(openOkxTicker,15000);return}
-  socket.onopen=()=>{try{socket.send(JSON.stringify({op:'subscribe',args:[{channel:'tickers',instId:'IRYS-USDT'}]}))}catch(_){}};
-  socket.onmessage=e=>{
-   try{
-    const message=JSON.parse(e.data),ticker=message.data?.[0],asset=state.data.IRYS;
-    if(!ticker||!asset||ticker.last==null)return;
-    asset.price=Number(ticker.last);
-    if(Number(ticker.open24h)>0)asset.change24=(Number(ticker.last)/Number(ticker.open24h)-1)*100;
-    state.liveDirty=true;
-   }catch(_){}
-  };
-  socket.onclose=()=>setTimeout(openOkxTicker,15000);
-  socket.onerror=()=>{try{socket.close()}catch(_){}};
- }
  function startRest(){
   if(!restTimer){pollRest();restTimer=setInterval(pollRest,3000);}
  }
@@ -1318,7 +1301,7 @@ function connectBinanceLive(){
  }
  startRest();
  openSocket();
- openOkxTicker();
+ 
 }
 
 async function get(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
@@ -1723,34 +1706,6 @@ function updateChartLivePrice(price){
 function connectChartKline(coin,interval,request){
  const old=state.chartKlineSocket;if(old){try{old.close()}catch(_){}state.chartKlineSocket=null;}
  let ws;
- if(coin==='IRYS'){
-  const bar=okxChartBar(interval);if(!bar)return;
-  try{ws=new WebSocket('wss://ws.okx.com/ws/v5/business')}
-  catch(error){const msg=$('chartMessage');if(msg){msg.style.display='block';msg.textContent='Графік IRYS завантажено, але LIVE OKX-з’єднання недоступне: '+(error.message||'WebSocket помилка')};return}
-  state.chartKlineSocket=ws;
-  ws.onopen=()=>{try{ws.send(JSON.stringify({op:'subscribe',args:[{channel:'candle'+bar,instId:'IRYS-USDT'}]}))}catch(_){}};
-  ws.onmessage=e=>{
-   try{
-    const message=JSON.parse(e.data);if(!Array.isArray(message.data)||request!==state.chartRequest||coin!==state.chartCoin||interval!==state.chartLoadedInterval)return;
-    for(const k of message.data){
-     const row=normalizeOkxChartRow(k,interval),time=Math.floor(Number(row[0])/1000);
-     const raw=state.chartRaw,candles=state.chartCandles,lastRaw=raw[raw.length-1];
-     if(lastRaw&&Number(lastRaw[0])===Number(row[0]))raw[raw.length-1]=row;
-     else{raw.push(row);if(raw.length>500){const removed=raw.shift();state.candleMeta.delete(Math.floor(Number(removed[0])/1000));}}
-     const candle={time,open:+row[1],high:+row[2],low:+row[3],close:+row[4]};
-     if(candles.length&&candles[candles.length-1].time===time)candles[candles.length-1]=candle;else candles.push(candle);
-     if(candles.length>500)candles.shift();
-     const meta={time,open:+row[1],high:+row[2],low:+row[3],close:+row[4],volume:+row[5],quoteVolume:+row[7],trades:null,takerBuyVolume:null,takerBuyQuote:null,flowAvailable:false};
-     state.candleMeta.set(time,meta);state.candleSeries?.update(candle);
-     state.volumeSeries?.update({time,value:+row[5],color:+row[4]>=+row[1]?'rgba(53,212,154,.48)':'rgba(255,100,124,.48)'});
-     refreshLiveChartIndicators(time);if(state.selectedCandleTime===time)showCandleInfo(meta);
-    }
-   }catch(_){}
-  };
-  ws.onclose=()=>{if(state.chartKlineSocket===ws&&request===state.chartRequest)setTimeout(()=>{if(request===state.chartRequest&&state.chartCoin===coin&&state.chartLoadedInterval===interval)connectChartKline(coin,interval,request)},4000)};
-  ws.onerror=()=>{try{ws.close()}catch(_){}};
-  return;
- }
  try{ws=new WebSocket('wss://stream.binance.com:9443/ws/'+coin.toLowerCase()+'usdt@kline_'+interval)}
  catch(error){const msg=$('chartMessage');if(msg){msg.style.display='block';msg.textContent='Графік завантажено, але LIVE-з’єднання недоступне: '+(error.message||'WebSocket помилка')};return}
  state.chartKlineSocket=ws;
@@ -1802,37 +1757,14 @@ function syncChartTimeScales(charts){
   finally{state.chartSyncing=false}
  }));
 }
-function okxChartBar(interval){
- return ({'1m':'1m','3m':'3m','5m':'5m','15m':'15m','30m':'30m','1h':'1H','2h':'2H','4h':'4H','6h':'6H','12h':'12H','1d':'1D','3d':'3D','1w':'1W','1M':'1M'})[interval]||null;
-}
-function okxCandleCloseTime(timestamp,interval){
- if(interval==='1M'){const d=new Date(timestamp);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-1;}
- const duration=({'1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000,'4h':14400000,'6h':21600000,'12h':43200000,'1d':86400000,'3d':259200000,'1w':604800000})[interval]||3600000;
- return timestamp+duration-1;
-}
-function normalizeOkxChartRow(row,interval){
- const timestamp=Number(row[0]);
- return [timestamp,row[1],row[2],row[3],row[4],row[5],okxCandleCloseTime(timestamp,interval),row[7]??row[6]??'0',0,0,0,0];
-}
 function drawChart(){loadCandlestickChart()}
 async function loadCandlestickChart(){const request=++state.chartRequest;if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null;}const coin=state.selected,interval=state.chartInterval||'4h',msg=$('chartMessage');if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+interval.toUpperCase()+' …'}if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}const p=$('priceChart'),r=$('rsiChart'),m=$('macdChart'),ad=$('adxChart');try{let raw;
-if(coin==='IRYS'){
- const bar=okxChartBar(interval);
- if(!bar)throw Error('OKX Spot не надає 8H-свічки. Для IRYS вибери 6H або 12H.');
- const url='https://www.okx.com/api/v5/market/candles?'+new URLSearchParams({instId:'IRYS-USDT',bar,limit:'300'});
- const response=await fetch(url,{cache:'no-store'});
- if(!response.ok)throw Error('OKX HTTP '+response.status);
- const payload=await response.json();
- if(payload.code!=='0')throw Error('OKX: '+(payload.msg||payload.code||'невідома помилка'));
- raw=(payload.data||[]).map(k=>normalizeOkxChartRow(k,interval)).reverse();
-}else{
- const url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(coin+'USDT')+'&interval='+encodeURIComponent(interval)+'&limit=500';
+const url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(coin+'USDT')+'&interval='+encodeURIComponent(interval)+'&limit=500';
  const response=await fetch(url,{cache:'no-store'});
  if(!response.ok)throw Error('Binance HTTP '+response.status);
  raw=await response.json();
-}
-if(!Array.isArray(raw)||!raw.length)throw Error('Не вдалося отримати свічки');if(request!==state.chartRequest)return;const candles=raw.map(k=>({time:Math.floor(Number(k[0])/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]})),closes=candles.map(x=>x.close),volumes=raw.map(k=>+k[5]),times=candles.map(c=>c.time);state.chartRaw=raw.map(k=>k.slice());state.chartCandles=candles;updateChartMABox(raw,coin,interval);state.selectedCandleTime=times[times.length-1];state.candleMeta=new Map(raw.map((k,i)=>[times[i],{time:times[i],open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],quoteVolume:+k[7],trades:+k[8],takerBuyVolume:+k[9],takerBuyQuote:+k[10],flowAvailable:coin!=='IRYS'}]));state.chartWidths={};const reset=(key,el,h)=>{if(state[key])state[key].remove();state[key]=LightweightCharts.createChart(el,chartOptions(el,h));return state[key]};const pc=reset('priceChart',p,350),rc=reset('rsiChart',r,105),mc=reset('macdChart',m,120),ac=reset('adxChart',ad,120);pc.applyOptions({layout:{background:{type:'solid',color:'#080d14'},textColor:'#a5b1c2',fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{visible:true,color:'rgba(148,163,184,.075)'},horzLines:{visible:true,color:'rgba(148,163,184,.10)'}},rightPriceScale:{visible:true,borderVisible:true,borderColor:'#293548',ticksVisible:true,scaleMargins:{top:.08,bottom:.20}},timeScale:{visible:true,borderVisible:true,borderColor:'#293548',timeVisible:true,secondsVisible:false,ticksVisible:true,lockVisibleTimeRangeOnResize:true},crosshair:{mode:1,vertLine:{color:'rgba(148,163,184,.55)',width:1,style:3,labelBackgroundColor:'#263449'},horzLine:{color:'rgba(148,163,184,.55)',width:1,style:3,labelBackgroundColor:'#263449'}}});observeChartPanels();resizeChartPanels();syncChartTimeScales([pc,rc,mc,ac]);
-const cs=pc.addCandlestickSeries({upColor:'#27c98b',downColor:'#f05268',borderUpColor:'#27c98b',borderDownColor:'#f05268',wickUpColor:'#27c98b',wickDownColor:'#f05268',priceLineVisible:true,lastValueVisible:true,priceLineColor:'#a5b1c2',priceLineStyle:2,priceFormat:chartPriceFormat(coin)});cs.setData(candles);state.candleSeries=cs;cs.setMarkers(coin==='IRYS'?[]:orderFlowMarkers(raw));
+if(!Array.isArray(raw)||!raw.length)throw Error('Не вдалося отримати свічки');if(request!==state.chartRequest)return;const candles=raw.map(k=>({time:Math.floor(Number(k[0])/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]})),closes=candles.map(x=>x.close),volumes=raw.map(k=>+k[5]),times=candles.map(c=>c.time);state.chartRaw=raw.map(k=>k.slice());state.chartCandles=candles;updateChartMABox(raw,coin,interval);state.selectedCandleTime=times[times.length-1];state.candleMeta=new Map(raw.map((k,i)=>[times[i],{time:times[i],open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],quoteVolume:+k[7],trades:+k[8],takerBuyVolume:+k[9],takerBuyQuote:+k[10],flowAvailable:true}]));state.chartWidths={};const reset=(key,el,h)=>{if(state[key])state[key].remove();state[key]=LightweightCharts.createChart(el,chartOptions(el,h));return state[key]};const pc=reset('priceChart',p,350),rc=reset('rsiChart',r,105),mc=reset('macdChart',m,120),ac=reset('adxChart',ad,120);pc.applyOptions({layout:{background:{type:'solid',color:'#080d14'},textColor:'#a5b1c2',fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{visible:true,color:'rgba(148,163,184,.075)'},horzLines:{visible:true,color:'rgba(148,163,184,.10)'}},rightPriceScale:{visible:true,borderVisible:true,borderColor:'#293548',ticksVisible:true,scaleMargins:{top:.08,bottom:.20}},timeScale:{visible:true,borderVisible:true,borderColor:'#293548',timeVisible:true,secondsVisible:false,ticksVisible:true,lockVisibleTimeRangeOnResize:true},crosshair:{mode:1,vertLine:{color:'rgba(148,163,184,.55)',width:1,style:3,labelBackgroundColor:'#263449'},horzLine:{color:'rgba(148,163,184,.55)',width:1,style:3,labelBackgroundColor:'#263449'}}});observeChartPanels();resizeChartPanels();syncChartTimeScales([pc,rc,mc,ac]);
+const cs=pc.addCandlestickSeries({upColor:'#27c98b',downColor:'#f05268',borderUpColor:'#27c98b',borderDownColor:'#f05268',wickUpColor:'#27c98b',wickDownColor:'#f05268',priceLineVisible:true,lastValueVisible:true,priceLineColor:'#a5b1c2',priceLineStyle:2,priceFormat:chartPriceFormat(coin)});cs.setData(candles);state.candleSeries=cs;cs.setMarkers(orderFlowMarkers(raw));
 const vs=pc.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',lastValueVisible:false,priceLineVisible:false});vs.setData(raw.map((k,i)=>({time:times[i],value:volumes[i],color:+k[4]>=+k[1]?'rgba(53,212,154,.48)':'rgba(255,100,124,.48)'})));state.volumeSeries=vs;state.chartSeries.volume=vs;pc.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0},visible:false});
 for(const q of [{p:20,c:'#70a7ff',key:'ma20'},{p:50,c:'#f6c65b',key:'ma50'},{p:100,c:'#b18cff',key:'ma100'},{p:200,c:'#d6a5ff',key:'ma200'}]){const v=sma(closes,q.p),ls=pc.addLineSeries({color:q.c,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});ls.setData(times.map((t,i)=>v[i]==null?null:{time:t,value:v[i]}).filter(Boolean));state.chartSeries[q.key]=ls}
 const bb=bollinger(closes),vw=vwapRolling(candles,volumes),lineSet=(chart,vals,color,width=1,style)=>{const l=chart.addLineSeries({color,lineWidth:width,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,...(style?{lineStyle:style}:{})});l.setData(times.map((t,i)=>vals[i]==null||!Number.isFinite(vals[i])?null:{time:t,value:vals[i]}).filter(Boolean));return l};state.chartSeries.bbUpper=lineSet(pc,bb.upper,'rgba(246,198,91,.9)',1);state.chartSeries.bbMid=lineSet(pc,bb.mid,'rgba(246,198,91,.55)',1,2);state.chartSeries.bbLower=lineSet(pc,bb.lower,'rgba(246,198,91,.9)',1);state.chartSeries.vwap=lineSet(pc,vw,'#35d49a',1);state.chartSeries.ema20=lineSet(pc,ema(closes,20),'#36c5b5',1);state.chartSeries.ema50=lineSet(pc,ema(closes,50),'#d78bff',1);

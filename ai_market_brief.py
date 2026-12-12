@@ -3,7 +3,7 @@
 import concurrent.futures, datetime, difflib, email.utils, html as html_lib, json, os, re, sys, time, urllib.request, urllib.error, urllib.parse, xml.etree.ElementTree as ET
 from pathlib import Path
 
-COINS = ["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","IRYS","APE"]
+COINS = ["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
 UA = "CryptoMarketScanner/1.0"
 
 TRANSLATION_CACHE_PATH = Path.home() / ".cache" / "crypto-scanner" / "news-translation-cache.json"

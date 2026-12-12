@@ -14,7 +14,7 @@ def valid_market_payload():
         assets.append({
             "symbol": symbol,
             "spot": {
-                "provider": "OKX Spot" if symbol == "IRYS" else "Binance Spot",
+                "provider": "Binance Spot",
                 "close": 100.0,
                 "signal_close": 99.0,
                 "ma20": 98.0,
@@ -58,22 +58,22 @@ def valid_market_payload():
 
 
 class MarketDataSchemaTests(unittest.TestCase):
-    def test_accepts_complete_16_asset_payload(self):
+    def test_accepts_complete_15_asset_payload(self):
         result = validate_market_data(valid_market_payload())
-        self.assertEqual(result["assets"], 16)
+        self.assertEqual(result["assets"], 15)
         self.assertEqual(result["btc_price"], 100.0)
 
     def test_rejects_missing_or_reordered_asset(self):
         data = valid_market_payload()
         data["assets"][1], data["assets"][2] = data["assets"][2], data["assets"][1]
-        with self.assertRaisesRegex(ValueError, "exact ordered 16-coin"):
+        with self.assertRaisesRegex(ValueError, "exact ordered 15-coin"):
             validate_market_data(data)
 
     def test_allows_temporary_alt_spot_failure_but_requires_btc(self):
         data = valid_market_payload()
         data["assets"][1]["spot"]["close"] = None
         data["assets"][1]["futures"] = None
-        self.assertEqual(validate_market_data(data)["assets"], 16)
+        self.assertEqual(validate_market_data(data)["assets"], 15)
         data["assets"][0]["spot"]["close"] = None
         with self.assertRaisesRegex(ValueError, "BTC spot price is missing"):
             validate_market_data(data)
@@ -100,7 +100,7 @@ class MarketDataSchemaTests(unittest.TestCase):
         data = valid_market_payload()
         data["assets"][1]["spot"]["change24"] = -6.11
         data["assets"][1]["spot"]["change20"] = -8.25
-        self.assertEqual(validate_market_data(data)["assets"], 16)
+        self.assertEqual(validate_market_data(data)["assets"], 15)
 
     def test_rejects_non_finite_spot_indicator(self):
         data = valid_market_payload()

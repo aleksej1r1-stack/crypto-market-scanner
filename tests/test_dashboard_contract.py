@@ -25,14 +25,15 @@ class DashboardContractTests(unittest.TestCase):
             "Dashboard and backend must expose the same ordered asset list",
         )
 
-    def test_irys_uses_okx_data_without_fake_taker_markers(self):
+    def test_irys_is_removed_from_all_active_watchlists(self):
+        scanner = Path("scanner.py").read_text(encoding="utf-8")
         dashboard = Path("index.html").read_text(encoding="utf-8")
+        brief = Path("ai_market_brief.py").read_text(encoding="utf-8")
 
-        self.assertIn("provider:s.provider||'Binance Spot'", dashboard)
-        self.assertIn("wss://ws.okx.com/ws/v5/public", dashboard)
-        self.assertIn("wss://ws.okx.com/ws/v5/business", dashboard)
-        self.assertIn("cs.setMarkers(coin==='IRYS'?[]:orderFlowMarkers(raw));", dashboard)
-        self.assertIn("flowAvailable:false", dashboard)
+        self.assertNotIn('"IRYS"', scanner)
+        self.assertNotIn("'IRYS'", dashboard)
+        self.assertNotIn('"IRYS"', brief)
+        self.assertNotIn("ws.okx.com", dashboard)
 
     def test_global_market_medium_change_uses_yellow_strength_color(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")

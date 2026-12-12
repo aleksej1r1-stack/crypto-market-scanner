@@ -47,7 +47,7 @@ def validate_market_data(data, *, now=None, max_age_seconds=600):
         raise ValueError("assets must be an array")
     symbols = [item.get("symbol") if isinstance(item, dict) else None for item in assets]
     if symbols != COINS:
-        raise ValueError("assets must contain the exact ordered 16-coin watchlist")
+        raise ValueError("assets must contain the exact ordered 15-coin watchlist")
     if len(set(symbols)) != len(COINS):
         raise ValueError("assets contains duplicate symbols")
 
