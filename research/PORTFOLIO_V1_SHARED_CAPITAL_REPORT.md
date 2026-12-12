@@ -1,6 +1,8 @@
 # 4H v1 — shared-capital portfolio replay
 
 **Research date:** 2026-12-13 UTC  
+**Verified CI run:** [49040212502 — success](https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49040212502)  
+**Artifact:** `16644103472`  
 **Research branch:** `research/4h-v1-audit`  
 **Input data:** audited Binance Spot 4H datasets from the 2026-12-12 replay; 15/15 assets  
 **Portfolio implementation:** `research/portfolio_backtest.py`
@@ -36,9 +38,9 @@ If several coins signal on the same timestamp, they receive equal pro-rata alloc
 
 | Target notional per new position | Trades filled | Signals skipped for zero cash | Ending equity | Total return | Max portfolio DD | Win rate | Profit factor | Fees |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 5% | 727 | 0 | 6,871.14 USDT | -31.29% | 48.22% | 32.32% | 0.798 | 632.58 USDT |
-| 10% | 692 | 35 | 5,325.15 USDT | -46.75% | 69.33% | 32.51% | 0.828 | 1,110.98 USDT |
-| 20% | 519 | 208 | 6,615.20 USDT | -33.85% | 72.44% | 32.76% | 0.912 | 1,592.86 USDT |
+| 5% | 727 | 0 | 6,866.45 USDT | -31.34% | 48.22% | 32.32% | 0.797 | 632.57 USDT |
+| 10% | 692 | 35 | 5,317.83 USDT | -46.82% | 69.33% | 32.51% | 0.828 | 1,110.97 USDT |
+| 20% | 519 | 208 | 6,596.73 USDT | -34.03% | 72.44% | 32.76% | 0.912 | 1,592.84 USDT |
 
 Maximum simultaneous open positions observed: 15 (5% target), 11 (10%), and 9 (20%). The gross exposure cap is enforced by available cash; open positions are not leveraged.
 
@@ -50,9 +52,9 @@ Total return with 10 bps fee per side:
 
 | Target notional | 0 bps slippage | 2 bps slippage | 5 bps slippage |
 |---:|---:|---:|---:|
-| 5% | -31.29% | -32.27% | -33.73% |
-| 10% | -46.75% | -48.18% | -50.25% |
-| 20% | -33.85% | -36.22% | -39.62% |
+| 5% | -31.34% | -32.32% | -33.77% |
+| 10% | -46.82% | -48.25% | -50.32% |
+| 20% | -34.03% | -36.40% | -39.79% |
 
 Portfolio drawdown includes close-to-market valuation, each open position's candle low as adverse excursion, estimated exit fee and slippage, and final liquidation.
 
@@ -60,9 +62,9 @@ Portfolio drawdown includes close-to-market valuation, each open position's cand
 
 A separate reference invests one fifteenth of the initial capital in each asset at that asset's first available candle open, keeps the allocation in cash until later-listed assets begin trading, then holds each position to the final close without rebalancing. It applies the same 10 bps fee per side.
 
-- Equal-weight 15-asset buy-and-hold, 0 bps slippage: **+94.25%**.
-- This result is highly skewed by ZEC: its contribution to portfolio profit is about **+15,067 USDT**.
-- As a sensitivity only, excluding ZEC and redistributing the full initial capital equally across the other 14 assets gives approximately **-60.45%**.
+- Equal-weight 15-asset buy-and-hold, 0 bps slippage: **+92.24%**.
+- This result is highly skewed by ZEC: its contribution to portfolio profit is about **+14,900.60 USDT**.
+- As a sensitivity only, excluding ZEC and redistributing the full initial capital equally across the other 14 assets gives approximately **-60.82%**.
 
 The full-universe buy-and-hold result should therefore not be interpreted as a typical or diversified market return; the single ZEC outlier dominates it.
 
@@ -87,6 +89,8 @@ The full-universe buy-and-hold result should therefore not be interpreted as a t
 ## 9. Reproducibility
 
 - `research/portfolio_backtest.py`: shared-capital portfolio simulator and 9 allocation/slippage scenarios.
+- Successful full Binance refresh + portfolio workflow: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49040212502
+- Artifact ID: `16644103472` (raw OHLCV, trade ledgers, equity curves, and portfolio JSON report).
 - `tests/test_research_portfolio_backtest.py`: cash allocation tests.
 - `research/backtest_v1.py`: unchanged v1 signal and single-symbol replay.
 - Workflow: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions
