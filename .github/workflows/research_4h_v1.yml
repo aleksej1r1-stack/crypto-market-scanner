@@ -1,0 +1,47 @@
+name: Research 4H strategy v1 Binance-only audit
+
+on:
+  push:
+    branches:
+      - research/4h-v1-audit
+    paths:
+      - "research/backtest_v1.py"
+      - "tests/test_research_backtest_v1.py"
+      - "historical_data.py"
+      - "backtest_core.py"
+      - ".github/workflows/research_4h_v1.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate modules and tests
+        run: |
+          python -m py_compile backtest_core.py historical_data.py research/backtest_v1.py
+          python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
+      - name: Fetch Binance-only 4H history and replay v1
+        id: replay
+        continue-on-error: true
+        run: |
+          python research/backtest_v1.py --start 2023-12-14 --end 2026-12-12 --output-dir research-output
+      - name: Upload datasets, trades, and report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: research-4h-v1-binance-only
+          path: research-output/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Mark incomplete Binance universe as failed
+        if: steps.replay.outcome == 'failure'
+        run: |
+          echo "At least one Binance market could not be fetched or validated. Inspect the artifact; no other exchange was substituted."
+          exit 1
