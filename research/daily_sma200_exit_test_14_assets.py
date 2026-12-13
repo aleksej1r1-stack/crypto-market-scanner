@@ -30,7 +30,9 @@ def daily_flags(candles):
  daily=[]
  for start,bars in sorted(groups.items()):
   bars=sorted(bars,key=lambda x:x.timestamp)
-  if [x.timestamp for x in bars]==[start+i*BAR for i in range(6)]:
+  # A UTC daily close is valid when the final available 4H candle closes exactly at midnight.
+  # The first listed day may be partial; its midnight close is still a valid daily close.
+  if bars and bars[-1].timestamp+BAR==start+DAY:
    daily.append((start+DAY,bars[-1].close))
  ends=[x[0] for x in daily]; closes=[x[1] for x in daily]
  ma=[None]*len(closes); run=0.0
