@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Compare 8/10/12% intrabar stops on frozen SMA200/no-RSI80 strategy."""
-import argparse,csv,json
+import argparse,csv,json,sys
 from pathlib import Path
 from datetime import datetime
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 from research.daily_sma200_exit_test_14_assets import ASSETS,daily_flags,digest,iso,write_csv,metrics
 from research.portfolio_backtest import FEE_BPS,INITIAL_EQUITY,load_candles,run_portfolio
 TARGET_PCT=5.0
