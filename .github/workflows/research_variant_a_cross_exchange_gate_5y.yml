@@ -1,0 +1,67 @@
+name: Research — Variant A Binance vs OKX vs Bybit vs Gate.io (5 years)
+
+on:
+  push:
+    branches:
+      - research/variant-a-cross-exchange-gate-5y
+    paths:
+      - research/variant_a_cross_exchange_5y.py
+      - .github/workflows/research_variant_a_cross_exchange_gate_5y.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  cross-exchange-variant-a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: research/variant-a-cross-exchange-gate-5y
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install research HTTP dependency
+        run: python -m pip install requests
+      - name: Download exact archived Binance five-year dataset
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 49084574422 --repo aleksej1r1-stack/crypto-market-scanner --name research-five-year-15-asset-v1 --dir cached-binance
+          test -f cached-binance/data_manifest.csv
+          test -f cached-binance/datasets/btc_4h.csv
+          test -f cached-binance/datasets/eth_4h.csv
+      - name: Compile modules and run regression tests
+        run: |
+          python -m py_compile backtest_core.py historical_data.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py research/sma200_slope_filter_14_assets.py research/variant_a_robustness_14_assets.py research/variant_a_cross_exchange_5y.py
+          python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
+          python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
+          python -m unittest discover -s tests -p 'test_btc_regime_timestamp_alignment.py' -v
+      - name: Reproduce archived Binance baseline gate, then test four exchanges
+        run: |
+          python research/variant_a_cross_exchange_5y.py --cached-binance-dir cached-binance/datasets --cached-manifest cached-binance/data_manifest.csv --output-dir variant-a-cross-exchange-5y-output
+      - name: Save separate report in research branch
+        if: success()
+        run: |
+          cp variant-a-cross-exchange-5y-output/VARIANT_A_CROSS_EXCHANGE_5Y_REPORT.md research/VARIANT_A_CROSS_EXCHANGE_5Y_REPORT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/VARIANT_A_CROSS_EXCHANGE_5Y_REPORT.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Variant A cross-exchange five-year report"
+            git pull --rebase origin research/variant-a-cross-exchange-gate-5y
+            git push
+          else
+            echo "Report is already up to date."
+          fi
+      - name: Upload reports, raw candles, trade ledgers, equity curves and hashes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: research-variant-a-cross-exchange-gate-5y
+          path: variant-a-cross-exchange-5y-output/
+          if-no-files-found: warn
+          retention-days: 30
