@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """BTC daily SMA200 regime filter on frozen 14-asset SMA200/no-RSI80 strategy."""
 # Re-trigger after fixing cross-run artifact permissions in the workflow.
-import argparse,csv,json
+import argparse,csv,json,sys
+from bisect import bisect_right
 from pathlib import Path
 from datetime import datetime,timezone
-from collections import defaultdict
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 from research.daily_sma200_exit_test_14_assets import ASSETS,BAR,DAY,daily_flags,digest,iso,write_csv,metrics
 from research.portfolio_backtest import FEE_BPS,load_candles,run_portfolio,prepare_asset
 
@@ -20,6 +22,14 @@ def stats(label,r):
 def run(data,flags,start=None,end=None):
  return run_portfolio(data,target_pct=TARGET_PCT,fee_bps=FEE_BPS,slippage_bps=0.0,
   entry_filter_flags=flags,exit_rsi_gt_80=False,start_timestamp=start,end_timestamp=end)
+def align_btc_flags(asset_bars,btc_timestamps,btc_flags):
+ if len(btc_timestamps)!=len(btc_flags):
+  raise ValueError("BTC timestamps and flags length mismatch")
+ aligned=[]
+ for bar in asset_bars:
+  j=bisect_right(btc_timestamps,bar.timestamp)-1
+  aligned.append(bool(j>=0 and btc_flags[j]))
+ return aligned
 def main():
  p=argparse.ArgumentParser()
  p.add_argument("--datasets-dir",required=True); p.add_argument("--source-manifest",required=True)
@@ -35,9 +45,13 @@ def main():
   inputs.append({"asset":asset,"rows":len(bars),"first_utc":iso(bars[0].timestamp),"last_utc":iso(bars[-1].timestamp),"sha256":sha})
   if asset=="BTC": btc_flags=own_flags[asset]
  if btc_flags is None: raise RuntimeError("BTC dataset missing")
- # The regime flag is BTC's own daily close>SMA200, already aligned to each 4H signal close.
- combined={asset:[bool(own_flags[asset][i] and btc_flags[i]) for i in range(len(data[asset]))]
-  for asset in ASSETS}
+ # Align BTC regime flags by candle timestamp, never by array index.
+ btc_bars=data["BTC"]
+ btc_timestamps=[bar.timestamp for bar in btc_bars]
+ combined={}
+ for asset,bars in data.items():
+  btc_aligned=align_btc_flags(bars,btc_timestamps,btc_flags)
+  combined[asset]=[bool(own_flags[asset][i] and btc_aligned[i]) for i in range(len(bars))]
  raw_signals=allowed_signals=removed_signals=0
  per_asset_removed={}
  for asset,bars in data.items():
@@ -123,7 +137,7 @@ def main():
  lines += ["","## ZEC, INJ, NEAR contribution","","| Coin | BTC-filter trades | BTC-filter net PnL | Baseline trades | Baseline net PnL |","|---|---:|---:|---:|---:|"]
  for coin,x in coin_pnl.items(): lines.append(f"| {coin} | {x['trades']} | {x['net_pnl_usdt']:.2f} | {x['baseline_trades']} | {x['baseline_net_pnl_usdt']:.2f} |")
  for v,x in [("Baseline",reduced_base_metrics),("BTC filter",reduced_metrics)]:
-  lines.append(f"- **{v}, without ZEC/INJ/NEAR:** {x['trade_count']} trades; {x['total_return_pct']:.2f}% return; max DD {x['max_drawdown_pct']:.2f}%; ending {x['ending_equity_usdt']:.2f} USDT; fees {x['total_fees']:.2f} USDT.")
+  lines.append(f"- **{v}, without ZEC/INJ/NEAR:** {x['trade_count']} trades; {x['total_return_pct']:.2f}% return; max DD {x['max_drawdown_pct']:.2f}%; ending {x['ending_equity_usdt']:.2f} USDT; fees {x['fees_usdt']:.2f} USDT.")
  lines += ["","## BTC time above daily SMA200",f"- **{btc_coverage['above_pct_of_valid_time']:.2f}%** of the time for which BTC daily SMA200 is available.",
  f"- SMA200 coverage: {btc_coverage['coverage_pct']:.2f}% of the full 4H history; first valid daily close: {btc_coverage['first_daily_sma200_close_utc']}.",
  "","## Per-asset entry signals removed","","| Asset | Before BTC filter | After BTC filter | Removed |","|---|---:|---:|---:|"]
