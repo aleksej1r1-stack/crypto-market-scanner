@@ -256,7 +256,10 @@ def fetch_venue(venue, start_ms, end_ms, out):
                         d1, host1 = fetch_bybit(symbol, "D", DAY, start_ms, end_ms)
                         host = host4 or host1
                     else:
-                        h4 = fetch_gate(symbol, "4h", BAR, start_ms, end_ms)
+                        # Gate public Spot API limits 4H history to the most recent 10,000 points.
+                        # Keep a safety margin; fetch the full daily warm-up separately.
+                        gate_h4_start = max(start_ms, end_ms - 9990 * BAR)
+                        h4 = fetch_gate(symbol, "4h", BAR, gate_h4_start, end_ms)
                         d1 = fetch_gate(symbol, "1d", DAY, start_ms, end_ms)
                         host = "api.gateio.ws"
                     candidates.append((symbol, h4, d1, host))
@@ -284,6 +287,8 @@ def fetch_venue(venue, start_ms, end_ms, out):
                 "first_4h_utc": iso(h4[0][0]), "last_4h_utc": iso(h4[-1][0]),
                 "first_daily_utc": iso(d1[0][0]) if d1 else None,
                 "last_daily_utc": iso(d1[-1][0]) if d1 else None,
+                "requested_4h_start_utc": iso(max(start_ms, end_ms - 9990 * BAR)) if venue == "gate" else iso(start_ms),
+                "daily_warmup_start_utc": iso(start_ms),
                 "symbol_errors": errors
             }
             print(f"{venue.upper()} {coin}: included {len(h4)} 4H / {len(d1)} 1D {symbol} via {host}", flush=True)
@@ -383,7 +388,7 @@ def main():
             "binance": "Reused previous artifact's SHA-256-verified archived 4H candles and completed pre-archive warm-up; no re-download.",
             "okx": "Reused previous artifact's native confirmed 4H and 1Dutc candles; no re-download.",
             "bybit": "Public /v5/market/kline; category=spot; intervals 240 and D. If api.bybit.com returns 403, tries official api.bytick.com and api.bybit.eu hosts; HTTP 429 stops the venue immediately.",
-            "gate": "Public /api/v4/spot/candlesticks; Spot pairs; intervals 4h and 1d; from/to chunked to max 1000 points. Gate rejects limit together with from/to, so limit is deliberately omitted.",
+            "gate": "Public /api/v4/spot/candlesticks; Spot pairs; intervals 4h and 1d; from/to chunked to 500 points with no limit parameter. Public API caps 4H history at 10,000 points, so 4H starts at the earliest permitted date while 1D warm-up starts 2021-05-16.",
             "render": "RENDER and RNDR symbols are checked independently; never stitched. The symbol with the larger 4H history is used; current RENDER wins ties.",
             "rate_limits": "Sequential per venue and per symbol with pauses; HTTP 429 and venue-specific rate-limit codes stop that venue immediately without retry."
         },
@@ -392,7 +397,7 @@ def main():
             "The exact Binance archive baseline gate is recalculated first; if any of its five checks fails, Bybit/Gate API calls are not made.",
             "The main comparison uses the full SMA200 plus 30-day slope warm-up before 2022-01-01. Binance and OKX history are reused from the prior verified artifact.",
             "Binance daily bars retain the archived six-4H-candle aggregation. OKX daily bars are native confirmed UTC daily candles; Bybit and Gate use native completed daily bars.",
-            "Different listing dates and exchange-specific gaps can produce different eligible asset sets. All availability exclusions are documented; no coin is excluded based on performance.",
+            "Different listing dates and exchange-specific gaps can produce different eligible asset sets. Gate.io 4H history is limited by its public endpoint to 10,000 candles; its daily warm-up is requested separately. All availability exclusions are documented; no coin is excluded based on performance.",
             "RENDER and RNDR histories are not stitched across ticker migration or trading suspension.",
             "No spread, market impact, minimum order size, partial fills, taxes, custody or outage costs are modeled. Research only; production scanner unchanged."
         ]
@@ -449,7 +454,7 @@ def main():
     lines += ["", "## Method and limitations", "",
               "- The mandatory Binance archive reproduction is an independent hard gate; if any of the five checks fails, no new Bybit/Gate requests are sent.",
               "- The prior verified Binance and OKX raw data are reused; only Bybit and Gate.io are queried in this resume run.",
-              "- Gate requests omit limit when from/to are supplied, as required by the official API. Bybit 403 fallback hosts are official API domains.",
+              "- Gate requests omit limit when from/to are supplied and restrict 4H retrieval to the public API's 10,000-candle horizon; daily warm-up is fetched separately. Bybit's official API hosts returned HTTP 403 from the hosted runner, so Bybit is reported as inaccessible rather than assigned a trading result.",
               "- No parameter was changed or optimized; production scanner was not modified.", ""]
     (out / "VARIANT_A_CROSS_EXCHANGE_5Y_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     hashes = [{"file": str(f.relative_to(out)), "size_bytes": f.stat().st_size, "sha256": digest(f)}
