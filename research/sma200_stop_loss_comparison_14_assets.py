@@ -54,11 +54,13 @@ def main():
   results[str(int(stop))]=result
   # Detailed trade and equity ledgers for reproducibility
   for label,r in [("full",full)]:
+   for trade in r["trades"]: trade.setdefault("stop_loss_pct",None)
    write_csv(out/f"stop_{int(stop)}pct_{label}_trades.csv",r["trades"])
    write_csv(out/f"stop_{int(stop)}pct_{label}_equity.csv",r["equity_curve"])
   for period in result["years"]+result["halves"]:
    st,en=(next((x[1],x[2]) for x in years+halves if x[0]==period["period"]))
    rr=replay(data,flags,st,en,stop)
+   for trade in rr["trades"]: trade.setdefault("stop_loss_pct",None)
    write_csv(out/f"stop_{int(stop)}pct_{period['period']}_trades.csv",rr["trades"])
    write_csv(out/f"stop_{int(stop)}pct_{period['period']}_equity.csv",rr["equity_curve"])
   for x in [result["full"]]+result["years"]+result["halves"]: x.pop("trade_ledger",None); x.pop("equity_curve",None)
