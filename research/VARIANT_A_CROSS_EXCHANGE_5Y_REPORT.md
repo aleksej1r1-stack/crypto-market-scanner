@@ -14,7 +14,7 @@
 | Binance | 14/14 | 265 | 29.43% | 13604.18 | 36.04% | 23.83% | 321.47 | 9.05% | 34.22% |
 | OKX | 14/14 | 188 | 29.26% | 10560.14 | 5.60% | 17.50% | 199.10 | 3.90% | 4.61% |
 | Bybit | 0/14 | — | — | — | — | — | — | — | — |
-| Gate.io | 0/14 | — | — | — | — | — | — | — | — |
+| Gate.io | 14/14 | 294 | 29.93% | 16458.85 | 64.59% | 25.61% | 431.67 | 30.57% | 62.13% |
 
 ## Binance — halves and yearly results
 
@@ -49,6 +49,13 @@
 
 | Period | Trades | Win rate | Ending USDT | Return | Max DD | Fees USDT |
 |---|---:|---:|---:|---:|---:|---:|
+| first_half | 173 | 29.48% | 16199.58 | 62.00% | 11.95% | 244.56 |
+| second_half | 121 | 30.58% | 10159.60 | 1.60% | 17.40% | 115.49 |
+| 2022 | 2 | 50.00% | 9963.93 | -0.36% | 0.79% | 1.96 |
+| 2023 | 98 | 32.65% | 14103.44 | 41.03% | 11.95% | 126.05 |
+| 2024 | 115 | 24.35% | 10456.67 | 4.57% | 21.08% | 128.72 |
+| 2025 | 43 | 25.58% | 10875.76 | 8.76% | 8.60% | 42.72 |
+| 2026 | 39 | 38.46% | 10228.47 | 2.28% | 6.68% | 40.02 |
 
 ## Binance — per-coin contribution (shared portfolio USDT)
 
@@ -97,6 +104,20 @@
 
 | Coin | Included | Trades | Net PnL USDT |
 |---|---:|---:|---:|
+| BTC | Yes | 39 | -35.75 |
+| TAO | Yes | 12 | -777.26 |
+| FET | Yes | 19 | 1888.48 |
+| RENDER | Yes | 28 | 391.99 |
+| VIRTUAL | Yes | 6 | -122.59 |
+| GRT | Yes | 18 | 12.19 |
+| ETH | Yes | 35 | -287.21 |
+| SOL | Yes | 31 | 1095.17 |
+| INJ | Yes | 28 | 393.14 |
+| NEAR | Yes | 20 | 88.65 |
+| APT | Yes | 16 | 1594.11 |
+| SEI | Yes | 4 | -252.74 |
+| ZEC | Yes | 29 | 2933.67 |
+| APE | Yes | 9 | -462.99 |
 
 ## Listing coverage, ticker choices and unavailable reasons
 
@@ -144,20 +165,20 @@
 | Bybit | SEI | unavailable | — | — | — | — | — | SEIUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
 | Bybit | ZEC | unavailable | — | — | — | — | — | ZECUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
 | Bybit | APE | unavailable | — | — | — | — | — | APEUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
-| Gate.io | BTC | unavailable | — | — | — | — | — | BTC_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | TAO | unavailable | — | — | — | — | — | TAO_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | FET | unavailable | — | — | — | — | — | FET_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | RENDER | unavailable | — | — | — | — | — | RENDER_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"}; RNDR_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_CURRENCY_PAIR","message":"Invalid currency pair RNDR_USDT"} |
-| Gate.io | VIRTUAL | unavailable | — | — | — | — | — | VIRTUAL_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | GRT | unavailable | — | — | — | — | — | GRT_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | ETH | unavailable | — | — | — | — | — | ETH_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | SOL | unavailable | — | — | — | — | — | SOL_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | INJ | unavailable | — | — | — | — | — | INJ_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | NEAR | unavailable | — | — | — | — | — | NEAR_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | APT | unavailable | — | — | — | — | — | APT_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | SEI | unavailable | — | — | — | — | — | SEI_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | ZEC | unavailable | — | — | — | — | — | ZEC_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
-| Gate.io | APE | unavailable | — | — | — | — | — | APE_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | BTC | included | BTC_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | TAO | included | TAO_USDT | 7169 | 2023-09-05T04:00:00Z | 1195 | 2023-09-05T00:00:00Z | — |
+| Gate.io | FET | included | FET_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | RENDER | included | RENDER_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | VIRTUAL | included | VIRTUAL_USDT | 5649 | 2024-05-15T12:00:00Z | 942 | 2024-05-15T00:00:00Z | — |
+| Gate.io | GRT | included | GRT_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | ETH | included | ETH_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | SOL | included | SOL_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | INJ | included | INJ_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | NEAR | included | NEAR_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | APT | included | APT_USDT | 9990 | 2022-05-23T00:00:00Z | 1797 | 2022-01-11T00:00:00Z | — |
+| Gate.io | SEI | included | SEI_USDT | 7293 | 2023-08-15T12:00:00Z | 1216 | 2023-08-15T00:00:00Z | — |
+| Gate.io | ZEC | included | ZEC_USDT | 9990 | 2022-05-23T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Gate.io | APE | included | APE_USDT | 9990 | 2022-05-23T00:00:00Z | 1732 | 2022-03-17T00:00:00Z | — |
 
 ## Rate-limit status
 
@@ -170,6 +191,6 @@
 
 - The mandatory Binance archive reproduction is an independent hard gate; if any of the five checks fails, no new Bybit/Gate requests are sent.
 - The prior verified Binance and OKX raw data are reused; only Bybit and Gate.io are queried in this resume run.
-- Gate requests omit limit when from/to are supplied, as required by the official API. Bybit 403 fallback hosts are official API domains.
+- Gate requests omit limit when from/to are supplied and restrict 4H retrieval to the public API's 10,000-candle horizon; daily warm-up is fetched separately. Bybit's official API hosts returned HTTP 403 from the hosted runner, so Bybit is reported as inaccessible rather than assigned a trading result.
 - No parameter was changed or optimized; production scanner was not modified.
 
