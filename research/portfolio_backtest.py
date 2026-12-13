@@ -73,7 +73,7 @@ def prepare_asset(candles, *, exit_rsi_gt_80=True):
     return entries, exits
 
 
-def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, exit_rsi_gt_80=True, start_timestamp=None, end_timestamp=None):
+def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, exit_rsi_gt_80=True, start_timestamp=None, end_timestamp=None, stop_loss_pct=None):
     fee = fee_bps / 10_000.0
     slip = slippage_bps / 10_000.0
     bars = {}
@@ -181,6 +181,44 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, en
                     }
                     cash -= allocation
                     entry_fees_total += entry_fee
+
+        # Intrabar stop-loss: gap-through fills at candle OPEN; otherwise at stop price.
+        # Apply after scheduled open fills/entries and before marking this candle.
+        if stop_loss_pct is not None:
+            if not (0 < stop_loss_pct < 100):
+                raise ValueError("stop_loss_pct must be between 0 and 100")
+            for asset, position in list(positions.items()):
+                if asset not in current:
+                    continue
+                _, candle = current[asset]
+                stop_price = position["entry_fill"] * (1.0 - stop_loss_pct / 100.0)
+                if candle.open <= stop_price:
+                    stop_fill = candle.open * (1.0 - slip)
+                elif candle.low <= stop_price:
+                    stop_fill = stop_price * (1.0 - slip)
+                else:
+                    continue
+                position = positions.pop(asset)
+                exit_fee = position["quantity"] * stop_fill * fee
+                proceeds = position["quantity"] * stop_fill - exit_fee
+                cash += proceeds
+                exit_fees_total += exit_fee
+                net_pnl = proceeds - position["allocated_cash"]
+                trades.append({
+                    "asset": asset,
+                    "entry_timestamp": position["entry_timestamp"],
+                    "exit_timestamp": timestamp,
+                    "entry_price": position["entry_fill"],
+                    "exit_price": stop_fill,
+                    "allocated_cash": position["allocated_cash"],
+                    "net_pnl": net_pnl,
+                    "return_pct": net_pnl / position["allocated_cash"] * 100.0,
+                    "bars_held": (timestamp - position["entry_timestamp"]) // BAR_MS,
+                    "exit_reason": "STOP_LOSS",
+                    "stop_loss_pct": stop_loss_pct,
+                    "entry_fee": position["entry_fee"],
+                    "exit_fee": exit_fee,
+                })
 
         # Portfolio equity and conservative adverse mark for this 4H candle.
         mark_equity = cash
