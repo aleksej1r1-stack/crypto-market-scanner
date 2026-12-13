@@ -61,7 +61,7 @@ def retry_open(req, timeout=30):
 def fetch_all(start,end,out):
     ddir=out/"datasets"; ddir.mkdir(parents=True,exist_ok=True)
     a,b=parse_utc_date(start),parse_utc_date(end,end_of_day=True)
-    data,meta=[],{}
+    data,meta={},{}
     for asset in UNIVERSE:
         symbol=("RENDER" if asset=="RENDER" else asset)+"USDT"
         rec={"asset":asset,"symbol":symbol,"market":"Binance Spot","quote":"USDT"}
