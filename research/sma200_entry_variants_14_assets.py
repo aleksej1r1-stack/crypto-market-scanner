@@ -72,11 +72,12 @@ def main():
             "last_utc":iso(bars[-1].timestamp),"sha256":sha})
     write_csv(out/"input_manifest_14_assets.csv",inputs)
     trend={asset:[bool(price[asset][i] and slope[asset][i]) for i in range(len(data[asset]))] for asset in ASSETS}
-    base_original=run(data,None)
+    # Original 336-trade control includes each asset's own daily close > daily SMA200 filter.
+    base_original=run(data,price)
     base_slope=run(data,trend)
     period_end=max(c[-1].timestamp+BAR for c in data.values())
     midpoint=START+(period_end-START)//2
-    original_second=stats("second_half",run(data,None,start=midpoint,end=period_end))
+    original_second=stats("second_half",run(data,price,start=midpoint,end=period_end))
     slope_second=stats("second_half",run(data,trend,start=midpoint,end=period_end))
     no_leaders={k:v for k,v in data.items() if k not in LEADERS}
     no_leader_trend={k:v for k,v in trend.items() if k not in LEADERS}
