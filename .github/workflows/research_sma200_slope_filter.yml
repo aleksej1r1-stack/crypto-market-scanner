@@ -64,9 +64,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/SMA200_SLOPE_FILTER_COMPARISON_14_ASSETS_REPORT.md
-          git commit -m "Add daily SMA200 slope filter research report"
-          git pull --rebase origin research/4h-v2-experiments
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Add daily SMA200 slope filter research report"
+            git pull --rebase origin research/4h-v2-experiments
+            git push
+          else
+            echo "Report is already up to date; no commit needed."
+          fi
       - name: Upload full results and ledgers
         if: always()
         uses: actions/upload-artifact@v7
