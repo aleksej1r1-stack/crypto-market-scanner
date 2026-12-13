@@ -73,7 +73,7 @@ def prepare_asset(candles, *, exit_rsi_gt_80=True):
     return entries, exits
 
 
-def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, exit_rsi_gt_80=True):
+def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, exit_rsi_gt_80=True, start_timestamp=None, end_timestamp=None):
     fee = fee_bps / 10_000.0
     slip = slippage_bps / 10_000.0
     bars = {}
@@ -92,6 +92,14 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, en
             by_time[candle.timestamp][asset] = (index, candle)
 
     timeline = sorted(by_time)
+    # Optional independent evaluation window. Keep one preceding candle so a signal
+    # confirmed immediately before the window can fill at the first in-window open.
+    if start_timestamp is not None:
+        timeline = [t for t in timeline if t >= start_timestamp - BAR_MS]
+    if end_timestamp is not None:
+        timeline = [t for t in timeline if t < end_timestamp]
+    if not timeline:
+        raise ValueError("No candles in requested portfolio window")
     pending = defaultdict(list)
     positions = {}
     cash = INITIAL_EQUITY
@@ -220,7 +228,15 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, en
     # Liquidate any remaining positions at the final completed candle CLOSE.
     final_timestamp = timeline[-1]
     for asset, position in list(positions.items()):
-        final_candle = by_time[final_timestamp][asset][1]
+        if asset in by_time[final_timestamp]:
+            final_candle = by_time[final_timestamp][asset][1]
+        else:
+            # Some assets may have no candle on the portfolio's final timestamp.
+            # Liquidate at that asset's latest available close within this window.
+            eligible = [c for c in bars[asset] if c.timestamp <= final_timestamp]
+            if not eligible:
+                continue
+            final_candle = eligible[-1]
         exit_fill = final_candle.close * (1.0 - slip)
         exit_fee = position["quantity"] * exit_fill * fee
         proceeds = position["quantity"] * exit_fill - exit_fee
