@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compare pullback and volume-confirmed entries over the frozen 30d SMA200 regime."""
-# Trigger workflow after its definition is committed.
+# Trigger workflow after custom entry signal override support is committed.
 import argparse,csv,json,sys
 from datetime import datetime,timezone
 from pathlib import Path
