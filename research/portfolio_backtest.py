@@ -73,7 +73,7 @@ def prepare_asset(candles, *, exit_rsi_gt_80=True):
     return entries, exits
 
 
-def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, exit_rsi_gt_80=True, start_timestamp=None, end_timestamp=None, stop_loss_pct=None):
+def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, exit_rsi_gt_80=True, start_timestamp=None, end_timestamp=None, stop_loss_pct=None, trailing_stop_pct=None, trailing_activation_pct=10.0):
     fee = fee_bps / 10_000.0
     slip = slippage_bps / 10_000.0
     bars = {}
@@ -178,6 +178,7 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, en
                         "entry_timestamp": timestamp,
                         "entry_fill": entry_fill,
                         "entry_fee": entry_fee,
+                        "highest_high": entry_fill,
                     }
                     cash -= allocation
                     entry_fees_total += entry_fee
@@ -220,8 +221,57 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, en
                     "exit_fee": exit_fee,
                 })
 
+        # Trailing stop: activation and level use highs from PREVIOUS candles only.
+        # The current candle's high is incorporated only after its stop check, avoiding look-ahead.
+        if trailing_stop_pct is not None:
+            if not (0 < trailing_stop_pct < 100) or not (0 < trailing_activation_pct < 1000):
+                raise ValueError("invalid trailing stop or activation percentage")
+            for asset, position in list(positions.items()):
+                if asset not in current:
+                    continue
+                _, candle = current[asset]
+                prior_peak = position["highest_high"]
+                activation_price = position["entry_fill"] * (1.0 + trailing_activation_pct / 100.0)
+                if prior_peak >= activation_price:
+                    trail_price = prior_peak * (1.0 - trailing_stop_pct / 100.0)
+                    if candle.open <= trail_price:
+                        trail_fill = candle.open * (1.0 - slip)
+                    elif candle.low <= trail_price:
+                        trail_fill = trail_price * (1.0 - slip)
+                    else:
+                        trail_fill = None
+                    if trail_fill is not None:
+                        position = positions.pop(asset)
+                        exit_fee = position["quantity"] * trail_fill * fee
+                        proceeds = position["quantity"] * trail_fill - exit_fee
+                        cash += proceeds
+                        exit_fees_total += exit_fee
+                        net_pnl = proceeds - position["allocated_cash"]
+                        trades.append({
+                            "asset": asset,
+                            "entry_timestamp": position["entry_timestamp"],
+                            "exit_timestamp": timestamp,
+                            "entry_price": position["entry_fill"],
+                            "exit_price": trail_fill,
+                            "allocated_cash": position["allocated_cash"],
+                            "net_pnl": net_pnl,
+                            "return_pct": net_pnl / position["allocated_cash"] * 100.0,
+                            "bars_held": (timestamp - position["entry_timestamp"]) // BAR_MS,
+                            "exit_reason": "TRAILING_STOP",
+                            "trailing_stop_pct": trailing_stop_pct,
+                            "trailing_activation_pct": trailing_activation_pct,
+                            "trailing_peak_high": prior_peak,
+                            "trailing_level": trail_price,
+                            "entry_fee": position["entry_fee"],
+                            "exit_fee": exit_fee,
+                        })
+                        continue
+                # Update peak only after this candle's stop test.
+                position["highest_high"] = max(prior_peak, candle.high)
+
         # Portfolio equity and conservative adverse mark for this 4H candle.
         mark_equity = cash
+
         adverse_equity = cash
         gross_exposure = 0.0
         for asset, position in positions.items():
