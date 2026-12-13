@@ -1,0 +1,76 @@
+name: Research — daily SMA200 slope filter 14 assets
+
+on:
+  push:
+    branches:
+      - research/4h-v2-experiments
+    paths:
+      - research/sma200_slope_filter_14_assets.py
+      - .github/workflows/research_sma200_slope_filter.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  sma200-slope-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: research/4h-v2-experiments
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Download exact archived Binance 4H data from prior run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 49084574422 --repo aleksej1r1-stack/crypto-market-scanner --name research-five-year-15-asset-v1 --dir archived-v1
+          test -f archived-v1/data_manifest.csv
+          test -f archived-v1/datasets/btc_4h.csv
+          test -f archived-v1/datasets/ape_4h.csv
+      - name: Verify archived data manifest and 14 datasets
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          rows=list(csv.DictReader(Path("archived-v1/data_manifest.csv").open(newline="",encoding="utf-8")))
+          expected={"BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ZEC","APE"}
+          got={r["asset"] for r in rows}
+          if expected-got:
+              raise SystemExit(f"Manifest missing assets: {sorted(expected-got)}")
+          for asset in expected:
+              f=Path("archived-v1/datasets")/(asset.lower()+"_4h.csv")
+              if not f.is_file():
+                  raise SystemExit(f"Missing dataset file: {f}")
+          print(f"Verified {len(expected)} assets; ACE excluded from calculations.")
+          PY
+      - name: Compile and run regression tests
+        run: |
+          python -m py_compile backtest_core.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py research/sma200_slope_filter_14_assets.py
+          python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
+          python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
+          python -m unittest discover -s tests -p 'test_btc_regime_timestamp_alignment.py' -v
+      - name: Run SMA200 slope comparison
+        run: |
+          python research/sma200_slope_filter_14_assets.py --datasets-dir archived-v1/datasets --source-manifest archived-v1/data_manifest.csv --output-dir sma200-slope-output
+      - name: Save separate report in research
+        run: |
+          cp sma200-slope-output/sma200_slope_comparison.md research/SMA200_SLOPE_FILTER_COMPARISON_14_ASSETS_REPORT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/SMA200_SLOPE_FILTER_COMPARISON_14_ASSETS_REPORT.md
+          git commit -m "Add daily SMA200 slope filter research report"
+          git pull --rebase origin research/4h-v2-experiments
+          git push
+      - name: Upload full results and ledgers
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: research-sma200-slope-filter-14-assets
+          path: sma200-slope-output/
+          if-no-files-found: warn
+          retention-days: 30
