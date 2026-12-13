@@ -105,7 +105,7 @@ def main():
   "input_integrity":"SHA-256 verified against original artifact data_manifest.csv",
   "settings":{"initial_equity_usdt":INITIAL_EQUITY,"target_position_pct":5,"fee_bps_per_side":FEE_BPS,
    "slippage_bps_per_side":list(SLIPS),"entry":"unchanged v1 SMA20 bullish cross, close>SMA50, Wilder RSI14 50-70",
-   "daily_filter":"Full UTC daily candles only; 200 completed daily closes; latest daily close timestamp <= completed 4H signal close; no lookahead",
+   "daily_filter":"One daily close per UTC day, taken from the final 4H candle only when it closes at midnight; a partial first listing day may contribute that midnight close; 200 daily closes; latest daily close timestamp <= completed 4H signal close; no lookahead",
    "baseline_exit":"MA20 cross below MA50 OR RSI14>80","experimental_exit":"MA20 cross below MA50 only"},
   "portfolio_results":all_results,"average_holding_time_bars_0bps":avg_hold,
   "control_reconciliation":control_reconciliation,
@@ -136,7 +136,7 @@ def main():
  lines += ["","## Controls and interpretation","",
   "- Only experimental change: remove RSI>80 exit. Entry rules, daily SMA200 entry filter, MA20/MA50 exit, data, fee, slippage, sizing and execution are fixed.",
   "- Baseline control: 1,003 trades reproduces the supplied 14-asset result. The SMA200 control reproduced 336 trades rather than the previously reported 344 (and 8,856.08 USDT rather than 8,835 USDT); this discrepancy is explicitly recorded and not hidden. Both SMA200 variants use the exact same reproduced flags, so their difference isolates only the RSI>80 exit removal.",
-  "- Daily filter only uses full UTC daily candles completed by the 4H signal close; 200-day warm-up is excluded.",
+  "- Daily SMA uses each UTC day's close from the final 4H candle that closes at midnight. A partial first listing day may contribute its midnight close. The daily close is available only after that 4H close; SMA200 requires 200 daily closes, with no lookahead.",
   "","## Limitations"]+["- "+x for x in report["limitations"]]
  (out/"daily_sma200_exit_test.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
  hashes=[]
