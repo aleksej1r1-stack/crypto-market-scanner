@@ -53,7 +53,7 @@ def load_candles(path: Path):
     return rows
 
 
-def prepare_asset(candles):
+def prepare_asset(candles, *, exit_rsi_gt_80=True):
     closes = [c.close for c in candles]
     ma20 = sma_series(closes, 20)
     ma50 = sma_series(closes, 50)
@@ -62,11 +62,18 @@ def prepare_asset(candles):
     exits = [False] * len(candles)
     for i in range(1, len(candles)):
         entries[i] = _entry_signal(i, closes, ma20, ma50, rsi)
-        exits[i] = _exit_signal(i, ma20, ma50, rsi)
+        if exit_rsi_gt_80:
+            exits[i] = _exit_signal(i, ma20, ma50, rsi)
+        else:
+            exits[i] = (
+                ma20[i - 1] is not None and ma50[i - 1] is not None
+                and ma20[i] is not None and ma50[i] is not None
+                and ma20[i - 1] >= ma50[i - 1] and ma20[i] < ma50[i]
+            )
     return entries, exits
 
 
-def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None):
+def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, exit_rsi_gt_80=True):
     fee = fee_bps / 10_000.0
     slip = slippage_bps / 10_000.0
     bars = {}
@@ -74,7 +81,7 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, en
     by_time = defaultdict(dict)
     for asset, candles in datasets.items():
         bars[asset] = candles
-        signals[asset] = prepare_asset(candles)
+        signals[asset] = prepare_asset(candles, exit_rsi_gt_80=exit_rsi_gt_80)
         if entry_filter_flags is not None:
             flags = entry_filter_flags.get(asset)
             if flags is None or len(flags) != len(candles):
