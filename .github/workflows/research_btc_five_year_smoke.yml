@@ -1,0 +1,37 @@
+name: Research — BTC five-year v1 smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  btc-five-year-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: research/4h-v2-experiments
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile research modules
+        run: |
+          python -m py_compile backtest_core.py historical_data.py research/backtest_v1.py research/five_year_v1_smoke.py
+      - name: Run existing frozen v1 and portfolio tests
+        run: |
+          python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
+          python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
+      - name: Download BTC five-year Binance Spot 4H history and replay frozen v1
+        run: |
+          python research/five_year_v1_smoke.py --start 2021-12-13 --end 2026-12-12 --output-dir five-year-btc-smoke-output
+      - name: Upload BTC dataset, trade ledgers, hashes, and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: research-btc-five-year-v1-smoke
+          path: five-year-btc-smoke-output/
+          if-no-files-found: warn
+          retention-days: 30
