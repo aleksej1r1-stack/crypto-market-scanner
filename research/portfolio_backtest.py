@@ -73,7 +73,7 @@ def prepare_asset(candles, *, exit_rsi_gt_80=True):
     return entries, exits
 
 
-def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, exit_rsi_gt_80=True, start_timestamp=None, end_timestamp=None, stop_loss_pct=None, trailing_stop_pct=None, trailing_activation_pct=10.0):
+def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, entry_filter_flags=None, entry_signal_overrides=None, exit_rsi_gt_80=True, start_timestamp=None, end_timestamp=None, stop_loss_pct=None, trailing_stop_pct=None, trailing_activation_pct=10.0):
     fee = fee_bps / 10_000.0
     slip = slippage_bps / 10_000.0
     bars = {}
@@ -82,6 +82,12 @@ def run_portfolio(datasets, *, target_pct, fee_bps=FEE_BPS, slippage_bps=0.0, en
     for asset, candles in datasets.items():
         bars[asset] = candles
         signals[asset] = prepare_asset(candles, exit_rsi_gt_80=exit_rsi_gt_80)
+        if entry_signal_overrides is not None:
+            override = entry_signal_overrides.get(asset)
+            if override is None or len(override) != len(candles):
+                raise ValueError(f"missing or misaligned entry signal override for {asset}")
+            _, exits = signals[asset]
+            signals[asset] = ([bool(x) for x in override], exits)
         if entry_filter_flags is not None:
             flags = entry_filter_flags.get(asset)
             if flags is None or len(flags) != len(candles):
