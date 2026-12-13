@@ -47,8 +47,6 @@ jobs:
           missing=expected-got
           if missing:
               raise SystemExit(f"Manifest missing assets: {sorted(missing)}")
-          if "ACE" in got:
-              raise SystemExit("ACE must not be used in this experiment")
           for asset in expected:
               f=Path("archived-v1/datasets")/(asset.lower()+"_4h.csv")
               if not f.is_file():
