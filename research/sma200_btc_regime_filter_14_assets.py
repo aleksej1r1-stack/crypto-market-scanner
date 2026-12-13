@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """BTC daily SMA200 regime filter on frozen 14-asset SMA200/no-RSI80 strategy."""
+# Re-trigger after fixing cross-run artifact permissions in the workflow.
 import argparse,csv,json
 from pathlib import Path
 from datetime import datetime,timezone
