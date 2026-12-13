@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Five-year 15-asset frozen-v1 Binance Spot reproduction."""
 from __future__ import annotations
-import argparse, csv, hashlib, json, os, sys, time, urllib.error, urllib.request
+import argparse, csv, hashlib, json, os, sys, time, traceback, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -77,7 +77,7 @@ def fetch_all(start,end,out):
             rec.update(status="available",row_count=len(candles),first_utc=iso(candles[0].timestamp),last_utc=iso(candles[-1].timestamp),
                        sha256=digest(p),dataset_file=f"datasets/{p.name}",contiguous_4h="passed",expected_rows=expected)
             data[asset]=candles
-        except Exception as e: rec.update(status="unavailable",error=f"{type(e).__name__}: {str(e)[:700]}")
+        except Exception as e:\n            traceback.print_exc()\n            rec.update(status="unavailable",error=f"{type(e).__name__}: {str(e)[:700]}")
         meta[asset]=rec
         print(f"DATA {asset}: {rec['status']} {rec.get('row_count','')} {rec.get('error','')}",flush=True)
     if "BTC" not in data: raise RuntimeError("BTCUSDT unavailable; refusing to publish a full reproduction without the BTC control")
