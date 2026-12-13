@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Daily SMA200 slope filter comparison on frozen 14-asset no-RSI80 strategy."""
+# Re-run after making report publishing idempotent.
 import argparse,csv,json,sys,hashlib
 from bisect import bisect_right
 from collections import defaultdict
