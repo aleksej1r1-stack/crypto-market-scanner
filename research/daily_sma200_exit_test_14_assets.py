@@ -5,6 +5,9 @@ from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime,timezone
 from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 from research.portfolio_backtest import FEE_BPS,INITIAL_EQUITY,load_candles,run_portfolio
 
 ASSETS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ZEC","APE"]
