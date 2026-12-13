@@ -28,7 +28,7 @@ jobs:
         run: python -m pip install requests
       - name: Download exact archived Binance five-year dataset
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh run download 49084574422 --repo aleksej1r1-stack/crypto-market-scanner --name research-five-year-15-asset-v1 --dir cached-binance
           test -f cached-binance/data_manifest.csv
