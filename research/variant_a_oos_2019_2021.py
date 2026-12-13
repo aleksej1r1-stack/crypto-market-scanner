@@ -18,7 +18,7 @@ START=int(datetime(2019,1,1,tzinfo=timezone.utc).timestamp()*1000)
 END=int(datetime(2022,1,1,tzinfo=timezone.utc).timestamp()*1000)
 WARMUP=int(datetime(2018,1,1,tzinfo=timezone.utc).timestamp()*1000)
 BASELINE_START=int(datetime(2022,1,1,tzinfo=timezone.utc).timestamp()*1000)
-API="https://api.binance.com/api/v3/klines"
+API="https://data-api.binance.vision/api/v3/klines"
 PAUSE_SECONDS=1.25
 SYMBOLS={a:a+"USDT" for a in ASSETS}
 
