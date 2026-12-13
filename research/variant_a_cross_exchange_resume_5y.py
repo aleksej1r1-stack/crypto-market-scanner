@@ -39,6 +39,8 @@ def request_json(url, params, venue):
     response = SESSION.get(url, params=params, timeout=25)
     if response.status_code == 429:
         raise RateLimitStop(f"{venue.upper()} HTTP 429; stopped immediately without retry.")
+    if venue == "gate" and response.status_code >= 400:
+        raise RuntimeError(f"Gate.io HTTP {response.status_code}: {response.text[:350]}")
     response.raise_for_status()
     payload = response.json()
     time.sleep(PAUSE[venue])
