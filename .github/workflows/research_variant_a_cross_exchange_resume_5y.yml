@@ -28,7 +28,7 @@ jobs:
         run: python -m pip install requests
       - name: Download original Binance archive and previous Binance/OKX result artifact
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh run download 49084574422 --repo aleksej1r1-stack/crypto-market-scanner --name research-five-year-15-asset-v1 --dir cached-binance
           gh run download 49099403214 --repo aleksej1r1-stack/crypto-market-scanner --name research-variant-a-cross-exchange-gate-5y --dir prior-results
