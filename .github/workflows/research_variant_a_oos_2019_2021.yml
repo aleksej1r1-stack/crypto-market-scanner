@@ -1,11 +1,11 @@
-name: Research — Variant A out-of-sample 2019-2021 (resume cached data)
+name: Research — Variant A out-of-sample 2019-2021 (historical ticker corrected)
 
 on:
   push:
     branches:
       - research/4h-v2-experiments
     paths:
-      - research/variant_a_oos_resume_2019_2021.py
+      - research/variant_a_oos_corrected_2019_2021.py
       - .github/workflows/research_variant_a_oos_2019_2021.yml
   workflow_dispatch:
 
@@ -26,28 +26,26 @@ jobs:
           python-version: "3.12"
       - name: Install research HTTP dependency
         run: python -m pip install requests
-      - name: Reuse completed 4H data from prior run artifact
+      - name: Reuse completed 4H and daily data from prior successful artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run download 49096784493 --repo aleksej1r1-stack/crypto-market-scanner --name research-variant-a-oos-2019-2021 --dir cached-artifact
-          test -f cached-artifact/raw/btc_4h.csv
-          test -f cached-artifact/raw/eth_4h.csv
-          test -f cached-artifact/raw/fet_4h.csv
-          test -f cached-artifact/raw/grt_4h.csv
-          test -f cached-artifact/raw/inj_4h.csv
-          test -f cached-artifact/raw/near_4h.csv
-          test -f cached-artifact/raw/sol_4h.csv
-          test -f cached-artifact/raw/zec_4h.csv
+          gh run download 49097564137 --repo aleksej1r1-stack/crypto-market-scanner --name research-variant-a-oos-2019-2021-final --dir cached-final
+          test -f cached-final/raw/btc_4h.csv
+          test -f cached-final/raw/btc_1d.csv
+          test -f cached-final/raw/eth_4h.csv
+          test -f cached-final/raw/eth_1d.csv
+          test -f cached-final/raw/zec_4h.csv
+          test -f cached-final/raw/zec_1d.csv
       - name: Run regression tests
         run: |
-          python -m py_compile backtest_core.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py research/sma200_slope_filter_14_assets.py research/variant_a_oos_2019_2021.py research/variant_a_oos_resume_2019_2021.py
+          python -m py_compile backtest_core.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py research/sma200_slope_filter_14_assets.py research/variant_a_oos_2019_2021.py research/variant_a_oos_resume_2019_2021.py research/variant_a_oos_corrected_2019_2021.py
           python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
           python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
           python -m unittest discover -s tests -p 'test_btc_regime_timestamp_alignment.py' -v
-      - name: Resume frozen Variant A OOS using cached 4H candles and missing daily candles only
+      - name: Final frozen Variant A OOS replay with historical RNDR ticker continuity
         run: |
-          python research/variant_a_oos_resume_2019_2021.py --cached-dir cached-artifact/raw --output-dir variant-a-oos-output
+          python research/variant_a_oos_corrected_2019_2021.py --cached-dir cached-final/raw --output-dir variant-a-oos-output
       - name: Save separate report in research
         run: |
           cp variant-a-oos-output/VARIANT_A_OOS_2019_2021_REPORT.md research/VARIANT_A_OOS_2019_2021_REPORT.md
@@ -55,17 +53,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/VARIANT_A_OOS_2019_2021_REPORT.md
           if ! git diff --cached --quiet; then
-            git commit -m "Add frozen Variant A 2019-2021 out-of-sample report"
+            git commit -m "Update Variant A OOS report with historical RNDR continuity"
             git pull --rebase origin research/4h-v2-experiments
             git push
           else
             echo "Report is already up to date; no commit needed."
           fi
-      - name: Upload full OOS results and raw data
+      - name: Upload final OOS results and raw data
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: research-variant-a-oos-2019-2021-final
+          name: research-variant-a-oos-2019-2021-verified
           path: variant-a-oos-output/
           if-no-files-found: warn
           retention-days: 30
