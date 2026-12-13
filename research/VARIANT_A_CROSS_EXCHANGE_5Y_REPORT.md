@@ -5,7 +5,7 @@
 ## Mandatory archived Binance baseline gate
 
 - 256 trades; 37.08% return; max drawdown 23.83%; second half 1.90%; without ZEC/INJ/NEAR 9.44%.
-- All five checks passed before any exchange API request.
+- All five checks passed before any new Bybit/Gate API request.
 
 ## Main comparison — full SMA warm-up
 
@@ -98,66 +98,66 @@
 | Coin | Included | Trades | Net PnL USDT |
 |---|---:|---:|---:|
 
-## Listing coverage and ticker choices
+## Listing coverage, ticker choices and unavailable reasons
 
-| Exchange | Coin | Status | Symbol used | 4H rows | First 4H UTC | 1D rows | First 1D UTC |
-|---|---|---|---|---:|---|---:|---|
-| Binance | BTC | included | BTCUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| Binance | TAO | included | TAOUSDT | 5853 | 2024-04-11T12:00:00Z | 975 | 2024-04-12T00:00:00Z |
-| Binance | FET | included | FETUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| Binance | RENDER | included | RENDERUSDT | 5218 | 2024-07-26T08:00:00Z | 869 | 2024-07-27T00:00:00Z |
-| Binance | VIRTUAL | included | VIRTUALUSDT | 3663 | 2025-04-11T12:00:00Z | 610 | 2025-04-12T00:00:00Z |
-| Binance | GRT | included | GRTUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| Binance | ETH | included | ETHUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| Binance | SOL | included | SOLUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| Binance | INJ | included | INJUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| Binance | NEAR | included | NEARUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| Binance | APT | included | APTUSDT | 9096 | 2022-10-19T00:00:00Z | 1516 | 2022-10-19T00:00:00Z |
-| Binance | SEI | included | SEIUSDT | 7293 | 2023-08-15T12:00:00Z | 1215 | 2023-08-16T00:00:00Z |
-| Binance | ZEC | included | ZECUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| Binance | APE | included | APEUSDT | 10389 | 2022-03-17T12:00:00Z | 1731 | 2022-03-18T00:00:00Z |
-| OKX | BTC | included | BTC-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| OKX | TAO | included | TAO-USDT | 993 | 2026-06-30T12:00:00Z | 166 | 2026-06-30T00:00:00Z |
-| OKX | FET | included | FET-USDT | 6688 | 2023-11-24T08:00:00Z | 1115 | 2023-11-24T00:00:00Z |
-| OKX | RENDER | included | RENDER-USDT | 5285 | 2024-07-15T04:00:00Z | 881 | 2024-07-15T00:00:00Z |
-| OKX | VIRTUAL | included | VIRTUAL-USDT | 2464 | 2025-10-28T08:00:00Z | 411 | 2025-10-28T00:00:00Z |
-| OKX | GRT | included | GRT-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| OKX | ETH | included | ETH-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| OKX | SOL | included | SOL-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| OKX | INJ | included | INJ-USDT | 6652 | 2023-11-30T08:00:00Z | 1109 | 2023-11-30T00:00:00Z |
-| OKX | NEAR | included | NEAR-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z |
-| OKX | APT | included | APT-USDT | 9096 | 2022-10-19T00:00:00Z | 1516 | 2022-10-19T00:00:00Z |
-| OKX | SEI | included | SEI-USDT | 2363 | 2025-11-14T04:00:00Z | 394 | 2025-11-14T00:00:00Z |
-| OKX | ZEC | included | ZEC-USDT | 2301 | 2025-11-24T12:00:00Z | 384 | 2025-11-24T00:00:00Z |
-| OKX | APE | included | APE-USDT | 10389 | 2022-03-17T12:00:00Z | 1732 | 2022-03-17T00:00:00Z |
-| Bybit | BTC | unavailable | — | — | — | — | — |
-| Bybit | TAO | unavailable | — | — | — | — | — |
-| Bybit | FET | unavailable | — | — | — | — | — |
-| Bybit | RENDER | unavailable | — | — | — | — | — |
-| Bybit | VIRTUAL | unavailable | — | — | — | — | — |
-| Bybit | GRT | unavailable | — | — | — | — | — |
-| Bybit | ETH | unavailable | — | — | — | — | — |
-| Bybit | SOL | unavailable | — | — | — | — | — |
-| Bybit | INJ | unavailable | — | — | — | — | — |
-| Bybit | NEAR | unavailable | — | — | — | — | — |
-| Bybit | APT | unavailable | — | — | — | — | — |
-| Bybit | SEI | unavailable | — | — | — | — | — |
-| Bybit | ZEC | unavailable | — | — | — | — | — |
-| Bybit | APE | unavailable | — | — | — | — | — |
-| Gate.io | BTC | unavailable | — | — | — | — | — |
-| Gate.io | TAO | unavailable | — | — | — | — | — |
-| Gate.io | FET | unavailable | — | — | — | — | — |
-| Gate.io | RENDER | unavailable | — | — | — | — | — |
-| Gate.io | VIRTUAL | unavailable | — | — | — | — | — |
-| Gate.io | GRT | unavailable | — | — | — | — | — |
-| Gate.io | ETH | unavailable | — | — | — | — | — |
-| Gate.io | SOL | unavailable | — | — | — | — | — |
-| Gate.io | INJ | unavailable | — | — | — | — | — |
-| Gate.io | NEAR | unavailable | — | — | — | — | — |
-| Gate.io | APT | unavailable | — | — | — | — | — |
-| Gate.io | SEI | unavailable | — | — | — | — | — |
-| Gate.io | ZEC | unavailable | — | — | — | — | — |
-| Gate.io | APE | unavailable | — | — | — | — | — |
+| Exchange | Coin | Status | Symbol | 4H rows | First 4H UTC | 1D rows | First 1D UTC | Reason |
+|---|---|---|---|---:|---|---:|---|---|
+| Binance | BTC | included | BTCUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Binance | TAO | included | TAOUSDT | 5853 | 2024-04-11T12:00:00Z | 975 | 2024-04-12T00:00:00Z | — |
+| Binance | FET | included | FETUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Binance | RENDER | included | RENDERUSDT | 5218 | 2024-07-26T08:00:00Z | 869 | 2024-07-27T00:00:00Z | — |
+| Binance | VIRTUAL | included | VIRTUALUSDT | 3663 | 2025-04-11T12:00:00Z | 610 | 2025-04-12T00:00:00Z | — |
+| Binance | GRT | included | GRTUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Binance | ETH | included | ETHUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Binance | SOL | included | SOLUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Binance | INJ | included | INJUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Binance | NEAR | included | NEARUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Binance | APT | included | APTUSDT | 9096 | 2022-10-19T00:00:00Z | 1516 | 2022-10-19T00:00:00Z | — |
+| Binance | SEI | included | SEIUSDT | 7293 | 2023-08-15T12:00:00Z | 1215 | 2023-08-16T00:00:00Z | — |
+| Binance | ZEC | included | ZECUSDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| Binance | APE | included | APEUSDT | 10389 | 2022-03-17T12:00:00Z | 1731 | 2022-03-18T00:00:00Z | — |
+| OKX | BTC | included | BTC-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| OKX | TAO | included | TAO-USDT | 993 | 2026-06-30T12:00:00Z | 166 | 2026-06-30T00:00:00Z | — |
+| OKX | FET | included | FET-USDT | 6688 | 2023-11-24T08:00:00Z | 1115 | 2023-11-24T00:00:00Z | — |
+| OKX | RENDER | included | RENDER-USDT | 5285 | 2024-07-15T04:00:00Z | 881 | 2024-07-15T00:00:00Z | — |
+| OKX | VIRTUAL | included | VIRTUAL-USDT | 2464 | 2025-10-28T08:00:00Z | 411 | 2025-10-28T00:00:00Z | — |
+| OKX | GRT | included | GRT-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| OKX | ETH | included | ETH-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| OKX | SOL | included | SOL-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| OKX | INJ | included | INJ-USDT | 6652 | 2023-11-30T08:00:00Z | 1109 | 2023-11-30T00:00:00Z | — |
+| OKX | NEAR | included | NEAR-USDT | 12222 | 2021-05-16T00:00:00Z | 2037 | 2021-05-16T00:00:00Z | — |
+| OKX | APT | included | APT-USDT | 9096 | 2022-10-19T00:00:00Z | 1516 | 2022-10-19T00:00:00Z | — |
+| OKX | SEI | included | SEI-USDT | 2363 | 2025-11-14T04:00:00Z | 394 | 2025-11-14T00:00:00Z | — |
+| OKX | ZEC | included | ZEC-USDT | 2301 | 2025-11-24T12:00:00Z | 384 | 2025-11-24T00:00:00Z | — |
+| OKX | APE | included | APE-USDT | 10389 | 2022-03-17T12:00:00Z | 1732 | 2022-03-17T00:00:00Z | — |
+| Bybit | BTC | unavailable | — | — | — | — | — | BTCUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | TAO | unavailable | — | — | — | — | — | TAOUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | FET | unavailable | — | — | — | — | — | FETUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | RENDER | unavailable | — | — | — | — | — | RENDERUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden; RNDRUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | VIRTUAL | unavailable | — | — | — | — | — | VIRTUALUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | GRT | unavailable | — | — | — | — | — | GRTUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | ETH | unavailable | — | — | — | — | — | ETHUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | SOL | unavailable | — | — | — | — | — | SOLUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | INJ | unavailable | — | — | — | — | — | INJUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | NEAR | unavailable | — | — | — | — | — | NEARUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | APT | unavailable | — | — | — | — | — | APTUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | SEI | unavailable | — | — | — | — | — | SEIUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | ZEC | unavailable | — | — | — | — | — | ZECUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Bybit | APE | unavailable | — | — | — | — | — | APEUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
+| Gate.io | BTC | unavailable | — | — | — | — | — | BTC_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=BTC_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | TAO | unavailable | — | — | — | — | — | TAO_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=TAO_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | FET | unavailable | — | — | — | — | — | FET_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=FET_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | RENDER | unavailable | — | — | — | — | — | RENDER_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=RENDER_USDT&interval=4h&from=1621123200&to=1635523199; RNDR_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=RNDR_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | VIRTUAL | unavailable | — | — | — | — | — | VIRTUAL_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=VIRTUAL_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | GRT | unavailable | — | — | — | — | — | GRT_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=GRT_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | ETH | unavailable | — | — | — | — | — | ETH_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=ETH_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | SOL | unavailable | — | — | — | — | — | SOL_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=SOL_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | INJ | unavailable | — | — | — | — | — | INJ_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=INJ_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | NEAR | unavailable | — | — | — | — | — | NEAR_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=NEAR_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | APT | unavailable | — | — | — | — | — | APT_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=APT_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | SEI | unavailable | — | — | — | — | — | SEI_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=SEI_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | ZEC | unavailable | — | — | — | — | — | ZEC_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=ZEC_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | APE | unavailable | — | — | — | — | — | APE_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=APE_USDT&interval=4h&from=1621123200&to=1635523199 |
 
 ## Rate-limit status
 
@@ -168,10 +168,8 @@
 
 ## Method and limitations
 
-- The mandatory Binance archive reproduction is an independent hard gate; if any of the five checks fails, the workflow stops before requesting other exchanges.
-- The main comparison uses a full SMA200 plus 30-day slope warm-up before the 2022-01-01 evaluation start. Cached Binance 4H history is reused; only the missing earlier warm-up is fetched.
-- Daily bars from OKX, Bybit and Gate.io are native completed UTC daily candles. Binance daily closes are aggregated from six completed UTC 4H candles to preserve the archive's original calculation.
-- RENDER and RNDR are evaluated as separate candidate tickers; histories are never stitched.
-- Different listings and missing candles are reported; no asset is removed because of performance.
+- The mandatory Binance archive reproduction is an independent hard gate; if any of the five checks fails, no new Bybit/Gate requests are sent.
+- The prior verified Binance and OKX raw data are reused; only Bybit and Gate.io are queried in this resume run.
+- Gate requests omit limit when from/to are supplied, as required by the official API. Bybit 403 fallback hosts are official API domains.
 - No parameter was changed or optimized; production scanner was not modified.
 
