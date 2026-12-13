@@ -99,7 +99,7 @@ Each asset is a separate 10,000 USDT account. CSV contains all three variants an
 
 - Only experimental change: remove RSI>80 exit. Entry rules, daily SMA200 entry filter, MA20/MA50 exit, data, fee, slippage, sizing and execution are fixed.
 - Baseline control: 1,003 trades reproduces the supplied 14-asset result. The SMA200 control reproduced 336 trades rather than the previously reported 344 (and 8,856.08 USDT rather than 8,835 USDT); this discrepancy is explicitly recorded and not hidden. Both SMA200 variants use the exact same reproduced flags, so their difference isolates only the RSI>80 exit removal.
-- Daily filter only uses full UTC daily candles completed by the 4H signal close; 200-day warm-up is excluded.
+- Daily SMA uses each UTC day's close from the final 4H candle that closes at midnight. A partial first listing day may contribute its midnight close. The daily close is available only after that 4H close; SMA200 requires 200 daily closes, with no lookahead.
 
 ## Limitations
 - Per-asset rows are independent 10,000 USDT accounts; portfolio summary is one shared 10,000 USDT account.
