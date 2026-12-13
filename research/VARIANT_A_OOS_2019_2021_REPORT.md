@@ -11,26 +11,27 @@
 
 ## Binance history coverage
 
-| Coin | Included | First available 4H candle UTC | 4H rows | 1D rows | Reason |
-|---|---|---|---:|---:|---|
-| BTC | Yes | 2018-01-01T00:00:00Z | 8750 | 1443 | Included: cached Binance Spot 4H history is available. |
-| TAO | No | Unknown | 0 | 0 | No 4H candles returned in the completed 2018-2021 Binance request; first listing date is not available in the cached kline data. |
-| FET | Yes | 2019-02-28T08:00:00Z | 6221 | 1020 | Included: cached Binance Spot 4H history is available. |
-| RENDER | No | Unknown | 0 | 0 | No 4H candles returned in the completed 2018-2021 Binance request; first listing date is not available in the cached kline data. |
-| VIRTUAL | No | Unknown | 0 | 0 | No 4H candles returned in the completed 2018-2021 Binance request; first listing date is not available in the cached kline data. |
-| GRT | Yes | 2020-12-17T20:00:00Z | 2275 | 362 | Included: cached Binance Spot 4H history is available. |
-| ETH | Yes | 2018-01-01T00:00:00Z | 8750 | 1443 | Included: cached Binance Spot 4H history is available. |
-| SOL | Yes | 2020-08-11T04:00:00Z | 3047 | 490 | Included: cached Binance Spot 4H history is available. |
-| INJ | Yes | 2020-10-21T04:00:00Z | 2621 | 419 | Included: cached Binance Spot 4H history is available. |
-| NEAR | Yes | 2020-10-14T04:00:00Z | 2663 | 426 | Included: cached Binance Spot 4H history is available. |
-| APT | No | Unknown | 0 | 0 | No 4H candles returned in the completed 2018-2021 Binance request; first listing date is not available in the cached kline data. |
-| SEI | No | Unknown | 0 | 0 | No 4H candles returned in the completed 2018-2021 Binance request; first listing date is not available in the cached kline data. |
-| ZEC | Yes | 2019-03-21T04:00:00Z | 6097 | 999 | Included: cached Binance Spot 4H history is available. |
-| APE | No | Unknown | 0 | 0 | No 4H candles returned in the completed 2018-2021 Binance request; first listing date is not available in the cached kline data. |
+| Coin | Included | Historical symbol | First 4H candle UTC | Binance Spot first trading date | 4H rows | 1D rows | Reason |
+|---|---|---|---|---|---:|---:|---|
+| BTC | Yes | BTCUSDT | 2018-01-01T00:00:00Z | Not established here | 8750 | 1443 | Included: cached Binance Spot 4H and daily history available. |
+| TAO | No | TAOUSDT | — | 2024-04-11 | 0 | 0 | No trading during the OOS period; Binance Spot listing began 2024-04-11. |
+| FET | Yes | FETUSDT | 2019-02-28T08:00:00Z | Not established here | 6221 | 1020 | Included: cached Binance Spot 4H and daily history available. |
+| RENDER | Yes | RNDRUSDT | 2021-11-27T08:00:00Z | 2021-11-27 | 100 | 17 | Included as historical RNDRUSDT (same asset, 1:1 swap/rebrand to RENDER in 2024). Daily history is too short for the frozen SMA200+30d-slope filter, so it generates no eligible entries. |
+| VIRTUAL | No | VIRTUALUSDT | — | 2025-04-11 | 0 | 0 | No trading during the OOS period; Binance Spot listing began 2025-04-11. |
+| GRT | Yes | GRTUSDT | 2020-12-17T20:00:00Z | Not established here | 2275 | 362 | Included: cached Binance Spot 4H and daily history available. |
+| ETH | Yes | ETHUSDT | 2018-01-01T00:00:00Z | Not established here | 8750 | 1443 | Included: cached Binance Spot 4H and daily history available. |
+| SOL | Yes | SOLUSDT | 2020-08-11T04:00:00Z | Not established here | 3047 | 490 | Included: cached Binance Spot 4H and daily history available. |
+| INJ | Yes | INJUSDT | 2020-10-21T04:00:00Z | Not established here | 2621 | 419 | Included: cached Binance Spot 4H and daily history available. |
+| NEAR | Yes | NEARUSDT | 2020-10-14T04:00:00Z | Not established here | 2663 | 426 | Included: cached Binance Spot 4H and daily history available. |
+| APT | No | APTUSDT | — | 2022-10-19 | 0 | 0 | No trading during the OOS period; Binance Spot listing began 2022-10-19. |
+| SEI | No | SEIUSDT | — | 2023-08-15 | 0 | 0 | No trading during the OOS period; Binance Spot listing began 2023-08-15. |
+| ZEC | Yes | ZECUSDT | 2019-03-21T04:00:00Z | Not established here | 6097 | 999 | Included: cached Binance Spot 4H and daily history available. |
+| APE | No | APEUSDT | — | 2022-03-17 | 0 | 0 | No trading during the OOS period; Binance Spot listing began 2022-03-17. |
 
-Included assets: BTC, FET, GRT, ETH, SOL, INJ, NEAR, ZEC.
-Excluded for unavailable 4H history: TAO, RENDER, VIRTUAL, APT, SEI, APE.
-For excluded assets the exact first exchange listing date was not available in the cached kline data; no date is guessed.
+Included assets: BTC, FET, RENDER, GRT, ETH, SOL, INJ, NEAR, ZEC.
+Excluded because Binance Spot trading had not begun by the OOS period: TAO, VIRTUAL, APT, SEI, APE.
+- RENDER history is correctly mapped from RNDRUSDT (Binance Spot RNDR listing: 2021-11-27; 1 RNDR = 1 RENDER on 2024-07-26). It is included but has insufficient daily history for the SMA200 plus 30-day slope entry filter, so it has no eligible trades.
+- Official Binance listing references: APE: https://www.binance.com/en/support/announcement/detail/089704e00ad1473dac72bf7bb9a5ce89; APT: https://www.binance.com/en/support/announcement/detail/1139c7e87dd84664abb62f73c5e1dea2; SEI: https://www.binance.com/en/support/announcement/detail/fe281e1fa6e7493788969242995ba04a; TAO: https://www.binance.com/en/support/announcement/detail/dd856efc9c1a4a209eb48992e190e4d6; VIRTUAL: https://www.binance.com/en-AU/support/announcement/detail/2216f0665d9542f69b2957933ad551d4; RENDER_RNDR: https://www.binance.com/en/support/announcement/detail/75041025aefd416596f12fbdb90b3521; RENDER_SWAP: https://www.binance.com/en/support/announcement/detail/7aa2bb48ab194bb9aebbc3f72b5819ed
 
 ## Aggregate results
 
@@ -53,6 +54,7 @@ For excluded assets the exact first exchange listing date was not available in t
 |---|---:|---:|
 | BTC | 31 | 334.27 |
 | FET | 21 | 733.34 |
+| RENDER | 0 | 0.00 |
 | GRT | 0 | 0.00 |
 | ETH | 30 | 603.31 |
 | SOL | 9 | 1461.34 |
@@ -68,7 +70,7 @@ For excluded assets the exact first exchange listing date was not available in t
 
 ## Data handling and limitations
 
-- Cached 4H candles from the previous completed download were reused. No 4H data was downloaded again.
-- Daily candles were fetched only because the failed run had not persisted its daily data.
-- All requests were sequential with pauses; HTTP 429 would stop the run immediately without retry.
+- Cached 4H and daily candles for BTC, FET, GRT, ETH, SOL, INJ, NEAR and ZEC were reused without re-downloading.
+- Only missing historical RNDRUSDT candles were fetched to correct the ticker migration.
+- Requests were sequential with pauses; HTTP 429 stops the run immediately without retry.
 - No parameters were fitted to 2019-2021. Production scanner was not modified.
