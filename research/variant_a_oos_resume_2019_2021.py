@@ -3,6 +3,10 @@
 import argparse, csv, json, shutil
 from datetime import datetime, timezone
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from research.daily_sma200_exit_test_14_assets import ASSETS, digest, iso, write_csv
 from research.variant_a_oos_2019_2021 import (
