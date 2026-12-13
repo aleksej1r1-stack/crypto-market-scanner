@@ -6,6 +6,7 @@ on:
       - research/4h-v2-experiments
     paths:
       - research/sma200_btc_regime_filter_14_assets.py
+      - tests/test_btc_regime_timestamp_alignment.py
       - .github/workflows/research_sma200_btc_regime_filter.yml
   workflow_dispatch:
 
@@ -55,9 +56,10 @@ jobs:
           PY
       - name: Compile and run regression tests
         run: |
-          python -m py_compile backtest_core.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py research/sma200_btc_regime_filter_14_assets.py
+          python -m py_compile backtest_core.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py research/sma200_btc_regime_filter_14_assets.py tests/test_btc_regime_timestamp_alignment.py
           python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
           python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
+          python -m unittest discover -s tests -p 'test_btc_regime_timestamp_alignment.py' -v
       - name: Run BTC regime filter comparison
         run: |
           python research/sma200_btc_regime_filter_14_assets.py --datasets-dir archived-v1/datasets --source-manifest archived-v1/data_manifest.csv --output-dir btc-regime-output
