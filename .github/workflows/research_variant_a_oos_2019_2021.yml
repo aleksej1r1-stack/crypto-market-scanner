@@ -1,11 +1,11 @@
-name: Research — Variant A out-of-sample 2019-2021
+name: Research — Variant A out-of-sample 2019-2021 (resume cached data)
 
 on:
   push:
     branches:
       - research/4h-v2-experiments
     paths:
-      - research/variant_a_oos_2019_2021.py
+      - research/variant_a_oos_resume_2019_2021.py
       - .github/workflows/research_variant_a_oos_2019_2021.yml
   workflow_dispatch:
 
@@ -26,33 +26,28 @@ jobs:
           python-version: "3.12"
       - name: Install research HTTP dependency
         run: python -m pip install requests
-      - name: Download exact archived Binance 4H data for mandatory frozen baseline gate
+      - name: Reuse completed 4H data from prior run artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh run download 49084574422 --repo aleksej1r1-stack/crypto-market-scanner --name research-five-year-15-asset-v1 --dir archived-v1
-          test -f archived-v1/data_manifest.csv
-          test -f archived-v1/datasets/btc_4h.csv
-          test -f archived-v1/datasets/ape_4h.csv
-      - name: Verify archived source and run regression tests
+          gh run download 49096784493 --repo aleksej1r1-stack/crypto-market-scanner --name research-variant-a-oos-2019-2021 --dir cached-artifact
+          test -f cached-artifact/raw/btc_4h.csv
+          test -f cached-artifact/raw/eth_4h.csv
+          test -f cached-artifact/raw/fet_4h.csv
+          test -f cached-artifact/raw/grt_4h.csv
+          test -f cached-artifact/raw/inj_4h.csv
+          test -f cached-artifact/raw/near_4h.csv
+          test -f cached-artifact/raw/sol_4h.csv
+          test -f cached-artifact/raw/zec_4h.csv
+      - name: Run regression tests
         run: |
-          python - <<'PY'
-          import csv
-          from pathlib import Path
-          rows=list(csv.DictReader(Path("archived-v1/data_manifest.csv").open(newline="",encoding="utf-8")))
-          expected={"BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ZEC","APE"}
-          if expected-{r["asset"] for r in rows}: raise SystemExit("Archived manifest missing assets")
-          for a in expected:
-              if not (Path("archived-v1/datasets")/(a.lower()+"_4h.csv")).is_file(): raise SystemExit("Missing "+a)
-          print("Archived 14-asset baseline source verified; ACE excluded.")
-          PY
-          python -m py_compile backtest_core.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py research/sma200_slope_filter_14_assets.py research/variant_a_robustness_14_assets.py research/variant_a_oos_2019_2021.py
+          python -m py_compile backtest_core.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py research/sma200_slope_filter_14_assets.py research/variant_a_oos_2019_2021.py research/variant_a_oos_resume_2019_2021.py
           python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
           python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
           python -m unittest discover -s tests -p 'test_btc_regime_timestamp_alignment.py' -v
-      - name: Reproduce Variant A, then sequentially download Binance 2018-2021 history and test OOS
+      - name: Resume frozen Variant A OOS using cached 4H candles and missing daily candles only
         run: |
-          python research/variant_a_oos_2019_2021.py --archived-dir archived-v1/datasets --archive-manifest archived-v1/data_manifest.csv --output-dir variant-a-oos-output
+          python research/variant_a_oos_resume_2019_2021.py --cached-dir cached-artifact/raw --output-dir variant-a-oos-output
       - name: Save separate report in research
         run: |
           cp variant-a-oos-output/VARIANT_A_OOS_2019_2021_REPORT.md research/VARIANT_A_OOS_2019_2021_REPORT.md
@@ -70,7 +65,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: research-variant-a-oos-2019-2021
+          name: research-variant-a-oos-2019-2021-final
           path: variant-a-oos-output/
           if-no-files-found: warn
           retention-days: 30
