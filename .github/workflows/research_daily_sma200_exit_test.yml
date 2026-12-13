@@ -1,0 +1,59 @@
+name: Research — 14-asset daily SMA200 exit test
+
+on:
+  push:
+    branches:
+      - research/4h-v2-experiments
+    paths:
+      - research/daily_sma200_exit_test_14_assets.py
+      - research/portfolio_backtest.py
+      - .github/workflows/research_daily_sma200_exit_test.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  daily-sma200-exit-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: research/4h-v2-experiments
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Reuse the exact archived five-year Binance 4H artifact (no market download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49084574422 --repo aleksej1r1-stack/crypto-market-scanner --name research-five-year-15-asset-v1 --dir archived-v1
+          test -f archived-v1/data_manifest.csv
+          test -f archived-v1/datasets/btc_4h.csv
+          test -f archived-v1/datasets/ape_4h.csv
+      - name: Compile research modules and run regression tests
+        run: |
+          python -m py_compile backtest_core.py research/backtest_v1.py research/portfolio_backtest.py research/daily_sma200_exit_test_14_assets.py
+          python -m unittest discover -s tests -p 'test_research_backtest_v1.py' -v
+          python -m unittest discover -s tests -p 'test_research_portfolio_backtest.py' -v
+      - name: Run controlled three-variant experiment
+        run: |
+          python research/daily_sma200_exit_test_14_assets.py --datasets-dir archived-v1/datasets --source-manifest archived-v1/data_manifest.csv --output-dir daily-sma200-exit-test-output
+      - name: Save the verified report as a separate research file
+        run: |
+          cp daily-sma200-exit-test-output/daily_sma200_exit_test.md research/DAILY_SMA200_EXIT_TEST_14_ASSETS_REPORT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/DAILY_SMA200_EXIT_TEST_14_ASSETS_REPORT.md
+          git commit -m "Add 14-asset daily SMA200 exit test report"
+          git push
+      - name: Upload experiment outputs, ledgers, equity curves, hashes, and report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: research-daily-sma200-exit-test-14-assets
+          path: daily-sma200-exit-test-output/
+          if-no-files-found: warn
+          retention-days: 30
