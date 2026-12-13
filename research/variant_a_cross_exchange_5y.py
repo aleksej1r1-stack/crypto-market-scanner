@@ -25,7 +25,7 @@ from research.variant_a_robustness_14_assets import make_pullback, run
 ARCHIVE_START = int(datetime(2021, 12, 13, tzinfo=timezone.utc).timestamp() * 1000)
 START = int(datetime(2022, 1, 1, tzinfo=timezone.utc).timestamp() * 1000)
 END = int(datetime(2026, 12, 13, tzinfo=timezone.utc).timestamp() * 1000)
-WARMUP_START = int(datetime(2021, 5, 27, tzinfo=timezone.utc).timestamp() * 1000)
+WARMUP_START = int(datetime(2021, 5, 16, tzinfo=timezone.utc).timestamp() * 1000)
 TARGET_PCT = 5.0
 LEADERS = ("ZEC", "INJ", "NEAR")
 BINANCE_API = "https://data-api.binance.vision/api/v3/klines"
@@ -296,7 +296,7 @@ def fetch_venue(venue, start_ms, end_ms, out):
                 continue
             # RENDER/RNDR are never stitched. Select the single ticker with the most 4H history;
             # on a tie, prefer the current RENDER ticker.
-            chosen = max(candidates, key=lambda x: (len(x[1]), x[0].split("-")[0].split("_")[0] == "RENDER"))
+            chosen = max(candidates, key=lambda x: (len(x[1]), x[0].startswith("RENDER")))
             symbol, h4, d1 = chosen
             if len(h4) < 60:
                 meta[coin] = {"status": "insufficient_4h_history", "symbol": symbol,
@@ -368,7 +368,8 @@ def prepare_binance(archive_data, cache_dir, out):
         signals[coin] = make_pullback(bars, 20, (45.0, 65.0))
         coverage[coin] = {**cov, "daily_rows": len(d1), "daily_filter_source": "six completed UTC 4H candles aggregated into daily close"}
         meta[coin] = {"status": "included", "symbol": coin + "USDT", "warmup_status": status,
-                      "warmup_4h_rows": len(warm), "archive_4h_rows_reused": len(cached),
+                      "warmup_4h_rows": len(warm), "archive_4h_rows_reused": len(cached), "four_hour_rows": len(bars),
+                      "daily_rows": len(daily_from_4h(combined)), "first_daily_utc": iso(daily_from_4h(combined)[0][0]) if daily_from_4h(combined) else None,
                       "first_4h_utc": iso(bars[0].timestamp), "last_4h_utc": iso(bars[-1].timestamp)}
         print(f"BINANCE {coin}: {len(warm)} warm-up + {len(cached)} archived 4H candles; {status}", flush=True)
     return data, filters, signals, coverage, meta, stopped
@@ -449,7 +450,7 @@ def main():
     report = {
         "status": "COMPLETED",
         "period_utc": "Evaluation 2022-01-01 00:00 UTC through 2026-12-12 23:59 UTC; end-exclusive 2026-12-13 00:00 UTC.",
-        "warmup_utc": "2021-05-27 00:00 UTC through 2021-12-31; 219+ days before/into evaluation for SMA200 and 30-day slope.",
+        "warmup_utc": "2021-05-16 00:00 UTC through 2021-12-31; at least 230 completed daily candles before/into the 2022 evaluation for SMA200 and 30-day slope.",
         "universe": ASSETS, "excluded_ACE": True,
         "baseline_archive_gate": gate,
         "strategy": {
@@ -483,7 +484,7 @@ def main():
     labels = [("binance", "Binance"), ("okx", "OKX"), ("bybit", "Bybit"), ("gate", "Gate.io")]
     lines = [
         "# Variant A — Binance vs OKX vs Bybit vs Gate.io (five-year Spot test)", "",
-        "**Evaluation:** 2022-01-01 to 2026-12-12 UTC. **Indicator warm-up:** from 2021-05-27. **No parameter fitting.**",
+        "**Evaluation:** 2022-01-01 to 2026-12-12 UTC. **Indicator warm-up:** from 2021-05-16. **No parameter fitting.**",
         "", "## Mandatory archived Binance baseline gate", "",
         f"- {gate['full']['trades']} trades; {gate['full']['return_pct']:.2f}% return; max drawdown {gate['full']['max_drawdown_pct']:.2f}%; second half {gate['second_half']['return_pct']:.2f}%; without ZEC/INJ/NEAR {gate['without_ZEC_INJ_NEAR']['return_pct']:.2f}%.",
         "- All five checks passed before any exchange API request.", "",
