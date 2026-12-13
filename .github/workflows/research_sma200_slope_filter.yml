@@ -1,4 +1,5 @@
 name: Research — daily SMA200 slope filter 14 assets
+# Trigger after workflow file is present on the research branch.
 
 on:
   push:
