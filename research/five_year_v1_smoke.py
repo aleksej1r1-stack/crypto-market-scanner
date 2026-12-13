@@ -14,6 +14,13 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import sys
+
+# Running a file from research/ puts that directory first on sys.path.
+# Add the repository root before importing shared root-level research modules.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from historical_data import fetch_binance_4h
 from research.backtest_v1 import backtest_v1, parse_utc_date
