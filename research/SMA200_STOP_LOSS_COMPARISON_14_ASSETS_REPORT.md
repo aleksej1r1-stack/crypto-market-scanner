@@ -72,16 +72,3 @@ Signal close fills next 4H open. Stop active from entry candle: if 4H open <= st
 Compare second-half return and drawdown directly with the no-stop baseline. A stop that reduces drawdown but materially worsens second-half return may simply crystallize temporary volatility. Annual windows and halves each start from a separate 10,000 USDT account.
 
 2026 is partial through the last available candle. No parameters or entries were tuned; ACE excluded. Production scanner untouched.
-
-
-## Did stops cut trades that later recovered?
-
-A post-run audit matched each stopped trade in the full-period stop scenario to the no-stop baseline trade with the same asset and entry timestamp. All stopped trades matched a baseline trade. The count below shows how many of those baseline trades would eventually have closed with positive net PnL without a stop:
-
-| Stop | Stop exits | Matched no-stop trades later profitable | Their no-stop net PnL | Their realized net PnL with stop | Difference |
-|---:|---:|---:|---:|---:|---:|
-| -8% | 135 | 18 | +2,293.99 USDT | -906.21 USDT | 3,200.20 USDT |
-| -10% | 101 | 8 | +1,229.99 USDT | -523.35 USDT | 1,753.34 USDT |
-| -12% | 73 | 6 | +553.74 USDT | -471.31 USDT | 1,025.05 USDT |
-
-This confirms that some stops did close positions which, under the baseline exit rule, would later have become profitable. This is a retrospective matched-trade comparison; position sizing can differ because stop exits release shared cash earlier, so the PnL amounts are not a pure one-to-one counterfactual at identical size.
