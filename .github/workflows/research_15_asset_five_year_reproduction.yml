@@ -1,4 +1,5 @@
 name: Research — 15-asset five-year v1 reproduction
+# Re-run after correcting the research data mapping initialization.
 
 on:
   push:
