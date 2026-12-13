@@ -144,20 +144,20 @@
 | Bybit | SEI | unavailable | — | — | — | — | — | SEIUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
 | Bybit | ZEC | unavailable | — | — | — | — | — | ZECUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
 | Bybit | APE | unavailable | — | — | — | — | — | APEUSDT: RuntimeError: All public Bybit API hosts denied the request: https://api.bybit.com: HTTP 403 Forbidden |
-| Gate.io | BTC | unavailable | — | — | — | — | — | BTC_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=BTC_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | TAO | unavailable | — | — | — | — | — | TAO_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=TAO_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | FET | unavailable | — | — | — | — | — | FET_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=FET_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | RENDER | unavailable | — | — | — | — | — | RENDER_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=RENDER_USDT&interval=4h&from=1621123200&to=1635523199; RNDR_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=RNDR_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | VIRTUAL | unavailable | — | — | — | — | — | VIRTUAL_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=VIRTUAL_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | GRT | unavailable | — | — | — | — | — | GRT_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=GRT_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | ETH | unavailable | — | — | — | — | — | ETH_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=ETH_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | SOL | unavailable | — | — | — | — | — | SOL_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=SOL_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | INJ | unavailable | — | — | — | — | — | INJ_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=INJ_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | NEAR | unavailable | — | — | — | — | — | NEAR_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=NEAR_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | APT | unavailable | — | — | — | — | — | APT_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=APT_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | SEI | unavailable | — | — | — | — | — | SEI_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=SEI_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | ZEC | unavailable | — | — | — | — | — | ZEC_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=ZEC_USDT&interval=4h&from=1621123200&to=1635523199 |
-| Gate.io | APE | unavailable | — | — | — | — | — | APE_USDT: HTTPError: 400 Client Error: Bad Request for url: https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=APE_USDT&interval=4h&from=1621123200&to=1635523199 |
+| Gate.io | BTC | unavailable | — | — | — | — | — | BTC_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | TAO | unavailable | — | — | — | — | — | TAO_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | FET | unavailable | — | — | — | — | — | FET_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | RENDER | unavailable | — | — | — | — | — | RENDER_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"}; RNDR_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_CURRENCY_PAIR","message":"Invalid currency pair RNDR_USDT"} |
+| Gate.io | VIRTUAL | unavailable | — | — | — | — | — | VIRTUAL_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | GRT | unavailable | — | — | — | — | — | GRT_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | ETH | unavailable | — | — | — | — | — | ETH_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | SOL | unavailable | — | — | — | — | — | SOL_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | INJ | unavailable | — | — | — | — | — | INJ_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | NEAR | unavailable | — | — | — | — | — | NEAR_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | APT | unavailable | — | — | — | — | — | APT_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | SEI | unavailable | — | — | — | — | — | SEI_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | ZEC | unavailable | — | — | — | — | — | ZEC_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
+| Gate.io | APE | unavailable | — | — | — | — | — | APE_USDT: RuntimeError: Gate.io HTTP 400: {"label":"INVALID_PARAM_VALUE","message":"Candlestick too long ago. Maximum 10000 points ago are allowed"} |
 
 ## Rate-limit status
 
