@@ -11,27 +11,27 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
   btc-regime-analysis:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: research/4h-v2-experiments
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Download exact archived Binance 4H data from prior run
-        id: archived-data
-        uses: actions/download-artifact@v4
-        with:
-          name: research-five-year-15-asset-v1
-          run-id: 49084574422
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: archived-v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 49084574422 --repo aleksej1r1-stack/crypto-market-scanner --name research-five-year-15-asset-v1 --dir archived-v1
+          test -f archived-v1/data_manifest.csv
+          test -f archived-v1/datasets/btc_4h.csv
+          test -f archived-v1/datasets/ape_4h.csv
       - name: Verify archived data manifest and 14 datasets
         run: |
           test -f archived-v1/data_manifest.csv
@@ -61,9 +61,17 @@ jobs:
       - name: Run BTC regime filter comparison
         run: |
           python research/sma200_btc_regime_filter_14_assets.py --datasets-dir archived-v1/datasets --source-manifest archived-v1/data_manifest.csv --output-dir btc-regime-output
+      - name: Save separate report in research
+        run: |
+          cp btc-regime-output/btc_regime_comparison.md research/BTC_DAILY_SMA200_REGIME_FILTER_14_ASSETS_REPORT.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/BTC_DAILY_SMA200_REGIME_FILTER_14_ASSETS_REPORT.md
+          git commit -m "Add BTC daily SMA200 regime filter research report"
+          git push
       - name: Upload full results and ledgers
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: research-sma200-btc-regime-filter-14-assets
           path: btc-regime-output/
