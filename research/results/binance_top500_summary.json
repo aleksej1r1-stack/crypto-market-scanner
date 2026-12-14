@@ -1,6 +1,6 @@
 {
-  "source": "Binance public Spot archive",
-  "status": "FAILED",
+  "source": "Binance public Spot REST klines via data-api.binance.vision",
+  "status": "BLOCKED_NOT_EXECUTED",
   "exclusions": {
     "stablecoins": [
       "AEUR",
@@ -71,9 +71,27 @@
       "ACE": "2026-11-22 onward; no clear timestamp supplied"
     }
   },
-  "error": "HTTPError('451 Client Error:  for url: https://api.binance.com/api/v3/exchangeInfo')",
-  "download": {
-    "requests": 1,
-    "rate_limited": false
-  }
+  "prior_api_binance_com_attempt": {
+    "status": "HTTP 451",
+    "url": "https://api.binance.com/api/v3/exchangeInfo",
+    "requests": 1
+  },
+  "data_api_exchange_info_probe": {
+    "status": "SUCCESS",
+    "url": "https://data-api.binance.vision/api/v3/exchangeInfo?symbol=BTCUSDT",
+    "observation": "BTCUSDT status TRADING; isSpotTradingAllowed=true"
+  },
+  "data_api_klines_probe": {
+    "status": "NOT_VERIFIED",
+    "url": "https://data-api.binance.vision/api/v3/klines",
+    "error": "Web retrieval tool reported: URL is not accessible via this tool; no HTTP status from Binance was received."
+  },
+  "execution": {
+    "workflow_runs_for_new_commits": [],
+    "local_runtime_error": "Could not resolve host: github.com",
+    "script_kline_requests": 0,
+    "closed_4h_bars_received": 0,
+    "backtest": "NOT RUN"
+  },
+  "coinGecko": "NOT CALLED AGAIN; prior HTTP 429 stop rule remains in force."
 }
