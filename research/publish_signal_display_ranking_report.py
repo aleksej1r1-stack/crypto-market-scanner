@@ -78,7 +78,7 @@ def main():
             for period in ("full", "first_half", "second_half"):
                 for group in ("1-5", "6-15", "16+"):
                     m = get(groups, slip, period, group, default={})
-                    lines.append("| {} | {} | {} | {} | {} | {} | {:.2f} |".format(
+                    lines.append("| {} | {} | {} | {} | {} | {} | {} | {:.2f} |".format(
                         period, group, m.get("signals", 0), m.get("trades_evaluated", 0), pct(m.get("win_rate_pct", 0)),
                         pct(m.get("mean_trade_return_pct", 0)), pct(m.get("median_trade_return_pct", 0)),
                         float(m.get("mean_duration_bars", 0))))
