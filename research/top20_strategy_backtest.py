@@ -12,9 +12,13 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 import math
+import sys
 import numpy as np
 
-from research import binance_top100_daily_backtest as base
+try:
+    from research import binance_top100_daily_backtest as base
+except ModuleNotFoundError:
+    import binance_top100_daily_backtest as base
 
 START, BAR, DAY = base.START, base.BAR, base.DAY
 WEEK = 7 * DAY
