@@ -123,8 +123,14 @@ def main():
         lines += ["", "## Рішення за зафіксованим правилом", ""]
         first = get(groups, "0", "first_half", default={})
         second = get(groups, "0", "second_half", default={})
-        passed = (get(first, "1-5", "mean_trade_return_pct", default=float("-inf")) > get(first, "16+", "mean_trade_return_pct", default=float("inf"))
-                  and get(second, "1-5", "mean_trade_return_pct", default=float("-inf")) > get(second, "16+", "mean_trade_return_pct", default=float("inf")))
+        first5 = get(first, "1-5", default={})
+        first16 = get(first, "16+", default={})
+        second5 = get(second, "1-5", default={})
+        second16 = get(second, "16+", default={})
+        enough_data = all(m.get("trades_evaluated", 0) > 0 for m in (first5, first16, second5, second16))
+        passed = (enough_data
+                  and first5.get("mean_trade_return_pct", float("-inf")) > first16.get("mean_trade_return_pct", float("inf"))
+                  and second5.get("mean_trade_return_pct", float("-inf")) > second16.get("mean_trade_return_pct", float("inf")))
         lines.append("**{}** — середній результат рангів 1–5 {} за 16+ в обох половинах періоду.".format(
             "PASS" if passed else "FAIL", "вищий" if passed else "не є вищим"))
         if not passed:
