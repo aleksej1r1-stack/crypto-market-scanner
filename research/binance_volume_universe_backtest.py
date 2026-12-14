@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Five-year Binance Spot USDT rolling-volume universe research.
 
-Downloads only public Binance Vision archives. Stops this source immediately on HTTP 429.
+Uses the official unauthenticated data-api.binance.vision REST klines endpoint.
+Requests are sequential and paced; HTTP 429 stops this source immediately.
 """
 from __future__ import annotations
 import argparse, csv, io, json, time, zipfile, hashlib
@@ -29,7 +30,7 @@ STABLE = {"USDC","BUSD","FDUSD","TUSD","DAI","USDP","USDE","USDS","PYUSD","FRAX"
 WRAPPED = {"WBTC","BTCB","WETH","WBNB","WBETH","BETH","WSTETH","RENBTC","HBTC","TBTC","BTCST","BBTC","WAVAX","WFTM","WONE","WMATIC","WGLMR","WROSE","WCELO","WCFG","WTRX","WNEAR","WADA","WXTZ","WBNB"}
 LEVERAGED_SUFFIXES = ("UP","DOWN","BULL","BEAR","3L","3S","5L","5S")
 ACE_INCIDENT_MS = int(datetime(2026,11,22,tzinfo=timezone.utc).timestamp()*1000)
-BASE_URL = "https://data.binance.vision/"
+API_BASE = "https://data-api.binance.vision"
 SESSION = requests.Session()
 REQUESTS = 0
 RATE_LIMITED = False
@@ -38,63 +39,32 @@ class RateLimited(RuntimeError): pass
 
 def get(url, params=None, binary=False):
     global REQUESTS, RATE_LIMITED
-    time.sleep(0.12)
-    r = SESSION.get(url, params=params, timeout=60)
+    time.sleep(0.25)
+    r = SESSION.get(url, params=params, timeout=45)
     REQUESTS += 1
     if r.status_code == 429:
         RATE_LIMITED = True
-        raise RateLimited("Binance Vision returned HTTP 429; stopped Binance source immediately.")
+        raise RateLimited(f"HTTP 429 from {API_BASE}; Binance source stopped immediately after request {REQUESTS}.")
     if r.status_code == 404:
         return None
+    if r.status_code == 400:
+        try:
+            error = r.json()
+        except Exception:
+            error = {}
+        if error.get("code") == -1121:
+            return None
     r.raise_for_status()
-    return r.content if binary else r.text
-
-def local(tag):
-    return tag.rsplit("}",1)[-1]
-
-def list_s3(prefix, delimiter=None):
-    token = None
-    keys, prefixes = [], []
-    while True:
-        params = {"list-type":"2","prefix":prefix,"max-keys":"1000"}
-        if delimiter: params["delimiter"] = delimiter
-        if token: params["continuation-token"] = token
-        raw = get(BASE_URL, params)
-        root = ET.fromstring(raw)
-        for node in root.iter():
-            name = local(node.tag)
-            if name == "Key" and node.text: keys.append(node.text)
-            elif name == "Prefix" and node.text: prefixes.append(node.text)
-        truncated = next((x.text for x in root.iter() if local(x.tag)=="IsTruncated"),"false")
-        token = next((x.text for x in root.iter() if local(x.tag)=="NextContinuationToken"),None)
-        if truncated.lower() != "true": break
-        if not token: raise RuntimeError("S3 listing truncated without continuation token")
-    return keys, prefixes
-
-def parse_zip(raw, symbol, source_key):
-    out=[]
-    with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        bad=z.testzip()
-        if bad: raise RuntimeError(f"ZIP CRC failure {source_key}: {bad}")
-        for name in z.namelist():
-            with z.open(name) as f:
-                text=f.read().decode("utf-8-sig")
-            for row in csv.reader(io.StringIO(text)):
-                if not row or not row[0].strip().isdigit(): continue
-                ts=int(row[0]); close_ts=int(row[6])
-                if ts > 100_000_000_000_000: ts//=1000
-                if close_ts > 100_000_000_000_000: close_ts//=1000
-                if ts < WARMUP or ts >= int(datetime(2026,12,15,tzinfo=timezone.utc).timestamp()*1000): continue
-                out.append((ts,float(row[1]),float(row[2]),float(row[3]),float(row[4]),float(row[5]),float(row[7]),int(float(row[8]))))
-    return out
+    return r.content if binary else r.json()
 
 def is_excluded_base(base):
     return (base in STABLE or base in WRAPPED or base.endswith(LEVERAGED_SUFFIXES))
 
 def discover_and_download():
     global RATE_LIMITED
-    raw_info=get("https://api.binance.com/api/v3/exchangeInfo")
-    info=json.loads(raw_info)
+    info=get(API_BASE+"/api/v3/exchangeInfo")
+    if not isinstance(info,dict):
+        raise RuntimeError("data-api.binance.vision exchangeInfo returned an unexpected response")
     current={}
     for item in info.get("symbols",[]):
         if (item.get("quoteAsset")=="USDT" and item.get("status")=="TRADING"
@@ -107,63 +77,58 @@ def discover_and_download():
         candidates.setdefault(asset+"USDT",{})
     symbols=sorted(candidates)
     datasets={}
-    stats={"current_exchange_info_usdt_symbols":len(current),"baseline_legacy_symbols_added":len(set(BASELINE)-{s[:-4] for s in current}),
-           "candidate_symbols":len(symbols),"monthly_files_downloaded":0,"daily_files_downloaded":0,
-           "missing_files_404":0,"invalid_zip_files":0,"rows_read":0,"requests":REQUESTS,
-           "rate_limited":False,"zip_crc_verified":True,
-           "candidate_pool_note":"Current TRADING Binance Spot USDT exchangeInfo symbols plus fixed-14 legacy symbols; not a complete historical symbol catalogue."}
-    first_month=datetime(2021,4,1,tzinfo=timezone.utc)
-    last_month=datetime(2026,11,1,tzinfo=timezone.utc)
-    months=[]
-    cursor=first_month
-    while cursor<=last_month:
-        months.append(cursor.strftime("%Y-%m"))
-        cursor=(cursor.replace(day=28)+timedelta(days=4)).replace(day=1)
-    daily_dates=[(datetime(2026,12,1,tzinfo=timezone.utc)+timedelta(days=i)).strftime("%Y-%m-%d") for i in range(13)]
+    now_ms=int(time.time()*1000)
+    stats={
+        "source":"https://data-api.binance.vision/api/v3",
+        "current_exchange_info_usdt_symbols":len(current),
+        "baseline_legacy_symbols_added":len(set(BASELINE)-{s[:-4] for s in current}),
+        "candidate_symbols":len(symbols),
+        "klines_calls":0,"bars_received":0,"symbols_with_data":0,
+        "symbols_without_data":0,"requests":REQUESTS,"rate_limited":False,
+        "request_pause_seconds":0.25,"interval":"4h","limit_per_request":1000,
+        "candidate_pool_note":"Current TRADING Binance Spot USDT exchangeInfo symbols plus fixed-14 legacy symbols; not a complete historical symbol catalogue."
+    }
     for ix,symbol in enumerate(symbols,1):
+        rows=[]
+        cursor=WARMUP
         meta=candidates[symbol]
         onboard=meta.get("onboardDate")
-        symbol_start=first_month
         if onboard:
-            try:
-                onboard_dt=datetime.fromtimestamp(int(onboard)/1000,timezone.utc).replace(day=1,hour=0,minute=0,second=0,microsecond=0)
-                if onboard_dt>symbol_start: symbol_start=onboard_dt
-            except Exception:
-                pass
-        rows=[]
-        for month in months:
-            month_dt=datetime.strptime(month,"%Y-%m").replace(tzinfo=timezone.utc)
-            if month_dt<symbol_start: continue
-            key=f"data/spot/monthly/klines/{symbol}/4h/{symbol}-4h-{month}.zip"
-            raw=get(BASE_URL+key,binary=True)
-            if raw is None:
-                stats["missing_files_404"]+=1
-                continue
-            try:
-                parsed=parse_zip(raw,symbol,key)
-            except Exception:
-                stats["invalid_zip_files"]+=1
-                continue
-            rows.extend(parsed); stats["monthly_files_downloaded"]+=1; stats["rows_read"]+=len(parsed)
-        for day in daily_dates:
-            key=f"data/spot/daily/klines/{symbol}/4h/{symbol}-4h-{day}.zip"
-            raw=get(BASE_URL+key,binary=True)
-            if raw is None:
-                stats["missing_files_404"]+=1
-                continue
-            try:
-                parsed=parse_zip(raw,symbol,key)
-            except Exception:
-                stats["invalid_zip_files"]+=1
-                continue
-            rows.extend(parsed); stats["daily_files_downloaded"]+=1; stats["rows_read"]+=len(parsed)
+            try: cursor=max(cursor,int(onboard))
+            except (TypeError,ValueError): pass
+        while cursor<now_ms:
+            payload=get(API_BASE+"/api/v3/klines",params={
+                "symbol":symbol,"interval":"4h","startTime":cursor,
+                "endTime":now_ms,"limit":1000
+            })
+            stats["klines_calls"]+=1
+            if payload is None or not isinstance(payload,list) or not payload:
+                break
+            for k in payload:
+                ts=int(k[0]); close_ts=int(k[6])
+                if ts<WARMUP or close_ts>=now_ms:
+                    continue
+                rows.append((ts,float(k[1]),float(k[2]),float(k[3]),float(k[4]),
+                             float(k[5]),float(k[7]),int(float(k[8]))))
+            last_open=int(payload[-1][0])
+            next_cursor=last_open+BAR
+            if next_cursor<=cursor:
+                raise RuntimeError(f"Non-advancing Binance kline pagination for {symbol}: cursor={cursor}, last_open={last_open}")
+            cursor=next_cursor
+            if len(payload)<1000:
+                break
         if rows:
             rows.sort(key=lambda x:x[0]); dedup={}
             for row in rows: dedup[row[0]]=row
             datasets[symbol]=[dedup[k] for k in sorted(dedup)]
-        if ix%50==0:
-            print(f"Binance archive download: {ix}/{len(symbols)} candidate symbols; {stats['monthly_files_downloaded']} monthly ZIPs; {stats['rows_read']} rows",flush=True)
-    stats["requests"]=REQUESTS; stats["rate_limited"]=RATE_LIMITED
+            stats["symbols_with_data"]+=1
+            stats["bars_received"]+=len(datasets[symbol])
+        else:
+            stats["symbols_without_data"]+=1
+        if ix%25==0 or ix==len(symbols):
+            print(f"Binance data-api klines: {ix}/{len(symbols)} symbols; {stats['klines_calls']} requests; {stats['bars_received']} closed 4H bars",flush=True)
+    stats["requests"]=REQUESTS
+    stats["rate_limited"]=RATE_LIMITED
     return datasets,stats
 
 def rolling_mean(values, period):
@@ -403,7 +368,7 @@ def run_experiment(timeline,prepared,dynamic):
 def main():
     p=argparse.ArgumentParser(); p.add_argument("--output",required=True); p.add_argument("--data-dir",default="/tmp/binance_top500")
     args=p.parse_args(); out=Path(args.output); data_dir=Path(args.data_dir); data_dir.mkdir(parents=True,exist_ok=True)
-    result={"source":"Binance public Spot archive","status":"STARTED","exclusions":{"stablecoins":sorted(STABLE),"wrapped_bridged":sorted(WRAPPED),"leveraged_suffixes":list(LEVERAGED_SUFFIXES),"incident":{"ACE":"2026-11-22 onward; no clear timestamp supplied"}}}
+    result={"source":"Binance public Spot REST klines via data-api.binance.vision","status":"STARTED","exclusions":{"stablecoins":sorted(STABLE),"wrapped_bridged":sorted(WRAPPED),"leveraged_suffixes":list(LEVERAGED_SUFFIXES),"incident":{"ACE":"2026-11-22 onward; no clear timestamp supplied"}}}
     try:
         datasets,download=discover_and_download()
         result["download"]=download
