@@ -32,7 +32,7 @@ test("RSI is neutral for a flat price series", () => {
 
 test("daily candles are aligned by timestamp when 4H history is shorter", () => {
   const daily = Array.from({length:260},(_,i)=>({openTime:i*86400000,closeTime:(i+1)*86400000-1,close:100}));
-  const fourHourClose = 220*86400000 + 4*3600000 - 1;
+  const fourHourClose = 221*86400000 + 4*3600000 - 1;
   assert.equal(latestClosedDailyIndex(daily,fourHourClose),220);
   assert.equal(latestClosedDailyIndex(daily,220*86400000-1),219);
 });
