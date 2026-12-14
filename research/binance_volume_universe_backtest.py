@@ -250,11 +250,14 @@ def build_events(timeline, prepared, dynamic=True):
             signal_counts.append(len(candidates))
         slots=max(0,MAX_POSITIONS-len(open_set)+len(exit_now))
         chosen=candidates[:slots]
-        accepted_counts.append(len(chosen))
+        accepted=0
         for item in chosen:
             a=item[0]
             if t+1<n and prepared[a]["valid"][t+1]:
-                pending_e[t+1].append(a); frequency[a]+=1
+                pending_e[t+1].append(a)
+                frequency[a]+=1
+                accepted+=1
+        accepted_counts.append(accepted)
         if exit_now: pending_x[t+1].extend(exit_now)
     stats={}
     if dynamic:
