@@ -103,3 +103,4 @@ Workflow Success, звіт і артефакт у гілці. Після зав�
   - `b72cb7d5e9ac66fcb508e5dd0e102b46762fa011` — research workflow updated to run REST pipeline.
   - `4e60ab00034f54a388b4b2fddfbfc27cadc3137f` — CI compile validation extended to REST pipeline.
   - `777b47c6b7a2fe0aae4c5ba649708a517610b9bf` — report updated with measured access and execution limitations.
+  - `244839e4c956b4c42c9fcd7fec6f8a65818175ab` — Binance summary JSON updated to separate the successful exchangeInfo probe from unverified klines execution.
