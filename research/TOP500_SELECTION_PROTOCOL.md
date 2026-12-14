@@ -4,8 +4,8 @@ Frozen by owner approval: 2026-12-14. This supersedes the earlier market-cap-onl
 
 ## Primary experiment: Binance Spot USDT rolling-volume universe, five years
 
-- Evaluation interval: UTC 4H closes, from 2021-12-14 00:00 UTC through 2026-12-14 00:00 UTC, or the latest complete archived 4H close if archive coverage ends earlier. Report exact first/last timestamps and coverage.
-- Candidate assets: every distinct base asset for which Binance public Spot archive provides 4H klines for a BASEUSDT symbol during the period. Use archive-discovered symbols, including delisted pairs when archives exist; do not silently substitute current exchangeInfo symbols for historical universe. A missing archive/listing history is recorded as a coverage limitation.
+- Evaluation interval: UTC 4H closes, from 2022-01-01 00:00 UTC through 2026-12-14 00:00 UTC (matching the fixed-14 baseline start), or the latest complete archived 4H close if archive coverage ends earlier. Report exact first/last timestamps and coverage.
+- Warm-up data: download from at least 230 daily closes before 2022-01-01 so the first evaluated signals have fully formed SMA200 plus 30-day slope and six-bar volume history. Warm-up bars are indicator-only and excluded from performance.\n- Candidate assets: every distinct base asset for which Binance public Spot archive provides 4H klines for a BASEUSDT symbol during the period. Use archive-discovered symbols, including delisted pairs when archives exist; do not silently substitute current exchangeInfo symbols for historical universe. A missing archive/listing history is recorded as a coverage limitation.
 - At each 4H signal close, compute rolling 24h USDT quote volume as the sum of quote-asset volume from the six latest fully closed 4H candles ending at or before that close. No future candle. If any of six bars is missing, candidate is ineligible at that timestamp.
 - Liquidity floor: rolling 24h quote volume >= 5,000,000 USDT.
 - Rank eligible candidates by that rolling 24h quote volume, descending; retain ranks 1–500. Ties: symbol ascending. The top-500 rank is formed after the liquidity and token-type exclusions.
