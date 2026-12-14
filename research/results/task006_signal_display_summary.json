@@ -50,8 +50,16 @@
         "daily_vol_zero_score_at_pct": 10
       }
     },
+    "tie_break": [
+      "scores are considered close when their totals round to the same 0.1-point value",
+      "higher 24h quote volume",
+      "stronger 90d excess return vs BTC",
+      "lower 30d daily-scaled volatility",
+      "longer consecutive membership in hysteresis list",
+      "symbol alphabetically as deterministic final fallback"
+    ],
     "fixed_before_results": true,
-    "limitations": "Incident-free points use only the explicit ACE incident exclusion available in this repository; no comprehensive incident registry exists."
+    "limitations": "The 5-point incident-free subcomponent is unscored for every asset because no complete incident registry exists; do not infer absence of incidents."
   },
   "download": {
     "source": "https://data-api.binance.vision/api/v3",
@@ -76,45 +84,45 @@
   },
   "display_stats": {
     "full": {
-      "signals": 2072,
-      "new_signals_per_day_mean": 1.1453841901603095,
-      "new_signals_per_day_median": 0.0,
-      "new_signals_per_week_mean": 7.969230769230769,
-      "new_signals_per_week_median": 4.0,
-      "simultaneous_on_screen_mean": 0.1909149543904911,
+      "signals": 5170,
+      "new_signals_per_day_mean": 2.857932559425097,
+      "new_signals_per_day_median": 1.0,
+      "new_signals_per_week_mean": 19.884615384615383,
+      "new_signals_per_week_median": 9.0,
+      "simultaneous_on_screen_mean": 0.47636598175619643,
       "simultaneous_on_screen_median": 0.0,
-      "simultaneous_on_screen_max": 25,
-      "fraction_4h_bars_over_5_pct": 0.21192297060720539,
-      "fraction_4h_bars_over_15_pct": 0.018428084400626554,
-      "same_coin_repeat_signals": 1819,
+      "simultaneous_on_screen_max": 32,
+      "fraction_4h_bars_over_5_pct": 1.594029300654197,
+      "fraction_4h_bars_over_15_pct": 0.11056850640375933,
+      "same_coin_repeat_signals": 4917,
       "same_coin_consecutive_4h_repeats": 0
     },
     "first_half": {
-      "signals": 1309,
-      "new_signals_per_day_mean": 1.4464088397790056,
-      "new_signals_per_day_median": 0.0,
-      "new_signals_per_week_mean": 10.069230769230769,
-      "new_signals_per_week_median": 5.0,
-      "simultaneous_on_screen_mean": 0.24120140040538052,
+      "signals": 3377,
+      "new_signals_per_day_mean": 3.7314917127071823,
+      "new_signals_per_day_median": 1.0,
+      "new_signals_per_week_mean": 25.976923076923075,
+      "new_signals_per_week_median": 9.0,
+      "simultaneous_on_screen_mean": 0.6222590749953935,
       "simultaneous_on_screen_median": 0.0,
-      "simultaneous_on_screen_max": 25,
-      "fraction_4h_bars_over_5_pct": 0.29482218536944904,
-      "fraction_4h_bars_over_15_pct": 0.03685277317118113,
-      "same_coin_repeat_signals": 1126,
+      "simultaneous_on_screen_max": 32,
+      "fraction_4h_bars_over_5_pct": 2.4322830292979547,
+      "fraction_4h_bars_over_15_pct": 0.22111663902708678,
+      "same_coin_repeat_signals": 3194,
       "same_coin_consecutive_4h_repeats": 0
     },
     "second_half": {
-      "signals": 763,
-      "new_signals_per_day_mean": 0.8430939226519337,
-      "new_signals_per_day_median": 0.0,
-      "new_signals_per_week_mean": 5.824427480916031,
-      "new_signals_per_week_median": 3.0,
-      "simultaneous_on_screen_mean": 0.14061924069295983,
+      "signals": 1793,
+      "new_signals_per_day_mean": 1.9812154696132596,
+      "new_signals_per_day_median": 1.0,
+      "new_signals_per_week_mean": 13.687022900763358,
+      "new_signals_per_week_median": 8.0,
+      "simultaneous_on_screen_mean": 0.3304460007371913,
       "simultaneous_on_screen_median": 0.0,
-      "simultaneous_on_screen_max": 12,
-      "fraction_4h_bars_over_5_pct": 0.12900847769996315,
+      "simultaneous_on_screen_max": 14,
+      "fraction_4h_bars_over_5_pct": 0.7556210836712127,
       "fraction_4h_bars_over_15_pct": 0.0,
-      "same_coin_repeat_signals": 588,
+      "same_coin_repeat_signals": 1618,
       "same_coin_consecutive_4h_repeats": 0
     }
   },
@@ -122,67 +130,76 @@
     "0": {
       "full": {
         "1-5": {
-          "signals": 1972,
-          "win_rate_pct": 24.84787018255578,
-          "mean_trade_return_pct": -1.5184743366507027,
-          "median_trade_return_pct": -3.847534717707185,
-          "mean_duration_bars": 31.74949290060852
+          "signals": 4502,
+          "trades_evaluated": 4502,
+          "win_rate_pct": 25.166592625499778,
+          "mean_trade_return_pct": -1.117711198529504,
+          "median_trade_return_pct": -3.634351292703064,
+          "mean_duration_bars": 30.755886272767658
         },
         "6-15": {
-          "signals": 89,
-          "win_rate_pct": 38.20224719101124,
-          "mean_trade_return_pct": 2.5445481108421375,
-          "median_trade_return_pct": -2.1824668005712367,
-          "mean_duration_bars": 40.258426966292134
+          "signals": 596,
+          "trades_evaluated": 596,
+          "win_rate_pct": 26.677852348993287,
+          "mean_trade_return_pct": -0.5198748761294156,
+          "median_trade_return_pct": -2.913296307128771,
+          "mean_duration_bars": 28.197986577181208
         },
         "16+": {
-          "signals": 11,
-          "win_rate_pct": 63.63636363636363,
-          "mean_trade_return_pct": 1.5990787132217958,
-          "median_trade_return_pct": 1.6034861690034319,
-          "mean_duration_bars": 50.90909090909091
+          "signals": 72,
+          "trades_evaluated": 72,
+          "win_rate_pct": 40.27777777777778,
+          "mean_trade_return_pct": 3.618785590758642,
+          "median_trade_return_pct": -1.7037939072784059,
+          "mean_duration_bars": 43.416666666666664
         }
       },
       "first_half": {
         "1-5": {
-          "signals": 1227,
-          "win_rate_pct": 27.139364303178485,
-          "mean_trade_return_pct": -0.21118381840261474,
-          "median_trade_return_pct": -3.420278541721966,
-          "mean_duration_bars": 33.644661776691116
+          "signals": 2840,
+          "trades_evaluated": 2840,
+          "win_rate_pct": 27.781690140845072,
+          "mean_trade_return_pct": 0.11232925552837945,
+          "median_trade_return_pct": -3.4586074361627195,
+          "mean_duration_bars": 32.608450704225355
         },
         "6-15": {
-          "signals": 71,
-          "win_rate_pct": 40.84507042253521,
-          "mean_trade_return_pct": 3.4679318972850006,
-          "median_trade_return_pct": -1.9119231626148925,
-          "mean_duration_bars": 42.33802816901409
+          "signals": 465,
+          "trades_evaluated": 465,
+          "win_rate_pct": 29.247311827956988,
+          "mean_trade_return_pct": 0.5450572581451979,
+          "median_trade_return_pct": -2.545214756571057,
+          "mean_duration_bars": 30.101075268817205
         },
         "16+": {
-          "signals": 11,
-          "win_rate_pct": 63.63636363636363,
-          "mean_trade_return_pct": 1.5990787132217958,
-          "median_trade_return_pct": 1.6034861690034319,
-          "mean_duration_bars": 50.90909090909091
+          "signals": 72,
+          "trades_evaluated": 72,
+          "win_rate_pct": 40.27777777777778,
+          "mean_trade_return_pct": 3.618785590758642,
+          "median_trade_return_pct": -1.7037939072784059,
+          "mean_duration_bars": 43.416666666666664
         }
       },
       "second_half": {
         "1-5": {
-          "signals": 745,
-          "win_rate_pct": 21.073825503355703,
-          "mean_trade_return_pct": -3.6715554989197003,
-          "median_trade_return_pct": -4.467571901782419,
-          "mean_duration_bars": 28.628187919463087
+          "signals": 1662,
+          "trades_evaluated": 1662,
+          "win_rate_pct": 20.697954271961493,
+          "mean_trade_return_pct": -3.2195853799521195,
+          "median_trade_return_pct": -3.9017129599093368,
+          "mean_duration_bars": 27.59025270758123
         },
         "6-15": {
-          "signals": 18,
-          "win_rate_pct": 27.77777777777778,
-          "mean_trade_return_pct": -1.0976879356824911,
-          "median_trade_return_pct": -3.486218196663693,
-          "mean_duration_bars": 32.05555555555556
+          "signals": 131,
+          "trades_evaluated": 131,
+          "win_rate_pct": 17.557251908396946,
+          "mean_trade_return_pct": -4.299977490157622,
+          "median_trade_return_pct": -4.000338056737185,
+          "mean_duration_bars": 21.442748091603054
         },
         "16+": {
           "signals": 0,
+          "trades_evaluated": 0,
           "win_rate_pct": 0,
           "mean_trade_return_pct": 0,
           "median_trade_return_pct": 0,
@@ -193,67 +210,76 @@
     "2": {
       "full": {
         "1-5": {
-          "signals": 1972,
-          "win_rate_pct": 24.746450304259636,
-          "mean_trade_return_pct": -1.5578590699693744,
-          "median_trade_return_pct": -3.8859880131610125,
-          "mean_duration_bars": 31.74949290060852
+          "signals": 4502,
+          "trades_evaluated": 4502,
+          "win_rate_pct": 25.01110617503332,
+          "mean_trade_return_pct": -1.157256205048784,
+          "median_trade_return_pct": -3.6728898444756353,
+          "mean_duration_bars": 30.755886272767658
         },
         "6-15": {
-          "signals": 89,
-          "win_rate_pct": 38.20224719101124,
-          "mean_trade_return_pct": 2.50353849352127,
-          "median_trade_return_pct": -2.2215859900131307,
-          "mean_duration_bars": 40.258426966292134
+          "signals": 596,
+          "trades_evaluated": 596,
+          "win_rate_pct": 26.677852348993287,
+          "mean_trade_return_pct": -0.5596589693603129,
+          "median_trade_return_pct": -2.9521232232226913,
+          "mean_duration_bars": 28.197986577181208
         },
         "16+": {
-          "signals": 11,
-          "win_rate_pct": 63.63636363636363,
-          "mean_trade_return_pct": 1.5584472080375429,
-          "median_trade_return_pct": 1.5628529011893821,
-          "mean_duration_bars": 50.90909090909091
+          "signals": 72,
+          "trades_evaluated": 72,
+          "win_rate_pct": 38.888888888888886,
+          "mean_trade_return_pct": 3.577346364367621,
+          "median_trade_return_pct": -1.743104527591427,
+          "mean_duration_bars": 43.416666666666664
         }
       },
       "first_half": {
         "1-5": {
-          "signals": 1227,
-          "win_rate_pct": 27.139364303178485,
-          "mean_trade_return_pct": -0.2510913633662571,
-          "median_trade_return_pct": -3.458902705472522,
-          "mean_duration_bars": 33.644661776691116
+          "signals": 2840,
+          "trades_evaluated": 2840,
+          "win_rate_pct": 27.711267605633804,
+          "mean_trade_return_pct": 0.07229233121103587,
+          "median_trade_return_pct": -3.4972162714211996,
+          "mean_duration_bars": 32.608450704225355
         },
         "6-15": {
-          "signals": 71,
-          "win_rate_pct": 40.84507042253521,
-          "mean_trade_return_pct": 3.426553000305487,
-          "median_trade_return_pct": -1.951150547872782,
-          "mean_duration_bars": 42.33802816901409
+          "signals": 465,
+          "trades_evaluated": 465,
+          "win_rate_pct": 29.247311827956988,
+          "mean_trade_return_pct": 0.5048472772381257,
+          "median_trade_return_pct": -2.584188875844551,
+          "mean_duration_bars": 30.101075268817205
         },
         "16+": {
-          "signals": 11,
-          "win_rate_pct": 63.63636363636363,
-          "mean_trade_return_pct": 1.5584472080375429,
-          "median_trade_return_pct": 1.5628529011893821,
-          "mean_duration_bars": 50.90909090909091
+          "signals": 72,
+          "trades_evaluated": 72,
+          "win_rate_pct": 38.888888888888886,
+          "mean_trade_return_pct": 3.577346364367621,
+          "median_trade_return_pct": -1.743104527591427,
+          "mean_duration_bars": 43.416666666666664
         }
       },
       "second_half": {
         "1-5": {
-          "signals": 745,
-          "win_rate_pct": 20.80536912751678,
-          "mean_trade_return_pct": -3.7100791719855164,
-          "median_trade_return_pct": -4.505777231955655,
-          "mean_duration_bars": 28.628187919463087
+          "signals": 1662,
+          "trades_evaluated": 1662,
+          "win_rate_pct": 20.3971119133574,
+          "mean_trade_return_pct": -3.2582898049151425,
+          "median_trade_return_pct": -3.9401445883996686,
+          "mean_duration_bars": 27.59025270758123
         },
         "6-15": {
-          "signals": 18,
-          "win_rate_pct": 27.77777777777778,
-          "mean_trade_return_pct": -1.1372409499053644,
-          "median_trade_return_pct": -3.52481598982638,
-          "mean_duration_bars": 32.05555555555556
+          "signals": 131,
+          "trades_evaluated": 131,
+          "win_rate_pct": 17.557251908396946,
+          "mean_trade_return_pct": -4.338249844690648,
+          "median_trade_return_pct": -4.038730243077215,
+          "mean_duration_bars": 21.442748091603054
         },
         "16+": {
           "signals": 0,
+          "trades_evaluated": 0,
           "win_rate_pct": 0,
           "mean_trade_return_pct": 0,
           "median_trade_return_pct": 0,
@@ -264,67 +290,76 @@
     "5": {
       "full": {
         "1-5": {
-          "signals": 1972,
-          "win_rate_pct": 24.391480730223122,
-          "mean_trade_return_pct": -1.6169066461592865,
-          "median_trade_return_pct": -3.9436391307829166,
-          "mean_duration_bars": 31.74949290060852
+          "signals": 4502,
+          "trades_evaluated": 4502,
+          "win_rate_pct": 24.677920924033764,
+          "mean_trade_return_pct": -1.216544070894781,
+          "median_trade_return_pct": -3.730668782665364,
+          "mean_duration_bars": 30.755886272767658
         },
         "6-15": {
-          "signals": 89,
-          "win_rate_pct": 37.07865168539326,
-          "mean_trade_return_pct": 2.4420548093820345,
-          "median_trade_return_pct": -2.280235449446222,
-          "mean_duration_bars": 40.258426966292134
+          "signals": 596,
+          "trades_evaluated": 596,
+          "win_rate_pct": 26.006711409395972,
+          "mean_trade_return_pct": -0.6193052860483154,
+          "median_trade_return_pct": -3.010334491729333,
+          "mean_duration_bars": 28.197986577181208
         },
         "16+": {
-          "signals": 11,
-          "win_rate_pct": 63.63636363636363,
-          "mean_trade_return_pct": 1.497530408660869,
-          "median_trade_return_pct": 1.5019334591893418,
-          "mean_duration_bars": 50.90909090909091
+          "signals": 72,
+          "trades_evaluated": 72,
+          "win_rate_pct": 38.888888888888886,
+          "mean_trade_return_pct": 3.5152185886689384,
+          "median_trade_return_pct": -1.8020409898298506,
+          "mean_duration_bars": 43.416666666666664
         }
       },
       "first_half": {
         "1-5": {
-          "signals": 1227,
-          "win_rate_pct": 26.813365933170335,
-          "mean_trade_return_pct": -0.31092276511084677,
-          "median_trade_return_pct": -3.516809997452386,
-          "mean_duration_bars": 33.644661776691116
+          "signals": 2840,
+          "trades_evaluated": 2840,
+          "win_rate_pct": 27.3943661971831,
+          "mean_trade_return_pct": 0.012266957421914967,
+          "median_trade_return_pct": -3.555100582153564,
+          "mean_duration_bars": 32.608450704225355
         },
         "6-15": {
-          "signals": 71,
-          "win_rate_pct": 40.84507042253521,
-          "mean_trade_return_pct": 3.3645156734996187,
-          "median_trade_return_pct": -2.0099622199236,
-          "mean_duration_bars": 42.33802816901409
+          "signals": 465,
+          "trades_evaluated": 465,
+          "win_rate_pct": 28.817204301075268,
+          "mean_trade_return_pct": 0.44456244829198993,
+          "median_trade_return_pct": -2.6426208387733796,
+          "mean_duration_bars": 30.101075268817205
         },
         "16+": {
-          "signals": 11,
-          "win_rate_pct": 63.63636363636363,
-          "mean_trade_return_pct": 1.497530408660869,
-          "median_trade_return_pct": 1.5019334591893418,
-          "mean_duration_bars": 50.90909090909091
+          "signals": 72,
+          "trades_evaluated": 72,
+          "win_rate_pct": 38.888888888888886,
+          "mean_trade_return_pct": 3.5152185886689384,
+          "median_trade_return_pct": -1.8020409898298506,
+          "mean_duration_bars": 43.416666666666664
         }
       },
       "second_half": {
         "1-5": {
-          "signals": 745,
-          "win_rate_pct": 20.40268456375839,
-          "mean_trade_return_pct": -3.7678358032685972,
-          "median_trade_return_pct": -4.563056587537728,
-          "mean_duration_bars": 28.628187919463087
+          "signals": 1662,
+          "trades_evaluated": 1662,
+          "win_rate_pct": 20.03610108303249,
+          "mean_trade_return_pct": -3.316317428547859,
+          "median_trade_return_pct": -3.997763221818457,
+          "mean_duration_bars": 27.59025270758123
         },
         "6-15": {
-          "signals": 18,
-          "win_rate_pct": 22.22222222222222,
-          "mean_trade_return_pct": -1.1965408213039903,
-          "median_trade_return_pct": -3.5826837456925222,
-          "mean_duration_bars": 32.05555555555556
+          "signals": 131,
+          "trades_evaluated": 131,
+          "win_rate_pct": 16.03053435114504,
+          "mean_trade_return_pct": -4.395629686569248,
+          "median_trade_return_pct": -4.096289742837389,
+          "mean_duration_bars": 21.442748091603054
         },
         "16+": {
           "signals": 0,
+          "trades_evaluated": 0,
           "win_rate_pct": 0,
           "mean_trade_return_pct": 0,
           "median_trade_return_pct": 0,
@@ -334,29 +369,29 @@
     }
   },
   "auxiliary_score_rankings": {
-    "signals_scored": 2072,
+    "signals_scored": 5170,
     "aux_rank_groups": {
       "1-5": {
-        "signals": 1972,
-        "mean_score": 59.05763476074104
+        "signals": 4502,
+        "mean_score": 56.25052638386883
       },
       "6-15": {
-        "signals": 89,
-        "mean_score": 51.81004568107241
+        "signals": 596,
+        "mean_score": 48.312620082126735
       },
       "16+": {
-        "signals": 11,
-        "mean_score": 48.74996059484902
+        "signals": 72,
+        "mean_score": 46.09068701830566
       }
     },
-    "score_mean": 58.691602017538656,
+    "score_mean": 55.193949867397095,
     "hysteresis": {
-      "daily_simple_top30_turnover_mean": 12.25995575221239,
-      "daily_hysteresis_top30_turnover_mean": 10.803097345132743,
-      "turnover_reduction_pct": 11.883064152305334,
+      "daily_simple_top30_turnover_mean": 12.214601769911505,
+      "daily_hysteresis_top30_turnover_mean": 10.75995575221239,
+      "turnover_reduction_pct": 11.909074443035683,
       "daily_refreshes": 1808,
-      "simple_membership_changes": 22166,
-      "hysteresis_membership_changes": 19532
+      "simple_membership_changes": 22084,
+      "hysteresis_membership_changes": 19454
     },
     "score_weights": {
       "coin_quality": 20,
@@ -403,71 +438,71 @@
     "top5": {
       "scenarios": {
         "0": {
-          "trade_count": 1410,
-          "win_rate_pct": 24.822695035460992,
-          "ending_equity_usdt": 2606.5284989010524,
-          "return_pct": -73.93471501098946,
-          "max_drawdown_pct": 78.49582161083268,
-          "fees_usdt": 853.2424429140626,
+          "trade_count": 1478,
+          "win_rate_pct": 25.23680649526387,
+          "ending_equity_usdt": 2577.9517746149604,
+          "return_pct": -74.22048225385039,
+          "max_drawdown_pct": 80.78232584783811,
+          "fees_usdt": 925.4321473417772,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1362.71
+              "net_pnl_usdt": 1279.68
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 923.1
+              "net_pnl_usdt": 933.58
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 430.16
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 484.99
             }
           ]
         },
         "2": {
-          "trade_count": 1410,
-          "win_rate_pct": 24.680851063829788,
-          "ending_equity_usdt": 2535.0313382963786,
-          "return_pct": -74.64968661703621,
-          "max_drawdown_pct": 78.83411299668643,
-          "fees_usdt": 842.7006392833883,
+          "trade_count": 1478,
+          "win_rate_pct": 25.10148849797023,
+          "ending_equity_usdt": 2503.8564059677456,
+          "return_pct": -74.96143594032254,
+          "max_drawdown_pct": 81.10297417801905,
+          "fees_usdt": 913.3803617702922,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1343.76
+              "net_pnl_usdt": 1260.94
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 908.28
+              "net_pnl_usdt": 917.52
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 425.19
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 479.14
             }
           ]
         },
         "5": {
-          "trade_count": 1410,
-          "win_rate_pct": 24.397163120567374,
-          "ending_equity_usdt": 2431.4926292899413,
-          "return_pct": -75.68507370710059,
-          "max_drawdown_pct": 79.33136917855592,
-          "fees_usdt": 827.2225311255115,
+          "trade_count": 1478,
+          "win_rate_pct": 24.83085250338295,
+          "ending_equity_usdt": 2396.735495963117,
+          "return_pct": -76.03264504036883,
+          "max_drawdown_pct": 81.57372685085123,
+          "fees_usdt": 895.7022047964374,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1315.84
+              "net_pnl_usdt": 1233.37
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 886.5
+              "net_pnl_usdt": 893.92
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 417.84
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 470.49
             }
           ]
         }
@@ -478,143 +513,143 @@
           "trades": 114,
           "win_rate_pct": 15.789473684210526,
           "start_equity_usdt": 10000.0,
-          "end_equity_usdt": 6793.006350426138,
-          "return_pct": -32.06993649573862,
-          "max_drawdown_pct": 33.41974948225629,
-          "fees_usdt": 88.27967841968598
+          "end_equity_usdt": 6793.006350426135,
+          "return_pct": -32.06993649573865,
+          "max_drawdown_pct": 33.419749482256314,
+          "fees_usdt": 88.27967841968596
         },
         {
           "period": "2023",
-          "trades": 360,
-          "win_rate_pct": 31.666666666666664,
-          "start_equity_usdt": 6793.006350426138,
-          "end_equity_usdt": 7263.012699970385,
-          "return_pct": 6.9189740933300214,
-          "max_drawdown_pct": 33.19114012512586,
-          "fees_usdt": 223.4576488451809
+          "trades": 363,
+          "win_rate_pct": 32.5068870523416,
+          "start_equity_usdt": 6793.006350426135,
+          "end_equity_usdt": 7427.0915957794705,
+          "return_pct": 9.334383226560039,
+          "max_drawdown_pct": 32.72382421331901,
+          "fees_usdt": 227.68247807642723
         },
         {
           "period": "2024",
-          "trades": 445,
-          "win_rate_pct": 26.29213483146067,
-          "start_equity_usdt": 7263.012699970385,
-          "end_equity_usdt": 6676.230891955543,
-          "return_pct": -8.079041470177184,
-          "max_drawdown_pct": 47.32653592304347,
-          "fees_usdt": 345.93479895677416
+          "trades": 494,
+          "win_rate_pct": 26.518218623481783,
+          "start_equity_usdt": 7427.0915957794705,
+          "end_equity_usdt": 6832.7612579362485,
+          "return_pct": -8.002194805042617,
+          "max_drawdown_pct": 50.50592621872586,
+          "fees_usdt": 402.826420871492
         },
         {
           "period": "2025",
-          "trades": 278,
-          "win_rate_pct": 20.503597122302157,
-          "start_equity_usdt": 6676.230891955543,
-          "end_equity_usdt": 3639.0155413409984,
-          "return_pct": -45.49296451496616,
-          "max_drawdown_pct": 47.704487723158614,
-          "fees_usdt": 127.73260183037497
+          "trades": 288,
+          "win_rate_pct": 20.48611111111111,
+          "start_equity_usdt": 6832.7612579362485,
+          "end_equity_usdt": 3678.024461199953,
+          "return_pct": -46.1707452908891,
+          "max_drawdown_pct": 48.582047312841134,
+          "fees_usdt": 136.3655183049788
         },
         {
           "period": "2026",
-          "trades": 213,
-          "win_rate_pct": 20.657276995305164,
-          "start_equity_usdt": 3639.0155413409984,
-          "end_equity_usdt": 2606.5284989010524,
-          "return_pct": -28.37270219679987,
-          "max_drawdown_pct": 29.656452287408808,
-          "fees_usdt": 67.83771486204719
+          "trades": 219,
+          "win_rate_pct": 21.461187214611872,
+          "start_equity_usdt": 3678.024461199953,
+          "end_equity_usdt": 2577.9517746149604,
+          "return_pct": -29.90933579126047,
+          "max_drawdown_pct": 31.165545355050394,
+          "fees_usdt": 70.2780516691926
         }
       ],
       "halves_0bps": [
         {
           "period": "first_half",
-          "trades": 777,
-          "win_rate_pct": 27.54182754182754,
+          "trades": 824,
+          "win_rate_pct": 28.033980582524272,
           "start_equity_usdt": 10000.0,
-          "end_equity_usdt": 7329.317284017388,
-          "return_pct": -26.70682715982612,
-          "max_drawdown_pct": 49.60189234155242,
-          "fees_usdt": 559.3317725805059
+          "end_equity_usdt": 7621.828686601303,
+          "return_pct": -23.78171313398697,
+          "max_drawdown_pct": 48.78068048748764,
+          "fees_usdt": 612.900688763079
         },
         {
           "period": "second_half",
-          "trades": 633,
-          "win_rate_pct": 21.484992101105846,
-          "start_equity_usdt": 7329.317284017388,
-          "end_equity_usdt": 2606.5284989010524,
-          "return_pct": -64.4369537039288,
-          "max_drawdown_pct": 70.33787733562701,
-          "fees_usdt": 293.91067033355733
+          "trades": 654,
+          "win_rate_pct": 21.712538226299692,
+          "start_equity_usdt": 7621.828686601303,
+          "end_equity_usdt": 2577.9517746149604,
+          "return_pct": -66.17672896339381,
+          "max_drawdown_pct": 71.80872455905106,
+          "fees_usdt": 312.53145857869765
         }
       ]
     },
     "top15": {
       "scenarios": {
         "0": {
-          "trade_count": 1412,
-          "win_rate_pct": 25.0,
-          "ending_equity_usdt": 2734.6923453145882,
-          "return_pct": -72.65307654685411,
-          "max_drawdown_pct": 77.75464796148155,
-          "fees_usdt": 870.8416602928739,
+          "trade_count": 1479,
+          "win_rate_pct": 25.21974306964165,
+          "ending_equity_usdt": 2616.1628495314117,
+          "return_pct": -73.83837150468588,
+          "max_drawdown_pct": 80.54926877991761,
+          "fees_usdt": 930.5180503092025,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1383.96
+              "net_pnl_usdt": 1284.12
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 940.22
+              "net_pnl_usdt": 948.0
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 446.12
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 477.31
             }
           ]
         },
         "2": {
-          "trade_count": 1412,
-          "win_rate_pct": 24.858356940509914,
-          "ending_equity_usdt": 2659.5203436144725,
-          "return_pct": -73.40479656385529,
-          "max_drawdown_pct": 78.10579146326008,
-          "fees_usdt": 859.9931300442746,
+          "trade_count": 1479,
+          "win_rate_pct": 25.08451656524679,
+          "ending_equity_usdt": 2540.900333913608,
+          "return_pct": -74.59099666086392,
+          "max_drawdown_pct": 80.87429632642056,
+          "fees_usdt": 918.3735484713512,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1364.7
+              "net_pnl_usdt": 1265.3
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 925.13
+              "net_pnl_usdt": 931.95
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 440.89
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 471.61
             }
           ]
         },
         "5": {
-          "trade_count": 1412,
-          "win_rate_pct": 24.575070821529746,
-          "ending_equity_usdt": 2550.667577247352,
-          "return_pct": -74.49332422752649,
-          "max_drawdown_pct": 78.62190681492035,
-          "fees_usdt": 844.0665085878044,
+          "trade_count": 1479,
+          "win_rate_pct": 24.814063556457068,
+          "ending_equity_usdt": 2432.0953520764183,
+          "return_pct": -75.67904647923582,
+          "max_drawdown_pct": 81.35146521065911,
+          "fees_usdt": 900.5599280141619,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1336.32
+              "net_pnl_usdt": 1237.61
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 902.94
+              "net_pnl_usdt": 908.36
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 433.17
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 463.18
             }
           ]
         }
@@ -625,143 +660,143 @@
           "trades": 114,
           "win_rate_pct": 15.789473684210526,
           "start_equity_usdt": 10000.0,
-          "end_equity_usdt": 6793.006350426138,
-          "return_pct": -32.06993649573862,
-          "max_drawdown_pct": 33.41974948225629,
-          "fees_usdt": 88.27967841968598
+          "end_equity_usdt": 6793.006350426135,
+          "return_pct": -32.06993649573865,
+          "max_drawdown_pct": 33.419749482256314,
+          "fees_usdt": 88.27967841968596
         },
         {
           "period": "2023",
-          "trades": 360,
-          "win_rate_pct": 32.22222222222222,
-          "start_equity_usdt": 6793.006350426138,
-          "end_equity_usdt": 7373.036868902944,
-          "return_pct": 8.538642370626071,
-          "max_drawdown_pct": 32.17908223830775,
-          "fees_usdt": 226.2535993904299
+          "trades": 363,
+          "win_rate_pct": 32.78236914600551,
+          "start_equity_usdt": 6793.006350426135,
+          "end_equity_usdt": 7453.731412689522,
+          "return_pct": 9.72654857332702,
+          "max_drawdown_pct": 32.48251508413255,
+          "fees_usdt": 228.36210672915246
         },
         {
           "period": "2024",
-          "trades": 448,
-          "win_rate_pct": 26.339285714285715,
-          "start_equity_usdt": 7373.036868902944,
-          "end_equity_usdt": 6852.656325797779,
-          "return_pct": -7.057886083548015,
-          "max_drawdown_pct": 47.09958196991186,
-          "fees_usdt": 354.44856317323695
+          "trades": 495,
+          "win_rate_pct": 26.464646464646464,
+          "start_equity_usdt": 7453.731412689522,
+          "end_equity_usdt": 6902.434108653882,
+          "return_pct": -7.3962593164692,
+          "max_drawdown_pct": 50.38727592374591,
+          "fees_usdt": 406.011772976164
         },
         {
           "period": "2025",
-          "trades": 278,
-          "win_rate_pct": 20.14388489208633,
-          "start_equity_usdt": 6852.656325797779,
-          "end_equity_usdt": 3752.0694137027394,
-          "return_pct": -45.24649660924113,
-          "max_drawdown_pct": 47.21570812568031,
-          "fees_usdt": 131.6773110201038
+          "trades": 289,
+          "win_rate_pct": 19.72318339100346,
+          "start_equity_usdt": 6902.434108653882,
+          "end_equity_usdt": 3681.791299047048,
+          "return_pct": -46.65952269749266,
+          "max_drawdown_pct": 49.01169449546515,
+          "fees_usdt": 137.37101952059666
         },
         {
           "period": "2026",
-          "trades": 212,
-          "win_rate_pct": 21.22641509433962,
-          "start_equity_usdt": 3752.0694137027394,
-          "end_equity_usdt": 2734.6923453145882,
-          "return_pct": -27.11509186564195,
-          "max_drawdown_pct": 28.421381650279407,
-          "fees_usdt": 70.18250828941781
+          "trades": 218,
+          "win_rate_pct": 22.018348623853214,
+          "start_equity_usdt": 3681.791299047048,
+          "end_equity_usdt": 2616.1628495314117,
+          "return_pct": -28.943206253745323,
+          "max_drawdown_pct": 30.21673140697343,
+          "fees_usdt": 70.4934726636032
         }
       ],
       "halves_0bps": [
         {
           "period": "first_half",
-          "trades": 777,
-          "win_rate_pct": 27.7992277992278,
+          "trades": 825,
+          "win_rate_pct": 28.121212121212118,
           "start_equity_usdt": 10000.0,
-          "end_equity_usdt": 7465.524313766656,
-          "return_pct": -25.34475686233344,
-          "max_drawdown_pct": 48.83843368603924,
-          "fees_usdt": 566.0772352441192
+          "end_equity_usdt": 7660.44384401004,
+          "return_pct": -23.3955615598996,
+          "max_drawdown_pct": 48.59696479252488,
+          "fees_usdt": 615.4932866568913
         },
         {
           "period": "second_half",
-          "trades": 635,
-          "win_rate_pct": 21.5748031496063,
-          "start_equity_usdt": 7465.524313766656,
-          "end_equity_usdt": 2734.6923453145882,
-          "return_pct": -63.36905178552923,
-          "max_drawdown_pct": 70.03894613495432,
-          "fees_usdt": 304.76442504875536
+          "trades": 654,
+          "win_rate_pct": 21.55963302752294,
+          "start_equity_usdt": 7660.44384401004,
+          "end_equity_usdt": 2616.1628495314117,
+          "return_pct": -65.84841684366529,
+          "max_drawdown_pct": 72.08648261494332,
+          "fees_usdt": 315.02476365231104
         }
       ]
     },
     "all_signals": {
       "scenarios": {
         "0": {
-          "trade_count": 1412,
-          "win_rate_pct": 25.0,
-          "ending_equity_usdt": 2734.6923453145882,
-          "return_pct": -72.65307654685411,
-          "max_drawdown_pct": 77.75464796148155,
-          "fees_usdt": 870.8416602928739,
+          "trade_count": 1479,
+          "win_rate_pct": 25.21974306964165,
+          "ending_equity_usdt": 2616.1628495314117,
+          "return_pct": -73.83837150468588,
+          "max_drawdown_pct": 80.54926877991761,
+          "fees_usdt": 930.5180503092025,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1383.96
+              "net_pnl_usdt": 1284.12
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 940.22
+              "net_pnl_usdt": 948.0
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 446.12
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 477.31
             }
           ]
         },
         "2": {
-          "trade_count": 1412,
-          "win_rate_pct": 24.858356940509914,
-          "ending_equity_usdt": 2659.5203436144725,
-          "return_pct": -73.40479656385529,
-          "max_drawdown_pct": 78.10579146326008,
-          "fees_usdt": 859.9931300442746,
+          "trade_count": 1479,
+          "win_rate_pct": 25.08451656524679,
+          "ending_equity_usdt": 2540.900333913608,
+          "return_pct": -74.59099666086392,
+          "max_drawdown_pct": 80.87429632642056,
+          "fees_usdt": 918.3735484713512,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1364.7
+              "net_pnl_usdt": 1265.3
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 925.13
+              "net_pnl_usdt": 931.95
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 440.89
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 471.61
             }
           ]
         },
         "5": {
-          "trade_count": 1412,
-          "win_rate_pct": 24.575070821529746,
-          "ending_equity_usdt": 2550.667577247352,
-          "return_pct": -74.49332422752649,
-          "max_drawdown_pct": 78.62190681492035,
-          "fees_usdt": 844.0665085878044,
+          "trade_count": 1479,
+          "win_rate_pct": 24.814063556457068,
+          "ending_equity_usdt": 2432.0953520764183,
+          "return_pct": -75.67904647923582,
+          "max_drawdown_pct": 81.35146521065911,
+          "fees_usdt": 900.5599280141619,
           "max_open_positions": 15,
           "top3": [
             {
               "symbol": "JASMYUSDT",
-              "net_pnl_usdt": 1336.32
+              "net_pnl_usdt": 1237.61
             },
             {
               "symbol": "PEOPLEUSDT",
-              "net_pnl_usdt": 902.94
+              "net_pnl_usdt": 908.36
             },
             {
-              "symbol": "INJUSDT",
-              "net_pnl_usdt": 433.17
+              "symbol": "THETAUSDT",
+              "net_pnl_usdt": 463.18
             }
           ]
         }
@@ -772,72 +807,72 @@
           "trades": 114,
           "win_rate_pct": 15.789473684210526,
           "start_equity_usdt": 10000.0,
-          "end_equity_usdt": 6793.006350426138,
-          "return_pct": -32.06993649573862,
-          "max_drawdown_pct": 33.41974948225629,
-          "fees_usdt": 88.27967841968598
+          "end_equity_usdt": 6793.006350426135,
+          "return_pct": -32.06993649573865,
+          "max_drawdown_pct": 33.419749482256314,
+          "fees_usdt": 88.27967841968596
         },
         {
           "period": "2023",
-          "trades": 360,
-          "win_rate_pct": 32.22222222222222,
-          "start_equity_usdt": 6793.006350426138,
-          "end_equity_usdt": 7373.036868902944,
-          "return_pct": 8.538642370626071,
-          "max_drawdown_pct": 32.17908223830775,
-          "fees_usdt": 226.2535993904299
+          "trades": 363,
+          "win_rate_pct": 32.78236914600551,
+          "start_equity_usdt": 6793.006350426135,
+          "end_equity_usdt": 7453.731412689522,
+          "return_pct": 9.72654857332702,
+          "max_drawdown_pct": 32.48251508413255,
+          "fees_usdt": 228.36210672915246
         },
         {
           "period": "2024",
-          "trades": 448,
-          "win_rate_pct": 26.339285714285715,
-          "start_equity_usdt": 7373.036868902944,
-          "end_equity_usdt": 6852.656325797779,
-          "return_pct": -7.057886083548015,
-          "max_drawdown_pct": 47.09958196991186,
-          "fees_usdt": 354.44856317323695
+          "trades": 495,
+          "win_rate_pct": 26.464646464646464,
+          "start_equity_usdt": 7453.731412689522,
+          "end_equity_usdt": 6902.434108653882,
+          "return_pct": -7.3962593164692,
+          "max_drawdown_pct": 50.38727592374591,
+          "fees_usdt": 406.011772976164
         },
         {
           "period": "2025",
-          "trades": 278,
-          "win_rate_pct": 20.14388489208633,
-          "start_equity_usdt": 6852.656325797779,
-          "end_equity_usdt": 3752.0694137027394,
-          "return_pct": -45.24649660924113,
-          "max_drawdown_pct": 47.21570812568031,
-          "fees_usdt": 131.6773110201038
+          "trades": 289,
+          "win_rate_pct": 19.72318339100346,
+          "start_equity_usdt": 6902.434108653882,
+          "end_equity_usdt": 3681.791299047048,
+          "return_pct": -46.65952269749266,
+          "max_drawdown_pct": 49.01169449546515,
+          "fees_usdt": 137.37101952059666
         },
         {
           "period": "2026",
-          "trades": 212,
-          "win_rate_pct": 21.22641509433962,
-          "start_equity_usdt": 3752.0694137027394,
-          "end_equity_usdt": 2734.6923453145882,
-          "return_pct": -27.11509186564195,
-          "max_drawdown_pct": 28.421381650279407,
-          "fees_usdt": 70.18250828941781
+          "trades": 218,
+          "win_rate_pct": 22.018348623853214,
+          "start_equity_usdt": 3681.791299047048,
+          "end_equity_usdt": 2616.1628495314117,
+          "return_pct": -28.943206253745323,
+          "max_drawdown_pct": 30.21673140697343,
+          "fees_usdt": 70.4934726636032
         }
       ],
       "halves_0bps": [
         {
           "period": "first_half",
-          "trades": 777,
-          "win_rate_pct": 27.7992277992278,
+          "trades": 825,
+          "win_rate_pct": 28.121212121212118,
           "start_equity_usdt": 10000.0,
-          "end_equity_usdt": 7465.524313766656,
-          "return_pct": -25.34475686233344,
-          "max_drawdown_pct": 48.83843368603924,
-          "fees_usdt": 566.0772352441192
+          "end_equity_usdt": 7660.44384401004,
+          "return_pct": -23.3955615598996,
+          "max_drawdown_pct": 48.59696479252488,
+          "fees_usdt": 615.4932866568913
         },
         {
           "period": "second_half",
-          "trades": 635,
-          "win_rate_pct": 21.5748031496063,
-          "start_equity_usdt": 7465.524313766656,
-          "end_equity_usdt": 2734.6923453145882,
-          "return_pct": -63.36905178552923,
-          "max_drawdown_pct": 70.03894613495432,
-          "fees_usdt": 304.76442504875536
+          "trades": 654,
+          "win_rate_pct": 21.55963302752294,
+          "start_equity_usdt": 7660.44384401004,
+          "end_equity_usdt": 2616.1628495314117,
+          "return_pct": -65.84841684366529,
+          "max_drawdown_pct": 72.08648261494332,
+          "fees_usdt": 315.02476365231104
         }
       ]
     },
