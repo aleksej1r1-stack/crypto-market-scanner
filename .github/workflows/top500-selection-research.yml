@@ -44,7 +44,7 @@ jobs:
               "256",
               "37,08%",
               "23,83%",
-              "Бектест динамічного відбору не виконаний",
+              "rolling-volume proxy",\n              "CoinGecko",
           ]
           missing = [x for x in required if x not in s]
           if missing:
