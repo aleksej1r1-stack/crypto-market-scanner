@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Publish measured TASK-003 source results without retrying any blocked source."""
 import json
 from pathlib import Path
 from datetime import datetime, timezone
@@ -6,9 +7,28 @@ from datetime import datetime, timezone
 root=Path(".")
 report_path=root/"research/TOP500_SELECTION_REPORT.md"
 report=report_path.read_text(encoding="utf-8")
+binance_path=Path("/tmp/binance_top500_summary.json")
+if not binance_path.exists():
+    binance_path=root/"research/results/binance_top500_summary.json"
+if binance_path.exists():
+    data=json.loads(binance_path.read_text(encoding="utf-8"))
+    status=data.get("status","UNKNOWN")
+    if status=="COMPLETED":
+        status_line="Статус: MEASURED — Binance historical volume-universe experiment completed; inspect coverage and survivorship limitations below."
+    elif status=="ABORTED_429":
+        status_line="Статус: BLOCKED — data-api.binance.vision повернув HTTP 429; Binance джерело зупинено без повтору."
+    else:
+        status_line=f"Статус: BLOCKED — Binance data-api experiment status {status}; exact error recorded below."
+    lines=report.splitlines()
+    for i,line in enumerate(lines):
+        if line.startswith("Статус:"):
+            lines[i]=status_line
+            break
+    report="\n".join(lines)+"\n"
+
 parts=[]
 for label,path in [
-    ("Binance five-year primary test",Path("/tmp/binance_top500_summary.json")),
+    ("Binance five-year primary test",binance_path),
     ("CoinGecko one-year control",Path("/tmp/coingecko_top500_summary.json")),
 ]:
     if not path.exists():
@@ -23,11 +43,13 @@ for label,path in [
     if label.startswith("Binance"):
         dl=data.get("download",{})
         parts.append(
+            f"- Source: {dl.get('source',data.get('source','n/a'))}\n"
             f"- Candidate symbols with downloaded data: {data.get('candidate_symbol_count','n/a')}\n"
             f"- Evaluation timestamps: {data.get('timeline',{}).get('4h_timestamps','n/a')}\n"
             f"- First / last 4H open: {data.get('timeline',{}).get('first_utc','n/a')} — {data.get('timeline',{}).get('last_utc','n/a')}\n"
-            f"- Requests: {dl.get('requests','n/a')}; monthly ZIPs: {dl.get('monthly_files_downloaded','n/a')}; daily ZIPs: {dl.get('daily_files_downloaded','n/a')}; 404: {dl.get('missing_files_404','n/a')}; invalid ZIP: {dl.get('invalid_zip_files','n/a')}\n"
-            f"- Current exchangeInfo USDT symbols: {dl.get('current_exchange_info_usdt_symbols','n/a')}; candidate pool: {dl.get('candidate_symbols','n/a')}\n"
+            f"- Total requests: {dl.get('requests','n/a')}; kline calls: {dl.get('klines_calls','n/a')}; closed 4H bars: {dl.get('bars_received','n/a')}\n"
+            f"- Current exchangeInfo USDT symbols: {dl.get('current_exchange_info_usdt_symbols','n/a')}; candidate pool: {dl.get('candidate_symbols','n/a')}; symbols with data: {dl.get('symbols_with_data','n/a')}; symbols without data: {dl.get('symbols_without_data','n/a')}\n"
+            f"- Request pacing: {dl.get('request_pause_seconds','n/a')} seconds between requests; kline limit: {dl.get('limit_per_request','n/a')}\n"
             f"- Candidate-pool limitation: {dl.get('candidate_pool_note','n/a')}\n"
         )
         if data.get("status")=="COMPLETED":
@@ -52,7 +74,7 @@ for label,path in [
             parts.append(f"- Baseline reproduction matches archived reference: {data['baseline_reproduction_gate']['matches_reference']} (expected 256 trades, +37.08%, DD 23.83%).\n")
             parts.append(f"- Missing fixed-14 assets: {data.get('fixed14_assets_missing',[])}\n")
         else:
-            parts.append(f"- Error: {data.get('error','unknown')}\n- Download summary: {dl}\n")
+            parts.append(f"- Exact error: {data.get('error','unknown')}\n- Download summary: {dl}\n")
     else:
         parts.append(
             f"- Candidate pool: {data.get('candidate_pool_count','n/a')} current top-1,000 IDs\n"
@@ -61,10 +83,10 @@ for label,path in [
             f"- Daily observations: {data.get('daily_timestamp_count','n/a')}; first/last: {data.get('first_day','n/a')} — {data.get('last_day','n/a')}\n"
             f"- Eligible assets after historical top-500 and USD 5m daily volume (mean/median/max): {data.get('eligible_assets_mean','n/a')} / {data.get('eligible_assets_median','n/a')} / {data.get('eligible_assets_max','n/a')}\n"
             f"- Hourly observations detected: {data.get('observed_price_granularity_hourly','n/a')}\n"
-            "- This is a daily eligibility control, not a 4H Strategy A backtest.\n"
+            "- This is a daily eligibility control, not a 4H Strategy A backtest. CoinGecko was not called again in this continuation.\n"
             f"- Limitations: {data.get('limitations',data.get('error','n/a'))}\n"
         )
-section="\n\n---\n\n# Owner-approved v2 results — "+datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")+"\n\n"+"\n".join(parts)
-if "# Owner-approved v2 results" in report:
-    report=report.split("# Owner-approved v2 results")[0].rstrip()
+section="\n\n---\n\n# Owner-approved v3 results — "+datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")+"\n\n"+"\n".join(parts)
+if "# Owner-approved v3 results" in report:
+    report=report.split("# Owner-approved v3 results")[0].rstrip()
 report_path.write_text(report+section+"\n",encoding="utf-8")
