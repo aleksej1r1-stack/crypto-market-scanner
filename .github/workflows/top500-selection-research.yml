@@ -1,0 +1,52 @@
+name: Top-500 selection research checks
+on:
+  push:
+    branches:
+      - research/top500-selection
+    paths:
+      - "research/TOP500_SELECTION_REPORT.md"
+      - "research/top500_selection.py"
+      - "research/tests/test_top500_selection.py"
+      - ".github/workflows/top500-selection-research.yml"
+      - "tasks/TASK-003-top500-selection-research.md"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/TOP500_SELECTION_REPORT.md"
+      - "research/top500_selection.py"
+      - "research/tests/test_top500_selection.py"
+      - ".github/workflows/top500-selection-research.yml"
+      - "tasks/TASK-003-top500-selection-research.md"
+permissions:
+  contents: read
+jobs:
+  research-protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test frozen selection rules
+        run: python -m unittest research.tests.test_top500_selection -v
+      - name: Compile research helper
+        run: python -m py_compile research/top500_selection.py
+      - name: Validate report records data limitations and frozen rules
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("research/TOP500_SELECTION_REPORT.md")
+          s = p.read_text(encoding="utf-8")
+          required = [
+              "КРИТЕРІЇ ЗАФІКСОВАНО ДО РОЗРАХУНКІВ",
+              "survivorship bias",
+              "5 000 000",
+              "256",
+              "37,08%",
+              "23,83%",
+              "Бектест динамічного відбору не виконаний",
+          ]
+          missing = [x for x in required if x not in s]
+          if missing:
+              raise SystemExit("Missing required report sections: " + ", ".join(missing))
+          PY
