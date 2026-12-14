@@ -207,10 +207,11 @@ def aggregate_group(events,slip,period=None):
         events=[e for e in events if lo<=e["timestamp"]<hi]
     result={}
     for name,pred in (("1-5",lambda r:1<=r<=5),("6-15",lambda r:6<=r<=15),("16+",lambda r:r>=16)):
-        xs=[e for e in events if pred(e["rank"]) and str(slip) in e.get("outcomes",{})]
+        all_xs=[e for e in events if pred(e["rank"])]
+        xs=[e for e in all_xs if str(slip) in e.get("outcomes",{})]
         rets=[e["outcomes"][str(slip)]["return_pct"] for e in xs]
         holds=[e["outcomes"][str(slip)]["bars_held"] for e in xs]
-        result[name]={"signals":len(xs),"win_rate_pct":100*sum(x>0 for x in rets)/len(rets) if rets else 0,
+        result[name]={"signals":len(all_xs),"trades_evaluated":len(xs),"win_rate_pct":100*sum(x>0 for x in rets)/len(rets) if rets else 0,
             "mean_trade_return_pct":float(np.mean(rets)) if rets else 0,"median_trade_return_pct":float(np.median(rets)) if rets else 0,
             "mean_duration_bars":float(np.mean(holds)) if holds else 0}
     return result
