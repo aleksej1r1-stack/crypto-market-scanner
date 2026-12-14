@@ -26,3 +26,6 @@ test("strategy emits no events without 230 closed daily candles", () => {
   const fourHour = Array.from({length:100},(_,i)=>({openTime:i,closeTime:i,close:100}));
   assert.deepEqual(buildStrategyASignals(fourHour,daily).events,[]);
 });
+test("RSI is neutral for a flat price series", () => {
+  assert.equal(rsi(Array(20).fill(42),14).at(-1),50);
+});
