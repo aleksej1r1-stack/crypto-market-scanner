@@ -118,13 +118,10 @@ def make_signal_events(timeline,prepared,datasets):
     history_start={s:rows[0][0] for s,rows in datasets.items() if rows}
     btc=prepared.get("BTCUSDT")
     if btc is None: raise RuntimeError("BTCUSDT is required for the auxiliary relative-strength score")
-    n=len(timeline); current,_=base.rank_daily_universe(prepared,initial=True,top_n=TOP_UNIVERSE); open_set=set(); pending_e=defaultdict(list); pending_x=defaultdict(list)
+    n=len(timeline); current,_=base.rank_daily_universe(prepared,initial=True,top_n=TOP_UNIVERSE)
     events=[]; counts=np.zeros(n,dtype=int); screen_counts=np.zeros(n,dtype=int)
     simple_top=[]; hysteretic=[]; current_h=set(); churn_simple=[]; churn_h=[]; last_simple=set(); holding_age={}
     for i,ts in enumerate(timeline):
-        for sym in pending_x.pop(i,[]): open_set.discard(sym)
-        for sym in pending_e.pop(i,[]): open_set.add(sym)
-        exit_now=[s for s in list(open_set) if prepared[s]["valid"][i] and prepared[s]["exit"][i] and i+1<n and prepared[s]["valid"][i+1]]
         if (ts+BAR)%DAY==0:
             current,_=base.rank_daily_universe(prepared,t=i,top_n=TOP_UNIVERSE)
             score_rows=[]
@@ -153,7 +150,7 @@ def make_signal_events(timeline,prepared,datasets):
         candidates=[]
         for sym in current:
             d=prepared[sym]
-            if d["valid"][i] and d["entry"][i] and sym not in open_set and all(np.isfinite(d[k][i]) for k in ("spread","slope","rsi","volume24")):
+            if d["valid"][i] and d["entry"][i] and all(np.isfinite(d[k][i]) for k in ("spread","slope","rsi","volume24")):
                 tup=(float(d["spread"][i]),float(d["slope"][i]),abs(float(d["rsi"][i])-55),-float(d["volume24"][i]),sym)
                 sc=aux_score(sym,i,d,prepared,daily_sma,btc,history_start)
                 candidates.append((sym,tup,sc))
@@ -166,8 +163,7 @@ def make_signal_events(timeline,prepared,datasets):
                            "rank_tuple":{"ma20_ma50_spread_pct":tup[0],"sma200_slope_pct":tup[1],
                                          "rsi_distance_from_55":tup[2],"negative_quote_volume24":tup[3]},
                            "aux_score":sc["total"],"aux_rank":aux_rank[sym],"aux_components":sc,"outcomes":{}})
-            if i+1<n and prepared[sym]["valid"][i+1]: pending_e[i+1].append(sym)
-        for sym in exit_now: pending_x[i+1].append(sym)
+
     return events,counts,screen_counts,{"daily_simple_top30_turnover_mean":float(np.mean(churn_simple)) if churn_simple else 0,
         "daily_hysteresis_top30_turnover_mean":float(np.mean(churn_h)) if churn_h else 0,
         "turnover_reduction_pct":(1-float(np.mean(churn_h))/float(np.mean(churn_simple)))*100 if churn_simple and np.mean(churn_simple)>0 else 0,
@@ -175,29 +171,33 @@ def make_signal_events(timeline,prepared,datasets):
         "hysteresis_membership_changes":int(sum(churn_h))}
 
 def score_signal_outcomes(events,timeline,prepared):
-    by_symbol=defaultdict(list)
-    for e in events: by_symbol[e["symbol"]].append(e)
-    for slip_bps in (0,2,5):
-        slip=slip_bps/10000
-        for sym,evs in by_symbol.items():
-            d=prepared[sym]; active=None; ev_by_i={e["index"]:e for e in evs}
-            for i in range(len(timeline)):
-                if active is not None and d["valid"][i] and d["exit"][i] and i+1<len(timeline) and d["valid"][i+1]:
-                    fill=float(d["open"][i+1])*(1-slip)
-                    entry_fill=active["entry_fill"]
-                    net=(fill*(1-FEE)/(entry_fill*(1+FEE))-1)*100
-                    active["event"]["outcomes"][str(slip_bps)]={"return_pct":net,"bars_held":i+1-active["entry_index"]}
-                    active=None
-                e=ev_by_i.get(i)
-                if e is not None and active is None and i+1<len(timeline) and d["valid"][i+1]:
-                    entry_fill=float(d["open"][i+1])*(1+slip)
-                    active={"event":e,"entry_index":i+1,"entry_fill":entry_fill}
-            if active is not None:
-                i=len(timeline)-1
-                px=value_at(d["close"],i)
-                if px:
-                    fill=px*(1-slip); net=(fill*(1-FEE)/(active["entry_fill"]*(1+FEE))-1)*100
-                    active["event"]["outcomes"][str(slip_bps)]={"return_pct":net,"bars_held":i-active["entry_index"]}
+    n=len(timeline)
+    for event in events:
+        sym=event["symbol"]; d=prepared[sym]
+        entry_i=event["index"]+1
+        if entry_i>=n or not d["valid"][entry_i]:
+            continue
+        valid_idx=np.flatnonzero(d["valid"])
+        last_valid=int(valid_idx[-1]) if len(valid_idx) else entry_i
+        exit_i=None
+        for j in range(entry_i,last_valid):
+            if d["valid"][j] and d["exit"][j] and j+1<n and d["valid"][j+1]:
+                exit_i=j+1
+                break
+        if exit_i is None:
+            exit_i=last_valid
+            exit_price=value_at(d["close"],exit_i)
+            if exit_price is None:
+                continue
+        else:
+            exit_price=float(d["open"][exit_i])
+        entry_price=float(d["open"][entry_i])
+        for slip_bps in (0,2,5):
+            slip=slip_bps/10000
+            entry_fill=entry_price*(1+slip)
+            exit_fill=exit_price*(1-slip)
+            net=(exit_fill*(1-FEE)/(entry_fill*(1+FEE))-1)*100
+            event["outcomes"][str(slip_bps)]={"return_pct":net,"bars_held":exit_i-entry_i}
     return events
 
 def aggregate_group(events,slip,period=None):
