@@ -31,7 +31,8 @@ jobs:
         continue-on-error: true
         run: python research/binance_volume_universe_backtest.py --output /tmp/binance_top500_summary.json
       - name: CoinGecko control
-        run: echo "Not retried: keyless CoinGecko request returned HTTP 429; owner-approved stop rule applied."
+        run: |
+          echo "Not retried: keyless CoinGecko request returned HTTP 429; owner-approved stop rule applied."
       - name: Publish measured results and limitations
         if: always()
         run: python research/publish_top500_report.py
