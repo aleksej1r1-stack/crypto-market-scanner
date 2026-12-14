@@ -44,7 +44,8 @@ jobs:
               "256",
               "37,08%",
               "23,83%",
-              "rolling-volume proxy",\n              "CoinGecko",
+              "rolling-volume proxy",
+              "CoinGecko",
           ]
           missing = [x for x in required if x not in s]
           if missing:
