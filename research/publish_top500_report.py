@@ -8,7 +8,10 @@ report=report_path.read_text(encoding="utf-8")
 parts=[]
 for label,path in [("Binance five-year primary test",Path("/tmp/binance_top500_summary.json")),("CoinGecko one-year control",Path("/tmp/coingecko_top500_summary.json"))]:
     if not path.exists():
-        parts.append(f"## {label}\n\nStatus: NOT RUN — summary file not produced.\n")
+        fallback=root/"research/results"/path.name
+        if fallback.exists(): path=fallback
+    if not path.exists():
+        parts.append("## "+label+"\\n\\nStatus: NOT RUN — summary file not produced.\\n")
         continue
     data=json.loads(path.read_text(encoding="utf-8"))
     parts.append(f"## {label}\n\nStatus: **{data.get('status','UNKNOWN')}**\n\n")
