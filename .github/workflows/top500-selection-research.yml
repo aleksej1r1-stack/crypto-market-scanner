@@ -6,6 +6,9 @@ on:
     paths:
       - "research/TOP500_SELECTION_REPORT.md"
       - "research/top500_selection.py"
+      - "research/binance_volume_universe_backtest.py"
+      - "research/publish_top500_report.py"
+      - ".github/workflows/top500-volume-research.yml"
       - "research/tests/test_top500_selection.py"
       - ".github/workflows/top500-selection-research.yml"
       - "tasks/TASK-003-top500-selection-research.md"
@@ -30,7 +33,7 @@ jobs:
       - name: Test frozen selection rules
         run: python -m unittest research.tests.test_top500_selection -v
       - name: Compile research helper
-        run: python -m py_compile research/top500_selection.py
+        run: python -m py_compile research/top500_selection.py research/binance_volume_universe_backtest.py research/publish_top500_report.py
       - name: Validate report records data limitations and frozen rules
         run: |
           python - <<'PY'
