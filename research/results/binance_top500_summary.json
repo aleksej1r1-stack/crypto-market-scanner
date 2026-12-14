@@ -71,7 +71,7 @@
       "ACE": "2026-11-22 onward; no clear timestamp supplied"
     }
   },
-  "error": "ParseError('mismatched tag: line 6, column 2')",
+  "error": "HTTPError('451 Client Error:  for url: https://api.binance.com/api/v3/exchangeInfo')",
   "download": {
     "requests": 1,
     "rate_limited": false

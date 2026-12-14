@@ -43,3 +43,38 @@
 - Відсутні свічки не заповнюються майбутніми значеннями; індикатори використовують тільки завершені бари.
 - 5 bps slippage — окремий сценарій, не прогноз фактичного execution cost.
 - Дослідження не змінює production scanner, main, GitHub Pages або TASK-002 prototype.
+
+
+---
+
+# Owner-approved v2 results — 2026-12-14 16:24 UTC
+
+## Binance five-year primary test
+
+Status: **FAILED**
+
+
+- Candidate symbols with downloaded data: n/a
+- Evaluation timestamps: n/a
+- First / last 4H open: n/a — n/a
+- Requests: 1; monthly ZIPs: n/a; daily ZIPs: n/a; 404: n/a; invalid ZIP: n/a
+- Current exchangeInfo USDT symbols: n/a; candidate pool: n/a
+- Candidate-pool limitation: n/a
+
+- Error: HTTPError('451 Client Error:  for url: https://api.binance.com/api/v3/exchangeInfo')
+- Download summary: {'requests': 1, 'rate_limited': False}
+
+## CoinGecko one-year control
+
+Status: **ABORTED_429**
+
+
+- Candidate pool: 1000 current top-1,000 IDs
+- API requests including HTTP 429: 5; completed historical chart calls: 0; rejected 429: 1
+- Historical chart calls failed: 1
+- Daily observations: 0; first/last: None — None
+- Eligible assets after historical top-500 and USD 5m daily volume (mean/median/max): None / None / None
+- Hourly observations detected: n/a
+- This is a daily eligibility control, not a 4H Strategy A backtest.
+- Limitations: HTTP 429 from CoinGecko; stopped CoinGecko source immediately
+
