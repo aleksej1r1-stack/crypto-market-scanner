@@ -248,7 +248,7 @@ def summary_stats(events,counts,timeline):
             dt=datetime.fromtimestamp(e["timestamp"]/1000,timezone.utc)
             daily[dt.strftime("%Y-%m-%d")]+=1
             iso=dt.isocalendar(); weekly[f"{iso.year}-W{iso.week:02d}"]+=1
-        consecutive=0; repeated=0; prev={}
+        first_day=datetime.fromtimestamp(lo/1000,timezone.utc).date()\n        last_day=datetime.fromtimestamp((hi-1)/1000,timezone.utc).date()\n        cur=first_day\n        while cur<=last_day:\n            daily.setdefault(cur.isoformat(),0)\n            iso=cur.isocalendar(); weekly.setdefault(f"{iso.year}-W{iso.week:02d}",0)\n            cur=cur.fromordinal(cur.toordinal()+1)\n        consecutive=0; repeated=0; prev={}
         for e in es:
             last=prev.get(e["symbol"])
             if last is not None and e["timestamp"]-last==BAR: consecutive+=1
