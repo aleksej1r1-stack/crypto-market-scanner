@@ -1,6 +1,6 @@
 # TASK-008 — Топ-20 стратегій: дослідження і перевірка на скані топ-100 монет
 
-**Статус:** TODO
+**Статус:** BLOCKED — передреєстрація правил збережена; backtest та unit-тести не виконані через відсутність повного portfolio replay engine.
 **Гілка:** `research/top20-strategies`
 **Звіт:** `research/TOP20_STRATEGIES_REPORT.md`
 **JSON:** `research/results/task008_top20_strategies_summary.json`
