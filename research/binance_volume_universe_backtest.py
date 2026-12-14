@@ -151,7 +151,6 @@ def rsi_wilder(values, period=14):
     return out
 
 def prepare_assets(datasets, start_ms):
-    from research.backtest_v1 import sma_series
     all_ts=[]
     for rows in datasets.values():
         all_ts.extend(r[0] for r in rows if r[0]>=start_ms)
@@ -165,7 +164,7 @@ def prepare_assets(datasets, start_ms):
         local_ts=[r[0] for r in rows]
         opens=[r[1] for r in rows]; highs=[r[2] for r in rows]; lows=[r[3] for r in rows]
         closes=[r[4] for r in rows]; quote=[r[6] for r in rows]
-        ma20=sma_series(closes,20); ma50=sma_series(closes,50); rsi=rsi_wilder(closes,14)
+        ma20=rolling_mean(closes,20); ma50=rolling_mean(closes,50); rsi=rsi_wilder(closes,14)
         daily_groups=defaultdict(list)
         for row in rows: daily_groups[row[0]//DAY*DAY].append(row)
         daily=[]
@@ -175,7 +174,7 @@ def prepare_assets(datasets, start_ms):
                 daily.append((day+DAY,bars[-1][4]))
         daily_ends=[x[0] for x in daily]
         daily_closes=[x[1] for x in daily]
-        daily_sma=sma_series(daily_closes,200)
+        daily_sma=rolling_mean(daily_closes,200)
         # Sparse arrays keyed to global 4H index; NaN means no candle.
         arr={k:np.full(n,np.nan,dtype=float) for k in ("open","high","low","close","volume24","spread","slope","rsi")}
         valid=np.zeros(n,dtype=bool); entry=np.zeros(n,dtype=bool); exit_=np.zeros(n,dtype=bool); eligible=np.zeros(n,dtype=bool)
