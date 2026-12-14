@@ -154,12 +154,14 @@ def make_signal_events(timeline,prepared,datasets):
                 sc=aux_score(sym,i,d,prepared,daily_sma,btc,history_start)
                 candidates.append((sym,tup,sc))
         candidates.sort(key=lambda x:(-x[1][0],-x[1][1],x[1][2],x[1][3],x[1][4]))
+        aux_order=sorted(candidates,key=lambda x:(-x[2]["total"],x[0]))
+        aux_rank={item[0]:rank for rank,item in enumerate(aux_order,1)}
         counts[i]=len(candidates); screen_counts[i]=len(candidates)
         for rank,(sym,tup,sc) in enumerate(candidates,1):
             events.append({"id":len(events),"index":i,"timestamp":ts,"symbol":sym,"rank":rank,
                            "rank_tuple":{"ma20_ma50_spread_pct":tup[0],"sma200_slope_pct":tup[1],
                                          "rsi_distance_from_55":tup[2],"negative_quote_volume24":tup[3]},
-                           "aux_score":sc["total"],"aux_components":sc,"outcomes":{}})
+                           "aux_score":sc["total"],"aux_rank":aux_rank[sym],"aux_components":sc,"outcomes":{}})
             if i+1<n and prepared[sym]["valid"][i+1]: pending_e[i+1].append(sym)
         for sym in exit_now: pending_x[i+1].append(sym)
     return events,counts,screen_counts,{"daily_simple_top30_turnover_mean":float(np.mean(churn_simple)) if churn_simple else 0,
@@ -292,7 +294,7 @@ def main():
             "first_half":aggregate_group(events,s,(timeline[0],timeline[0]+(timeline[-1]+BAR-timeline[0])//2)),
             "second_half":aggregate_group(events,s,(timeline[0]+(timeline[-1]+BAR-timeline[0])//2,timeline[-1]+BAR))} for s in (0,2,5)}
         result["auxiliary_score_rankings"]={"signals_scored":len(events),
-            "top5_signal_count":sum(e["aux_score"]>=sorted([x["aux_score"] for x in events],reverse=True)[min(4,len(events)-1)] for e in events) if events else 0,
+            "aux_rank_groups":{g:{"signals":sum(1 for e in events if pred(e["aux_rank"])),"mean_score":float(np.mean([e["aux_score"] for e in events if pred(e["aux_rank"])])) if any(pred(e["aux_rank"]) for e in events) else 0} for g,pred in (("1-5",lambda x:1<=x<=5),("6-15",lambda x:6<=x<=15),("16+",lambda x:x>=16))},
             "score_mean":float(np.mean([e["aux_score"] for e in events])) if events else 0,
             "hysteresis":turnover,"score_weights":SCORE_WEIGHTS,"score_spec":SCORE_SPEC}
         portfolios={}
