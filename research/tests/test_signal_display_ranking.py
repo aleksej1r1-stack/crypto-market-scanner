@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 from datetime import datetime, timezone
 import numpy as np
 from research import signal_display_ranking_research as task
@@ -33,9 +34,9 @@ class SignalDisplayRankingTests(unittest.TestCase):
         self.assertEqual(ordered[0][0],"A")
 
     def test_hysteresis_exit_threshold_is_40(self):
-        src=open("research/signal_display_ranking_research.py",encoding="utf-8").read()
+        src=Path("research/signal_display_ranking_research.py").read_text(encoding="utf-8")
         self.assertIn("rank.get(s,10**9)<=40",src)
-        self.assertIn("price<=sm or sl is None or sl<=0",src)
+        self.assertIn("px<=sm or sl is None or sl<=0",src)
 
 if __name__=="__main__":
     unittest.main()
