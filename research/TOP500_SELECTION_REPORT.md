@@ -6,11 +6,11 @@
 
 ## Рішення та межі
 
-За погодженням власника основний тест використовує rolling 24h USDT quote volume Binance Spot на кожному закритті 4H. Це не historical market-cap top-500. Candidate pool обмежений поточними TRADING Spot USDT символами з Binance exchangeInfo плюс 14 baseline legacy symbols, оскільки історичний каталог delisted markets не вдалося отримати через підтримуваний спосіб. Отже, результати є volume-based proxy з survivorship bias, а не повною реконструкцією всього історичного Binance universe.
+За погодженням власника основний тест використовує rolling 24h USDT quote volume Binance Spot на кожному закритті 4H. Це не historical market-cap top-500. Candidate pool обмежений поточними TRADING Spot USDT символами з Binance exchangeInfo плюс 14 baseline legacy symbols, оскільки історичний каталог delisted markets не вдалося отримати через підтримуваний спосіб. Отже, результати є rolling-volume proxy з survivorship bias, а не повною реконструкцією всього історичного Binance universe.
 
 Окремий CoinGecko контроль має candidate pool із поточного top-1,000, а історичний top-500 відновлюється всередині цього пулу за daily market cap. Це також має survivor/selection bias. Keyless CoinGecko запит повернув HTTP 429 на першому історичному market_chart запиті після отримання списку кандидатів. За правилом власника джерело зупинено і повторно не викликається; історичний контроль позначається NOT RUN.
 
-## Протокол, зафіксований до розрахунків
+## КРИТЕРІЇ ЗАФІКСОВАНО ДО РОЗРАХУНКІВ
 
 Повні незмінні правила: research/TOP500_SELECTION_PROTOCOL.md.
 
