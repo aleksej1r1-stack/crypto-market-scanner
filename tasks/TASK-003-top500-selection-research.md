@@ -1,6 +1,6 @@
 # TASK-003: Дослідження топ-500 і відбір топ-15 сигналів
 
-Статус: DONE
+Статус: IN PROGRESS
 Дата: 2026-12-14
 Гілка: `research/top500-selection`
 
@@ -66,4 +66,4 @@ Workflow Success, звіт і артефакт у гілці. Після зав�
 - Динамічний backtest status залишається NOT RUN через відсутність історичних top-500 snapshots.
 
 ## Перевірка
-Статус: DONE
+Статус: IN PROGRESS
