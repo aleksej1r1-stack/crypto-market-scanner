@@ -180,7 +180,7 @@ def prepare_assets(datasets, start_ms):
         daily=[]
         for day,bars in sorted(daily_groups.items()):
             bars.sort(key=lambda x:x[0])
-            if len(bars)==6 and [x[0] for x in bars]==[day+i*BAR for i in range(6)]:
+            if bars and bars[-1][0]+BAR==day+DAY:
                 daily.append((day+DAY,bars[-1][4]))
         daily_ends=[x[0] for x in daily]
         daily_closes=[x[1] for x in daily]
