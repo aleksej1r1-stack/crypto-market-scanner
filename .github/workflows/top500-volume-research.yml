@@ -1,4 +1,4 @@
-name: Top-500 Binance volume and CoinGecko research
+name: Top-500 Binance rolling-volume proxy research (CoinGecko stopped after 429)
 on:
   push:
     branches: [research/top500-selection]
