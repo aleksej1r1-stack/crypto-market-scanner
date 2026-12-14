@@ -88,56 +88,82 @@ def parse_zip(raw, symbol, source_key):
                 out.append((ts,float(row[1]),float(row[2]),float(row[3]),float(row[4]),float(row[5]),float(row[7]),int(float(row[8]))))
     return out
 
+def is_excluded_base(base):
+    return (base in STABLE or base in WRAPPED or base.endswith(LEVERAGED_SUFFIXES))
+
 def discover_and_download():
     global RATE_LIMITED
-    _, folders = list_s3("data/spot/monthly/klines/","/")
-    symbols=sorted({p.rstrip("/").split("/")[-1] for p in folders if p.rstrip("/").split("/")[-1].endswith("USDT")})
-    symbols=[s for s in symbols if s[:-4] not in STABLE and s[:-4] not in WRAPPED
-             and not s[:-4].endswith(LEVERAGED_SUFFIXES)]
+    raw_info=get("https://api.binance.com/api/v3/exchangeInfo")
+    info=json.loads(raw_info)
+    current={}
+    for item in info.get("symbols",[]):
+        if (item.get("quoteAsset")=="USDT" and item.get("status")=="TRADING"
+            and item.get("isSpotTradingAllowed",True)):
+            base=item.get("baseAsset","").upper()
+            if base and not is_excluded_base(base):
+                current[base+"USDT"]=item
+    candidates=dict(current)
+    for asset in BASELINE:
+        candidates.setdefault(asset+"USDT",{})
+    symbols=sorted(candidates)
     datasets={}
-    stats={"symbol_folders_seen":len(folders),"usdt_symbols_after_static_exclusions":len(symbols),
-           "monthly_files_downloaded":0,"daily_files_downloaded":0,"missing_or_failed_files":0,
-           "rows_read":0,"requests":0,"rate_limited":False,"zip_crc_verified":True}
-    month_start="2021-04"
-    month_end="2026-11"
+    stats={"current_exchange_info_usdt_symbols":len(current),"baseline_legacy_symbols_added":len(set(BASELINE)-{s[:-4] for s in current}),
+           "candidate_symbols":len(symbols),"monthly_files_downloaded":0,"daily_files_downloaded":0,
+           "missing_files_404":0,"invalid_zip_files":0,"rows_read":0,"requests":REQUESTS,
+           "rate_limited":False,"zip_crc_verified":True,
+           "candidate_pool_note":"Current TRADING Binance Spot USDT exchangeInfo symbols plus fixed-14 legacy symbols; not a complete historical symbol catalogue."}
+    first_month=datetime(2021,4,1,tzinfo=timezone.utc)
+    last_month=datetime(2026,11,1,tzinfo=timezone.utc)
+    months=[]
+    cursor=first_month
+    while cursor<=last_month:
+        months.append(cursor.strftime("%Y-%m"))
+        cursor=(cursor.replace(day=28)+timedelta(days=4)).replace(day=1)
+    daily_dates=[(datetime(2026,12,1,tzinfo=timezone.utc)+timedelta(days=i)).strftime("%Y-%m-%d") for i in range(13)]
     for ix,symbol in enumerate(symbols,1):
-        mkeys,_=list_s3(f"data/spot/monthly/klines/{symbol}/4h/")
-        dkeys,_=list_s3(f"data/spot/daily/klines/{symbol}/4h/")
-        keys=[]
-        for key in mkeys:
-            tail=key.rsplit("/",1)[-1]
-            if "-4h-" in tail and tail.endswith(".zip"):
-                month=tail.rsplit("-4h-",1)[-1][:7]
-                if month_start <= month <= month_end: keys.append(key)
-        for key in dkeys:
-            tail=key.rsplit("/",1)[-1]
-            if "-4h-" in tail and tail.endswith(".zip"):
-                day=tail.rsplit("-4h-",1)[-1][:10]
-                if day.startswith("2026-12-") and day <= "2026-12-14": keys.append(key)
+        meta=candidates[symbol]
+        onboard=meta.get("onboardDate")
+        symbol_start=first_month
+        if onboard:
+            try:
+                onboard_dt=datetime.fromtimestamp(int(onboard)/1000,timezone.utc).replace(day=1,hour=0,minute=0,second=0,microsecond=0)
+                if onboard_dt>symbol_start: symbol_start=onboard_dt
+            except Exception:
+                pass
         rows=[]
-        for key in sorted(set(keys)):
+        for month in months:
+            month_dt=datetime.strptime(month,"%Y-%m").replace(tzinfo=timezone.utc)
+            if month_dt<symbol_start: continue
+            key=f"data/spot/monthly/klines/{symbol}/4h/{symbol}-4h-{month}.zip"
             raw=get(BASE_URL+key,binary=True)
             if raw is None:
-                stats["missing_or_failed_files"]+=1
+                stats["missing_files_404"]+=1
                 continue
             try:
                 parsed=parse_zip(raw,symbol,key)
             except Exception:
-                stats["missing_or_failed_files"]+=1
+                stats["invalid_zip_files"]+=1
                 continue
-            rows.extend(parsed)
-            if "/monthly/" in key: stats["monthly_files_downloaded"]+=1
-            else: stats["daily_files_downloaded"]+=1
-            stats["rows_read"]+=len(parsed)
+            rows.extend(parsed); stats["monthly_files_downloaded"]+=1; stats["rows_read"]+=len(parsed)
+        for day in daily_dates:
+            key=f"data/spot/daily/klines/{symbol}/4h/{symbol}-4h-{day}.zip"
+            raw=get(BASE_URL+key,binary=True)
+            if raw is None:
+                stats["missing_files_404"]+=1
+                continue
+            try:
+                parsed=parse_zip(raw,symbol,key)
+            except Exception:
+                stats["invalid_zip_files"]+=1
+                continue
+            rows.extend(parsed); stats["daily_files_downloaded"]+=1; stats["rows_read"]+=len(parsed)
         if rows:
-            rows.sort(key=lambda x:x[0])
-            dedup={}
+            rows.sort(key=lambda x:x[0]); dedup={}
             for row in rows: dedup[row[0]]=row
             datasets[symbol]=[dedup[k] for k in sorted(dedup)]
-        if ix % 50 == 0:
-            print(f"Binance archive discovery/download: {ix}/{len(symbols)} symbols; {stats['rows_read']} rows",flush=True)
-    stats["requests"]=REQUESTS
-    stats["rate_limited"]=RATE_LIMITED
+        if ix%50==0:
+            print(f"Binance archive download: {ix}/{len(symbols)} candidate symbols; {stats['monthly_files_downloaded']} monthly ZIPs; {stats['rows_read']} rows",flush=True)
+    stats["requests"]=REQUESTS; stats["rate_limited"]=RATE_LIMITED
     return datasets,stats
 
 def rolling_mean(values, period):
