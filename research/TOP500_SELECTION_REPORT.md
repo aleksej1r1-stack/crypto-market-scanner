@@ -2,7 +2,7 @@
 
 Дата оновлення: 2026-12-14  
 Гілка: research/top500-selection  
-Статус: BLOCKED — потрібні історичні дані недоступні через відповіді джерел Binance HTTP 451 та CoinGecko HTTP 429.
+Статус: BLOCKED — Binance data-api REST kline run not executed; exchangeInfo is reachable, but kline retrieval and full pipeline execution remain unverified. CoinGecko is not retried.
 
 ## Рішення та межі
 
@@ -23,7 +23,7 @@
 
 ## Джерела
 
-- Binance Public Data: https://github.com/binance/binance-public-data — документовані прямі ZIP-файли Spot klines. ZIP CRC перевіряється. Для пошуку кандидатів використовується публічний Binance Spot exchangeInfo; його поточний статус не трактують як історичний.
+- Binance public market-data REST: https://data-api.binance.vision/api/v3 — офіційно підтримує `GET /api/v3/exchangeInfo` і `GET /api/v3/klines` без API-ключа. TASK-003 pipeline переведено на послідовне отримання 4H klines пакетами до 1 000 барів із паузою 0,25 с і негайною зупинкою на HTTP 429. Поточний exchangeInfo не трактують як історичний каталог.
 - CoinGecko API: https://www.coingecko.com/en/api — keyless current market list отримано, але перший історичний chart викликав HTTP 429. Запити до CoinGecko в межах цього завдання зупинені; повтору не буде.
 - Binance archive index: спроба прочитати HTML index як S3 XML завершилася parse error до завантаження свічок. Цей недокументований index listing не використовується повторно; далі застосовуються тільки офіційно описані прямі archive file URLs.
 
@@ -86,3 +86,22 @@ Status: **ABORTED_429**
 - This is a daily eligibility control, not a 4H Strategy A backtest.
 - Limitations: HTTP 429 from CoinGecko; stopped CoinGecko source immediately
 
+
+
+---
+
+# Owner-approved v3 continuation — 2026-12-14
+
+## Source migration
+
+- `research/binance_volume_universe_backtest.py` переведено з `api.binance.com` / ZIP-архівного маршруту на офіційний REST-хост `https://data-api.binance.vision/api/v3`.
+- Перший контрольний GET `/api/v3/exchangeInfo?symbol=BTCUSDT` успішний: endpoint повернув BTCUSDT зі статусом `TRADING` і `isSpotTradingAllowed=true`. Це підтверджує доступність host та exchangeInfo у момент перевірки.
+- Пряме відкриття `/api/v3/klines` через веб-клієнт завершилося повідомленням `URL ... is not accessible via this tool`. Це помилка доступу інструмента, не HTTP-відповідь Binance; код відповіді Binance невідомий.
+- GitHub Actions workflow оновлено для запуску дослідницького скрипта при зміні самого скрипта/публікатора. Однак перевірка запусків за новими commit SHA повернула порожній список (`workflow_runs=[]`), тому немає підтвердженого виконання job або його логів.
+- Локальний контейнер не зміг отримати GitHub репозиторій: `fatal: unable to access 'https://github.com/...': Could not resolve host: github.com`. Отже, повний pipeline тут не запущено.
+- Фактичні klines запити з дослідницького скрипта: 0; отримані 4H бари: 0; dynamic backtest: NOT RUN. Це не свідчить про HTTP 451/429 від `data-api.binance.vision` — такого статусу не отримано.
+- CoinGecko не викликався повторно. Попередній HTTP 429 і правило зупинки залишаються чинними.
+
+## Status
+
+**BLOCKED — REST klines pipeline execution is not yet verified.** Не робити висновок, що `data-api.binance.vision` недоступний: exchangeInfo контроль успішний, але реальний klines download не підтверджено. Не вигадувати результати або нульові performance-метрики.
