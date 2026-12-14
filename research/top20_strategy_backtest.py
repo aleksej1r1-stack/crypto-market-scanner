@@ -273,7 +273,7 @@ def make_flags(rows, timeline, symbol):
             entry["parabolic_sar_02_02_20"][g]=i>0 and sar[i] is not None and sar[i-1] is not None and c[i]>sar[i] and c[i-1]<=sar[i-1]
             exit_["parabolic_sar_02_02_20"][g]=i>0 and sar[i] is not None and sar[i-1] is not None and c[i]<sar[i] and c[i-1]>=sar[i-1]
             entry["keltner_20_10_2"][g]=ema20_upper[i] is not None and c[i]>ema20_upper[i] and ema20_upper[i-1] is not None and c[i-1]<=ema20_upper[i-1]
-            exit_["keltner_20_10_2"][g]=sma20[i] is not None and c[i]<ema20[i]
+            exit_["keltner_20_10_2"][g]=ema20[i] is not None and c[i]<ema20[i]
             entry["bollinger_reversal_20_2"][g]=bb_lo[i] is not None and bb_lo[i-1] is not None and c[i-1]<bb_lo[i-1] and c[i]>bb_lo[i]
             exit_["bollinger_reversal_20_2"][g]=(sma20[i] is not None and c[i]>=sma20[i]) or (bb_lo[i] is not None and c[i]<bb_lo[i])
     # Daily bars and their indicator values become visible only on the last 4H close of the UTC day.
