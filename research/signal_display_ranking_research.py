@@ -159,7 +159,7 @@ def make_signal_events(timeline,prepared,datasets):
         aux_rank={item[0]:rank for rank,item in enumerate(aux_order,1)}
         counts[i]=len(candidates); screen_counts[i]=len(candidates)
         for rank,(sym,tup,sc) in enumerate(candidates,1):
-            events.append({"id":len(events),"index":i,"timestamp":ts,"symbol":sym,"rank":rank,
+            events.append({"id":len(events),"index":i,"timestamp":ts+BAR,"symbol":sym,"rank":rank,
                            "rank_tuple":{"ma20_ma50_spread_pct":tup[0],"sma200_slope_pct":tup[1],
                                          "rsi_distance_from_55":tup[2],"negative_quote_volume24":tup[3]},
                            "aux_score":sc["total"],"aux_rank":aux_rank[sym],"aux_components":sc,"outcomes":{}})
@@ -247,7 +247,7 @@ def portfolio_result(timeline,prepared,entries,exits):
             "yearly_0bps":years,"halves_0bps":halves}
 
 def summary_stats(events,counts,timeline):
-    start=timeline[0]; end=timeline[-1]+BAR; mid=start+(end-start)//2
+    start=timeline[0]; end=timeline[-1]+BAR+1; mid=start+(end-start)//2
     def section(lo,hi):
         es=[e for e in events if lo<=e["timestamp"]<hi]
         idx=[i for i,t in enumerate(timeline) if lo<=t<hi]
@@ -302,9 +302,11 @@ def main():
         events,counts,screen,turnover=make_signal_events(timeline,prepared,datasets)
         events=score_signal_outcomes(events,timeline,prepared)
         result["display_stats"]=summary_stats(events,counts,timeline)
+        period_end=timeline[-1]+BAR+1
+        period_mid=timeline[0]+(period_end-timeline[0])//2
         result["primary_rank_groups"]={str(s):{"full":aggregate_group(events,s),
-            "first_half":aggregate_group(events,s,(timeline[0],timeline[0]+(timeline[-1]+BAR-timeline[0])//2)),
-            "second_half":aggregate_group(events,s,(timeline[0]+(timeline[-1]+BAR-timeline[0])//2,timeline[-1]+BAR))} for s in (0,2,5)}
+            "first_half":aggregate_group(events,s,(timeline[0],period_mid)),
+            "second_half":aggregate_group(events,s,(period_mid,period_end))} for s in (0,2,5)}
         result["auxiliary_score_rankings"]={"signals_scored":len(events),
             "aux_rank_groups":{g:{"signals":sum(1 for e in events if pred(e["aux_rank"])),"mean_score":float(np.mean([e["aux_score"] for e in events if pred(e["aux_rank"])])) if any(pred(e["aux_rank"]) for e in events) else 0} for g,pred in (("1-5",lambda x:1<=x<=5),("6-15",lambda x:6<=x<=15),("16+",lambda x:x>=16))},
             "score_mean":float(np.mean([e["aux_score"] for e in events])) if events else 0,
