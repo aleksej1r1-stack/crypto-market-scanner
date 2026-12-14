@@ -17,6 +17,8 @@ if binance_path.exists():
         status_line="Статус: MEASURED — Binance historical volume-universe experiment completed; inspect coverage and survivorship limitations below."
     elif status=="ABORTED_429":
         status_line="Статус: BLOCKED — data-api.binance.vision повернув HTTP 429; Binance джерело зупинено без повтору."
+    elif status=="FAILED":
+        status_line="Статус: FAILED — Binance backtest завершився помилкою; точний текст наведено в результатах запуску."
     else:
         status_line=f"Статус: BLOCKED — Binance data-api experiment status {status}; exact error recorded below."
     lines=report.splitlines()
