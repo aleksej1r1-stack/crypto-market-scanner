@@ -27,6 +27,15 @@ class SignalDisplayRankingTests(unittest.TestCase):
         self.assertEqual(got["new_signals_per_day_mean"],1/3)
         self.assertEqual(got["simultaneous_on_screen_max"],2)
 
+    def test_repeated_signals_receive_individual_strategy_outcomes(self):
+        n=6
+        d={"valid":np.ones(n,dtype=bool),"exit":np.array([False,False,False,False,True,False]),
+           "open":np.array([10.,10.,11.,12.,13.,14.]),"close":np.array([10.,10.,11.,12.,13.,14.])}
+        events=[{"symbol":"ETHUSDT","index":0,"outcomes":{}},{"symbol":"ETHUSDT","index":2,"outcomes":{}}]
+        got=task.score_signal_outcomes(events,list(range(n)),{"ETHUSDT":d})
+        self.assertIn("0",got[0]["outcomes"])
+        self.assertIn("0",got[1]["outcomes"])
+
     def test_primary_formula_is_frozen_lexicographic_sort(self):
         a=("A",(1.0,2.0,4.0,-100.0,"A"),{})
         b=("B",(0.9,9.0,1.0,-999.0,"B"),{})
