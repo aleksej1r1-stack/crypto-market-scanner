@@ -8,7 +8,7 @@ const BASE = {
 };
 const cache = new Map();
 let lastRequestAt = 0;
-let rateLimited = false;
+let rateLimitUntil = 0;
 const PAUSE_MS = 350;
 const CACHE_MS = 5 * 60 * 1000;
 
@@ -19,18 +19,18 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function intervalMs(interval) { return interval === "4h" ? 14400000 : 86400000; }
 
 async function requestJson(url, venue, signal) {
-  if (rateLimited) throw new RateLimitError(venue);
+  if (Date.now() < rateLimitUntil) throw new RateLimitError(venue);
   const key = venue + "|" + url;
   const cached = cache.get(key);
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.rows;
   const delay = Math.max(0, PAUSE_MS - (Date.now() - lastRequestAt));
   if (delay) await wait(delay);
-  if (rateLimited) throw new RateLimitError(venue);
+  if (Date.now() < rateLimitUntil) throw new RateLimitError(venue);
   lastRequestAt = Date.now();
   let response;
   try { response = await fetch(url, { signal, headers: { "Accept": "application/json" } }); }
   catch (error) { throw new Error("Мережа/CORS: " + error.message); }
-  if (response.status === 429 || response.status === 418) { rateLimited = true; throw new RateLimitError(venue); }
+  if (response.status === 429 || response.status === 418) { rateLimitUntil = Date.now() + 60000; throw new RateLimitError(venue); }
   if (!response.ok) throw new Error("HTTP " + response.status + " (" + venue + ")");
   const body = await response.json();
   if (venue === "okx" && body.code !== "0") {
@@ -65,7 +65,6 @@ export async function fetchCandles(venue, symbol, interval, signal) {
 }
 
 export async function scanVenue(venue, signal, onProgress) {
-  rateLimited = false;
   const results = [];
   for (let i = 0; i < SYMBOLS.length; i += 1) {
     if (signal?.aborted) throw new DOMException("Скасовано", "AbortError");
