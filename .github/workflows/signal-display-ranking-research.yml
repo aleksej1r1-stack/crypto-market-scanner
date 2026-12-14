@@ -1,5 +1,5 @@
 name: TASK-006 signal display and ranking research
-# Re-run after the test assertion and research-engine syntax corrections.
+# Validation rerun after fixing direct-script import resolution.
 on:
   push:
     branches: [research/signal-display-ranking]
