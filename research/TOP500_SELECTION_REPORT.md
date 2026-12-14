@@ -2,7 +2,7 @@
 
 Дата оновлення: 2026-12-14  
 Гілка: research/top500-selection  
-Статус: BLOCKED — Binance data-api REST kline run not executed; exchangeInfo is reachable, but kline retrieval and full pipeline execution remain unverified. CoinGecko is not retried.
+Статус: MEASURED — Binance historical volume-universe experiment completed; inspect coverage and survivorship limitations below.
 
 ## Рішення та межі
 
@@ -105,3 +105,70 @@ Status: **ABORTED_429**
 ## Status
 
 **BLOCKED — REST klines pipeline execution is not yet verified.** Не робити висновок, що `data-api.binance.vision` недоступний: exchangeInfo контроль успішний, але реальний klines download не підтверджено. Не вигадувати результати або нульові performance-метрики.
+
+
+---
+
+# Owner-approved v3 results — 2026-12-14 17:51 UTC
+
+## Binance five-year primary test
+
+Status: **COMPLETED**
+
+
+- Source: https://data-api.binance.vision/api/v3
+- Candidate symbols with downloaded data: 524
+- Evaluation timestamps: 10852
+- First / last 4H open: 2022-01-01T00:00:00+00:00 — 2026-12-14T12:00:00+00:00
+- Total requests: 3464; kline calls: 3463; closed 4H bars: 3204135
+- Current exchangeInfo USDT symbols: 524; candidate pool: 524; symbols with data: 524; symbols without data: 0
+- Request pacing: 0.25 seconds between requests; kline limit: 1000
+- Candidate-pool limitation: Current TRADING Binance Spot USDT exchangeInfo symbols plus fixed-14 legacy symbols; not a complete historical symbol catalogue.
+
+
+### Binance dynamic rolling-volume top-500 proxy
+
+
+- Slippage 0 bps/side: 1488 trades; return -76.93%; max DD 80.32%; win rate 25.40%; fees 878.80 USDT; max open positions 15.
+
+- Slippage 2 bps/side: 1488 trades; return -77.60%; max DD 80.65%; win rate 25.27%; fees 867.58 USDT; max open positions 15.
+
+- Slippage 5 bps/side: 1488 trades; return -78.56%; max DD 81.14%; win rate 25.07%; fees 851.11 USDT; max open positions 15.
+
+- Eligible assets after filters (mean/median/max): 76.2 / 72 / 221
+- Retained top-500 assets per 4H close (mean): 76.2
+- Strategy A signals within top-500 (mean/median/max per 4H close): 0.33 / 0 / 37
+- Accepted entries (mean/max per 4H close): 0.14 / 9
+- Top-3 net PnL: [{'symbol': 'PEOPLEUSDT', 'net_pnl_usdt': 794.53}, {'symbol': 'THETAUSDT', 'net_pnl_usdt': 463.58}, {'symbol': 'XRPUSDT', 'net_pnl_usdt': 357.79}]
+- Yearly results (0 bps): [{'period': '2022', 'trades': 115, 'win_rate_pct': 15.65217391304348, 'start_equity_usdt': 10000.0, 'end_equity_usdt': 6783.503463552194, 'return_pct': -32.16496536447806, 'max_drawdown_pct': 33.51289006774525, 'fees_usdt': 88.96624589504877}, {'period': '2023', 'trades': 359, 'win_rate_pct': 33.98328690807799, 'start_equity_usdt': 6783.503463552194, 'end_equity_usdt': 7620.639385026128, 'return_pct': 12.340760581488164, 'max_drawdown_pct': 29.021757294941146, 'fees_usdt': 224.54757882527926}, {'period': '2024', 'trades': 505, 'win_rate_pct': 27.12871287128713, 'start_equity_usdt': 7620.639385026128, 'end_equity_usdt': 6190.652470787429, 'return_pct': -18.764657950466667, 'max_drawdown_pct': 48.077340185673215, 'fees_usdt': 381.6733012009579}, {'period': '2025', 'trades': 292, 'win_rate_pct': 18.835616438356166, 'start_equity_usdt': 6190.652470787429, 'end_equity_usdt': 3231.646593165987, 'return_pct': -47.79796461817969, 'max_drawdown_pct': 50.10410029122644, 'fees_usdt': 123.06513136618969}, {'period': '2026', 'trades': 217, 'win_rate_pct': 21.19815668202765, 'start_equity_usdt': 3231.646593165987, 'end_equity_usdt': 2306.8928380556054, 'return_pct': -28.61555954373144, 'max_drawdown_pct': 30.201729422676483, 'fees_usdt': 60.55143103454579}]
+- First/second half results (0 bps): [{'period': 'first_half', 'trades': 824, 'win_rate_pct': 28.883495145631066, 'start_equity_usdt': 10000.0, 'end_equity_usdt': 6881.873711275254, 'return_pct': -31.181262887247463, 'max_drawdown_pct': 48.465648427714854, 'fees_usdt': 592.8988667716038}, {'period': 'second_half', 'trades': 664, 'win_rate_pct': 21.084337349397593, 'start_equity_usdt': 6881.873711275254, 'end_equity_usdt': 2306.8928380556054, 'return_pct': -66.47871008914339, 'max_drawdown_pct': 73.74150450980068, 'fees_usdt': 285.90482155041764}]
+- Top-15 inclusion frequency: [{'symbol': 'TRXUSDT', 'accepted_entries': 52}, {'symbol': 'BNBUSDT', 'accepted_entries': 38}, {'symbol': 'BCHUSDT', 'accepted_entries': 33}, {'symbol': 'XRPUSDT', 'accepted_entries': 30}, {'symbol': 'ETHUSDT', 'accepted_entries': 29}, {'symbol': 'BTCUSDT', 'accepted_entries': 28}, {'symbol': 'LTCUSDT', 'accepted_entries': 26}, {'symbol': 'AAVEUSDT', 'accepted_entries': 23}, {'symbol': 'NEARUSDT', 'accepted_entries': 23}, {'symbol': 'SOLUSDT', 'accepted_entries': 23}, {'symbol': 'ZECUSDT', 'accepted_entries': 22}, {'symbol': 'XUSDUSDT', 'accepted_entries': 21}, {'symbol': 'INJUSDT', 'accepted_entries': 20}, {'symbol': 'DASHUSDT', 'accepted_entries': 18}, {'symbol': 'PEPEUSDT', 'accepted_entries': 18}, {'symbol': 'CAKEUSDT', 'accepted_entries': 16}, {'symbol': 'ENSUSDT', 'accepted_entries': 16}, {'symbol': 'FETUSDT', 'accepted_entries': 16}, {'symbol': 'CRVUSDT', 'accepted_entries': 15}, {'symbol': 'LDOUSDT', 'accepted_entries': 15}, {'symbol': 'RAYUSDT', 'accepted_entries': 15}, {'symbol': 'ARPAUSDT', 'accepted_entries': 14}, {'symbol': 'QNTUSDT', 'accepted_entries': 14}, {'symbol': 'SUIUSDT', 'accepted_entries': 14}, {'symbol': 'DOGEUSDT', 'accepted_entries': 13}, {'symbol': 'HBARUSDT', 'accepted_entries': 13}, {'symbol': 'LINKUSDT', 'accepted_entries': 13}, {'symbol': 'UNIUSDT', 'accepted_entries': 13}, {'symbol': 'XLMUSDT', 'accepted_entries': 13}, {'symbol': 'ACHUSDT', 'accepted_entries': 12}]
+
+
+### Fixed-14 re-run using the same engine and downloaded source
+
+
+- Slippage 0 bps/side: 271 trades; return 31.46%; max DD 24.10%; win rate 29.15%; fees 323.96 USDT.
+
+- Slippage 2 bps/side: 271 trades; return 30.74%; max DD 24.24%; win rate 29.15%; fees 322.96 USDT.
+
+- Slippage 5 bps/side: 271 trades; return 29.67%; max DD 24.45%; win rate 27.68%; fees 321.47 USDT.
+
+- Baseline reproduction matches archived reference: False (expected 256 trades, +37.08%, DD 23.83%).
+
+- Missing fixed-14 assets: []
+
+## CoinGecko one-year control
+
+Status: **ABORTED_429**
+
+
+- Candidate pool: 1000 current top-1,000 IDs
+- API requests including HTTP 429: 5; completed historical chart calls: 0; rejected 429: 1
+- Historical chart calls failed: 1
+- Daily observations: 0; first/last: None — None
+- Eligible assets after historical top-500 and USD 5m daily volume (mean/median/max): None / None / None
+- Hourly observations detected: n/a
+- This is a daily eligibility control, not a 4H Strategy A backtest. CoinGecko was not called again in this continuation.
+- Limitations: HTTP 429 from CoinGecko; stopped CoinGecko source immediately
+
