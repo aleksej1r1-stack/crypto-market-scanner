@@ -1,0 +1,180 @@
+{
+  "task": "TASK-008",
+  "status": "BLOCKED",
+  "branch": "research/top20-strategies",
+  "preregistered_at": "2026-12-14",
+  "methodology_version": "preregistration-1.0",
+  "portfolio": {
+    "initial_equity_usdt": 10000,
+    "position_size_pct": 5,
+    "max_positions": 15,
+    "max_positions_per_symbol": 1,
+    "fee_per_side_pct": 0.1,
+    "slippage_bps": [
+      0,
+      2,
+      5
+    ],
+    "side": "LONG",
+    "market": "Binance Spot USDT"
+  },
+  "universe": {
+    "selection": "daily top-100 by quote volume of six most recently closed 4H candles",
+    "min_quote_volume_usdt": 5000000,
+    "min_daily_candles": 230,
+    "exclude": [
+      "stablecoins",
+      "wrapped",
+      "leveraged"
+    ],
+    "exclude_ace_from": "2026-11-22"
+  },
+  "execution": {
+    "signal": "after candle close",
+    "entry": "next available candle open",
+    "data_source": "https://data-api.binance.vision",
+    "on_http_429": "stop source and report; do not retry around restriction",
+    "fallbacks": []
+  },
+  "selection_rule": {
+    "return_5bps_gt": 0,
+    "both_halves_positive": true,
+    "max_drawdown_pct_lte": 35,
+    "return_without_top3_pct_gte": -10
+  },
+  "strategies": [
+    [
+      "donchian20_sma200_4h",
+      "breakout",
+      "4H close crosses above prior 20-bar high; daily close > SMA200; exit below prior 10-bar low",
+      "4H+1D"
+    ],
+    [
+      "donchian55_daily",
+      "breakout",
+      "daily close crosses above prior 55-day high; exit below prior 20-day low",
+      "1D"
+    ],
+    [
+      "golden_cross_50_200",
+      "trend",
+      "daily SMA50 crosses above SMA200; exit on bearish cross",
+      "1D"
+    ],
+    [
+      "ema20_50_daily_trend",
+      "trend",
+      "4H EMA20 crosses above EMA50 while daily close > SMA200; exit on bearish EMA cross or daily close < SMA200",
+      "4H+1D"
+    ],
+    [
+      "supertrend_10_3",
+      "trend_volatility",
+      "4H Supertrend ATR10 factor3 flips bullish; exit on bearish flip",
+      "4H"
+    ],
+    [
+      "weekly_momentum_1w",
+      "momentum",
+      "weekly close/previous weekly close - 1 > 0; otherwise cash; rebalance weekly",
+      "1W"
+    ],
+    [
+      "faber_sma200_timing",
+      "trend_filter",
+      "daily close > SMA200 long; below SMA200 cash",
+      "1D"
+    ],
+    [
+      "rsi14_trend_pullback",
+      "trend_pullback",
+      "daily close > SMA200 and RSI14 crosses up through 30; exit RSI14 crosses up through 50 or close < SMA200",
+      "1D"
+    ],
+    [
+      "macd_12_26_9",
+      "momentum",
+      "4H MACD crosses above signal; exit bearish cross",
+      "4H"
+    ],
+    [
+      "bollinger_breakout_20_2",
+      "volatility_breakout",
+      "4H close crosses above SMA20 + 2 population SD; exit below SMA20",
+      "4H"
+    ],
+    [
+      "adx_di_14",
+      "trend",
+      "4H ADX14 >25 and +DI crosses above -DI; exit reverse DI cross or ADX <20",
+      "4H"
+    ],
+    [
+      "ichimoku_9_26_52",
+      "trend",
+      "daily close above correctly shifted cloud and Tenkan>Kijun; exit close<Kijun or Tenkan<Kijun",
+      "1D"
+    ],
+    [
+      "parabolic_sar_02_02_20",
+      "trend",
+      "4H SAR flips below price; exit when SAR above price; AF .02/.02/.20",
+      "4H"
+    ],
+    [
+      "keltner_20_10_2",
+      "volatility_breakout",
+      "4H close crosses above EMA20 + 2*ATR10; exit below EMA20",
+      "4H"
+    ],
+    [
+      "roc12",
+      "momentum",
+      "daily ROC12 crosses above zero; exit crosses below zero",
+      "1D"
+    ],
+    [
+      "stochastic_14_3_3_pullback",
+      "trend_pullback",
+      "daily close>SMA200; %K crosses above %D while both<20; exit bearish cross above 80 or close<SMA200",
+      "1D"
+    ],
+    [
+      "obv_sma20",
+      "volume_trend",
+      "daily OBV crosses above SMA20; exit crosses below",
+      "1D"
+    ],
+    [
+      "williams_r14_pullback",
+      "trend_pullback",
+      "daily close>SMA200; Williams %R14 crosses up through -80; exit crosses down through -20 or close<SMA200",
+      "1D"
+    ],
+    [
+      "connors_rsi2",
+      "mean_reversion",
+      "daily close>SMA200 and RSI2<10; exit when close>SMA5; long-only adaptation",
+      "1D"
+    ],
+    [
+      "bollinger_reversal_20_2",
+      "mean_reversion",
+      "4H close below lower BB(20,2), then next completed close recovers above lower band; exit at SMA20 or renewed close below lower band",
+      "4H"
+    ]
+  ],
+  "measurements": null,
+  "execution_status": {
+    "strategy_rules_preregistered": true,
+    "historical_data_download": "NOT_RUN",
+    "top100_point_in_time": "NOT_IMPLEMENTED",
+    "indicator_replay": "NOT_IMPLEMENTED",
+    "portfolio_simulator": "NOT_IMPLEMENTED",
+    "unit_tests": "NOT_RUN",
+    "selection_evaluation": "NOT_EVALUATED",
+    "passed_strategies": [],
+    "failed_strategies": [],
+    "reason": "Existing backtest_core.py only contains candle validation and single-trade execution primitives. The repository foundation document explicitly states that full historical signal replay is not implemented. No portfolio/universe replay or Binance download was run; therefore no performance metrics are asserted."
+  }
+}
