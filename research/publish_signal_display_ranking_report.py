@@ -140,7 +140,9 @@ def main():
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     if status == "COMPLETED" and TASK.exists():
         task_text = TASK.read_text(encoding="utf-8").replace("Статус: TODO", "Статус: DONE")
-        task_text += "\n\nЗвіт: [research/SIGNAL_DISPLAY_RANKING_REPORT.md](../research/SIGNAL_DISPLAY_RANKING_REPORT.md)\n"
+        report_link = "Звіт: [research/SIGNAL_DISPLAY_RANKING_REPORT.md](../research/SIGNAL_DISPLAY_RANKING_REPORT.md)"
+        if report_link not in task_text:
+            task_text += "\n\n" + report_link + "\n"
         TASK.write_text(task_text, encoding="utf-8")
     print("Published TASK-006 report: " + status)
 
