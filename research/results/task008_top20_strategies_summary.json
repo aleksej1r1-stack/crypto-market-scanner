@@ -176,5 +176,9 @@
     "passed_strategies": [],
     "failed_strategies": [],
     "reason": "Existing backtest_core.py only contains candle validation and single-trade execution primitives. The repository foundation document explicitly states that full historical signal replay is not implemented. No portfolio/universe replay or Binance download was run; therefore no performance metrics are asserted."
+  },
+  "unit_tests": {
+    "status": "PASS",
+    "log_path": "research/results/task008_unit_tests.txt"
   }
 }

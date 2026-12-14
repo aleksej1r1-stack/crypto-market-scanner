@@ -1,0 +1,17 @@
+test_bollinger_uses_population_standard_deviation (research.tests.test_top20_strategy_backtest.Top20IndicatorTests.test_bollinger_uses_population_standard_deviation) ... ok
+test_crosses_use_only_current_and_previous_closed_values (research.tests.test_top20_strategy_backtest.Top20IndicatorTests.test_crosses_use_only_current_and_previous_closed_values) ... ok
+test_daily_and_weekly_bars_require_complete_utc_periods (research.tests.test_top20_strategy_backtest.Top20IndicatorTests.test_daily_and_weekly_bars_require_complete_utc_periods) ... ok
+test_donchian_window_excludes_current_bar (research.tests.test_top20_strategy_backtest.Top20IndicatorTests.test_donchian_window_excludes_current_bar) ... ok
+test_ema_standard_seed (research.tests.test_top20_strategy_backtest.Top20IndicatorTests.test_ema_standard_seed) ... ok
+test_exactly_twenty_preregistered_strategies (research.tests.test_top20_strategy_backtest.Top20IndicatorTests.test_exactly_twenty_preregistered_strategies) ... ok
+test_sma_warmup_and_values (research.tests.test_top20_strategy_backtest.Top20IndicatorTests.test_sma_warmup_and_values) ... ok
+test_weekly_aggregation_uses_monday_utc_boundary (research.tests.test_top20_strategy_backtest.Top20IndicatorTests.test_weekly_aggregation_uses_monday_utc_boundary) ... ok
+test_maximum_fifteen_positions_and_deterministic_tie_break (research.tests.test_top20_strategy_backtest.Top20PortfolioTests.test_maximum_fifteen_positions_and_deterministic_tie_break) ... ok
+test_no_future_bar_is_used_for_universe_or_signal_arrays (research.tests.test_top20_strategy_backtest.Top20PortfolioTests.test_no_future_bar_is_used_for_universe_or_signal_arrays) ... ok
+test_one_open_position_per_symbol (research.tests.test_top20_strategy_backtest.Top20PortfolioTests.test_one_open_position_per_symbol) ... ok
+test_signal_at_close_fills_next_bar_open (research.tests.test_top20_strategy_backtest.Top20PortfolioTests.test_signal_at_close_fills_next_bar_open) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.002s
+
+OK
