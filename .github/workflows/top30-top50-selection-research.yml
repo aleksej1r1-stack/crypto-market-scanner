@@ -8,6 +8,7 @@ on:
       - "research/publish_top30_top50_report.py"
       - "research/tests/test_binance_top30_top50_daily.py"
   workflow_dispatch:
+# TASK-005 only: no production or main-branch deployment.
 concurrency:
   group: top30-top50-research-${{ github.ref }}
   cancel-in-progress: false
