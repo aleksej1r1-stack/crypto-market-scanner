@@ -396,12 +396,19 @@ def evaluate_strategy(name,timeline,prepared,signals):
         a=int(datetime(y,1,1,tzinfo=timezone.utc).timestamp()*1000); b=int(datetime(y+1,1,1,tzinfo=timezone.utc).timestamp()*1000)
         years.append(base.period_stats(main,timeline,a,b,str(y)))
     halves=[base.period_stats(main,timeline,start,mid,"first_half"),base.period_stats(main,timeline,mid,end,"second_half")]
+    five=sims["5"]
+    halves_5bps=[base.period_stats(five,timeline,start,mid,"first_half"),base.period_stats(five,timeline,mid,end,"second_half")]
+    years_5bps=[]
+    for y in range(datetime.fromtimestamp(start/1000,timezone.utc).year,datetime.fromtimestamp((end-1)/1000,timezone.utc).year+1):
+        a=int(datetime(y,1,1,tzinfo=timezone.utc).timestamp()*1000); b=int(datetime(y+1,1,1,tzinfo=timezone.utc).timestamp()*1000)
+        years_5bps.append(base.period_stats(five,timeline,a,b,str(y)))
     top3=[x["symbol"] for x in main["top3_best_symbols"]]
     ex_entries,ex_exits,_=build_events(timeline,prepared,signals,excluded_symbols=top3)
     no_top3=base.simulate(timeline,prepared,ex_entries,ex_exits,5)
     return {"rules":RULES[name],"selection":selection,
         "scenarios":{k:trade_metrics(v) for k,v in sims.items()},
-        "yearly_0bps":years,"halves_0bps":halves,
+        "yearly_0bps":years,"yearly_5bps":years_5bps,
+        "halves_0bps":halves,"halves_5bps":halves_5bps,
         "return_without_top3_best_symbols_5bps_pct":no_top3["return_pct"],
         "top3_exclusion_symbols":top3}
 
