@@ -119,7 +119,7 @@ def make_signal_events(timeline,prepared,datasets):
     if btc is None: raise RuntimeError("BTCUSDT is required for the auxiliary relative-strength score")
     n=len(timeline); current,_=base.rank_daily_universe(prepared,initial=True,top_n=TOP_UNIVERSE); open_set=set(); pending_e=defaultdict(list); pending_x=defaultdict(list)
     events=[]; counts=np.zeros(n,dtype=int); screen_counts=np.zeros(n,dtype=int)
-    simple_top=[]; hysteretic=[]; current_h=set(); churn_simple=[]; churn_h=[]; last_simple=set()
+    simple_top=[]; hysteretic=[]; current_h=set(); churn_simple=[]; churn_h=[]; last_simple=set(); holding_age={}
     for i,ts in enumerate(timeline):
         for sym in pending_x.pop(i,[]): open_set.discard(sym)
         for sym in pending_e.pop(i,[]): open_set.add(sym)
@@ -129,25 +129,25 @@ def make_signal_events(timeline,prepared,datasets):
             score_rows=[]
             for sym in current:
                 sc=aux_score(sym,i,prepared[sym],prepared,daily_sma,btc,history_start)
-                score_rows.append((sym,sc))
-            score_rows.sort(key=lambda x:(-x[1]["total"],x[0]))
-            simple=set(s for s,_ in score_rows[:30])
+                score_rows.append((sym,sc,float(prepared[sym]["volume24"][i]),holding_age.get(sym,0)))
+            score_rows.sort(key=lambda x:(-x[1]["total"],-x[2],-(x[1]["relative_vs_btc_90d_pct"] if x[1]["relative_vs_btc_90d_pct"] is not None else -1e9),x[1]["daily_volatility_pct"] if x[1]["daily_volatility_pct"] is not None else 1e9,-x[3],x[0]))
+            simple=set(s for s,_,_,_ in score_rows[:30])
             simple_top.append({"timestamp":ts,"size":len(simple)})
             churn_simple.append(len(simple^last_simple)); last_simple=simple
-            score_map=dict(score_rows)
             # Hysteresis: admit top-30; retain existing members through rank 40,
             # except immediate exit if price is below SMA200 or SMA200 slope <= 0.
-            rank={s:k+1 for k,(s,_) in enumerate(score_rows)}
+            rank={s:k+1 for k,(s,_,_,_) in enumerate(score_rows)}
             next_h=set()
             for s in current_h:
                 d=prepared[s]; sma,_=daily_sma[s]
                 px=value_at(d["close"],i); sm=value_at(sma,i); sl=value_at(d["slope"],i)
                 trend_break=(px is None or sm is None or px<=sm or sl is None or sl<=0)
                 if rank.get(s,10**9)<=40 and not trend_break: next_h.add(s)
-            for s,_ in score_rows:
+            for s,_,_,_ in score_rows:
                 if len(next_h)>=30: break
                 if s not in next_h: next_h.add(s)
             churn_h.append(len(next_h^current_h)); current_h=next_h
+            holding_age={s:holding_age.get(s,0)+1 for s in current_h}
             hysteretic.append({"timestamp":ts,"size":len(current_h)})
         candidates=[]
         for sym in current:
@@ -157,7 +157,7 @@ def make_signal_events(timeline,prepared,datasets):
                 sc=aux_score(sym,i,d,prepared,daily_sma,btc,history_start)
                 candidates.append((sym,tup,sc))
         candidates.sort(key=lambda x:(-x[1][0],-x[1][1],x[1][2],x[1][3],x[1][4]))
-        aux_order=sorted(candidates,key=lambda x:(-x[2]["total"],x[0]))
+        aux_order=sorted(candidates,key=lambda x:(-x[2]["total"],-float(prepared[x[0]]["volume24"][i]),-(x[2]["relative_vs_btc_90d_pct"] if x[2]["relative_vs_btc_90d_pct"] is not None else -1e9),x[2]["daily_volatility_pct"] if x[2]["daily_volatility_pct"] is not None else 1e9,-holding_age.get(x[0],0),x[0]))
         aux_rank={item[0]:rank for rank,item in enumerate(aux_order,1)}
         counts[i]=len(candidates); screen_counts[i]=len(candidates)
         for rank,(sym,tup,sc) in enumerate(candidates,1):
