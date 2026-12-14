@@ -69,7 +69,7 @@ def aux_score(sym,i,d,prepared,daily_sma,btc_data,history_start):
     sma,dayclose=daily_sma[sym]
     sma_now=value_at(sma,i)
     price_dist=(close/sma_now-1)*100 if close and sma_now else None
-    hist=int(np.count_nonzero(d["valid"][:i+1]))
+    hist_days=max(0,(START+i*BAR-history_start[sym])/DAY)
     qvol=vol or 0
     vol_pts=10*min(1,max(0,math.log10(max(qvol,5_000_000)/5_000_000)/math.log10(10)))
     hist_pts=5*min(1,hist_days/365)
@@ -111,6 +111,7 @@ def aux_score(sym,i,d,prepared,daily_sma,btc_data,history_start):
 
 def make_signal_events(timeline,prepared,datasets):
     daily_sma=build_daily_sma(datasets,timeline)
+    history_start={s:rows[0][0] for s,rows in datasets.items() if rows}
     btc=prepared.get("BTCUSDT")
     if btc is None: raise RuntimeError("BTCUSDT is required for the auxiliary relative-strength score")
     n=len(timeline); current,_=base.rank_daily_universe(prepared,initial=True,top_n=TOP_UNIVERSE); open_set=set(); pending_e=defaultdict(list); pending_x=defaultdict(list)
