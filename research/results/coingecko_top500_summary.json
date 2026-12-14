@@ -6,5 +6,23 @@
   "candidate_pool_count": 1000,
   "candidate_pool_current_rank_min": 1,
   "candidate_pool_current_rank_max": 1000,
-  "error": "HTTP 429 from CoinGecko; stopped CoinGecko source immediately"
+  "error": "HTTP 429 from CoinGecko; stopped CoinGecko source immediately",
+  "requests": 5,
+  "historical_chart_calls_completed": 0,
+  "historical_chart_calls_rejected_429": 1,
+  "assets_ok": 0,
+  "assets_failed": 1,
+  "daily_timestamp_count": 0,
+  "first_day": null,
+  "last_day": null,
+  "eligible_assets_mean": null,
+  "eligible_assets_median": null,
+  "eligible_assets_max": null,
+  "daily_counts": [],
+  "coverage": [
+    {
+      "status": "ABORTED_429",
+      "note": "First market_chart request returned HTTP 429; no retry made."
+    }
+  ]
 }
