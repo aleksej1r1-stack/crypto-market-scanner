@@ -24,6 +24,10 @@ jobs:
           python-version: "3.12"
       - name: Install research dependencies
         run: python -m pip install --disable-pip-version-check numpy requests
+      - name: Validate code and frozen selection rules
+        run: |
+          python -m unittest research.tests.test_top500_selection -v
+          python -m py_compile research/binance_volume_universe_backtest.py research/coingecko_annual_control.py research/publish_top500_report.py research/top500_selection.py
       - name: Run five-year Binance Spot volume-universe test
         continue-on-error: true
         run: python research/binance_volume_universe_backtest.py --output /tmp/binance_top500_summary.json
