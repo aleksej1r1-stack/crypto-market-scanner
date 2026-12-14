@@ -36,7 +36,7 @@ export function buildStrategyASignals(fourHour, daily) {
   const sma200 = sma(dayCloses, 200);
   const events = [];
   let inTrade = false;
-  let dailyIndex = 0;
+  let dailyIndex = -1;
   for (let i = 1; i < fourHour.length; i += 1) {
     const candle = fourHour[i], previous = fourHour[i - 1];
     while (dailyIndex + 1 < daily.length && daily[dailyIndex + 1].closeTime <= candle.closeTime) dailyIndex += 1;
