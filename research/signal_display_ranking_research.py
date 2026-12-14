@@ -61,7 +61,7 @@ def value_at(a,i,back=0):
     if j<0 or j>=len(a) or not np.isfinite(a[j]): return None
     return float(a[j])
 
-def aux_score(sym,i,d,prepared,daily_sma,btc_data):
+def aux_score(sym,i,d,prepared,daily_sma,btc_data,history_start):
     close=value_at(d["close"],i)
     vol=value_at(d["volume24"],i)
     rsi=value_at(d["rsi"],i)
@@ -72,7 +72,7 @@ def aux_score(sym,i,d,prepared,daily_sma,btc_data):
     hist=int(np.count_nonzero(d["valid"][:i+1]))
     qvol=vol or 0
     vol_pts=10*min(1,max(0,math.log10(max(qvol,5_000_000)/5_000_000)/math.log10(10)))
-    hist_pts=5*min(1,hist/(365*6))
+    hist_pts=5*min(1,hist_days/365)
     # Incident register available in source research is limited to ACE; ACE is already excluded after 2026-11-22.
     incident_pts=0 if sym.startswith("ACE") and i>=0 and START+i*BAR>=base.ACE_INCIDENT_MS else 5
     quality=vol_pts+hist_pts+incident_pts
@@ -113,7 +113,7 @@ def make_signal_events(timeline,prepared,datasets):
     daily_sma=build_daily_sma(datasets,timeline)
     btc=prepared.get("BTCUSDT")
     if btc is None: raise RuntimeError("BTCUSDT is required for the auxiliary relative-strength score")
-    n=len(timeline); current=[]; open_set=set(); pending_e=defaultdict(list); pending_x=defaultdict(list)
+    n=len(timeline); current,_=base.rank_daily_universe(prepared,initial=True,top_n=TOP_UNIVERSE); open_set=set(); pending_e=defaultdict(list); pending_x=defaultdict(list)
     events=[]; counts=np.zeros(n,dtype=int); screen_counts=np.zeros(n,dtype=int)
     simple_top=[]; hysteretic=[]; current_h=set(); churn_simple=[]; churn_h=[]; last_simple=set()
     for i,ts in enumerate(timeline):
@@ -124,7 +124,7 @@ def make_signal_events(timeline,prepared,datasets):
             current,_=base.rank_daily_universe(prepared,t=i,top_n=TOP_UNIVERSE)
             score_rows=[]
             for sym in current:
-                sc=aux_score(sym,i,prepared[sym],prepared,daily_sma,btc)
+                sc=aux_score(sym,i,prepared[sym],prepared,daily_sma,btc,history_start)
                 score_rows.append((sym,sc))
             score_rows.sort(key=lambda x:(-x[1]["total"],x[0]))
             simple=set(s for s,_ in score_rows[:30])
@@ -150,7 +150,7 @@ def make_signal_events(timeline,prepared,datasets):
             d=prepared[sym]
             if d["valid"][i] and d["entry"][i] and sym not in open_set and all(np.isfinite(d[k][i]) for k in ("spread","slope","rsi","volume24")):
                 tup=(float(d["spread"][i]),float(d["slope"][i]),abs(float(d["rsi"][i])-55),-float(d["volume24"][i]),sym)
-                sc=aux_score(sym,i,d,prepared,daily_sma,btc)
+                sc=aux_score(sym,i,d,prepared,daily_sma,btc,history_start)
                 candidates.append((sym,tup,sc))
         candidates.sort(key=lambda x:(-x[1][0],-x[1][1],x[1][2],x[1][3],x[1][4]))
         counts[i]=len(candidates); screen_counts[i]=len(candidates)
@@ -158,7 +158,7 @@ def make_signal_events(timeline,prepared,datasets):
             events.append({"id":len(events),"index":i,"timestamp":ts,"symbol":sym,"rank":rank,
                            "rank_tuple":{"ma20_ma50_spread_pct":tup[0],"sma200_slope_pct":tup[1],
                                          "rsi_distance_from_55":tup[2],"negative_quote_volume24":tup[3]},
-                           "aux_score":sc["total"],"aux_components":sc})
+                           "aux_score":sc["total"],"aux_components":sc,"outcomes":{}})
             if i+1<n and prepared[sym]["valid"][i+1]: pending_e[i+1].append(sym)
         for sym in exit_now: pending_x[i+1].append(sym)
     return events,counts,screen_counts,{"daily_simple_top30_turnover_mean":float(np.mean(churn_simple)) if churn_simple else 0,
