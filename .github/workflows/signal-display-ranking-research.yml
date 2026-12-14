@@ -1,0 +1,56 @@
+name: TASK-006 signal display and ranking research
+on:
+  push:
+    branches: [research/signal-display-ranking]
+    paths:
+      - ".github/workflows/signal-display-ranking-research.yml"
+      - "research/signal_display_ranking_research.py"
+      - "research/publish_signal_display_ranking_report.py"
+      - "research/tests/test_signal_display_ranking.py"
+      - "research/binance_top30_top50_daily_backtest.py"
+      - "tasks/TASK-006-signal-display-ranking-research.md"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: task006-signal-display-ranking
+  cancel-in-progress: false
+jobs:
+  signal-display-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/signal-display-ranking
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check numpy requests
+      - name: Run unit tests and syntax checks
+        run: |
+          python -m unittest research.tests.test_signal_display_ranking -v
+          python -m py_compile research/binance_top30_top50_daily_backtest.py research/signal_display_ranking_research.py research/publish_signal_display_ranking_report.py
+      - name: Run one five-year Binance Spot signal-display experiment
+        run: python research/signal_display_ranking_research.py --output /tmp/task006_signal_display_summary.json
+      - name: Publish report and preserve summary
+        if: always()
+        run: |
+          python research/publish_signal_display_ranking_report.py
+          mkdir -p research/results
+          if [ -f /tmp/task006_signal_display_summary.json ]; then cp /tmp/task006_signal_display_summary.json research/results/task006_signal_display_summary.json; fi
+      - name: Commit report and measured summary on research branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/SIGNAL_DISPLAY_RANKING_REPORT.md
+          if [ -f research/results/task006_signal_display_summary.json ]; then git add research/results/task006_signal_display_summary.json; fi
+          if [ -f tasks/TASK-006-signal-display-ranking-research.md ]; then git add tasks/TASK-006-signal-display-ranking-research.md; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish TASK-006 signal display ranking research"
+          git fetch origin research/signal-display-ranking
+          git rebase origin/research/signal-display-ranking
+          git push origin HEAD:refs/heads/research/signal-display-ranking
