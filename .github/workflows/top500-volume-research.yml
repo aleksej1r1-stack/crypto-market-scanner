@@ -3,12 +3,11 @@ on:
   push:
     branches: [research/top500-selection]
     paths:
-      - "research/TOP500_SELECTION_PROTOCOL.md"
-      - "research/binance_volume_universe_backtest.py"
-      - "research/coingecko_annual_control.py"
-      - "research/publish_top500_report.py"
       - ".github/workflows/top500-volume-research.yml"
   workflow_dispatch:
+concurrency:
+  group: top500-volume-research-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
