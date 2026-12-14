@@ -59,7 +59,7 @@ class Top500SelectionTests(unittest.TestCase):
         self.assertIsNone(
             eligibility_reason(
                 self.valid_asset(incident_start_ms=900, incident_clear_ms=1_100),
-                1_000,
+                1_200,
             )
         )
 
