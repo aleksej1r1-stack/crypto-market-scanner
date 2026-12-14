@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse, json, math, statistics
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import numpy as np
 from research import binance_top30_top50_daily_backtest as base
@@ -251,7 +251,13 @@ def summary_stats(events,counts,timeline):
             dt=datetime.fromtimestamp(e["timestamp"]/1000,timezone.utc)
             daily[dt.strftime("%Y-%m-%d")]+=1
             iso=dt.isocalendar(); weekly[f"{iso.year}-W{iso.week:02d}"]+=1
-        first_day=datetime.fromtimestamp(lo/1000,timezone.utc).date()\n        last_day=datetime.fromtimestamp((hi-1)/1000,timezone.utc).date()\n        cur=first_day\n        while cur<=last_day:\n            daily.setdefault(cur.isoformat(),0)\n            iso=cur.isocalendar(); weekly.setdefault(f"{iso.year}-W{iso.week:02d}",0)\n            cur=cur.fromordinal(cur.toordinal()+1)\n        consecutive=0; repeated=0; prev={}
+        first_day=datetime.fromtimestamp(lo/1000,timezone.utc).date()
+        last_day=datetime.fromtimestamp((hi-1)/1000,timezone.utc).date()
+        cur=first_day
+        while cur<=last_day:
+            daily.setdefault(cur.isoformat(),0)
+            iso=cur.isocalendar(); weekly.setdefault(f"{iso.year}-W{iso.week:02d}",0)
+            cur=cur+timedelta(days=1)\n        consecutive=0; repeated=0; prev={}
         for e in es:
             last=prev.get(e["symbol"])
             if last is not None and e["timestamp"]-last==BAR: consecutive+=1
