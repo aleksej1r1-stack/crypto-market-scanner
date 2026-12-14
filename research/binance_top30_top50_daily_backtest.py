@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Five-year Binance Spot USDT rolling-volume top-30 and top-50 daily-universe research.
 
+TASK-005: evaluate both universe sizes from the same prepared candle dataset.
+
 Uses the official unauthenticated data-api.binance.vision REST klines endpoint.
 Requests are sequential and paced; HTTP 429 stops this source immediately.
 """
