@@ -1,0 +1,52 @@
+name: Top-100 daily Binance volume selection research
+on:
+  push:
+    branches: [research/top100-selection]
+    paths:
+      - ".github/workflows/top100-volume-research.yml"
+      - "research/binance_top100_daily_backtest.py"
+      - "research/publish_top100_report.py"
+      - "research/tests/test_binance_top100_daily.py"
+  workflow_dispatch:
+concurrency:
+  group: top100-volume-research-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  historical-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/top100-selection
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check numpy requests
+      - name: Validate code and frozen selection rules
+        run: |
+          python -m unittest research.tests.test_binance_top100_daily -v
+          python -m py_compile research/binance_top100_daily_backtest.py research/publish_top100_report.py
+      - name: Run five-year Binance Spot top-100 daily-universe test
+        run: python research/binance_top100_daily_backtest.py --output /tmp/binance_top100_summary.json
+      - name: Publish report and preserve result
+        if: always()
+        run: |
+          python research/publish_top100_report.py
+          mkdir -p research/results
+          test ! -f /tmp/binance_top100_summary.json || cp /tmp/binance_top100_summary.json research/results/binance_top100_summary.json
+      - name: Commit report and measured summary on research branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/TOP100_SELECTION_REPORT.md research/results/binance_top100_summary.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish measured Top-100 daily selection research results"
+          git fetch origin research/top100-selection
+          git rebase origin/research/top100-selection
+          git push origin HEAD:refs/heads/research/top100-selection
