@@ -1,6 +1,6 @@
 # TASK-003: Дослідження топ-500 і відбір топ-15 сигналів
 
-Статус: IN PROGRESS
+Статус: BLOCKED — Binance HTTP 451; CoinGecko HTTP 429
 Дата: 2026-12-14
 Гілка: `research/top500-selection`
 
@@ -66,4 +66,23 @@ Workflow Success, звіт і артефакт у гілці. Після зав�
 - Динамічний backtest status залишається NOT RUN через відсутність історичних top-500 snapshots.
 
 ## Перевірка
-Статус: IN PROGRESS
+Статус: BLOCKED — historical performance not measured
+
+
+## Owner-approved v2 execution — 2026-12-14
+
+- Перефіксовано метод: 5-річний Binance Spot rolling 24h USDT quote-volume top-500 proxy на кожному 4H close; окремо CoinGecko daily historical control приблизно за 365 днів. Критерії та ranking збережені у research/TOP500_SELECTION_PROTOCOL.md до спроби розрахунків.
+- Binance archive HTML index не є XML S3 listing; початкова спроба парсингу завершилася parse error до завантаження свічок. Недокументований S3 listing не використовувався повторно.
+- Спроба отримати офіційний Binance Spot exchangeInfo повернула HTTP 451 після 1 запиту. Binance джерело зупинено; не використовувалися інші Binance hostnames, інші біржі або обхід обмеження. 0 ZIP-файлів і 0 свічок.
+- CoinGecko: отримано 1,000 поточних candidate IDs; перший historical market_chart виклик повернув HTTP 429 (4 успішні запити на список + 1 відхилений запит). CoinGecko зупинено без повтору; 0 historical chart points.
+- Отже, 5-річний volume-universe бектест і 1-річний CoinGecko контроль НЕ ВИКОНАНІ. Не вигадувати й не вважати відсутні метрики нульовими.
+- Baseline reference залишається попереднім fixed-14 звітом: 256 trades, +37.08%, max DD 23.83%, win rate 29.69%, fees 315.03 USDT; у цьому запуску fixed-14 не перераховувався.
+- Unit-тести selection helper і py_compile усіх дослідницьких скриптів пройшли в workflow. Workflow: 49334373394 — Success; data step був continue-on-error і записав Binance status FAILED та CoinGecko status ABORTED_429. Це CI success, не backtest success.
+- Production scanner, main, GitHub Pages та TASK-002 prototype не змінювалися.
+
+### Ключові коміти
+- b68f6a6cba23810c92968fc99ba65da8f03b96cb — початковий protocol freeze.
+- 9d9fc3d7015545154117ab610cb611d974f4e796 — документований candidate-pool proxy і survivorship bias.
+- 7d515fbde092725759f386a50ad306ddf8750d3b — Binance/CoinGecko research pipeline.
+- 4ae63eea205987b05650627b8ce23e0fb9bbfcf7 — workflow запуску.
+- 7afe806624dcb0a58b7301a52f35b140f45c4680 — фінальний звіт і summary JSON після виміряних спроб доступу.
