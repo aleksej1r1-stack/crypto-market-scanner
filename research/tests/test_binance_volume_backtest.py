@@ -1,12 +1,32 @@
 import unittest
 from datetime import datetime, timezone
 
-from research.binance_volume_universe_backtest import BAR, rolling_mean, prepare_assets
+import numpy as np
+
+from research.binance_volume_universe_backtest import (
+    BAR, rolling_mean, prepare_assets, build_events
+)
 
 
 class BinanceVolumeBacktestTests(unittest.TestCase):
     def test_rolling_mean_values_and_warmup(self):
         self.assertEqual(rolling_mean([1, 2, 3, 4], 3), [None, None, 2.0, 3.0])
+
+    def test_accepted_entry_count_requires_a_valid_next_open(self):
+        prepared = {
+            "AAAUSDT": {
+                "valid": np.array([True, False, True]),
+                "eligible": np.array([True, False, False]),
+                "volume24": np.array([6_000_000.0, np.nan, np.nan]),
+                "entry": np.array([True, False, False]),
+                "exit": np.array([False, False, False]),
+                "spread": np.array([1.0, np.nan, np.nan]),
+                "slope": np.array([1.0, np.nan, np.nan]),
+                "rsi": np.array([55.0, np.nan, np.nan]),
+            }
+        }
+        _, _, stats = build_events([0, BAR, 2 * BAR], prepared, dynamic=True)
+        self.assertEqual(stats["accepted_mean"], 0.0)
 
     def test_prepare_assets_has_no_external_backtest_module_dependency(self):
         warmup = int(datetime(2021, 4, 1, tzinfo=timezone.utc).timestamp() * 1000)
