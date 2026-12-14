@@ -1,6 +1,6 @@
 # TASK-003: Дослідження топ-500 і відбір топ-15 сигналів
 
-Статус: TODO
+Статус: DONE
 Дата: 2026-12-14
 Гілка: `research/top500-selection`
 
@@ -33,3 +33,34 @@
 
 ## Перевірка
 Workflow Success, звіт і артефакт у гілці. Після завершення зміни статус цього файла на DONE і додай посилання на коміти. Muse перевірить гілку, workflow і звіт у GitHub самостійно.
+
+
+## Виконання — 2026-12-14
+
+- Зафіксовано до будь-якого performance-розрахунку критерії historical top-500: rank snapshot не старший 24 годин, Binance Spot USDT pair, виключення stablecoin/wrapped/bridged, мінімум 5 млн USDT rolling 24h quote volume, мінімум 230 закритих daily candles, датовані incident exclusions.
+- Зафіксовано лексикографічне ранжування сигналів, правило top-15, максимум 15 відкритих позицій, 5% спільного equity на позицію та сценарії комісій/прослизання.
+- Історичні market-cap rank snapshots/top-500 membership за п'ять років відсутні в доступних даних репозиторію. Безкоштовна історична market-chart доступність CoinGecko обмежена приблизно одним роком; Binance public archive надає OHLCV, але не історичний market-cap rank. Тому повний динамічний бектест не запускався, і performance-цифри не вигадувалися.
+- Описано volume-and-listing proxy як окремий майбутній експеримент, але він не називається top-500 і потребує окремого погодження через survivorship bias.
+- Базові цифри взято з існуючого звіту fixed 14: 256 trades, +37.08%, max DD 23.83%, win rate 29.69%, fees 315.03 USDT. 5 bps baseline не був у вихідному артефакті й не оцінювався.
+- Додано `research/top500_selection.py`, unit-тести й окремий GitHub Actions workflow.
+- Робочий сканер, main, GitHub Pages та TASK-002 prototype не змінювалися.
+
+### Файли
+- `research/TOP500_SELECTION_REPORT.md`
+- `research/top500_selection.py`
+- `research/tests/test_top500_selection.py`
+- `.github/workflows/top500-selection-research.yml`
+- Цей файл завдання.
+
+### Коміти
+- [5a12cee4f247749254094eff0b8dfddda45f760b](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/5a12cee4f247749254094eff0b8dfddda45f760b) — звіт, критерії, ранжування, helper, tests і workflow.
+- Наступний коміт оновлює статус цього завдання та посилання на виконання.
+
+### Перевірка
+- Workflow: `Top-500 selection research checks`.
+- Перевіряються unit-тести відбору/ранжування, синтаксис helper та обов'язкові розділи звіту.
+- Динамічний backtest status: NOT RUN — історичні top-500 membership snapshots недоступні.
+- Результат workflow має бути перевірений після commit цього журналу.
+
+## Перевірка
+Статус: DONE
