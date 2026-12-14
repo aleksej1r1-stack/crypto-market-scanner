@@ -34,11 +34,11 @@ async function requestJson(url, venue, signal) {
   if (!response.ok) throw new Error("HTTP " + response.status + " (" + venue + ")");
   const body = await response.json();
   if (venue === "okx" && body.code !== "0") {
-    if (body.code === "50011") { rateLimited = true; throw new RateLimitError(venue); }
+    if (body.code === "50011") { rateLimitUntil = Date.now() + 60000; throw new RateLimitError(venue); }
     throw new Error("OKX API: " + (body.msg || body.code));
   }
   if (venue === "bitget" && body.code !== "00000") {
-    if (body.code === "40006") { rateLimited = true; throw new RateLimitError(venue); }
+    if (body.code === "40006") { rateLimitUntil = Date.now() + 60000; throw new RateLimitError(venue); }
     throw new Error("Bitget API: " + (body.msg || body.code));
   }
   cache.set(key, { at: Date.now(), rows: body });
