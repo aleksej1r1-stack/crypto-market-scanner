@@ -1,6 +1,6 @@
 # TASK-003: Дослідження топ-500 і відбір топ-15 сигналів
 
-Статус: BLOCKED — Binance HTTP 451; CoinGecko HTTP 429
+Статус: BLOCKED — data-api.binance.vision exchangeInfo reachable; REST klines pipeline execution not verified; CoinGecko not retried
 Дата: 2026-12-14
 Гілка: `research/top500-selection`
 
@@ -86,3 +86,20 @@ Workflow Success, звіт і артефакт у гілці. Після зав�
 - 7d515fbde092725759f386a50ad306ddf8750d3b — Binance/CoinGecko research pipeline.
 - 4ae63eea205987b05650627b8ce23e0fb9bbfcf7 — workflow запуску.
 - 7afe806624dcb0a58b7301a52f35b140f45c4680 — фінальний звіт і summary JSON після виміряних спроб доступу.
+
+
+## Owner-approved v3 continuation — 2026-12-14
+
+- За вказівкою власника Binance source у `research/binance_volume_universe_backtest.py` змінено на офіційний public REST host `https://data-api.binance.vision/api/v3`; використовується `GET /api/v3/exchangeInfo` і `GET /api/v3/klines`, інтервал 4h, до 1 000 барів на запит, послідовно з паузою 0,25 с.
+- GET `/api/v3/exchangeInfo?symbol=BTCUSDT` успішний; отримано BTCUSDT `TRADING`, Spot enabled.
+- Web-клієнт не зміг відкрити `/api/v3/klines` і повернув `URL ... is not accessible via this tool`. Це не HTTP статус Binance, тому не записувати як 451/429.
+- Workflow для data-api pipeline оновлено, але `fetch_commit_workflow_runs` на нових commit SHA повернув `workflow_runs=[]`; виконання job не підтверджено.
+- Локальний контейнер не зміг клонувати приватний repo: `Could not resolve host: github.com`.
+- Реально виконаних klines API-запитів скриптом: 0; отриманих 4H барів: 0; backtest: NOT RUN. Статус залишається BLOCKED, оскільки повний pipeline не вдалося запустити. Не стверджувати, що Binance data-api відхилив запит.
+- CoinGecko не викликався повторно.
+- Коміти продовження:
+  - `2605c90bb1822011da35415e8382912bdc486cf1` — Binance source switched to data-api REST klines.
+  - `e8e94496d0b28184fd72cedb754235703bc584d1` — publisher updated for REST metrics and no-retry CoinGecko status.
+  - `b72cb7d5e9ac66fcb508e5dd0e102b46762fa011` — research workflow updated to run REST pipeline.
+  - `4e60ab00034f54a388b4b2fddfbfc27cadc3137f` — CI compile validation extended to REST pipeline.
+  - `777b47c6b7a2fe0aae4c5ba649708a517610b9bf` — report updated with measured access and execution limitations.
