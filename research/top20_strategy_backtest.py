@@ -402,7 +402,7 @@ def evaluate_strategy(name,timeline,prepared,signals):
     for y in range(datetime.fromtimestamp(start/1000,timezone.utc).year,datetime.fromtimestamp((end-1)/1000,timezone.utc).year+1):
         a=int(datetime(y,1,1,tzinfo=timezone.utc).timestamp()*1000); b=int(datetime(y+1,1,1,tzinfo=timezone.utc).timestamp()*1000)
         years_5bps.append(base.period_stats(five,timeline,a,b,str(y)))
-    top3=[x["symbol"] for x in five["top3_best_symbols"]]
+    top3=[x["symbol"] for x in five["top3"]]
     ex_entries,ex_exits,_=build_events(timeline,prepared,signals,excluded_symbols=top3)
     no_top3=base.simulate(timeline,prepared,ex_entries,ex_exits,5)
     return {"rules":RULES[name],"selection":selection,
