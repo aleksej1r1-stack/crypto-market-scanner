@@ -89,3 +89,13 @@ GitHub Actions workflow активний, але після push коміту wo
 ## 5. Межі змін
 
 Усі зміни виконані тільки в research/top20-strategies. main, production scanner, GitHub Pages і TASK-002 prototype не змінювалися.
+
+## 2. Виконання TASK-008 — AWAITING_GITHUB_ACTIONS_RUN
+
+Повний прогін не підтверджено. Статус завдання залишається BLOCKED, DONE не виставляється.
+- Backtest status: AWAITING_GITHUB_ACTIONS_RUN
+- Unit tests: PASS
+- Binance download: {}
+- Error: none
+При HTTP 429 джерело Binance зупинено; повторні запити/обхід ліміту не виконуються.
+
