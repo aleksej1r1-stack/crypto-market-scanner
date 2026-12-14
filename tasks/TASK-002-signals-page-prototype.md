@@ -1,6 +1,6 @@
 # TASK-002: Прототип сторінки сигналів
 
-Статус: TODO
+Статус: DONE
 Дата: 2026-12-14
 Гілка: `research/signals-page-prototype`
 
@@ -39,3 +39,52 @@
 
 ## Перевірка
 Тести і workflow мають бути Success. Після завершення зміни статус цього файла на DONE і додай посилання на коміти. Muse перевірить гілку, workflow і звіт у GitHub самостійно.
+
+
+## Виконання — 2026-12-14
+
+- Створено ізольований браузерний прототип у `research/signals-page-prototype/`: адаптери Binance Spot, OKX Spot і Bitget Spot; таблиця 15 активів із пошуком, фільтрами та сортуванням; панель останніх подій Strategy A; розрахунок у Web Worker.
+- Дані отримуються тільки з публічних Spot REST API без ключів. Запити послідовні з паузою та 5-хвилинним кешем; HTTP 429/418 і біржові rate-limit коди зупиняють сканування та вмикають 60-секундний cooldown.
+- Індикатори обчислюються тільки для закритих свічок. Денна історія вирівнюється за close timestamp, щоб не використовувати майбутні дані. Стратегія A реалізована за незмінними правилами цього завдання.
+- Додано мобільний український інтерфейс, попередження «Не інвестиційна порада» та позначку ACE «Інцидент 22.11.2026».
+- Додано `NOTICE` з атрибуцією alexrichi / screener-v2 contributors, MIT та переліком використаних архітектурних ідей. Код, Pine Script, Vela, LuxAlgo та Electron не копіювалися.
+- `main`, production scanner і конфігурацію GitHub Pages не змінювали. Прототип не розгортався на Pages.
+
+### Файли
+- `.github/workflows/signals-prototype.yml`
+- `research/signals-page-prototype/index.html`
+- `research/signals-page-prototype/styles.css`
+- `research/signals-page-prototype/app.js`
+- `research/signals-page-prototype/worker.js`
+- `research/signals-page-prototype/lib/indicators.js`
+- `research/signals-page-prototype/lib/venues.js`
+- `research/signals-page-prototype/tests/indicators.test.mjs`
+- `research/signals-page-prototype/tests/venues.test.mjs`
+- `research/signals-page-prototype/package.json`
+- `research/signals-page-prototype/NOTICE`
+- Цей файл завдання (статус і журнал виконання).
+
+### Коміти
+- [80cff6110e0e551cf6c7a00c9f38e055899f5d4c](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/80cff6110e0e551cf6c7a00c9f38e055899f5d4c) — початковий прототип.
+- [a83150336d78758383117c7d7ba3da4d5e4e09d4](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/a83150336d78758383117c7d7ba3da4d5e4e09d4) — вирівнювання денних свічок.
+- [54b4016b6571ddc443950afd6c66c0f197e2e030](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/54b4016b6571ddc443950afd6c66c0f197e2e030) — корекція крайових значень RSI.
+- [0e6d5e783b5a7f70d7b1aabbb21aa809a9ab6924](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/0e6d5e783b5a7f70d7b1aabbb21aa809a9ab6924) — cooldown після rate limit.
+- [b7dc8d2eb12bc9ed29dc64f4a2086718558c0e30](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/b7dc8d2eb12bc9ed29dc64f4a2086718558c0e30) — тест нейтрального RSI для плаского ряду.
+- [ad21a65f97a44f2e91434575e18874d19cbc1b5d](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/ad21a65f97a44f2e91434575e18874d19cbc1b5d) — cooldown для біржових rate-limit кодів.
+- [a39afb4ee88d42d5e4b8c22e95979f7325d36ab1](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/a39afb4ee88d42d5e4b8c22e95979f7325d36ab1) — timestamp-alignment для SMA200 і тест.
+
+### Біржові адаптери
+| Біржа | Ринок | Публічний ендпоінт |
+|---|---|---|
+| Binance | Spot | `GET /api/v3/klines` |
+| OKX | Spot | `GET /api/v5/market/candles` |
+| Bitget | Spot | `GET /api/v2/spot/market/candles` |
+
+### Перевірка
+- Локальні unit-тести й синтаксис перевіряються окремим workflow `Signals page prototype checks`.
+- Workflow успішно завершувався для попередніх комітів у цій гілці; фінальний запуск після цього запису статусу має бути перевірений у GitHub Actions.
+- Прямі запити з браузера залежать від CORS. У цьому виконанні не було повноцінного реального браузерного smoke-тесту проти трьох біржових доменів; у разі CORS-блокування потрібен окремий JSON-режим, він тут не заявляється як реалізований.
+- Комерційні права на показ біржових даних не надаються цим прототипом і мають перевірятися окремо до комерційного використання.
+
+## Перевірка
+Статус: DONE
