@@ -29,7 +29,17 @@ export function rsi(values, period = 14) {
   return out;
 }
 
-export function latestClosedDailyIndex(daily, timestamp) {\n  let low = 0, high = daily.length - 1, best = -1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daily[mid].closeTime <= timestamp) { best = mid; low = mid + 1; }\n    else high = mid - 1;\n  }\n  return best;\n}\n\nexport function buildStrategyASignals(fourHour, daily) {
+export function latestClosedDailyIndex(daily, timestamp) {
+  let low = 0, high = daily.length - 1, best = -1;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    if (daily[mid].closeTime <= timestamp) { best = mid; low = mid + 1; }
+    else high = mid - 1;
+  }
+  return best;
+}
+
+export function buildStrategyASignals(fourHour, daily) {
   const closes = fourHour.map(c => c.close);
   const dayCloses = daily.map(c => c.close);
   const ma20 = sma(closes, 20), ma50 = sma(closes, 50), rsi14 = rsi(closes, 14);
