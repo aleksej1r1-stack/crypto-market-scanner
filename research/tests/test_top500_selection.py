@@ -25,7 +25,7 @@ class VolumeUniverseTests(unittest.TestCase):
         self.assertEqual([x["symbol"] for x in sorted(rows,key=signal_sort_key)],["AAA","BBB","CCC"])
 
     def test_position_slots_and_no_queue(self):
-        rows=[{"symbol":f"C{i}"} for i in range(20)]
+        rows=[{"symbol":f"C{i}","spread":1,"slope":1,"rsi":55,"volume":5_000_000} for i in range(20)]
         self.assertEqual(len(select_available_signals(rows,open_positions=12)),3)
         self.assertEqual(select_available_signals(rows,open_positions=15),[])
 
