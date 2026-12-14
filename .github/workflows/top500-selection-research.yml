@@ -1,4 +1,4 @@
-name: Top-500 selection research checks
+name: Top-500 selection research checks (final blocked-status validation)
 on:
   push:
     branches:
