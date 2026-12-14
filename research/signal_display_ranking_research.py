@@ -23,6 +23,7 @@ BASELINE=base.BASELINE
 
 # Pre-registered auxiliary score weights, fixed before fetching/analysing results.
 SCORE_WEIGHTS={"coin_quality":20,"trend":25,"relative_strength":20,"entry_quality":20,"volatility":15}
+AUX_TIEBREAK=["higher 24h quote volume","stronger 90d excess return vs BTC","lower 30d daily-scaled volatility","longer consecutive membership in hysteresis list","symbol alphabetically as deterministic final fallback"]
 SCORE_SPEC={
  "coin_quality":{"volume_points":10,"history_points":5,"known_incident_free_points":5,"volume_full_score_usdt":50000000,"history_full_score_days":365},
  "trend":{"sma200_slope_points":15,"price_distance_points":10,"slope_full_score_pct":10,"distance_optimum_pct":10,"distance_zero_score_at_pct":20},
@@ -77,7 +78,7 @@ def aux_score(sym,i,d,prepared,daily_sma,btc_data,history_start):
     vol_pts=10*min(1,max(0,math.log10(max(qvol,5_000_000)/5_000_000)/math.log10(10)))
     hist_pts=5*min(1,hist_days/365)
     # Incident register available in source research is limited to ACE; ACE is already excluded after 2026-11-22.
-    incident_pts=0 if sym.startswith("ACE") and i>=0 and START+i*BAR>=base.ACE_INCIDENT_MS else 5
+    incident_pts=0  # No complete incident register exists; do not infer incident-free status.
     quality=vol_pts+hist_pts+incident_pts
     slope_pts=15*min(1,max(0,(slope or 0)/10))
     if price_dist is None: dist_pts=0
@@ -288,8 +289,8 @@ def main():
                  "TASK-004/005_method":"reuse only the documented frozen Strategy A and source/filter conventions; download candles anew"},
         "primary_rank_formula":"candidates.sort(key=lambda x:(-x[1],-x[2],x[3],-x[4],x[0])) where tuple=(symbol, MA20/MA50 spread %, SMA200 30d slope %, abs(RSI-55), 24h quote volume).",
         "primary_rank_source":"research/binance_top30_top50_daily_backtest.py: build_events(), candidate tuple and candidates.sort",
-        "auxiliary_score":{"weights":SCORE_WEIGHTS,"spec":SCORE_SPEC,"fixed_before_results":True,
-            "limitations":"Incident-free points use only the explicit ACE incident exclusion available in this repository; no comprehensive incident registry exists."}}
+        "auxiliary_score":{"weights":SCORE_WEIGHTS,"spec":SCORE_SPEC,"tie_break":AUX_TIEBREAK,"fixed_before_results":True,
+            "limitations":"The 5-point incident-free subcomponent is unscored for every asset because no complete incident registry exists; do not infer absence of incidents."}}
     try:
         datasets,download=base.discover_and_download(); result["download"]=download
         if base.RATE_LIMITED: raise base.RateLimited("HTTP 429")
