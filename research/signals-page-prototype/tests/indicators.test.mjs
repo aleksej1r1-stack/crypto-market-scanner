@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sma, rsi, buildStrategyASignals } from "../lib/indicators.js";
+import { sma, rsi, buildStrategyASignals, latestClosedDailyIndex } from "../lib/indicators.js";
 
 test("SMA uses only the requested trailing window", () => {
   assert.deepEqual(sma([1,2,3,4,5],3), [null,null,2,3,4]);
@@ -28,4 +28,11 @@ test("strategy emits no events without 230 closed daily candles", () => {
 });
 test("RSI is neutral for a flat price series", () => {
   assert.equal(rsi(Array(20).fill(42),14).at(-1),50);
+});
+
+test("daily candles are aligned by timestamp when 4H history is shorter", () => {
+  const daily = Array.from({length:260},(_,i)=>({openTime:i*86400000,closeTime:(i+1)*86400000-1,close:100}));
+  const fourHourClose = 220*86400000 + 4*3600000 - 1;
+  assert.equal(latestClosedDailyIndex(daily,fourHourClose),220);
+  assert.equal(latestClosedDailyIndex(daily,220*86400000-1),219);
 });
