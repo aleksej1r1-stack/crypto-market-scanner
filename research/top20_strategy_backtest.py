@@ -218,7 +218,13 @@ def midpoint(high,low,n):
 def aggregate(rows, period_ms):
     groups=defaultdict(list)
     for row in rows:
-        ts=int(row[0]); bucket=(ts//period_ms)*period_ms
+        ts=int(row[0])
+        if period_ms == WEEK:
+            day=ts//DAY*DAY
+            weekday=datetime.fromtimestamp(day/1000,timezone.utc).weekday()
+            bucket=day-weekday*DAY
+        else:
+            bucket=(ts//period_ms)*period_ms
         groups[bucket].append(row)
     out=[]
     for bucket,items in sorted(groups.items()):
@@ -286,10 +292,17 @@ def make_flags(rows, timeline, symbol):
         if tenkan[i-26] is not None and kijun[i-26] is not None: span_a[i]=(tenkan[i-26]+kijun[i-26])/2
         if span_b_raw[i-26] is not None: span_b[i]=span_b_raw[i-26]
     daily_map={x["end"]:i for i,x in enumerate(daily)}
+    daily_state=np.zeros(n,dtype=bool)
+    daily_cursor=0
     for g,ts in enumerate(timeline):
-        end=ts+BAR; di=daily_map.get(end)
+        end=ts+BAR
+        while daily_cursor+1<len(daily) and daily[daily_cursor+1]["end"]<=end:
+            daily_cursor+=1
+        if daily and daily[daily_cursor]["end"]<=end:
+            daily_state[g]=dsma200[daily_cursor] is not None and dc[daily_cursor]>dsma200[daily_cursor]
+        di=daily_map.get(end)
         if di is None: continue
-        # All daily signals are confirmed on this UTC day close.
+        # Daily rules fire only on the final 4H close of a completed UTC day.
         if di>0:
             entry["donchian55_daily"][g]=don55[di] is not None and dc[di]>don55[di] and dc[di-1]<=don55[di-1] if don55[di-1] is not None else False
             exit_["donchian55_daily"][g]=don20low[di] is not None and dc[di]<don20low[di]
@@ -311,13 +324,14 @@ def make_flags(rows, timeline, symbol):
             exit_["connors_rsi2"][g]=dsma5[di] is not None and dc[di]>dsma5[di]
             entry["ichimoku_9_26_52"][g]=(span_a[di] is not None and span_b[di] is not None and kijun[di] is not None and tenkan[di] is not None and dc[di]>max(span_a[di],span_b[di]) and tenkan[di]>kijun[di])
             exit_["ichimoku_9_26_52"][g]=(kijun[di] is not None and dc[di]<kijun[di]) or (tenkan[di] is not None and kijun[di] is not None and tenkan[di]<kijun[di])
-            # Donchian20 + daily SMA200 gate; EMA20/50 trend gate.
-            if dsma200[di] is not None:
-                entry["donchian20_sma200_4h"][g]=bool(entry["donchian20_sma200_4h"][g] and dc[di]>dsma200[di])
-                entry["ema20_50_daily_trend"][g]=bool(entry["ema20_50_daily_trend"][g] and dc[di]>dsma200[di])
-                exit_["ema20_50_daily_trend"][g]=bool(exit_["ema20_50_daily_trend"][g] or dc[di]<dsma200[di])
-            # Weekly signal at each completed UTC week close (Monday 00:00 boundary).
-        # Daily exit/entry arrays remain false on intraday bars.
+            # The daily SMA200 loss is an exit event, known only at this completed daily close.
+            if dsma200[di] is not None and dc[di]<dsma200[di]:
+                exit_["ema20_50_daily_trend"][g]=True
+        # Apply the last completed daily SMA200 state to every 4H close until the next UTC daily close.
+    for g in range(n):
+        entry["donchian20_sma200_4h"][g]=bool(entry["donchian20_sma200_4h"][g] and daily_state[g])
+        entry["ema20_50_daily_trend"][g]=bool(entry["ema20_50_daily_trend"][g] and daily_state[g])
+    # Weekly signal at each completed UTC week close (Monday 00:00 boundary).
     weekly=aggregate(rows,WEEK)
     week_close=[x["close"] for x in weekly]
     week_map={x["end"]:i for i,x in enumerate(weekly)}
