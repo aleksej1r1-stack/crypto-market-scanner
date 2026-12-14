@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <title>Crypto Scanner — прототип сигналів</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">ДОСЛІДНИЦЬКИЙ ПРОТОТИП · SPOT</p><h1>Сигнали ринку</h1></div>
+    <span class="prototype-tag">НЕ PRODUCTION</span>
+  </header>
+  <main>
+    <section class="notice"><strong>Не інвестиційна порада.</strong> Інформаційний прототип для перевірки правил стратегії A. Не є рекомендацією купувати або продавати активи.</section>
+    <section class="toolbar panel">
+      <label>Біржа<select id="venue"><option value="binance">Binance Spot</option><option value="okx">OKX Spot</option><option value="bitget">Bitget Spot</option></select></label>
+      <button id="refresh" class="primary">Оновити дані</button>
+      <span id="status" class="status" role="status">Дані ще не завантажувалися</span>
+    </section>
+    <section class="panel">
+      <div class="section-head"><div><p class="eyebrow">15 АКТИВІВ · 4H + 1D</p><h2>Монітор ринку</h2></div><span id="updated" class="muted">—</span></div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Знайти монету…" aria-label="Знайти монету">
+        <select id="signalFilter" aria-label="Фільтр сигналів"><option value="all">Усі стани</option><option value="entry">Є вхід</option><option value="none">Без нового входу</option><option value="error">Помилка даних</option></select>
+        <select id="sort" aria-label="Сортування"><option value="symbol">За тикером</option><option value="price">За ціною</option><option value="rsi">За RSI</option><option value="signal">Спочатку сигнали</option></select>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Монета</th><th>Остання ціна</th><th>RSI 4H</th><th>Стан стратегії A</th><th>Дані</th></tr></thead><tbody id="assets"><tr><td colspan="5" class="empty">Натисніть «Оновити дані».</td></tr></tbody></table></div>
+      <p class="footnote">Розрахунки виконуються у фоновому Web Worker лише за повністю закритими свічками. Порожні або застарілі дані не замінюються даними іншої біржі.</p>
+    </section>
+    <section class="panel">
+      <div class="section-head"><div><p class="eyebrow">СТРАТЕГІЯ A · SPOT</p><h2>Останні події</h2></div><span class="muted">до 30 записів</span></div>
+      <div id="signals" class="signal-list"><p class="empty">Сигналів ще немає. Завантажте дані.</p></div>
+    </section>
+    <details class="panel methodology"><summary>Правила та джерела даних</summary>
+      <ul>
+        <li>Вхід: MA20 вище MA50; попереднє закриття було нижче MA20, поточне закриття — вище MA20; RSI(14) 45–65.</li>
+        <li>Фільтр денного тренду: закриття вище SMA200, а поточна SMA200 вища за SMA200 30 закритих денних свічок тому.</li>
+        <li>Вихід: зворотний перетин MA20/MA50 вниз. Без стопа, трейлінгу, RSI понад 80 та фільтра BTC.</li>
+        <li>Ціна входу в журналі — close сигнальної 4H свічки, не ціна виконання ордера.</li>
+      </ul>
+      <p>Публічні REST API, без ключів. Binance: <code>GET /api/v3/klines</code>; OKX: <code>GET /api/v5/market/candles</code>; Bitget: <code>GET /api/v2/spot/market/candles</code>. Усі три — Spot.</p>
+      <p class="footnote">Прямі запити з браузера залежать від CORS і доступності API. При HTTP 429 поточне оновлення зупиняється без повторних запитів. Кеш у пам’яті вкладки — 5 хвилин.</p>
+    </details>
+  </main>
+  <footer>Дослідницька гілка · Не підключено до робочого сканера · Дані можуть бути неповними</footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

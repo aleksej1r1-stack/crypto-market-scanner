@@ -1,0 +1,34 @@
+name: Signals page prototype checks
+on:
+  push:
+    branches:
+      - research/signals-page-prototype
+    paths:
+      - "research/signals-page-prototype/**"
+      - ".github/workflows/signals-prototype.yml"
+      - "tasks/TASK-002-signals-page-prototype.md"
+  pull_request:
+    branches: [main]
+    paths:
+      - "research/signals-page-prototype/**"
+      - ".github/workflows/signals-prototype.yml"
+      - "tasks/TASK-002-signals-page-prototype.md"
+permissions:
+  contents: read
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run prototype unit tests
+        working-directory: research/signals-page-prototype
+        run: npm test
+      - name: Validate JavaScript syntax
+        run: |
+          node --check research/signals-page-prototype/app.js
+          node --check research/signals-page-prototype/worker.js
+          node --check research/signals-page-prototype/lib/venues.js
+          node --check research/signals-page-prototype/lib/indicators.js

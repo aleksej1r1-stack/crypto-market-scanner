@@ -1,0 +1,22 @@
+Third-party project acknowledgement
+
+This prototype uses independently written code and adapts general architectural ideas from:
+
+  Repository: https://github.com/alexrichi/screener-v2
+  Author / repository owner: alexrichi (Alex Richi)
+  Additional copyright holders: screener-v2 contributors
+  License: MIT
+  License file: https://github.com/alexrichi/screener-v2/blob/dev-oak/LICENSE
+
+Ideas used as design references:
+- Separate venue adapters with a normalized OHLCV candle shape.
+- Explicit request pacing, in-memory response caching, and stopping work after a rate-limit response.
+- A sortable/filterable market table and a separate recent-events panel.
+- Moving indicator calculations off the UI thread.
+
+No source code, Pine Script, Vela components, LuxAlgo indicator scripts, Electron code, AI panel, or trading strategy from screener-v2 is copied. This prototype's exchange adapters and Strategy A calculations are original implementations for this repository.
+
+The upstream repository's MIT license notice identifies:
+  Copyright (c) 2026 screener-v2 contributors
+
+This acknowledgement does not grant exchange-data redistribution rights. Exchange API terms and any required commercial permissions must be reviewed separately before a commercial launch.
