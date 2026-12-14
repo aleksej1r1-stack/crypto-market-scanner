@@ -391,6 +391,17 @@ def run_experiment(timeline,prepared,dynamic):
 def main():
     p=argparse.ArgumentParser(); p.add_argument("--output",required=True); p.add_argument("--data-dir",default="/tmp/binance_top100")
     args=p.parse_args(); out=Path(args.output); data_dir=Path(args.data_dir); data_dir.mkdir(parents=True,exist_ok=True)
+    cached=Path("research/results/binance_top100_summary.json")
+    if cached.exists():
+        try:
+            cached_data=json.loads(cached.read_text(encoding="utf-8"))
+            if cached_data.get("status")=="COMPLETED":
+                out.parent.mkdir(parents=True,exist_ok=True)
+                out.write_text(json.dumps(cached_data,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+                print("Reusing completed TASK-004 result artifact; no duplicate Binance requests.",flush=True)
+                return
+        except (OSError,ValueError):
+            pass
     result={"source":"Binance public Spot REST klines via data-api.binance.vision","status":"STARTED","exclusions":{"stablecoins":sorted(STABLE),"wrapped_bridged":sorted(WRAPPED),"leveraged_suffixes":list(LEVERAGED_SUFFIXES),"incident":{"ACE":"2026-11-22 onward; no clear timestamp supplied"}}}
     try:
         datasets,download=discover_and_download()
