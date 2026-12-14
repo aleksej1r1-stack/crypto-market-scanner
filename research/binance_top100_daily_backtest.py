@@ -397,7 +397,7 @@ def main():
             cached_data=json.loads(cached.read_text(encoding="utf-8"))
             if cached_data.get("status") in ("COMPLETED","ABORTED_429"):
                 out.parent.mkdir(parents=True,exist_ok=True)
-                out.write_text(json.dumps(cached_data,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+                out.write_text(json.dumps(cached_data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
                 print("Reusing terminal TASK-004 result artifact; no duplicate Binance requests.",flush=True)
                 if cached_data.get("status")=="ABORTED_429":
                     raise SystemExit(2)
