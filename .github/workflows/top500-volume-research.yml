@@ -1,9 +1,11 @@
-name: Top-500 Binance rolling-volume proxy research (CoinGecko stopped after 429)
+name: Top-500 Binance data-api REST volume research (CoinGecko not retried)
 on:
   push:
     branches: [research/top500-selection]
     paths:
       - ".github/workflows/top500-volume-research.yml"
+      - "research/binance_volume_universe_backtest.py"
+      - "research/publish_top500_report.py"
   workflow_dispatch:
 concurrency:
   group: top500-volume-research-${{ github.ref }}
@@ -27,12 +29,12 @@ jobs:
         run: |
           python -m unittest research.tests.test_top500_selection -v
           python -m py_compile research/binance_volume_universe_backtest.py research/coingecko_annual_control.py research/publish_top500_report.py research/top500_selection.py
-      - name: Run five-year Binance Spot volume-universe test
+      - name: Run five-year Binance Spot volume-universe test via official data-api REST klines
         continue-on-error: true
         run: python research/binance_volume_universe_backtest.py --output /tmp/binance_top500_summary.json
       - name: CoinGecko control
         run: |
-          echo "Not retried: keyless CoinGecko request returned HTTP 429; owner-approved stop rule applied."
+          echo "CoinGecko was not called in this continuation: prior HTTP 429 stop rule remains in force."
       - name: Publish measured results and limitations
         if: always()
         run: python research/publish_top500_report.py
