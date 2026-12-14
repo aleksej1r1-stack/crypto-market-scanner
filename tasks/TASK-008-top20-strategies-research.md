@@ -1,6 +1,6 @@
 # TASK-008 — Топ-20 стратегій: дослідження і перевірка на скані топ-100 монет
 
-**Статус:** BLOCKED — прогін не завершено (BLOCKED); unit tests: PASS.
+**Статус:** BLOCKED — код і workflow готові; unit-тести та п'ятирічний прогін ще не виконані.
 **Гілка:** `research/top20-strategies`
 **Звіт:** `research/TOP20_STRATEGIES_REPORT.md`
 **JSON:** `research/results/task008_top20_strategies_summary.json`
