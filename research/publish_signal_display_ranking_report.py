@@ -113,14 +113,12 @@ def main():
             "- Середня щоденна зміна top-30 з гістерезисом: {:.2f}.".format(h.get("daily_hysteresis_top30_turnover_mean", 0)),
             "- Скорочення змін списку: {:.2f}%.".format(h.get("turnover_reduction_pct", 0)),
             "- Tie-break: більший 24h обсяг → сильніша надлишкова дохідність до BTC за 90 днів → нижча 30d волатильність → довше утримання у гістерезисному списку → алфавітний символ.",
-            "- Tie-break: більший 24h обсяг → сильніша надлишкова дохідність до BTC за 90 днів → нижча 30d волатильність → довше утримання у гістерезисному списку → алфавітний символ.",
             "- Гістерезис: входження в top-30; утримання до рангу 40; примусовий вихід при ціні не вище SMA200 або нахилі SMA200 не вище нуля.",
             "", "### Auxiliary-score ranks at signal time", "",
             "| Rank | Signals | Mean score |", "|---|---:|---:|"]
         for rank, metrics in aux.get("aux_rank_groups", {}).items():
             lines.append("| {} | {} | {:.2f} |".format(rank, metrics.get("signals", 0), metrics.get("mean_score", 0)))
-        lines.append(""),
-            "## Рішення за зафіксованим правилом", ""]
+        lines += ["", "## Рішення за зафіксованим правилом", ""]
         first = get(groups, "0", "first_half", default={})
         second = get(groups, "0", "second_half", default={})
         passed = (get(first, "1-5", "mean_trade_return_pct", default=float("-inf")) > get(first, "16+", "mean_trade_return_pct", default=float("inf"))
