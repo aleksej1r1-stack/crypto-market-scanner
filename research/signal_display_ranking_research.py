@@ -6,7 +6,10 @@ from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import numpy as np
-from research import binance_top30_top50_daily_backtest as base
+try:
+    from research import binance_top30_top50_daily_backtest as base
+except ModuleNotFoundError:
+    import binance_top30_top50_daily_backtest as base
 
 START=base.START
 BAR=base.BAR
