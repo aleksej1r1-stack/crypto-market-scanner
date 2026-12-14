@@ -33,6 +33,9 @@ class SignalDisplayRankingTests(unittest.TestCase):
         ordered=sorted([b,a],key=lambda x:(-x[1][0],-x[1][1],x[1][2],x[1][3],x[1][4]))
         self.assertEqual(ordered[0][0],"A")
 
+    def test_auxiliary_tie_break_order_is_frozen(self):
+        self.assertEqual(task.AUX_TIEBREAK[:4],["higher 24h quote volume","stronger 90d excess return vs BTC","lower 30d daily-scaled volatility","longer consecutive membership in hysteresis list"])
+
     def test_hysteresis_exit_threshold_is_40(self):
         src=Path("research/signal_display_ranking_research.py").read_text(encoding="utf-8")
         self.assertIn("rank.get(s,10**9)<=40",src)
