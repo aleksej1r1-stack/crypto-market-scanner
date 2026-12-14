@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: top500-volume-research-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: research/top500-selection
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,12 +28,12 @@ jobs:
         run: python -m pip install --disable-pip-version-check numpy requests
       - name: Validate code and frozen selection rules
         run: |
-          python -m unittest research.tests.test_top500_selection -v
+          python -m unittest discover -s research/tests -v
           python -m py_compile research/binance_volume_universe_backtest.py research/coingecko_annual_control.py research/publish_top500_report.py research/top500_selection.py
       - name: Run five-year Binance Spot volume-universe test via official data-api REST klines
-        continue-on-error: true
         run: python research/binance_volume_universe_backtest.py --output /tmp/binance_top500_summary.json
       - name: CoinGecko control
+        if: always()
         run: |
           echo "CoinGecko was not called in this continuation: prior HTTP 429 stop rule remains in force."
       - name: Publish measured results and limitations
@@ -54,4 +55,6 @@ jobs:
           git add research/TOP500_SELECTION_REPORT.md research/results
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Publish measured Top-500 volume research results"
-          git push origin HEAD:research/top500-selection
+          git fetch origin research/top500-selection
+          git rebase origin/research/top500-selection
+          git push origin HEAD:refs/heads/research/top500-selection
