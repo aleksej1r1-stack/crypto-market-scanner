@@ -138,11 +138,15 @@ def main():
             "- Production, main, Pages і прототипи не змінювались.", ""]
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    if status == "COMPLETED" and TASK.exists():
-        task_text = TASK.read_text(encoding="utf-8").replace("Статус: TODO", "Статус: DONE")
-        report_link = "Звіт: [research/SIGNAL_DISPLAY_RANKING_REPORT.md](../research/SIGNAL_DISPLAY_RANKING_REPORT.md)"
-        if report_link not in task_text:
-            task_text += "\n\n" + report_link + "\n"
+    if TASK.exists():
+        task_text = TASK.read_text(encoding="utf-8")
+        if status == "COMPLETED":
+            task_text = task_text.replace("Статус: TODO", "Статус: DONE")
+            report_link = "Звіт: [research/SIGNAL_DISPLAY_RANKING_REPORT.md](../research/SIGNAL_DISPLAY_RANKING_REPORT.md)"
+            if report_link not in task_text:
+                task_text += "\n\n" + report_link + "\n"
+        else:
+            task_text = task_text.replace("Статус: DONE", "Статус: TODO")
         TASK.write_text(task_text, encoding="utf-8")
     print("Published TASK-006 report: " + status)
 
