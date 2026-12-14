@@ -257,7 +257,8 @@ def summary_stats(events,counts,timeline):
         while cur<=last_day:
             daily.setdefault(cur.isoformat(),0)
             iso=cur.isocalendar(); weekly.setdefault(f"{iso.year}-W{iso.week:02d}",0)
-            cur=cur+timedelta(days=1)\n        consecutive=0; repeated=0; prev={}
+            cur=cur+timedelta(days=1)
+        consecutive=0; repeated=0; prev={}
         for e in es:
             last=prev.get(e["symbol"])
             if last is not None and e["timestamp"]-last==BAR: consecutive+=1
