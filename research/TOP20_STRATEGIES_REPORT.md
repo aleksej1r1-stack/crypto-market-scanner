@@ -51,3 +51,12 @@
 - Error: none
 При HTTP 429 джерело Binance зупинено; повторні запити/обхід ліміту не виконуються.
 
+## 2. Виконання TASK-008 — BLOCKED
+
+Повний прогін не підтверджено. Статус завдання залишається BLOCKED, DONE не виставляється.
+- Backtest status: BLOCKED
+- Unit tests: PASS
+- Binance download: {}
+- Error: none
+При HTTP 429 джерело Binance зупинено; повторні запити/обхід ліміту не виконуються.
+
