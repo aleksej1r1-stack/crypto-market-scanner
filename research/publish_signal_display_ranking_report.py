@@ -69,7 +69,7 @@ def main():
             vals = [get(ds, period, key, default=0) for period in ("full", "first_half", "second_half")]
             lines.append("| {} | {} | {} | {} |".format(label, *["{:.2f}".format(float(v)) for v in vals]))
         lines += ["", "## Якість сигналів за основним рангом", "",
-            "Результати окремих сигналів за правилами виходу Strategy A; не портфельна симуляція. Net return враховує комісію та slippage.", ""]
+            "Результати окремих сигналів за правилами виходу Strategy A; не портфельна симуляція. Повторні сигнали однієї монети оцінюються незалежно й можуть мати перекриття в часі. Net return враховує комісію та slippage.", ""]
         groups = result.get("primary_rank_groups", {})
         for slip in ("0", "2", "5"):
             lines += ["### Slippage {} bps".format(slip), "",
