@@ -1,6 +1,6 @@
 # TASK-005: Дослідження топ-30 і топ-50 з щоденним оновленням
 
-Статус: TODO
+Статус: DONE
 Дата: 2026-12-14
 Гілка: `research/top30-top50-selection`
 
@@ -31,3 +31,12 @@
 
 ## Перевірка
 Workflow Success, звіт і артефакт у гілці, unit-тести проходять. Після завершення зміни статус цього файла на DONE і додай посилання на коміти. Muse перевірить гілку, workflow і звіт у GitHub самостійно.
+
+
+## Виконання
+- Звіт: research/TOP30_TOP50_SELECTION_REPORT.md
+- Гілка: research/top30-top50-selection
+- Engine commit: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/2b0f1092f9cb1ff4ef01ce83b0cdc3cc4053c4b6
+- Tests commit: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/c58f5065602975efc53efb7eb2d3e18f466501c4
+- Workflow commit: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/28033c452245432fa2b861dfda5d1f89c29c971f
+- Publisher commit: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/28033c452245432fa2b861dfda5d1f89c29c971f
