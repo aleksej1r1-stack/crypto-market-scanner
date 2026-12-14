@@ -54,13 +54,16 @@ Workflow Success, звіт і артефакт у гілці. Після зав�
 
 ### Коміти
 - [5a12cee4f247749254094eff0b8dfddda45f760b](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/5a12cee4f247749254094eff0b8dfddda45f760b) — звіт, критерії, ранжування, helper, tests і workflow.
-- Наступний коміт оновлює статус цього завдання та посилання на виконання.
+- [53f46e2183de718e01619275505f4fe6a8a77e55](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/53f46e2183de718e01619275505f4fe6a8a77e55) — статус DONE та журнал виконання.
+- [933796ce778be18ef6ef9f327209123cd76d9fc9](https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/933796ce778be18ef6ef9f327209123cd76d9fc9) — виправлення граничного тесту incident-clear.
 
 ### Перевірка
 - Workflow: `Top-500 selection research checks`.
 - Перевіряються unit-тести відбору/ранжування, синтаксис helper та обов'язкові розділи звіту.
 - Динамічний backtest status: NOT RUN — історичні top-500 membership snapshots недоступні.
-- Результат workflow має бути перевірений після commit цього журналу.
+- [Workflow run 49332193448](https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49332193448) — Success.
+- 6 unit-тестів пройшли; py_compile helper пройшов; перевірка обов'язкових розділів звіту пройшла.
+- Динамічний backtest status залишається NOT RUN через відсутність історичних top-500 snapshots.
 
 ## Перевірка
 Статус: DONE
