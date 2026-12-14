@@ -1,0 +1,79 @@
+{
+  "source": "Binance public Spot archive",
+  "status": "FAILED",
+  "exclusions": {
+    "stablecoins": [
+      "AEUR",
+      "BUSD",
+      "DAI",
+      "EUR",
+      "EURC",
+      "EURI",
+      "EURS",
+      "EURT",
+      "FDUSD",
+      "FRAX",
+      "GUSD",
+      "LUSD",
+      "PAXG",
+      "PYUSD",
+      "TUSD",
+      "USD1",
+      "USDC",
+      "USDD",
+      "USDE",
+      "USDK",
+      "USDP",
+      "USDS",
+      "USDSB",
+      "USDX",
+      "UST",
+      "USTC",
+      "XAUT"
+    ],
+    "wrapped_bridged": [
+      "BBTC",
+      "BETH",
+      "BTCB",
+      "BTCST",
+      "HBTC",
+      "RENBTC",
+      "TBTC",
+      "WADA",
+      "WAVAX",
+      "WBETH",
+      "WBNB",
+      "WBTC",
+      "WCELO",
+      "WCFG",
+      "WETH",
+      "WFTM",
+      "WGLMR",
+      "WMATIC",
+      "WNEAR",
+      "WONE",
+      "WROSE",
+      "WSTETH",
+      "WTRX",
+      "WXTZ"
+    ],
+    "leveraged_suffixes": [
+      "UP",
+      "DOWN",
+      "BULL",
+      "BEAR",
+      "3L",
+      "3S",
+      "5L",
+      "5S"
+    ],
+    "incident": {
+      "ACE": "2026-11-22 onward; no clear timestamp supplied"
+    }
+  },
+  "error": "ParseError('mismatched tag: line 6, column 2')",
+  "download": {
+    "requests": 1,
+    "rate_limited": false
+  }
+}

@@ -182,3 +182,35 @@ Bybit не використовувався. Жодних запитів до н
 - 5 bps baseline у вихідному звіті відсутній; не оцінювався приблизно.
 - Не було реального API завантаження у цьому завданні; 429 не отримано.
 - Немає жодних змін у `main`, production scanner, GitHub Pages або прототипі TASK-002.
+
+
+---
+
+# Owner-approved v2 results — 2026-12-14 16:20 UTC
+
+## Binance five-year primary test
+
+Status: **FAILED**
+
+
+- Candidate symbols downloaded: n/a
+- Evaluation timestamps: n/a
+- First / last: n/a — n/a
+- Requests: 1; monthly ZIPs: n/a; daily ZIPs: n/a
+
+- Error: ParseError('mismatched tag: line 6, column 2')
+- Download summary: {'requests': 1, 'rate_limited': False}
+
+## CoinGecko one-year control
+
+Status: **ABORTED_429**
+
+
+- Candidate pool: 1000 current top-1,000 IDs
+- Historical chart requests completed: n/a; failed: n/a
+- Daily observations: n/a; first/last: n/a — n/a
+- Eligible assets after historical top-500 and $5m daily volume (mean/median/max): n/a / n/a / n/a
+- Hourly observations detected: n/a
+- This is a daily eligibility control, not a 4H Strategy A backtest.
+- Limitations: HTTP 429 from CoinGecko; stopped CoinGecko source immediately
+

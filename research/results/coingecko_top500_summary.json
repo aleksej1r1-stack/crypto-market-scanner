@@ -1,0 +1,10 @@
+{
+  "source": "CoinGecko public API, keyless",
+  "status": "ABORTED_429",
+  "candidate_pool_limit": 1000,
+  "method": "Current top-1000 candidate pool; reconstruct historical top-500 by market cap within this pool; USD 5m daily total-volume floor; daily eligibility only.",
+  "candidate_pool_count": 1000,
+  "candidate_pool_current_rank_min": 1,
+  "candidate_pool_current_rank_max": 1000,
+  "error": "HTTP 429 from CoinGecko; stopped CoinGecko source immediately"
+}
