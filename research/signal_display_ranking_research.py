@@ -23,7 +23,7 @@ BASELINE=base.BASELINE
 
 # Pre-registered auxiliary score weights, fixed before fetching/analysing results.
 SCORE_WEIGHTS={"coin_quality":20,"trend":25,"relative_strength":20,"entry_quality":20,"volatility":15}
-AUX_TIEBREAK=["higher 24h quote volume","stronger 90d excess return vs BTC","lower 30d daily-scaled volatility","longer consecutive membership in hysteresis list","symbol alphabetically as deterministic final fallback"]
+AUX_TIEBREAK=["scores are considered close when their totals round to the same 0.1-point value","higher 24h quote volume","stronger 90d excess return vs BTC","lower 30d daily-scaled volatility","longer consecutive membership in hysteresis list","symbol alphabetically as deterministic final fallback"]
 SCORE_SPEC={
  "coin_quality":{"volume_points":10,"history_points":5,"known_incident_free_points":5,"volume_full_score_usdt":50000000,"history_full_score_days":365},
  "trend":{"sma200_slope_points":15,"price_distance_points":10,"slope_full_score_pct":10,"distance_optimum_pct":10,"distance_zero_score_at_pct":20},
@@ -128,7 +128,7 @@ def make_signal_events(timeline,prepared,datasets):
             for sym in current:
                 sc=aux_score(sym,i,prepared[sym],prepared,daily_sma,btc,history_start)
                 score_rows.append((sym,sc,float(prepared[sym]["volume24"][i]),holding_age.get(sym,0)))
-            score_rows.sort(key=lambda x:(-x[1]["total"],-x[2],-(x[1]["relative_vs_btc_90d_pct"] if x[1]["relative_vs_btc_90d_pct"] is not None else -1e9),x[1]["daily_volatility_pct"] if x[1]["daily_volatility_pct"] is not None else 1e9,-x[3],x[0]))
+            score_rows.sort(key=lambda x:(-round(x[1]["total"],1),-x[2],-(x[1]["relative_vs_btc_90d_pct"] if x[1]["relative_vs_btc_90d_pct"] is not None else -1e9),x[1]["daily_volatility_pct"] if x[1]["daily_volatility_pct"] is not None else 1e9,-x[3],x[0]))
             simple=set(s for s,_,_,_ in score_rows[:30])
             simple_top.append({"timestamp":ts,"size":len(simple)})
             churn_simple.append(len(simple^last_simple)); last_simple=simple
@@ -155,7 +155,7 @@ def make_signal_events(timeline,prepared,datasets):
                 sc=aux_score(sym,i,d,prepared,daily_sma,btc,history_start)
                 candidates.append((sym,tup,sc))
         candidates.sort(key=lambda x:(-x[1][0],-x[1][1],x[1][2],x[1][3],x[1][4]))
-        aux_order=sorted(candidates,key=lambda x:(-x[2]["total"],-float(prepared[x[0]]["volume24"][i]),-(x[2]["relative_vs_btc_90d_pct"] if x[2]["relative_vs_btc_90d_pct"] is not None else -1e9),x[2]["daily_volatility_pct"] if x[2]["daily_volatility_pct"] is not None else 1e9,-holding_age.get(x[0],0),x[0]))
+        aux_order=sorted(candidates,key=lambda x:(-round(x[2]["total"],1),-float(prepared[x[0]]["volume24"][i]),-(x[2]["relative_vs_btc_90d_pct"] if x[2]["relative_vs_btc_90d_pct"] is not None else -1e9),x[2]["daily_volatility_pct"] if x[2]["daily_volatility_pct"] is not None else 1e9,-holding_age.get(x[0],0),x[0]))
         aux_rank={item[0]:rank for rank,item in enumerate(aux_order,1)}
         counts[i]=len(candidates); screen_counts[i]=len(candidates)
         for rank,(sym,tup,sc) in enumerate(candidates,1):
