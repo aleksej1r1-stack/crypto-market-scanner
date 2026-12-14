@@ -12,6 +12,6 @@ test_one_open_position_per_symbol (research.tests.test_top20_strategy_backtest.T
 test_signal_at_close_fills_next_bar_open (research.tests.test_top20_strategy_backtest.Top20PortfolioTests.test_signal_at_close_fills_next_bar_open) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.002s
+Ran 12 tests in 0.001s
 
 OK

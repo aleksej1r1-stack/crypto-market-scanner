@@ -99,3 +99,12 @@ GitHub Actions workflow активний, але після push коміту wo
 - Error: none
 При HTTP 429 джерело Binance зупинено; повторні запити/обхід ліміту не виконуються.
 
+## 2. Виконання TASK-008 — FAILED
+
+Повний прогін не підтверджено. Статус завдання залишається BLOCKED, DONE не виставляється.
+- Backtest status: FAILED
+- Unit tests: PASS
+- Binance download: {"source": "https://data-api.binance.vision/api/v3", "current_exchange_info_usdt_symbols": 524, "baseline_legacy_symbols_added": 0, "candidate_symbols": 524, "klines_calls": 3464, "bars_received": 3204659, "symbols_with_data": 524, "symbols_without_data": 0, "requests": 3465, "rate_limited": false, "request_pause_seconds": 0.25, "interval": "4h", "limit_per_request": 1000, "candidate_pool_note": "Current TRADING Binance Spot USDT exchangeInfo symbols plus fixed-14 legacy symbols; not a complete historical symbol catalogue."}
+- Error: KeyError(0)
+При HTTP 429 джерело Binance зупинено; повторні запити/обхід ліміту не виконуються.
+
