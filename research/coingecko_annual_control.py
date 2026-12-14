@@ -49,20 +49,20 @@ def main():
             vol_by_day={day_key(x[0]):x[1] for x in vols if len(x)>1}
             price_by_day={day_key(x[0]):x[1] for x in prices if len(x)>1}
             days=sorted(set(cap_by_day)&set(vol_by_day)&set(price_by_day))
-            for d in days:
+            for history_days,d in enumerate(days,1):
                 by_day[d].append({"id":coin["id"],"symbol":coin["symbol"].lower(),"market_cap":cap_by_day[d],
-                                  "volume":vol_by_day[d],"price":price_by_day[d],"history_days":len(price_by_day)})
+                                  "volume":vol_by_day[d],"price":price_by_day[d],"history_days":history_days})
             coverage.append({"id":coin["id"],"symbol":coin["symbol"],"status":"OK","price_points":len(prices),
                              "market_cap_points":len(caps),"volume_points":len(vols),"common_daily_points":len(days)})
             if i%50==0: print(f"CoinGecko market_chart: {i}/{len(coins)}",flush=True)
         daily=[]
         for day,rows in sorted(by_day.items()):
-            valid=[x for x in rows if x["market_cap"] is not None and x["volume"] is not None
-                   and x["symbol"] not in STABLE and x["symbol"] not in WRAPPED
-                   and x["history_days"]>=230]
-            ranked=sorted(valid,key=lambda x:(-float(x["market_cap"]),x["symbol"]))
+            rankable=[x for x in rows if x["market_cap"] is not None]
+            ranked=sorted(rankable,key=lambda x:(-float(x["market_cap"]),x["symbol"]))
             top=ranked[:500]
-            eligible=[x for x in top if float(x["volume"])>=5_000_000]
+            eligible=[x for x in top if x["volume"] is not None and x["price"] is not None
+                      and x["symbol"] not in STABLE and x["symbol"] not in WRAPPED
+                      and x["history_days"]>=230 and float(x["volume"])>=5_000_000]
             daily.append({"date":day,"candidate_observations":len(rows),"after_history_and_type_filters":len(valid),
                           "historical_top500":len(top),"after_5m_usd_volume":len(eligible)})
         counts=[x["after_5m_usd_volume"] for x in daily]
