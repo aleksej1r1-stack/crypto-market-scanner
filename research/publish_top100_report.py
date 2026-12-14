@@ -139,7 +139,7 @@ if status=="COMPLETED":
         task=task_path.read_text(encoding="utf-8")
         task=task.replace("Статус: TODO","Статус: DONE")
         sha=os.environ.get("GITHUB_SHA","")
-        addition=f"\n\n## Виконання\n- Звіт: research/TOP100_SELECTION_REPORT.md\n- Гілка: research/top100-selection\n- Workflow source commit: {sha}\n"
+        addition=f"\n\n## Виконання\n- Звіт: research/TOP100_SELECTION_REPORT.md\n- Гілка: research/top100-selection\n- Workflow source commit: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/{sha}\n- Engine: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/476d952d954903b04bed81818f4c6cb52c1e9527\n- Tests: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/2e21487bf8dc131028fb924685daea3c13ecd396\n- Workflow: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/7940d5358d710f214057b01ef4352c3e5dd91c02\n- Publisher: https://github.com/aleksej1r1-stack/crypto-market-scanner/commit/74258804a8bd3e1803bed39bfd5b67a2898ac710\n"
         if "## Виконання" not in task:
             task += addition
         task_path.write_text(task,encoding="utf-8")
