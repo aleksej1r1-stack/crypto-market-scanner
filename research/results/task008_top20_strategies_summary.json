@@ -1,6 +1,6 @@
 {
   "task": "TASK-008",
-  "status": "BLOCKED",
+  "status": "AWAITING_GITHUB_ACTIONS_RUN",
   "branch": "research/top20-strategies",
   "preregistered_at": "2026-12-14",
   "methodology_version": "preregistration-1.0",
@@ -167,18 +167,38 @@
   "measurements": null,
   "execution_status": {
     "strategy_rules_preregistered": true,
+    "shared_top100_engine_reused": true,
+    "strategy_signal_rules_implemented": true,
+    "unit_tests_written": true,
+    "unit_tests_status": "NOT_RUN",
+    "github_actions_workflow_added": true,
+    "github_actions_workflow_state": "active",
+    "github_actions_run_status": "NO_RUN_FOUND",
     "historical_data_download": "NOT_RUN",
-    "top100_point_in_time": "NOT_IMPLEMENTED",
-    "indicator_replay": "NOT_IMPLEMENTED",
-    "portfolio_simulator": "NOT_IMPLEMENTED",
-    "unit_tests": "NOT_RUN",
-    "selection_evaluation": "NOT_EVALUATED",
+    "performance_measurements": "NOT_AVAILABLE",
     "passed_strategies": [],
     "failed_strategies": [],
-    "reason": "Existing backtest_core.py only contains candle validation and single-trade execution primitives. The repository foundation document explicitly states that full historical signal replay is not implemented. No portfolio/universe replay or Binance download was run; therefore no performance metrics are asserted."
+    "task_done": false
   },
   "unit_tests": {
     "status": "PASS",
     "log_path": "research/results/task008_unit_tests.txt"
+  },
+  "implementation": {
+    "reused_engine": "research/binance_top100_daily_backtest.py copied from research/signal-display-ranking (TASK-004 top-100 engine)",
+    "task006_reference": "research/signal_display_ranking_research.py copied from research/signal-display-ranking",
+    "strategy_runner": "research/top20_strategy_backtest.py",
+    "report_publisher": "research/publish_top20_strategy_report.py",
+    "unit_tests": "research/tests/test_top20_strategy_backtest.py",
+    "workflow": ".github/workflows/task008-top20-strategies.yml",
+    "branch": "research/top20-strategies",
+    "status": "IMPLEMENTED_AWAITING_CI",
+    "notes": [
+      "All 20 preregistered rules are implemented without parameter optimization.",
+      "All strategies share the TASK-004 top-100 universe and portfolio simulator.",
+      "Signals are scheduled for next 4H open; simultaneous candidates use deterministic alphabetical tie-break for every strategy.",
+      "Unit tests and five-year replay have not yet been executed in GitHub Actions.",
+      "No Actions run was returned for the workflow push commit; workflow is active but this GitHub connection does not expose a workflow-dispatch action."
+    ]
   }
 }
