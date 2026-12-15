@@ -466,6 +466,16 @@ def recent_whale_rows(rows, now, *, window_seconds=6 * 60 * 60):
             recent.append(row)
     return sorted(recent, key=lambda row: row["time"])
 
+
+def latest_whale_snapshot_is_fresh(rows, now, *, max_age_seconds=90 * 60):
+    """Require the newest valid snapshot to be within the allowed freshness window."""
+    recent = recent_whale_rows(rows, now)
+    if not recent:
+        return False
+    latest = datetime.fromisoformat(str(recent[-1].get("time") or "").replace("Z", "+00:00"))
+    age = (now - latest).total_seconds()
+    return 0 <= age <= max_age_seconds
+
 def fetch_top100_flow():
     """Rank top 100 CMC assets; analyze Binance USDT spot trades where a pair exists."""
     key=os.environ.get("CMC_API_KEY","").strip()
@@ -760,7 +770,7 @@ def update_whale_history(flow):
             continue
         recent_window = recent_whale_rows(rows, now)
         # Do not publish stale symbols; the latest sample must be no older than 90 minutes.
-        if not recent_window or (now - datetime.fromisoformat(recent_window[-1]["time"].replace("Z", "+00:00"))).total_seconds() > 90 * 60:
+        if not latest_whale_snapshot_is_fresh(rows, now):
             continue
         recent = [row for row in recent_window[-6:] if number(row, "buy_score") is not None]
         if not recent:
