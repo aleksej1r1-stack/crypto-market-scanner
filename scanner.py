@@ -605,7 +605,6 @@ def build_signals(assets, btc_change20):
         drift=abs(price/signal_price-1)*100
         atr_pct=atr_value/signal_price*100
         max_drift=min(2.0,max(0.75,atr_pct*0.5))
-        if drift>max_drift:continue
         distance=(signal_price/ma20-1)*100
         relative=s.get("relative_btc_20")
         if relative is None:continue
@@ -638,6 +637,11 @@ def build_signals(assets, btc_change20):
             28<=rsi_value<=50,volume_ratio>=1.2,
             float(relative)<0,distance>=-3]
         short_score=sum(w for w,ok in zip(weights,short_checks) if ok)
+        # Publish the authoritative Classic scores with the same JSON snapshot as the market data.
+        s["classic_long_score"]=long_score
+        s["classic_short_score"]=short_score
+        if drift>max_drift:
+            continue
         if distance>=-3 and rsi_value>25 and short_score>=80:
             stops=[float(x)+0.25*atr_value for x in (resistance,ma50) if x is not None and float(x)>price]
             stops.append(price+1.5*atr_value)
