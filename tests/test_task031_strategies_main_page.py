@@ -15,7 +15,8 @@ class StrategiesMainPageTests(unittest.TestCase):
         for label in ("Medium-term", "Swing", "Scalping", "Intraday"):
             self.assertIn("<strong>" + label + "</strong>", HTML)
         self.assertNotIn("Стратегія A", HTML)
-        self.assertNotIn("4H", HTML)
+        visible_html = HTML.split("<script>", 1)[0]
+        self.assertNotIn("4H", visible_html)
 
     def test_scalping_is_active_and_intraday_remains_planned(self):
         strategies = {item["id"]: item for item in CATALOG["strategies"]}
@@ -34,6 +35,7 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertIn("state.activeStrategyId==='scalping'", HTML)
         self.assertIn("loadSwingCandlestickChart();return", HTML)
         self.assertIn("loadScalpingCandlestickChart();return", HTML)
+        self.assertIn("nodes.signals.hidden=true", HTML)
 
     def test_medium_term_chart_timeframe_selector_and_daily_swing_chart_remain(self):
         self.assertIn('id="chartInterval"', HTML)

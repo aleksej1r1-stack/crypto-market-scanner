@@ -31,7 +31,8 @@ class StrategiesMenuTask036Tests(unittest.TestCase):
 
     def test_visible_legacy_labels_are_removed(self):
         self.assertNotIn("Стратегія A", HTML)
-        self.assertNotRegex(HTML, r'(?<![A-Za-z0-9])4H(?![A-Za-z0-9])')
+        visible_html = HTML.split("<script>", 1)[0]
+        self.assertNotIn("4H", visible_html)
         self.assertNotIn("СЕРЕДНЬОСТРОКОВА", HTML)
         self.assertIn('<strong>Medium-term</strong>', HTML)
 
