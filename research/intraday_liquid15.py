@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
 BASE="https://data-api.binance.vision"; FEE=.001; SLIP=.0005; START_CASH=100000.; FRACTION=.05; MAX_POS=15; DAYS=730
-EXCLUDED={"USDT","USDC","BUSD","FDUSD","TUSD","USDP","DAI","USDE","USDS","UST","USTC","EUR","EURI","AEUR","GBP","TRY","PYUSD","USDD","GUSD","FRAX","LUSD","SUSD","CRVUSD","USD1","USDJ","EUSD","TRYB","BKRW","BRL","AUD","IDRT","UAH","RUB","ZAR","PLN","RON","NGN","WBTC","WETH","WBNB","WBETH","BETH","STETH","WSTETH","RETH","CBETH","BTCB","WAVAX","WMATIC","WPOL","WSOL","WFTM","WFIL","WTON","WNEAR","WADA","WDOT","WATOM","WOSMO"}
+EXCLUDED={"USDT","USDC","BUSD","FDUSD","TUSD","USDP","DAI","USDE","USDS","UST","USTC","EUR","EURI","AEUR","GBP","TRY","PYUSD","USDD","GUSD","FRAX","LUSD","SUSD","CRVUSD","USD1","USDJ","EUSD","RLUSD","U","USAT","USX","USYC","TRYB","BKRW","BRL","AUD","IDRT","UAH","RUB","ZAR","PLN","RON","NGN","WBTC","WETH","WBNB","WBETH","BETH","STETH","WSTETH","RETH","CBETH","BTCB","WAVAX","WMATIC","WPOL","WSOL","WFTM","WFIL","WTON","WNEAR","WADA","WDOT","WATOM","WOSMO"}
 LEVERAGED=re.compile(r"(UP|DOWN|BULL|BEAR|[0-9]+L|[0-9]+S)$",re.I)
 def api(path,params=None):
  req=urllib.request.Request(BASE+path+"?"+urllib.parse.urlencode(params or {}),headers={"User-Agent":"TASK030-research/1.0"})
@@ -110,7 +110,7 @@ def main():
   print("DATA",s,len(x["close"]),"closed 1H",len(d["close"]),"daily",flush=True)
  results={}
  for name in ("Volume breakout 20H","Donchian 55/20","Supertrend(10,3)"):
-  r=backtest(packs,name,startms,nowms);r["gate"]=r["first_half_return_pct"]>0 and r["second_half_return_pct"]>0 and r["max_drawdown_pct"]<35 and r["profit_factor"]>1.1 and r["trades"]>=50;results[name]=r;print("RESULT",name,json.dumps(r,allow_nan=True),flush=True)
+  r=backtest(packs,name,startms,nowms);r["gate"]=bool(r["first_half_return_pct"]>0 and r["second_half_return_pct"]>0 and r["max_drawdown_pct"]<35 and r["profit_factor"]>1.1 and r["trades"]>=50);r={k:(v.item() if hasattr(v,"item") else v) for k,v in r.items()};results[name]=r;print("RESULT",name,json.dumps(r,allow_nan=True),flush=True)
  lines=["# TASK-030 — Intraday на найліквідніших 15 монетах","",f"- Запуск UTC: {now.isoformat()}",f"- Період: {start.isoformat()} — {now.isoformat()}, тільки закриті 1H свічки.","- Джерело: Binance Spot market-data API; 30d rolling quoteVolume у USDT, average daily = quoteVolume / 30.","- Universe: top-15 за 30d rolling quoteVolume Binance Spot, поділеним на 30 для середнього денного обсягу; stablecoins, wrapped та leveraged assets виключені.","- Обмеження: universe зафіксовано сьогодні, є survivorship bias; результат не є історичним тестом тодішнього top-15.","- Fee 0,1%/сторона; slippage 5 bps/сторона; позиція 5%; одна на монету; max 15; спільний cash; next 1H open; Spot long-only; без стопів.","","## Заморожений universe — до результатів","","| # | Symbol | Avg daily quote volume, USDT |","|---:|---|---:|"]
  for u in universe:lines.append(f"| {u['rank']} | {u['symbol']} | {u['avg_daily_quote_volume_usdt']:,.2f} |")
  lines+=["","## Результати","","| Стратегія | Net return | Max DD | Trades | Win rate | PF | First half | Second half | Gate |","|---|---:|---:|---:|---:|---:|---:|---:|---|"]
