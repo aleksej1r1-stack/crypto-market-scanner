@@ -1472,6 +1472,130 @@ tbody tr.active{border-left-color:#cbd5e2!important}
   display:inline-block;margin-top:5px;padding:3px 7px;border:1px solid rgba(145,164,194,.28);
   border-radius:6px;color:#aab8ce;font-size:9px;font-weight:750;letter-spacing:.45px;
 }
+
+/* TASK-016: Pure Silver — neutral graphite and clean silver; CSS only */
+:root{
+ --bg:#080808!important;
+ --panel:#121212!important;
+ --panel2:#1b1b1b!important;
+ --line:rgba(226,226,226,.42)!important;
+ --muted:#b8b8b8!important;
+ --text:#f5f5f5!important;
+ --blue:#d9d9d9!important;
+ --gold:#d9d9d9!important;
+ --gold-bright:#ffffff!important;
+ --okx-orange:#d9d9d9!important;
+ --okx-orange-bright:#f5f5f5!important;
+ --glow:0 18px 48px rgba(0,0,0,.62)!important;
+}
+html,body{background:#080808!important;color:#f5f5f5!important}
+body{
+ background:
+  radial-gradient(ellipse at 50% -18%,rgba(235,235,235,.105),transparent 45%),
+  linear-gradient(155deg,#111 0%,#080808 58%,#141414 100%)!important;
+ background-attachment:scroll!important;
+}
+.top,.strong-hero .top{
+ background:linear-gradient(115deg,rgba(38,38,38,.99),rgba(15,15,15,.98))!important;
+ border:1px solid rgba(235,235,235,.48)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.62),0 0 22px rgba(225,225,225,.13)!important;
+}
+.top:after{
+ background:linear-gradient(90deg,transparent,rgba(238,238,238,.72),#fff,rgba(238,238,238,.72),transparent)!important;
+ opacity:.78!important;
+}
+.logo,.strong-hero .logo{
+ background:linear-gradient(145deg,#fff 0%,#d1d1d1 48%,#777 100%)!important;
+ color:#090909!important;
+ border:1px solid rgba(255,255,255,.9)!important;
+ box-shadow:0 7px 27px rgba(235,235,235,.3)!important;
+}
+.logo:after{border-color:rgba(255,255,255,.78)!important}
+.brand h1,.brand h1 span,.strong-hero .brand h1 span,[style*="color:#ead39b"]{
+ color:#f5f5f5!important;
+ text-shadow:0 0 17px rgba(235,235,235,.2)!important;
+}
+.status{border-color:rgba(225,225,225,.32)!important;background:rgba(25,25,25,.9)!important}
+.btn,select,.toolbar input,.toolbar select{
+ color:#f2f2f2!important;
+ border:1px solid rgba(220,220,220,.42)!important;
+ background:linear-gradient(145deg,#303030,#171717)!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.btn:hover,select:focus,.toolbar input:focus,.toolbar select:focus,
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{
+ border-color:#fff!important;
+ outline-color:#ededed!important;
+ box-shadow:0 0 0 2px rgba(235,235,235,.16),0 0 19px rgba(225,225,225,.24)!important;
+}
+#refresh,#coinCount{
+ background:linear-gradient(145deg,#f2f2f2,#999)!important;
+ border-color:#fff!important;
+ color:#090909!important;
+ box-shadow:0 5px 20px rgba(230,230,230,.25)!important;
+}
+.card,.panel,.cards .card,.market-cards .card{
+ background:linear-gradient(145deg,rgba(38,38,38,.99),rgba(15,15,15,.99))!important;
+ border:1px solid rgba(222,222,222,.43)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.07),0 0 19px rgba(225,225,225,.095)!important;
+}
+.card:before,.panel:before{
+ background:linear-gradient(90deg,transparent,rgba(235,235,235,.78),rgba(255,255,255,.42),transparent)!important;
+ opacity:.76!important;
+}
+.card:hover,.panel:hover{
+ border-color:rgba(255,255,255,.78)!important;
+ box-shadow:0 16px 36px rgba(0,0,0,.58),0 0 25px rgba(230,230,230,.2)!important;
+}
+.card .kicker,.kicker,.section-head>.muted,#aiMeta,.muted,.small,.foot{
+ color:#bcbcbc!important;
+}
+.big,.panel h2,.section-head h2,.strategy-a-head h2{
+ color:#f3f3f3!important;
+ text-shadow:0 0 17px rgba(235,235,235,.18)!important;
+}
+.tablewrap,.stat,.tech-visuals,.indicator-controls,.chart-ma-panel,.strategy-a-board,
+.strategy-a-group,.strategy-a-coin-card,.compact-accordion,.quick-nav{
+ background:linear-gradient(145deg,#202020,#111)!important;
+ border-color:rgba(218,218,218,.38)!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.4),0 0 15px rgba(225,225,225,.075)!important;
+}
+th,th:first-child,td:first-child{background:#202020!important}
+tbody tr:hover,tbody tr.active,tbody tr:hover td:first-child,tbody tr.active td:first-child{
+ background:rgba(225,225,225,.13)!important;
+}
+tbody tr.active{border-left-color:#e5e5e5!important}
+.pill{border-color:rgba(225,225,225,.24)!important}
+.news-item{background:rgba(22,22,22,.82)!important;border-color:rgba(218,218,218,.34)!important}
+.news-item a,.quick-nav a{color:#e6e6e6!important}
+.news-item a:hover,.quick-nav a:hover,.quick-nav a:focus-visible{
+ color:#fff!important;background:rgba(235,235,235,.12)!important;border-color:rgba(245,245,245,.62)!important;
+}
+.quick-nav-label,.accordion-meta{color:#d0d0d0!important}
+.indicator-toggles input{accent-color:#dedede!important}
+.indicator-toggles label,.ma-pill{border-color:rgba(220,220,220,.38)!important}
+.volume-track span{background:linear-gradient(90deg,#999,#f1f1f1)!important;box-shadow:0 0 15px rgba(230,230,230,.28)!important}
+.volume-foot b,.breadth-coins,.visual-caption{color:#d2d2d2!important}
+.foot{border-left-color:#dedede!important}
+.error{border-color:rgba(255,83,83,.45)!important}
+.chart-focus-effect{border-color:rgba(245,245,245,.72)!important;box-shadow:0 0 0 1px rgba(245,245,245,.2),0 0 27px rgba(230,230,230,.22),0 16px 42px rgba(0,0,0,.45)!important}
+.strong-tablist{
+ background:linear-gradient(145deg,#222,#111)!important;
+ border-color:rgba(230,230,230,.48)!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.42),0 0 17px rgba(230,230,230,.09)!important;
+}
+.strong-tab{color:#bdbdbd!important}
+.strong-tab[aria-selected="true"]{
+ color:#fff!important;
+ background:linear-gradient(145deg,rgba(245,245,245,.22),rgba(155,155,155,.14))!important;
+ border-color:rgba(255,255,255,.9)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 22px rgba(235,235,235,.24)!important;
+}
+/* Keep TASK-015 content-sized whale boards and English-original label readable. */
+.news-language-label{color:#c8c8c8!important;border-color:rgba(220,220,220,.35)!important}
+/* LONG / HOLD / EXIT semantic green, yellow and red colors remain untouched. */
+/* TASK-012 mobile 2×2 grid and text wrapping remain untouched. */
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
