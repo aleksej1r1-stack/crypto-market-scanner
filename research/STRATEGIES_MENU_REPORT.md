@@ -18,6 +18,6 @@
 ## Git
 - Branch: `feature/strategies-menu`
 - Tested implementation commit: `584969f5f73dbc6b7c12b6f6c730e490368e666b`
-- GitHub Actions run ID: `49657329851`
+- GitHub Actions run ID: `49657712148`
 - Pull request: [#93](https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/93)
 - Merge: not performed.
