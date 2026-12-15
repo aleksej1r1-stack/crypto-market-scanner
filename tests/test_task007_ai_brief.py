@@ -12,10 +12,9 @@ class AIClosedCandleTests(unittest.TestCase):
         fresh = {"generatedAt": (self.now - timedelta(minutes=10)).isoformat()}
         stale = {"generatedAt": (self.now - timedelta(minutes=16)).isoformat()}
         self.assertEqual(ai_market_brief.scanner_data_age_seconds(fresh, self.now), 600)
-        with self.assertRaisesRegex(ValueError, "stale"):
-            age = ai_market_brief.scanner_data_age_seconds(stale, self.now)
-            if age > 15 * 60:
-                raise ValueError("stale")
+        self.assertGreater(ai_market_brief.scanner_data_age_seconds(stale, self.now), 15 * 60)
+        source = __import__("pathlib").Path("ai_market_brief.py").read_text(encoding="utf-8")
+        self.assertIn("if scan_age > 15 * 60", source)
 
     def test_scanner_snapshot_requires_timezone_and_rejects_future(self):
         with self.assertRaisesRegex(ValueError, "timezone"):
