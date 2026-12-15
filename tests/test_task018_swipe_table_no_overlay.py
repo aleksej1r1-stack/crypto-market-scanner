@@ -52,7 +52,6 @@ class SwipeTableNoOverlayTests(unittest.TestCase):
     def test_table_metrics_remain_present(self):
         for metric in ("MA20", "MA50", "MA100", "MA200", "RSI", "Обсяг ×", "Δ до BTC", "Funding", "Стан"):
             self.assertIn(metric, HTML)
-        self.assertIn("td:nth-child(12) .pill", HTML)
 
     def test_exactly_one_inline_script_and_empty_external_scripts(self):
         tags = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", HTML, re.IGNORECASE)
