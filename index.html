@@ -2055,6 +2055,7 @@ function signalDriftLimit(d){
  return Math.min(2,Math.max(.75,(atr/signalPrice*100)*.5));
 }
 function setupStatus(d,btc){
+ // BTC is its own benchmark: relative strength is zero and its score is computed from its own market fields.
  const isBtc=!!d&&d===btc;
  if(!d||d.error||!btc||d.price==null||d.signalPrice==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null||d.atr14==null||btc.ma20==null||btc.ma50==null||(!isBtc&&d.classicLongScore==null))return {key:'unknown',label:'Недостатньо даних',reason:'Очікується серверна оцінка Classic із scanner-data.json.',score:0,grade:'red',breakdown:['Недостатньо даних для оцінки.']};
  const signalPrice=Number(d.signalPrice),btcSignal=Number(btc.signalPrice??btc.price),distance=(signalPrice/d.ma20-1)*100,relative=isBtc?0:(d.relativeBtc!=null?Number(d.relativeBtc):(d.change20!=null&&btc.change20!=null?d.change20-btc.change20:null)),drift=Math.abs(Number(d.price)/signalPrice-1)*100,limit=signalDriftLimit(d);
