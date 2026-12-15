@@ -24,7 +24,17 @@ Implemented on `feature/scalping-mode` from the repository's `main` codebase. Th
 **The strategy has not passed the frozen selection rule and remains experimental.** TASK-033 measured Donchian 55/20 + 4h MA200 at +0.56% net with taker fees, Profit Factor 1.067, and a negative first half. Enabling this display mode is not evidence of profitability and does not change the selection decision.
 
 ## Validation
-GitHub Actions validation is tracked in PR #92. The first run exposed a synthetic test-fixture timestamp alignment issue: the 30m candles in the test fixture did not overlap the 200-bar 4h history, so a valid closed 4h SMA200 was unavailable at the test candle timestamps. The fixture has been corrected to align its 30m timeline after the 200 completed 4h candles. The final run ID and result are recorded after the rerun.
+- Final implementation tree tested: `c6375eaf6759dae717ae2313b575c7b35dd2ada7`.
+- GitHub Actions run **49653209058 — SUCCESS**: [Scanner tests](https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49653209058).
+- **254 tests passed**.
+- Python compilation passed.
+- Dashboard JavaScript and Cloudflare Worker syntax checks passed.
+- Dashboard DOM ID references passed.
+- Contract tests were updated to reflect that Scalping is now active while Intraday remains planned; the existing Swing and Strategy A contracts remain in place.
+- Exactly one inline script and empty external script body are validated by the test suite.
+
+## Final status
+PR #92 remains open and unmerged. No workflow files were changed. No production deployment was requested or performed.
 
 ## Scope protection
 - No production workflow file changed.
