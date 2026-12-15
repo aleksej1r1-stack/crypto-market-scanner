@@ -657,7 +657,10 @@ def run_research(output_dir: Path, *, now=None):
 
     path = output_dir / "task024_summary.json"
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("TASK024_SUMMARY_JSON=" + json.dumps(report, ensure_ascii=False, separators=(",", ":")))
+    log_summary = json.loads(json.dumps(report))
+    for mode_result in log_summary.get("results", {}).values():
+        mode_result.pop("trades", None)
+    print("TASK024_SUMMARY_JSON=" + json.dumps(log_summary, ensure_ascii=False, separators=(",", ":")))
     return report
 
 
