@@ -54,6 +54,16 @@ class StrongRedesignTests(unittest.TestCase):
         ):
             self.assertIn(token, HTML)
 
+    def test_external_script_tags_have_no_inline_code(self):
+        external_script_bodies = re.findall(
+            r'<script\\b(?=[^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)</script\\s*>',
+            HTML,
+            flags=re.IGNORECASE,
+        )
+        self.assertTrue(external_script_bodies, "Expected an external script tag")
+        for body in external_script_bodies:
+            self.assertEqual(body.strip(), "", "A script tag with src must not contain inline code")
+
 
 if __name__ == "__main__":
     unittest.main()

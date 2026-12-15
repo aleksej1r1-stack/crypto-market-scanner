@@ -1329,7 +1329,8 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
 
 <p class="foot">Ціни та технічні індикатори: оновлюються автоматично. Історичні значення можуть бути тимчасово недоступні. Обсяг 4H, підтримка/опір, Funding та Open Interest, якщо API їх не надає, позначаються «н/д». Сигнали поділені на раннє попередження, LONG-кандидат і запізнілий вхід. Орієнтири входу/стопа/цілі є розрахунковими, не гарантією. Сканер лише читає дані й не торгує.</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js" integrity="sha384-qQnpH1Chlwm0r93GZ6NgZoEehIelWkhwbBtJMWh0P5wPqySGEt8UjETGKMF0GUdn" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js" integrity="sha384-qQnpH1Chlwm0r93GZ6NgZoEehIelWkhwbBtJMWh0P5wPqySGEt8UjETGKMF0GUdn" crossorigin="anonymous"></script>
+<script>
 /* TASK-011: reorganize existing dashboard nodes without changing data or signal logic */
 (function initStrongRedesign(){
  const $id=id=>document.getElementById(id);
@@ -1383,7 +1384,6 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
  main.insertBefore(hero,main.firstChild);main.insertBefore(tabs,hero.nextSibling);main.appendChild(footer);
  main.dataset.strongRedesign='ready';
 })();
-
 </script>
 <script>
 if('scrollRestoration' in history)history.scrollRestoration='manual';
