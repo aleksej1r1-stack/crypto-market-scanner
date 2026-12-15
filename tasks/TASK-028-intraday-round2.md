@@ -24,5 +24,6 @@ TASK-025: Intraday EMA9/21, Donchian, RSI2 усі в мінусі. Власни�
 - Повний звіт: `research/INTRADAY_ROUND2_REPORT.md`.
 - Авторитетний дослідницький workflow run: `49621274985` — SUCCESS.
 - Commit дослідницького запуску: `f4aac067d00737a657a9ed362459acf91e0b2a40`.
+- PR CI run: `49621774336` — SUCCESS, 241/241 тестів.
 - Тимчасовий workflow TASK-028 видалений у цій же гілці; production workflow не змінювався.
 - PR до `main` відкривається окремо; merge не виконується.
