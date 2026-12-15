@@ -8,7 +8,7 @@ FOUR_HOURS = 4 * 60 * 60 * 1000
 
 def daily_history():
     return [
-        {"close_time": (index + 1) * DAY - 1, "close": 80.0 + index * 0.1}
+        {"close_time": (index + 1) * DAY - 1, "close": 100.0 if index < 239 else 120.0}
         for index in range(240)
     ]
 
@@ -47,7 +47,7 @@ class StrategyAStateTests(unittest.TestCase):
 
     def test_exit_on_downward_ma20_ma50_cross(self):
         closes = entry_pattern()
-        closes.extend(closes[-1] - 0.12 * step for step in range(1, 45))
+        closes.extend(closes[-1] - 0.12 * step for step in range(1, 14))
         result = calculate_strategy_a_state(
             four_hour_history(closes), daily_history()
         )
