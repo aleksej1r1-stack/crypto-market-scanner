@@ -12,7 +12,7 @@ class StrongRedesignTests(unittest.TestCase):
         init = HTML.split("/* TASK-011: reorganize existing dashboard nodes", 1)[1].split("})();", 1)[0]
         order = [
             "nodes.top", "nodes.error", "nodes.traffic",
-            "nodes.context", "nodes.strategyA",
+            "nodes.context", "nodes.btc",
         ]
         positions = [init.index(token) for token in order]
         self.assertEqual(positions, sorted(positions))
@@ -21,10 +21,12 @@ class StrongRedesignTests(unittest.TestCase):
         self.assertIn(".strong-hero .market-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))", HTML)
         for element_id in ("fearValue", "marketCap", "marketVolume", "btcDominance"):
             self.assertRegex(HTML, rf'id="{element_id}"')
+        self.assertIn('data-strategy-select="classic_4h"', HTML)
+        self.assertIn('data-strategy-select="swing"', HTML)
 
     def test_all_five_detail_tabs_are_defined(self):
         for key, label in (
-            ("market", "Ринок"), ("classic", "Classic"),
+            ("strategies", "Стратегії"), ("market", "Ринок"),
             ("chart", "Графік"), ("whales", "Кити"), ("news", "Новини"),
         ):
             self.assertRegex(HTML, rf"\['{key}','{label}'")
@@ -33,10 +35,10 @@ class StrongRedesignTests(unittest.TestCase):
 
     def test_existing_strategy_a_and_classic_dom_nodes_are_preserved(self):
         for element_id in (
-            "strategyABoard", "strategyACountLong", "strategyACountHold",
+            "strategyABoard", "swingBoard", "strategyACountLong", "strategyACountHold",
             "strategyACountExit", "strategyALong", "strategyAHold",
             "strategyAExit", "btcContextRegime", "btcContextMomentum",
-            "strategySelect", "longCandidates", "shortCandidates",
+            "longCandidates", "shortCandidates",
         ):
             self.assertRegex(HTML, rf'id="{element_id}"')
 

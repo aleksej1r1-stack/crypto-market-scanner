@@ -23,7 +23,7 @@ class SwingModeContractTests(unittest.TestCase):
         catalog = Path("strategy-catalog.json").read_text(encoding="utf-8")
         self.assertIn('"id": "swing"', catalog)
         self.assertIn('"status": "active"', catalog)
-        self.assertIn("Готується: алгоритм ще не реалізований.", catalog)
+        self.assertIn("Готується.", catalog)
         self.assertIn("state.activeStrategyId==='swing'", html)
         self.assertIn('id="swingBoard"', html)
 

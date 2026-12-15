@@ -8,9 +8,9 @@ class QuickNavigationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.dashboard = Path("index.html").read_text(encoding="utf-8")
 
-    def test_all_nine_quick_links_exist_in_the_expected_order(self):
+    def test_all_eight_quick_links_exist_in_the_expected_order(self):
         expected = [
-            ("nav-market", "Ринок"), ("nav-signals", "LONG / SHORT"),
+            ("nav-market", "Ринок"),
             ("nav-flow", "Потік покупок"), ("nav-whales", "Рух китів"),
             ("nav-capital", "Потік капіталу"), ("nav-early", "Раннє виявлення"),
             ("nav-history", "Історія сигналів"), ("nav-comment", "Коментар ринку"),
@@ -20,17 +20,17 @@ class QuickNavigationTests(unittest.TestCase):
         self.assertEqual(links, expected)
 
     def test_all_five_tabs_are_defined(self):
-        for key in ("market", "classic", "chart", "whales", "news"):
+        for key in ("strategies", "market", "chart", "whales", "news"):
             self.assertIn("['" + key + "'", self.dashboard)
         for definition in (
-            "['market','Ринок'", "['classic','Classic'", "['chart','Графік'",
+            "['strategies','Стратегії'", "['market','Ринок'", "['chart','Графік'",
             "['whales','Кити'", "['news','Новини'",
         ):
             self.assertEqual(self.dashboard.count(definition), 1)
 
     def test_every_quick_link_maps_to_its_owning_tab(self):
         expected = {
-            "nav-market": "market", "nav-signals": "classic",
+            "nav-market": "market",
             "nav-flow": "whales", "nav-whales": "whales",
             "nav-capital": "whales", "nav-early": "whales",
             "nav-history": "whales", "nav-comment": "news", "nav-news": "news",

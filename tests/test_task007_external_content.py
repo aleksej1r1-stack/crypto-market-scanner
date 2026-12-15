@@ -13,7 +13,9 @@ class ExternalContentSafetyTests(unittest.TestCase):
         block = self.html[start:end]
         self.assertIn("status.textContent=", block)
         self.assertNotIn("status.innerHTML=", block)
-        self.assertIn("option.textContent=", block)
+        self.assertIn("button.dataset.strategySelect", block)
+        self.assertIn("button.setAttribute('aria-pressed'", block)
+        self.assertNotIn("innerHTML", block)
 
     def test_external_error_and_local_history_strings_are_escaped(self):
         self.assertIn("escapeHtml(d?.error||'очікування')", self.html)
