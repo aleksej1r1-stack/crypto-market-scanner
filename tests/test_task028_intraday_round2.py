@@ -34,6 +34,7 @@ class Task028FrozenContractTests(unittest.TestCase):
         self.assertIn("available_day", self.script)
         self.assertIn("daily_sma200", self.script)
         self.assertIn("next_ts = timestamp + HOUR_MS", self.script)
+        self.assertIn("(h.timestamp+HOUR_MS)<=end_ms", self.script)
         self.assertIn('float(row.open) * (1+SLIPPAGE)', self.script)
         self.assertIn('float(row.open) * (1-SLIPPAGE)', self.script)
 
