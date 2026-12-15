@@ -1619,6 +1619,26 @@ tbody tr.active{border-left-color:#e5e5e5!important}
  transform:scale(.6);
  transform-origin:bottom left;
 }
+
+/* TASK-029: dedicated daily Swing chart presentation */
+.swing-chart-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 2px 2px;padding:9px 11px;border:1px solid rgba(173,184,199,.24);border-radius:9px;background:#080b10;color:#aeb8c6;font-size:10px}
+.swing-chart-legend[hidden]{display:none}
+.swing-chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.swing-chart-legend i{display:inline-block;width:17px;height:2px;border-radius:2px}
+.swing-chart-legend i.upper{background:#32e0a1}.swing-chart-legend i.lower{background:#ff647f}.swing-chart-legend i.sma{background:#aab3c0}
+.swing-chart-legend b{margin-left:auto;padding:4px 7px;border:1px solid rgba(173,184,199,.25);border-radius:6px;color:#d4dbe5;letter-spacing:.5px}
+body.swing-chart-mode .chartbox{height:430px;background:#05070c;border:1px solid #59616d;border-radius:10px;padding:3px}
+body.swing-chart-mode .chart-primary{background:#090c12;border-color:#59616d}
+body.swing-chart-mode #chartMaPanel,
+body.swing-chart-mode #rsiPanel,
+body.swing-chart-mode #macdPanel,
+body.swing-chart-mode #adxPanel,
+body.swing-chart-mode .indicator-controls,
+body.swing-chart-mode #indicatorReadout,
+body.swing-chart-mode #candleInfo{display:none!important}
+body.swing-chart-mode #chartInterval{display:none!important}
+body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
+@media(max-width:600px){body.swing-chart-mode .chartbox{height:340px}.swing-chart-legend{gap:9px;font-size:9px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
@@ -1682,7 +1702,7 @@ tbody tr.active{border-left-color:#e5e5e5!important}
 <nav class="quick-nav" aria-label="Швидкий перехід до блоків"><span class="quick-nav-label">ШВИДКИЙ ПЕРЕХІД</span><a href="#nav-market">Ринок</a><a href="#nav-signals">LONG / SHORT</a><a href="#nav-flow">Потік покупок</a><a href="#nav-whales">Рух китів</a><a href="#nav-capital">Потік капіталу</a><a href="#nav-early">Раннє виявлення</a><a href="#nav-history">Історія сигналів</a><a href="#nav-comment">Коментар ринку</a><a href="#nav-news">Криптоновини</a></nav>
 <details id="nav-market" class="compact-accordion"><summary><span>Ринок · 15 монет</span><span class="accordion-meta" id="coinCount">0 / 15</span></summary><div class="accordion-content"><div class="accordion-inner"><section class="panel compact-inner"><div class="toolbar"><strong>Фільтр монет</strong><input id="search" placeholder="Знайти монету…"><select id="filter"><option value="all">Усі монети</option><option value="long">LONG-кандидати</option><option value="short">SHORT-кандидати</option><option value="strong">Вище MA20/50</option><option value="oversold">RSI нижче 35</option></select></div><div class="tablewrap"><table><thead><tr><th>Монета</th><th>Ціна</th><th>24H</th><th>MA20</th><th>MA50</th><th>MA100</th><th>MA200</th><th>RSI</th><th>Обсяг ×</th><th>Δ до BTC</th><th>Funding</th><th>Стан</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="muted">Завантаження ринкових даних…</td></tr></tbody></table></div></section></div></div></details>
 
-<div class="layout chart-layout"><section class="panel chart-primary"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div class="sub">Японські свічки · обсяг · MA20/50/100/200 · RSI</div></div><div class="chart-controls"><select id="chartCoin" aria-label="Монета"></select><select id="chartInterval" aria-label="Таймфрейм"><option value="1m">1 хв</option><option value="3m">3 хв</option><option value="5m">5 хв</option><option value="15m">15 хв</option><option value="30m">30 хв</option><option value="1h">1 год</option><option value="2h">2 год</option><option value="4h" selected>4 год</option><option value="6h">6 год</option><option value="8h">8 год</option><option value="12h">12 год</option><option value="1d">1 день</option><option value="3d">3 дні</option><option value="1w">1 тиждень</option><option value="1M">1 місяць</option></select></div></div><div id="chartMaPanel" class="chart-ma-panel"><div class="chart-ma-title">Ковзні середні та перетини · <span id="chartMaContext">очікування даних</span></div><div id="chartMaValues" class="chart-ma-values"><span>MA20: —</span><span>MA50: —</span><span>MA100: —</span><span>MA200: —</span></div><div id="chartMaCross" class="chart-ma-cross">Перетини: очікування даних…</div></div><div id="chartMessage" class="chart-message">Завантаження свічок…</div><div class="chartbox"><div id="priceChart" class="price-chart"></div></div><div id="rsiPanel" class="indicator-panel"><div class="rsi-caption">RSI (14) · рівні 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel"><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="adxPanel" class="indicator-panel"><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div><div class="indicator-controls"><b>Індикатори</b><div class="indicator-toggles"><button type="button" class="indicator-btn" data-indicator="volume" aria-pressed="true">Обсяг</button><button type="button" class="indicator-btn" data-indicator="ma20" aria-pressed="true">MA20</button><button type="button" class="indicator-btn" data-indicator="ma50" aria-pressed="true">MA50</button><button type="button" class="indicator-btn" data-indicator="ma100" aria-pressed="false">MA100</button><button type="button" class="indicator-btn" data-indicator="ma200" aria-pressed="false">MA200</button><button type="button" class="indicator-btn" data-indicator="ema20" aria-pressed="false">EMA20</button><button type="button" class="indicator-btn" data-indicator="ema50" aria-pressed="false">EMA50</button><button type="button" class="indicator-btn" data-indicator="bollinger" aria-pressed="false">Bollinger</button><button type="button" class="indicator-btn" data-indicator="vwap" aria-pressed="false">VWAP20</button><button type="button" class="indicator-btn" data-indicator="rsi" aria-pressed="true">RSI</button><button type="button" class="indicator-btn" data-indicator="macd" aria-pressed="true">MACD</button><button type="button" class="indicator-btn" data-indicator="adx" aria-pressed="true">ADX</button><button type="button" class="indicator-btn" data-indicator="ichimoku" aria-pressed="false">Ichimoku</button><button type="button" class="indicator-btn" data-indicator="supertrend" aria-pressed="false">Supertrend</button><button type="button" class="indicator-btn" data-indicator="fibonacci" aria-pressed="false">Fibonacci</button><button type="button" class="indicator-btn" data-indicator="logScale" aria-pressed="false">Log</button></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b><span>Тут з’являться OHLC, максимум, мінімум та обсяг вибраної свічки.</span></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div></section>
+<div class="layout chart-layout"><section class="panel chart-primary"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div class="sub">Японські свічки · обсяг · MA20/50/100/200 · RSI</div></div><div class="chart-controls"><select id="chartCoin" aria-label="Монета"></select><select id="chartInterval" aria-label="Таймфрейм"><option value="1m">1 хв</option><option value="3m">3 хв</option><option value="5m">5 хв</option><option value="15m">15 хв</option><option value="30m">30 хв</option><option value="1h">1 год</option><option value="2h">2 год</option><option value="4h" selected>4 год</option><option value="6h">6 год</option><option value="8h">8 год</option><option value="12h">12 год</option><option value="1d">1 день</option><option value="3d">3 дні</option><option value="1w">1 тиждень</option><option value="1M">1 місяць</option></select></div></div><div id="chartMaPanel" class="chart-ma-panel"><div class="chart-ma-title">Ковзні середні та перетини · <span id="chartMaContext">очікування даних</span></div><div id="chartMaValues" class="chart-ma-values"><span>MA20: —</span><span>MA50: —</span><span>MA100: —</span><span>MA200: —</span></div><div id="chartMaCross" class="chart-ma-cross">Перетини: очікування даних…</div></div><div id="chartMessage" class="chart-message">Завантаження свічок…</div><div class="chartbox"><div id="priceChart" class="price-chart"></div></div><div id="swingChartLegend" class="swing-chart-legend" hidden><span><i class="upper"></i>Donchian High 55</span><span><i class="lower"></i>Donchian Low 20</span><span><i class="sma"></i>SMA200</span><b>1D</b></div><div id="rsiPanel" class="indicator-panel"><div class="rsi-caption">RSI (14) · рівні 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel"><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="adxPanel" class="indicator-panel"><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div><div class="indicator-controls"><b>Індикатори</b><div class="indicator-toggles"><button type="button" class="indicator-btn" data-indicator="volume" aria-pressed="true">Обсяг</button><button type="button" class="indicator-btn" data-indicator="ma20" aria-pressed="true">MA20</button><button type="button" class="indicator-btn" data-indicator="ma50" aria-pressed="true">MA50</button><button type="button" class="indicator-btn" data-indicator="ma100" aria-pressed="false">MA100</button><button type="button" class="indicator-btn" data-indicator="ma200" aria-pressed="false">MA200</button><button type="button" class="indicator-btn" data-indicator="ema20" aria-pressed="false">EMA20</button><button type="button" class="indicator-btn" data-indicator="ema50" aria-pressed="false">EMA50</button><button type="button" class="indicator-btn" data-indicator="bollinger" aria-pressed="false">Bollinger</button><button type="button" class="indicator-btn" data-indicator="vwap" aria-pressed="false">VWAP20</button><button type="button" class="indicator-btn" data-indicator="rsi" aria-pressed="true">RSI</button><button type="button" class="indicator-btn" data-indicator="macd" aria-pressed="true">MACD</button><button type="button" class="indicator-btn" data-indicator="adx" aria-pressed="true">ADX</button><button type="button" class="indicator-btn" data-indicator="ichimoku" aria-pressed="false">Ichimoku</button><button type="button" class="indicator-btn" data-indicator="supertrend" aria-pressed="false">Supertrend</button><button type="button" class="indicator-btn" data-indicator="fibonacci" aria-pressed="false">Fibonacci</button><button type="button" class="indicator-btn" data-indicator="logScale" aria-pressed="false">Log</button></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b><span>Тут з’являться OHLC, максимум, мінімум та обсяг вибраної свічки.</span></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div></section>
 <aside class="panel chart-detail"><div class="terminal-eyebrow">АНАЛІТИКА АКТИВУ</div><h2 id="detailTitle">Детальний аналіз BTC</h2><div class="stats" id="details"><div class="stat"><span>RSI (14)</span><b>—</b></div></div><h2 style="margin-top:18px">Рівні 4H</h2><div class="stats" id="levels"></div><div style="margin-top:14px"><div class="kicker">ТЕХНІЧНА ОЦІНКА</div><p id="comment" class="muted" style="line-height:1.5">Дані завантажуються…</p></div></aside></div>
 
 <details id="nav-signals" class="compact-accordion"><summary><span>LONG / SHORT</span><span class="accordion-meta">Оцінка сигналів 4H</span></summary><div class="accordion-content"><div class="accordion-inner"><section class="signal-board" aria-label="Кандидати LONG і SHORT"><div class="signal-panel long"><div class="signal-title"><span class="green">▲ LONG</span><span class="pill good" id="longBoardCount">0</span></div><div class="signal-list" id="longCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div><div class="signal-panel short"><div class="signal-title"><span class="red">▼ SHORT</span><span class="pill bad" id="shortBoardCount">0</span></div><div class="signal-list" id="shortCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div></section></div></div></details>
@@ -1837,7 +1857,7 @@ function applyStrategyCatalog(catalog){
  select.addEventListener('change',()=>{
   const selected=strategies.find(item=>item.id===select.value);
   if(!selected||selected.status!=='active'||selected.enabled!==true){select.value=state.activeStrategyId;return;}
-  state.activeStrategyId=selected.id;updateStatus(selected);render();
+  state.activeStrategyId=selected.id;updateStatus(selected);render();drawChart();
  });
 }
 async function loadStrategyCatalog(){
@@ -2583,7 +2603,63 @@ function syncChartTimeScales(charts){
   finally{state.chartSyncing=false}
  }));
 }
-function drawChart(){loadCandlestickChart()}
+function drawChart(){
+ if(state.activeStrategyId==='swing'){loadSwingCandlestickChart();return}
+ document.body.classList.remove('swing-chart-mode');
+ const legend=$('swingChartLegend');if(legend)legend.hidden=true;
+ const subtitle=$('.charthead .sub');if(subtitle)subtitle.textContent='Японські свічки · обсяг · MA20/50/100/200 · RSI';
+ loadCandlestickChart();
+}
+async function loadSwingCandlestickChart(){
+ const request=++state.chartRequest,coin=state.selected,msg=$('chartMessage');
+ if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
+ document.body.classList.add('swing-chart-mode');
+ const legend=$('swingChartLegend');if(legend)legend.hidden=false;
+ const subtitle=$('.charthead .sub');if(subtitle)subtitle.textContent='Денні свічки · Donchian High 55 / Low 20 · SMA200';
+ if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · 1D …'}
+ if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
+ try{
+  const url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(coin+'USDT')+'&interval=1d&limit=500';
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw Error('Binance HTTP '+response.status);
+  const raw=await response.json();
+  if(!Array.isArray(raw)||!raw.length)throw Error('Не вдалося отримати денні свічки');
+  if(request!==state.chartRequest)return;
+  const candles=raw.map(k=>({time:Math.floor(Number(k[0])/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
+  const times=candles.map(c=>c.time),closes=candles.map(c=>c.close);
+  const upper=candles.map((c,i)=>i<55?null:Math.max(...candles.slice(i-55,i).map(x=>x.high)));
+  const lower=candles.map((c,i)=>i<20?null:Math.min(...candles.slice(i-20,i).map(x=>x.low)));
+  const average=sma(closes,200);
+  for(const key of ['priceChart','rsiChart','macdChart','adxChart']){if(state[key]){state[key].remove();state[key]=null}}
+  state.chartSeries={};state.candleSeries=null;state.volumeSeries=null;state.chartWidths={};
+  const el=$('priceChart'),pc=LightweightCharts.createChart(el,chartOptions(el,430));
+  state.priceChart=pc;
+  pc.applyOptions({
+   layout:{background:{type:'solid',color:'#05070c'},textColor:'#b7c0cc',fontFamily:'Inter,system-ui,sans-serif'},
+   grid:{vertLines:{visible:true,color:'rgba(173,184,199,.08)'},horzLines:{visible:true,color:'rgba(173,184,199,.10)'}},
+   rightPriceScale:{visible:true,borderVisible:true,borderColor:'#69727e',ticksVisible:true,scaleMargins:{top:.08,bottom:.12}},
+   timeScale:{visible:true,borderVisible:true,borderColor:'#69727e',timeVisible:true,secondsVisible:false,ticksVisible:true,lockVisibleTimeRangeOnResize:true},
+   crosshair:{mode:1,vertLine:{color:'rgba(190,199,210,.48)',width:1,style:3,labelBackgroundColor:'#303944'},horzLine:{color:'rgba(190,199,210,.48)',width:1,style:3,labelBackgroundColor:'#303944'}}
+  });
+  const cs=pc.addCandlestickSeries({upColor:'#32d69b',downColor:'#ff647f',borderUpColor:'#32d69b',borderDownColor:'#ff647f',wickUpColor:'#32d69b',wickDownColor:'#ff647f',priceLineVisible:true,lastValueVisible:true,priceLineColor:'#b7c0cc',priceLineStyle:2,priceFormat:chartPriceFormat(coin)});
+  cs.setData(candles);state.candleSeries=cs;state.chartCandles=candles;state.chartRaw=raw.map(k=>k.slice());
+  const addLine=(values,color,width=2)=>{const line=pc.addLineSeries({color,lineWidth:width,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});line.setData(times.map((time,i)=>values[i]==null||!Number.isFinite(values[i])?null:{time,value:values[i]}).filter(Boolean));return line};
+  state.chartSeries.swingDonchianHigh=addLine(upper,'#32e0a1',2);
+  state.chartSeries.swingDonchianLow=addLine(lower,'#ff647f',2);
+  state.chartSeries.swingSma200=addLine(average,'#aab3c0',2);
+  state.chartCoin=coin;state.chartLoadedInterval='1d';
+  observeChartPanels();resizeChartPanels();pc.timeScale().fitContent();
+  const lastIndex=candles.length-1,visibleBars=Math.max(45,Math.min(90,Math.floor((el.clientWidth||600)/7))),half=visibleBars/2;
+  pc.timeScale().setVisibleLogicalRange({from:Math.max(-1,lastIndex-half),to:lastIndex+half});
+  if(msg)msg.style.display='none';
+  $('chartTitle').textContent='Графік '+coin+'/USDT · 1D · Swing · '+candles.length+' свічок';
+ }catch(error){
+  if(request!==state.chartRequest)return;
+  if(msg){msg.style.display='block';msg.textContent='Помилка денного графіка '+coin+': '+(error.message||'невідома помилка')+'.'}
+  if(state.priceChart){state.priceChart.remove();state.priceChart=null}
+ }
+}
+
 async function loadCandlestickChart(){const request=++state.chartRequest;if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null;}const coin=state.selected,interval=state.chartInterval||'4h',msg=$('chartMessage');if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+interval.toUpperCase()+' …'}if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}const p=$('priceChart'),r=$('rsiChart'),m=$('macdChart'),ad=$('adxChart');try{let raw;
 const url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(coin+'USDT')+'&interval='+encodeURIComponent(interval)+'&limit=500';
  const response=await fetch(url,{cache:'no-store'});
