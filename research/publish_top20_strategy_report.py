@@ -2,13 +2,13 @@
 """Publish measured TASK-008 results; DONE is gated on complete run and tests."""
 from __future__ import annotations
 import json
+import re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 RESULT=ROOT/"research/results/task008_top20_strategies_summary.json"
 REPORT=ROOT/"research/TOP20_STRATEGIES_REPORT.md"
 TASK=ROOT/"tasks/TASK-008-top20-strategies-research.md"
 TESTS=ROOT/"research/results/task008_unit_tests.txt"
-MARK="## 2. Стан виконання backtest"
 def pct(x): return "n/a" if x is None else f"{float(x):.2f}%"
 def pf(x): return "n/a" if x is None else f"{float(x):.2f}"
 def main():
@@ -34,7 +34,7 @@ def main():
         data["status"]="COMPLETED" if completed else "COMPLETED_TEST_GATE_FAILED"
     RESULT.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     original=REPORT.read_text(encoding="utf-8")
-    prereg=original.split(MARK)[0].rstrip()
+    prereg=original.split("\n## 2.",1)[0].rstrip()
     if data.get("status")!="COMPLETED":
         status=data.get("status","UNKNOWN")
         report=prereg+f"""
@@ -49,9 +49,10 @@ def main():
 При HTTP 429 джерело Binance зупинено; повторні запити/обхід ліміту не виконуються.
 """
         REPORT.write_text(report+"\n",encoding="utf-8")
-        task=TASK.read_text(encoding="utf-8").replace(
-          "**Статус:** BLOCKED — передреєстрація правил збережена; backtest та unit-тести не виконані через відсутність повного portfolio replay engine.",
-          f"**Статус:** BLOCKED — прогін не завершено ({status}); unit tests: {'PASS' if tests_passed else 'NOT_CONFIRMED'}.")
+        task=TASK.read_text(encoding="utf-8")
+        task=re.sub(r"(?m)^\\*\\*Статус:\\*\\*.*$",
+          f"**Статус:** BLOCKED — прогін не завершено ({status}); unit tests: {'PASS' if tests_passed else 'NOT_CONFIRMED'}.",
+          task,count=1)
         TASK.write_text(task,encoding="utf-8")
         print(f"TASK-008 remains BLOCKED ({status})."); return
 
@@ -114,9 +115,10 @@ def main():
       "- Код: research/top20_strategy_backtest.py; спільний engine: research/binance_top100_daily_backtest.py; TASK-006: research/signal_display_ranking_research.py.",
       "- HTTP 429 зупиняє Binance source негайно; обходу немає."])
     REPORT.write_text("\n".join(lines)+"\n",encoding="utf-8")
-    task=TASK.read_text(encoding="utf-8").replace(
-      "**Статус:** BLOCKED — передреєстрація правил збережена; backtest та unit-тести не виконані через відсутність повного portfolio replay engine.",
-      "**Статус:** DONE — 20 стратегій протестовано спільним TASK-004/TASK-006 top-100 двигуном; unit-тести пройшли; результати й рішення збережені у звіті та JSON.")
+    task=TASK.read_text(encoding="utf-8")
+    task=re.sub(r"(?m)^\\*\\*Статус:\\*\\*.*$",
+      "**Статус:** DONE — 20 стратегій протестовано спільним TASK-004/TASK-006 top-100 двигуном; unit-тести пройшли; результати й рішення збережені у звіті та JSON.",
+      task,count=1)
     TASK.write_text(task,encoding="utf-8")
     print(f"TASK-008 DONE; {len(passed)} passed, {len(failed)} failed.")
 if __name__=="__main__": main()

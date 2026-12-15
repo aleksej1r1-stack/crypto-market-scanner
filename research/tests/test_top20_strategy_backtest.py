@@ -76,6 +76,19 @@ class Top20PortfolioTests(unittest.TestCase):
             }
         return prepared
 
+    def test_strategy_signal_view_selects_named_arrays_for_shared_engine(self):
+        timeline = [int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp() * 1000) + i * task.BAR for i in range(5)]
+        prepared = self.make_prepared(["AAAUSDT"])
+        entry = np.zeros(5, dtype=bool); entry[0] = True
+        exit_ = np.zeros(5, dtype=bool)
+        nested = {"AAAUSDT": ({"strategy_x": entry, "strategy_y": np.zeros(5, dtype=bool)},
+                              {"strategy_x": exit_, "strategy_y": np.zeros(5, dtype=bool)})}
+        selected = task.strategy_signal_view(nested, "strategy_x")
+        self.assertIs(selected["AAAUSDT"][0], entry)
+        self.assertIs(selected["AAAUSDT"][1], exit_)
+        entries, _, _ = task.build_events(timeline, prepared, selected)
+        self.assertIn("AAAUSDT", entries[1])
+
     def test_signal_at_close_fills_next_bar_open(self):
         timeline = [int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp() * 1000) + i * task.BAR for i in range(5)]
         prepared = self.make_prepared(["AAAUSDT"])

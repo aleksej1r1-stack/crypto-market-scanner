@@ -391,8 +391,14 @@ def trade_metrics(sim):
         "max_open_positions":sim["max_open_positions"],"top3_best_symbols":sim["top3"],
         "net_by_asset":sim["net_by_asset"]}
 
+def strategy_signal_view(signals,name):
+    """Adapt make_flags' per-strategy dictionaries to the shared event engine API."""
+    return {sym:(per_symbol[0][name],per_symbol[1][name]) for sym,per_symbol in signals.items()}
+
+
 def evaluate_strategy(name,timeline,prepared,signals):
-    entries,exits,selection=build_events(timeline,prepared,signals)
+    selected_signals=strategy_signal_view(signals,name)
+    entries,exits,selection=build_events(timeline,prepared,selected_signals)
     sims={str(s):base.simulate(timeline,prepared,entries,exits,s) for s in (0,2,5)}
     main=sims["0"]; start=timeline[0]; end=timeline[-1]+BAR; mid=start+(end-start)//2
     years=[]
@@ -407,7 +413,7 @@ def evaluate_strategy(name,timeline,prepared,signals):
         a=int(datetime(y,1,1,tzinfo=timezone.utc).timestamp()*1000); b=int(datetime(y+1,1,1,tzinfo=timezone.utc).timestamp()*1000)
         years_5bps.append(base.period_stats(five,timeline,a,b,str(y)))
     top3=[x["symbol"] for x in five["top3"]]
-    ex_entries,ex_exits,_=build_events(timeline,prepared,signals,excluded_symbols=top3)
+    ex_entries,ex_exits,_=build_events(timeline,prepared,selected_signals,excluded_symbols=top3)
     no_top3=base.simulate(timeline,prepared,ex_entries,ex_exits,5)
     return {"rules":RULES[name],"selection":selection,
         "scenarios":{k:trade_metrics(v) for k,v in sims.items()},
