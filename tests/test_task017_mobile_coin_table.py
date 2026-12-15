@@ -18,6 +18,15 @@ class MobileCoinTableTests(unittest.TestCase):
         self.assertIn("white-space:normal!important", mobile)
         self.assertIn("overflow-wrap:anywhere!important", mobile)
 
+    def test_btc_row_has_explicit_mobile_card_overrides(self):
+        self.assertIn('tr[data-s="BTC"]{', HTML)
+        self.assertIn('tr[data-s="BTC"] > td{', HTML)
+        self.assertIn('tr[data-s="BTC"] > td:nth-child(-n+3)', HTML)
+        self.assertIn('tr[data-s="BTC"] > td:nth-child(n+4)', HTML)
+        self.assertIn('grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.78fr)!important', HTML)
+        self.assertIn('box-sizing:border-box!important', HTML)
+        self.assertIn('overflow-wrap:anywhere!important', HTML)
+
     def test_all_coin_table_metrics_remain_visible_with_mobile_labels(self):
         for label in ("ЦІНА", "24H", "MA20", "MA50", "MA100", "MA200", "RSI", "VOL ×", "Δ BTC", "FUNDING", "СТАН"):
             self.assertIn('content:"' + label + '"', HTML)
