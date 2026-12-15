@@ -34,12 +34,12 @@ class MobileContextFixTests(unittest.TestCase):
 
     def test_one_inline_script_and_empty_external_script(self):
         inline = re.findall(
-            r"<script\\b(?![^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)</script\\s*>",
+            r"<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)</script\s*>",
             HTML,
             flags=re.IGNORECASE,
         )
         external = re.findall(
-            r"<script\\b(?=[^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)</script\\s*>",
+            r"<script\b(?=[^>]*\bsrc\s*=)[^>]*>([\s\S]*?)</script\s*>",
             HTML,
             flags=re.IGNORECASE,
         )
