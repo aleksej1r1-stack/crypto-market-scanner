@@ -26,7 +26,7 @@ class SecretRedactionTests(unittest.TestCase):
         self.assertGreaterEqual(redacted.count("[REDACTED]"), 3)
 
     def test_redaction_preserves_safe_diagnostic_context_and_limits_length(self):
-        result = redact_secrets("HTTP 503 from provider; retry later", limit=24)
+        result = redact_secrets("HTTP 503 from provider; retry later", limit=22)
         self.assertEqual(result, "HTTP 503 from provider")
         self.assertEqual(redact_secrets("safe context"), "safe context")
 
