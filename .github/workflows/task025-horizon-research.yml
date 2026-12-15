@@ -28,6 +28,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p research/results
           cp task025-output/HORIZON_STRATEGIES_REPORT.md research/HORIZON_STRATEGIES_REPORT.md
           cp task025-output/task025_horizon_summary.json research/results/task025_horizon_summary.json
           git add research/HORIZON_STRATEGIES_REPORT.md research/results/task025_horizon_summary.json
