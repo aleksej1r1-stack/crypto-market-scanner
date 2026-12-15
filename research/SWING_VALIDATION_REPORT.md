@@ -46,13 +46,41 @@ Period: 2021-01-01 00:00 UTC to 2026-12-15 00:00 UTC (end exclusive). Initial sh
 
 ## OKX coverage
 
-Valid OKX Spot datasets: 14/15 — BTC, TAO, FET, RENDER, VIRTUAL, GRT, ETH, SOL, INJ, NEAR, APT, SEI, ZEC, APE.
+Valid OKX Spot datasets: 14/15. ACE-USDT is not listed on OKX and was not substituted. Important: the 14 valid datasets do not all cover the full 2021–2026 period; each asset starts only when its OKX market history exists.
 
-- ACE: unavailable/invalid — OKX ACE-USDT: {'code': '51001', 'data': [], 'msg': "Instrument ID, Instrument ID code, or Spread ID doesn't exist."}
+| Asset | First OKX daily candle | Candles |
+|---|---|---:|
+| BTC | 2018-01-11 | 3,260 |
+| ETH | 2018-01-11 | 3,260 |
+| SOL | 2020-10-01 | 2,266 |
+| NEAR | 2020-12-04 | 2,202 |
+| GRT | 2020-12-19 | 2,187 |
+| APE | 2022-03-17 | 1,734 |
+| APT | 2022-10-19 | 1,518 |
+| FET | 2023-11-24 | 1,117 |
+| INJ | 2023-11-30 | 1,111 |
+| RENDER | 2024-07-15 | 883 |
+| VIRTUAL | 2025-10-28 | 413 |
+| SEI | 2025-11-14 | 396 |
+| ZEC | 2025-11-24 | 386 |
+| TAO | 2026-06-30 | 168 |
+
+TAO has fewer than 200 daily bars, so it cannot produce a signal requiring SMA200 in this sample. Several other assets only enter the OKX sample well after 2021. Thus the positive OKX replay is encouraging cross-venue evidence, but it is not a full-history 15-asset replication.
+
+ACE was unavailable: OKX returned instrument-not-found (code 51001).
+
+## Trading costs — Binance baseline
+
+| Candidate | Fees | Slippage at 5 bps/side |
+|---|---:|---:|
+| SW-DON55 | 304.40 USDT (3.04% of initial equity) | 152.20 USDT (1.52%) |
+| SW-WMOM4 | 560.42 USDT (5.60%) | 280.22 USDT (2.80%) |
 
 ## Decision
 
-At least one candidate passed all four frozen TASK-026 gates: SW-DON55, SW-WMOM4. This is a research result only; it is not an automatic production enablement.
+Both candidates passed all four frozen TASK-026 gates: positive after removing their three largest contributing assets, positive on OKX Spot, positive at 10 bps/side slippage, and no more than two losing calendar years (both have exactly two). **The frozen TASK-026 condition for enabling Swing is met by both candidates.**
+
+Production was not changed. The results make both candidates eligible for an owner-approved controlled Swing rollout; they do not activate the mode automatically. The OKX coverage limitation above must remain visible in any decision.
 
 ## Reproducibility
 
