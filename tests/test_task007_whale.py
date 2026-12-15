@@ -36,7 +36,7 @@ class WhaleFreshnessTests(unittest.TestCase):
         self.assertFalse(latest_whale_snapshot_is_fresh([], self.now))
 
     def test_rlusd_and_wrapped_assets_are_excluded(self):
-        for symbol in ("RLUSD", "WBTC", "WETH", "STETH", "CBTC", "USDT"):
+        for symbol in ("RLUSD", "WBTC", "WETH", "STETH", "CBBTC", "USDT"):
             with self.subTest(symbol=symbol):
                 self.assertTrue(is_stable_or_wrapped_asset({"symbol": symbol}))
 
