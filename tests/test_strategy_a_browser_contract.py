@@ -9,6 +9,7 @@ class StrategyABrowserContractTests(unittest.TestCase):
         self.assertIn("Object.entries(data?.states||{})", html)
         self.assertIn("item.status===status", html)
         self.assertIn("renderStrategyABoard();", html)
+        self.assertIn("setInterval(()=>refresh(true),300000)", html)
 
     def test_browser_does_not_recalculate_strategy_a_rules(self):
         html = Path("index.html").read_text(encoding="utf-8")
