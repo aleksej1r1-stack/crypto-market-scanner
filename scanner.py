@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only multi-source crypto scanner: Binance Spot/Futures + CMC global metrics."""
-import concurrent.futures, json, os, sys, time, urllib.parse, urllib.request, urllib.error
+import concurrent.futures, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
+from security_utils import redact_secrets
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
@@ -19,7 +20,7 @@ def request_json(url, timeout=20, retries=3):
             with urllib.request.urlopen(req,timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            detail=e.read().decode("utf-8",errors="replace")
+            detail=redact_secrets(e.read().decode("utf-8",errors="replace"),limit=500)
             last_error=RuntimeError(f"HTTP {e.code}: {detail[:500]}")
             if e.code not in (408,425,429,500,502,503,504) or attempt+1>=retries:
                 raise last_error from e
@@ -32,7 +33,7 @@ def request_json(url, timeout=20, retries=3):
         except (urllib.error.URLError,TimeoutError) as e:
             last_error=e
             if attempt+1>=retries:
-                raise RuntimeError(f"Network request failed after {retries} attempts: {e}") from e
+                raise RuntimeError(redact_secrets(f"Network request failed after {retries} attempts: {e}")) from e
             time.sleep(2**attempt)
     raise RuntimeError(f"JSON request failed: {last_error}")
 
@@ -408,8 +409,73 @@ def fetch_cmc_market_data(symbols):
             result[symbol]={"market_cap":usd.get("market_cap"),"volume_24h":usd.get("volume_24h"),"cmc_rank":coin.get("cmc_rank")}
         return result
     except Exception as e:
-        print("CMC per-coin market data warning:",str(e)[:180])
+        print("CMC per-coin market data warning:",redact_secrets(e))
         return {}
+
+
+
+# Exclude dollar-pegged and wrapped representations from directional whale rankings.
+STABLE_OR_WRAPPED_SYMBOLS = {
+    "USDT", "USDC", "DAI", "FDUSD", "USDE", "TUSD", "USDD", "PYUSD",
+    "USDS", "USDP", "USD1", "BUSD", "USTC", "EURC", "EURT", "XAUT",
+    "PAXG", "RLUSD", "USDC.E", "USDT.E", "USDBC", "USDCET", "USDE.E",
+    "WBTC", "WETH", "STETH", "WSTETH", "RETH", "CBETH", "CBBTC",
+    "BTCB", "RENBTC", "HBTC", "SBTC", "TBTC", "WEETH", "EBETH",
+    "WBETH", "BETH", "METH", "WMATIC", "WAVAX", "WBNB", "WSOL",
+}
+
+
+def is_stable_or_wrapped_asset(coin):
+    """Use CMC metadata where available, with a conservative symbol denylist fallback."""
+    if not isinstance(coin, dict):
+        return False
+    symbol = str(coin.get("symbol") or "").upper()
+    if symbol in STABLE_OR_WRAPPED_SYMBOLS:
+        return True
+    category = str(coin.get("category") or "").lower().replace("_", "-")
+    if category in {"stablecoin", "wrapped-token", "wrapped-tokens", "wrapped-asset", "wrapped-assets"}:
+        return True
+    tags = coin.get("tags") or []
+    for tag in tags:
+        if isinstance(tag, dict):
+            values = (tag.get("slug"), tag.get("name"))
+        else:
+            values = (tag,)
+        for value in values:
+            normalized = str(value or "").lower().replace("_", "-").replace(" ", "-")
+            if normalized in {"stablecoin", "stable-coins", "wrapped-token", "wrapped-tokens", "wrapped-assets"}:
+                return True
+    return False
+
+
+def recent_whale_rows(rows, now, *, window_seconds=6 * 60 * 60):
+    """Return only parseable snapshots within the rolling window (allow 5m clock skew)."""
+    cutoff = now.timestamp() - window_seconds
+    latest_allowed = now.timestamp() + 5 * 60
+    recent = []
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        try:
+            stamp = datetime.fromisoformat(str(row.get("time") or "").replace("Z", "+00:00"))
+            if stamp.tzinfo is None:
+                continue
+            timestamp = stamp.timestamp()
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if cutoff <= timestamp <= latest_allowed:
+            recent.append(row)
+    return sorted(recent, key=lambda row: row["time"])
+
+
+def latest_whale_snapshot_is_fresh(rows, now, *, max_age_seconds=90 * 60):
+    """Require the newest valid snapshot to be within the allowed freshness window."""
+    recent = recent_whale_rows(rows, now)
+    if not recent:
+        return False
+    latest = datetime.fromisoformat(str(recent[-1].get("time") or "").replace("Z", "+00:00"))
+    age = (now - latest).total_seconds()
+    return 0 <= age <= max_age_seconds
 
 def fetch_top100_flow():
     """Rank top 100 CMC assets; analyze Binance USDT spot trades where a pair exists."""
@@ -429,7 +495,6 @@ def fetch_top100_flow():
         ticker_map={x["symbol"]:x for x in tickers}
     except Exception as e:
         return {"source":"CoinMarketCap Top 100 + Binance Spot","updatedAt":datetime.now(timezone.utc).isoformat(),"assets":[],"error":str(e)[:220]}
-    stable={"USDT","USDC","DAI","FDUSD","USDE","TUSD","USDD","PYUSD","USDS","USDP","USD1","BUSD","USTC","EURC","EURT","XAUT","PAXG"}
     candidates=[]
     results=[]
     seen=set()
@@ -438,7 +503,7 @@ def fetch_top100_flow():
     for coin in coins:
         sym=str(coin.get("symbol","")).upper()
         if not sym: continue
-        if sym in stable:
+        if is_stable_or_wrapped_asset(coin):
             stable_excluded+=1
             continue
         if sym in seen:
@@ -541,7 +606,6 @@ def build_signals(assets, btc_change20):
         drift=abs(price/signal_price-1)*100
         atr_pct=atr_value/signal_price*100
         max_drift=min(2.0,max(0.75,atr_pct*0.5))
-        if drift>max_drift:continue
         distance=(signal_price/ma20-1)*100
         relative=s.get("relative_btc_20")
         if relative is None:continue
@@ -574,6 +638,11 @@ def build_signals(assets, btc_change20):
             28<=rsi_value<=50,volume_ratio>=1.2,
             float(relative)<0,distance>=-3]
         short_score=sum(w for w,ok in zip(weights,short_checks) if ok)
+        # Publish the authoritative Classic scores with the same JSON snapshot as the market data.
+        s["classic_long_score"]=long_score
+        s["classic_short_score"]=short_score
+        if drift>max_drift:
+            continue
         if distance>=-3 and rsi_value>25 and short_score>=80:
             stops=[float(x)+0.25*atr_value for x in (resistance,ma50) if x is not None and float(x)>price]
             stops.append(price+1.5*atr_value)
@@ -651,6 +720,8 @@ def update_whale_history(flow):
         history = {}
     now = datetime.now(timezone.utc)
     stamp = now.isoformat()
+    current_symbols = {str(asset.get("symbol") or "").upper() for asset in flow.get("assets", [])
+                       if isinstance(asset, dict) and asset.get("symbol")}
     for asset in flow.get("assets", []):
         sym = str(asset.get("symbol") or "").upper()
         if not sym or asset.get("buy_score") is None or int(asset.get("sample_trades") or 0) < 100:
@@ -699,7 +770,14 @@ def update_whale_history(flow):
 
     signals = []
     for sym, rows in history.items():
-        recent = [row for row in rows[-6:] if number(row, "buy_score") is not None]
+        # A historical symbol must still belong to the current CMC TOP-100 scan.
+        if sym not in current_symbols:
+            continue
+        recent_window = recent_whale_rows(rows, now)
+        # Do not publish stale symbols; the latest sample must be no older than 90 minutes.
+        if not latest_whale_snapshot_is_fresh(rows, now):
+            continue
+        recent = [row for row in recent_window[-6:] if number(row, "buy_score") is not None]
         if not recent:
             continue
         latest = recent[-1]
@@ -708,8 +786,7 @@ def update_whale_history(flow):
         # Deduplicate Binance aggregate-trade IDs across hourly snapshots.
         # These are observed records from polling samples, not guaranteed full 6h coverage.
         cutoff_ms = int(now.timestamp() * 1000) - 6 * 60 * 60 * 1000
-        recent_rows = [row for row in rows if row.get("large_trades") is not None
-                       and datetime.fromisoformat(str(row.get("time")).replace("Z", "+00:00")).timestamp() * 1000 >= cutoff_ms]
+        recent_rows = [row for row in recent_window if row.get("large_trades") is not None]
         unique_large_trades = {}
         for row in recent_rows:
             for trade in row.get("large_trades") or []:
@@ -754,7 +831,7 @@ def update_whale_history(flow):
             price_flat = price4 is not None and abs(price4) <= 0.5 and volume_ratio is not None and volume_ratio >= 1.2
             price_points = 10 if price_aligned else 6 if price_flat and avg_share >= 55 else 0
             parts = [
-                {"label": "Стійкість за 6 годин", "points": persistence, "max": 20, "reason": f"{hits} із 6 погодинних знімків підтверджують цей бік потоку"},
+                {"label": "Стійкість за 6 годин", "points": persistence, "max": 20, "reason": f"{hits} із {len(recent)} доступних свіжих погодинних знімків підтверджують цей бік потоку"},
                 {"label": "Перевага taker-потоку", "points": pressure, "max": 25, "reason": f"Середня частка {avg_share:.1f}% · 4H зараз {p4:.1f}%" if p4 is not None else f"Середня частка {avg_share:.1f}% · 4H недоступний"},
                 {"label": "Унікальні агреговані угоди ≥ $25k", "points": large_points, "max": 20, "reason": f"У вибірках за 6 год: покупки ${large_buy:,.0f} · продажі ${large_sell:,.0f} · {large_count} унікальних записів; покриття періоду не гарантоване"},
                 {"label": "Узгодженість 1H / 4H / 24H", "points": window_points, "max": 15, "reason": "Періоди: " + " · ".join(f"{label} {value:.1f}%" if value is not None else f"{label} н/д" for label, value in (("1H", p1), ("4H", p4), ("24H", p24)))},
@@ -810,6 +887,46 @@ def update_whale_history(flow):
     flow["history_updatedAt"] = stamp
     flow["whale_method"] = "Оцінка за погодинною історією Binance Spot aggTrades, унікальними записами великих агрегованих угод ≥$25k (ID дедупліковані між опитуваннями), taker-потоком 1H/4H/24H, обсягом і реакцією ціни. Вибірка великих угод може не покривати весь 6H період; це не ідентифікація гаманців і не доказ власника."
     return flow
+
+
+def build_data_health(assets, top100_flow, market_data, scanner_errors=None):
+    """Summarize independent feed health and surface partial failures in the published JSON."""
+    assets = assets if isinstance(assets, list) else []
+    scanner_errors = list(scanner_errors or [])
+    total = len(assets)
+    spot_ok = sum(1 for item in assets if (item.get("spot") or {}).get("close") is not None)
+    futures_ok = sum(1 for item in assets if isinstance(item.get("futures"), dict) and any(
+        item["futures"].get(key) is not None for key in ("funding", "oi")))
+    flow_assets = (top100_flow or {}).get("assets") or []
+    flow_errors = [item for item in flow_assets if isinstance(item, dict) and item.get("error")]
+    cmc_ok = sum(1 for value in (market_data or {}).values() if isinstance(value, dict) and any(
+        value.get(key) is not None for key in ("market_cap", "volume_24h", "price")))
+
+    def status(available, expected):
+        if expected == 0 or available == 0:
+            return "unavailable"
+        return "healthy" if available == expected else "partial"
+
+    blocks = {
+        "spot": {"status": status(spot_ok, total), "available": spot_ok, "expected": total},
+        "futures": {"status": status(futures_ok, total), "available": futures_ok, "expected": total},
+        "top100": {"status": "error" if (top100_flow or {}).get("error") else status(len(flow_assets) - len(flow_errors), len(flow_assets)),
+                   "available": len(flow_assets) - len(flow_errors), "expected": len(flow_assets), "errors": len(flow_errors)},
+        "cmc": {"status": status(cmc_ok, total), "available": cmc_ok, "expected": total},
+        "ai_news": {"status": "unknown", "note": "AI/news feed is published separately in ai-market.json and is not part of the scanner process."},
+    }
+    errors = list(scanner_errors)
+    if spot_ok < total:
+        errors.append(f"Spot: {total - spot_ok}/{total} assets unavailable")
+    if futures_ok < total:
+        errors.append(f"Futures: {total - futures_ok}/{total} assets without funding/OI")
+    if flow_errors:
+        errors.append(f"TOP-100: {len(flow_errors)}/{len(flow_assets)} assets returned errors")
+    if (top100_flow or {}).get("error"):
+        errors.append("TOP-100: " + str(top100_flow["error"])[:180])
+    if cmc_ok < total:
+        errors.append(f"CMC: {total - cmc_ok}/{total} assets without market metrics")
+    return {"status": "healthy" if not errors else "partial", "blocks": blocks, "errors": errors}
 
 def main():
     assets=[]; errors=[]
@@ -884,6 +1001,7 @@ def main():
         s=a["spot"]
         s["relative_btc_20"]=None if s.get("change20") is None or btc_change20 is None else s["change20"]-btc_change20
 
+    errors=[redact_secrets(item) for item in errors]
     market_data=fetch_cmc_market_data([a.get("symbol") for a in assets])
     signals=build_signals(assets,btc_change20)
     notify_telegram(signals)
@@ -895,6 +1013,8 @@ def main():
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     top100_flow=update_whale_history(fetch_top100_flow())
     output["top100Flow"]=top100_flow
+    output["health"]=build_data_health(assets,top100_flow,market_data,errors)
+    output["errors"]=output["health"]["errors"]
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     def fmt(v,n=4):return "н/д" if v is None else f"{v:.{n}f}"
     lines=["# Звіт крипторинку — Binance Spot · 4H","",

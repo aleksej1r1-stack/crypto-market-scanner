@@ -47,6 +47,8 @@ class FourHourSignalTests(unittest.TestCase):
         signal = signals[0]
         self.assertEqual(signal["side"], "LONG")
         self.assertEqual(signal["score"], 100)
+        self.assertEqual(assets[1]["spot"]["classic_long_score"], 100)
+        self.assertEqual(assets[1]["spot"]["classic_short_score"], 30)
         self.assertLess(signal["stop"], signal["entry"])
         self.assertGreater(signal["target"], signal["entry"])
         self.assertGreaterEqual(signal["rr"], 1.5)
@@ -63,6 +65,8 @@ class FourHourSignalTests(unittest.TestCase):
         signal = signals[0]
         self.assertEqual(signal["side"], "SHORT")
         self.assertEqual(signal["score"], 100)
+        self.assertEqual(assets[1]["spot"]["classic_long_score"], 30)
+        self.assertEqual(assets[1]["spot"]["classic_short_score"], 100)
         self.assertGreater(signal["stop"], signal["entry"])
         self.assertLess(signal["target"], signal["entry"])
         self.assertGreaterEqual(signal["rr"], 1.5)
@@ -90,6 +94,7 @@ class FourHourSignalTests(unittest.TestCase):
         self.assertEqual(len(signals), 1)
         self.assertEqual(signals[0]["side"], "LONG")
         self.assertEqual(signals[0]["score"], 80)
+        self.assertEqual(assets[1]["spot"]["classic_long_score"], 80)
         self.assertIn("зваженою оцінкою 4H", signals[0]["reason"])
 
     def test_long_candidate_below_80_is_rejected(self):
@@ -112,6 +117,7 @@ class FourHourSignalTests(unittest.TestCase):
         self.assertEqual(len(signals), 1)
         self.assertEqual(signals[0]["side"], "SHORT")
         self.assertEqual(signals[0]["score"], 80)
+        self.assertEqual(assets[1]["spot"]["classic_short_score"], 80)
 
     def test_limits_signal_board_to_five_candidates_per_side(self):
         assets = [btc_asset(110.0, 110.0, 100.0, 95.0)]

@@ -7,6 +7,7 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from security_utils import redact_secrets
 
 REPO = os.environ.get("GH_REPOSITORY", "aleksej1r1-stack/crypto-market-scanner")
 API = os.environ.get("GH_API_URL", "https://api.github.com")
@@ -58,7 +59,7 @@ def main() -> int:
         print(f"Deployed market snapshot: {stamp}; age={age / 60:.1f} minutes.")
     except (OSError, ValueError, RuntimeError, urllib.error.URLError) as exc:
         age = float("inf")
-        print(f"Cannot verify deployed market data: {exc}", file=sys.stderr)
+        print(f"Cannot verify deployed market data: {redact_secrets(exc)}", file=sys.stderr)
 
     if age <= STALE_AFTER_SECONDS:
         print("Deployed market data is fresh; no dispatch required.")

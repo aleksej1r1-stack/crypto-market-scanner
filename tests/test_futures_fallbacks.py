@@ -9,6 +9,8 @@ from validate_market_data import validate_market_data
 
 def valid_market_payload():
     now = datetime.now(timezone.utc)
+    latest_candle = now.replace(hour=(now.hour // 4) * 4, minute=0, second=0, microsecond=0) - timedelta(milliseconds=1)
+    candle_times = [(latest_candle - timedelta(hours=4)).isoformat(), latest_candle.isoformat()]
     assets = []
     for symbol in scanner.COINS:
         assets.append({
@@ -31,6 +33,9 @@ def valid_market_payload():
                 "quote_volume24": 100000.0,
                 "change20": 3.0,
                 "candle_volume": 2500.0,
+                "closes": [98.0, 99.0],
+                "timestamps": candle_times,
+                "candle_close": candle_times[-1],
             },
             "flow": {},
             "futures": {
@@ -53,6 +58,7 @@ def valid_market_payload():
         "generatedAt": now.isoformat(),
         "assets": assets,
         "signals": [],
+        "top100Flow": {"assets": [], "top10_buy": [], "top10_sell": [], "updatedAt": now.isoformat()},
         "marketData": {},
     }
 
