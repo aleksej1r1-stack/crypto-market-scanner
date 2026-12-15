@@ -10,7 +10,6 @@ class Task028FrozenContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.script = SCRIPT.read_text(encoding="utf-8")
-        cls.workflow = WORKFLOW.read_text(encoding="utf-8")
 
     def test_universe_and_costs_are_frozen(self):
         for asset in ["BTC", "TAO", "FET", "RENDER", "VIRTUAL", "GRT", "ETH",
