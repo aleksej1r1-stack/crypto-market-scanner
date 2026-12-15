@@ -1,6 +1,6 @@
 # TASK-011: сильний редизайн головного екрана
 
-Статус: TODO
+Статус: DONE
 Гілка: `feature/strong-redesign`
 Звіт: `research/STRONG_REDESIGN_REPORT.md`
 

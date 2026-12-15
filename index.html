@@ -1187,6 +1187,86 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
 }
 @media(max-width:380px){.strategy-a-summary-item{font-size:8px}.strategy-a-summary-item b{font-size:12px}}
 
+
+/* TASK-011 strong redesign: hierarchy and responsive composition */
+.strong-hero{display:grid;gap:10px;margin:0 0 18px}
+.strong-hero .top{min-height:0;margin:0;padding:10px 14px;border-radius:13px;box-shadow:none}
+.strong-hero .logo{width:34px;height:34px;min-width:34px;font-size:17px;border-radius:10px}
+.strong-hero .brand{gap:9px}
+.strong-hero .brand h1{font-size:15px;letter-spacing:.65px}
+.strong-hero .sub{display:none}
+.strong-hero .actions{width:auto;gap:7px;flex-wrap:nowrap}
+.strong-hero #status{font-size:10px;padding:4px 7px;border:0;background:transparent;white-space:nowrap}
+.strong-hero #liveStatus,.strong-hero #clock{display:none!important}
+.strong-hero .sound-toggle,.strong-hero #notifyBtn{width:34px;height:34px;min-width:34px;padding:0;font-size:0;display:grid;place-items:center;border-radius:10px}
+.strong-hero .sound-toggle:before{content:"♫";font-size:17px}
+.strong-hero #notifyBtn:before{content:"🔔";font-size:15px}
+.strong-hero .data-health{margin:0;padding:5px 8px;border:0;background:transparent;font-size:9px;line-height:1.35}
+.strong-hero .error{margin:0}
+.strong-hero .market-signal{margin:0;min-height:116px}
+.strong-hero .market-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.strong-hero .market-cards .card{min-height:0;padding:8px 9px;border-radius:11px;box-shadow:none}
+.strong-hero .market-cards .card:before{display:none}
+.strong-hero .market-cards .kicker{font-size:9px;line-height:1.25;letter-spacing:.25px}
+.strong-hero .market-cards .big{font-size:16px;line-height:1.2;margin:4px 0 2px}
+.strong-hero .market-cards .muted{font-size:9px;line-height:1.2}
+.strong-hero .market-cards .small,.strong-hero .market-cards .volume-visual{display:none}
+.strong-hero .strategy-a-board{margin:0;padding:14px;border-radius:15px}
+.strong-hero .strategy-a-head{margin-bottom:10px}
+.strong-hero .strategy-a-head h2{font-size:19px}
+.strong-hero .strategy-a-summary{margin:0 0 10px}
+.strong-hero .strategy-a-groups{gap:8px}
+.strong-hero .strategy-a-group{min-width:0}
+.strong-hero .strategy-a-legal{margin:8px 0 0}
+.strong-tabs{margin:18px 0 0}
+.strong-tablist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:7px;border:1px solid var(--line);border-radius:13px;background:rgba(12,21,38,.92)}
+.strong-tab{min-width:0;padding:10px 6px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:800;cursor:pointer}
+.strong-tab[aria-selected="true"]{color:#eaf3ff;background:linear-gradient(145deg,rgba(55,105,180,.32),rgba(80,63,150,.24));border-color:rgba(125,175,255,.4);box-shadow:inset 0 0 0 1px rgba(125,175,255,.08)}
+.strong-tabpanel{min-width:0;padding-top:10px}
+.strong-tabpanel[hidden]{display:none!important}
+.strong-tabpanel>.compact-accordion,.strong-tabpanel>.layout,.strong-tabpanel>.market-grid{margin-top:9px}
+.strong-tabpanel .quick-nav{margin:0 0 10px}
+.strong-system-footer{margin-top:14px}
+.strong-system-footer .terminal-meta{display:none}
+.strong-system-footer .data-health{font-size:10px;margin:0}
+.strong-system-footer .foot{margin-top:8px}
+@media(min-width:1000px){
+ .strong-hero{gap:12px}
+ .strong-hero .market-signal{min-height:132px}
+ .strong-hero .market-cards{gap:10px}
+ .strong-hero .market-cards .card{padding:10px 13px}
+ .strong-hero .market-cards .kicker{font-size:10px}
+ .strong-hero .market-cards .big{font-size:19px}
+ .strong-tabs{margin-top:22px}
+ .strong-tablist{gap:10px;padding:9px}
+ .strong-tab{padding:13px;font-size:14px}
+ .strong-tabpanel{padding-top:13px}
+}
+@media(max-width:600px){
+ .strong-hero{gap:7px;margin-bottom:12px}
+ .strong-hero .top{padding:8px 9px}
+ .strong-hero .brand h1{font-size:13px}
+ .strong-hero #status{font-size:9px;max-width:116px;overflow:hidden;text-overflow:ellipsis}
+ .strong-hero .sound-toggle,.strong-hero #notifyBtn{width:31px;height:31px;min-width:31px}
+ .strong-hero .market-signal{min-height:100px;padding:12px}
+ .strong-hero .market-cards{gap:5px}
+ .strong-hero .market-cards .card{padding:7px 6px;border-radius:9px}
+ .strong-hero .market-cards .kicker{font-size:8px;min-height:20px}
+ .strong-hero .market-cards .big{font-size:13px;overflow-wrap:anywhere}
+ .strong-hero .market-cards .muted{font-size:8px}
+ .strong-hero .strategy-a-board{padding:11px}
+ .strong-hero .strategy-a-head h2{font-size:17px}
+ .strong-tabs{margin-top:14px}
+ .strong-tablist{gap:4px;padding:5px;border-radius:10px}
+ .strong-tab{padding:9px 2px;font-size:10px;line-height:1.2}
+ .strong-tabpanel{padding-top:7px}
+}
+@media(max-width:360px){
+ .strong-hero .market-cards .kicker{font-size:7px}
+ .strong-hero .market-cards .big{font-size:12px}
+ .strong-tab{font-size:9px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
@@ -1250,6 +1330,61 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
 <p class="foot">Ціни та технічні індикатори: оновлюються автоматично. Історичні значення можуть бути тимчасово недоступні. Обсяг 4H, підтримка/опір, Funding та Open Interest, якщо API їх не надає, позначаються «н/д». Сигнали поділені на раннє попередження, LONG-кандидат і запізнілий вхід. Орієнтири входу/стопа/цілі є розрахунковими, не гарантією. Сканер лише читає дані й не торгує.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js" integrity="sha384-qQnpH1Chlwm0r93GZ6NgZoEehIelWkhwbBtJMWh0P5wPqySGEt8UjETGKMF0GUdn" crossorigin="anonymous"></script>
+<script>
+/* TASK-011: reorganize existing dashboard nodes without changing data or signal logic */
+(function initStrongRedesign(){
+ const $id=id=>document.getElementById(id);
+ const main=document.querySelector('main.wrap');
+ if(!main||main.dataset.strongRedesign==='ready')return;
+ const nodes={
+  top:main.querySelector('.top'),health:$id('dataHealth'),error:$id('error'),
+  traffic:main.querySelector('.market-signal'),strategyA:$id('strategyABoard'),
+  terminal:main.querySelector('.terminal-meta'),context:main.querySelector('.market-cards'),
+  btc:main.querySelector('.btc-context'),switcher:main.querySelector('.strategy-switcher'),
+  quick:main.querySelector('.quick-nav'),market:$id('nav-market'),chart:main.querySelector('.chart-layout'),
+  signals:$id('nav-signals'),flow:$id('nav-flow'),whales:$id('nav-whales'),
+  capital:$id('nav-capital'),early:$id('nav-early'),history:$id('nav-history'),
+  news:main.querySelector('.market-grid'),foot:main.querySelector('.foot')
+ };
+ if(Object.values(nodes).some(node=>!node))return;
+ const hero=document.createElement('section');hero.className='strong-hero';hero.setAttribute('aria-label','Головний огляд ринку');
+ [nodes.top,nodes.error,nodes.traffic,nodes.context,nodes.strategyA].forEach(node=>hero.appendChild(node));
+ const tabs=document.createElement('section');tabs.className='strong-tabs';tabs.setAttribute('aria-label','Детальні розділи сканера');
+ const tablist=document.createElement('div');tablist.className='strong-tablist';tablist.setAttribute('role','tablist');tablist.setAttribute('aria-label','Розділи сканера');
+ const definitions=[
+  ['market','Ринок','Ринок · 15 монет',[nodes.market,nodes.quick]],
+  ['classic','Classic','Classic',[nodes.btc,nodes.switcher,nodes.signals]],
+  ['chart','Графік','Графік',[nodes.chart]],
+  ['whales','Кити','Кити',[nodes.flow,nodes.whales,nodes.capital,nodes.early,nodes.history]],
+  ['news','Новини','Новини',[nodes.news]]
+ ];
+ const panels=[];
+ definitions.forEach(([key,label,title,contents],index)=>{
+  const button=document.createElement('button');button.type='button';button.className='strong-tab';button.id='strong-tab-'+key;
+  button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls','strong-panel-'+key);
+  button.setAttribute('aria-selected',index===0?'true':'false');button.tabIndex=index===0?0:-1;tablist.appendChild(button);
+  const panel=document.createElement('section');panel.className='strong-tabpanel';panel.id='strong-panel-'+key;
+  panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);panel.hidden=index!==0;
+  contents.forEach(node=>panel.appendChild(node));panels.push({button,panel,key});
+  button.addEventListener('click',()=>activate(key));
+  button.addEventListener('keydown',event=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+   event.preventDefault();const current=panels.findIndex(item=>item.key===key);
+   const next=event.key==='Home'?0:event.key==='End'?panels.length-1:(current+(event.key==='ArrowRight'?1:-1)+panels.length)%panels.length;
+   panels[next].button.focus();activate(panels[next].key);
+  });
+ });
+ function activate(key){
+  panels.forEach(item=>{const active=item.key===key;item.button.setAttribute('aria-selected',active?'true':'false');item.button.tabIndex=active?0:-1;item.panel.hidden=!active;});
+  if(key==='chart'&&window.state&&typeof window.drawChart==='function'&&!window.state.chartLoadedInterval)window.drawChart();
+  if(key==='chart'&&typeof window.resizeChartPanels==='function')requestAnimationFrame(window.resizeChartPanels);
+ }
+ tabs.appendChild(tablist);panels.forEach(item=>tabs.appendChild(item.panel));
+ const footer=document.createElement('section');footer.className='strong-system-footer';footer.appendChild(nodes.terminal);footer.appendChild(nodes.health);footer.appendChild(nodes.foot);
+ main.insertBefore(hero,main.firstChild);main.insertBefore(tabs,hero.nextSibling);main.appendChild(footer);
+ main.dataset.strongRedesign='ready';
+})();
+</script>
 <script>
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
