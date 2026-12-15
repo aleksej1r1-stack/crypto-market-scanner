@@ -2,6 +2,7 @@
 """Build a scheduled rule-based crypto-market brief. No API key required."""
 import concurrent.futures, datetime, difflib, email.utils, html as html_lib, json, os, re, sys, time, urllib.request, urllib.error, urllib.parse, xml.etree.ElementTree as ET
 from pathlib import Path
+from security_utils import redact_secrets
 
 COINS = ["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
 UA = "CryptoMarketScanner/1.0"
@@ -37,7 +38,7 @@ def load_translation_cache():
     except FileNotFoundError:
         pass
     except Exception as error:
-        print("News translation cache warning:", str(error)[:120], file=sys.stderr)
+        print("News translation cache warning:", redact_secrets(error), file=sys.stderr)
     return len(TRANSLATION_CACHE)
 
 
@@ -116,7 +117,7 @@ def translate_to_ukrainian(text):
                 return translated
             errors.append(endpoint.split("/")[2] + ": empty/short translation")
         except Exception as e:
-            errors.append(endpoint.split("/")[2] + ": " + str(e)[:100])
+            errors.append(endpoint.split("/")[2] + ": " + redact_secrets(e, limit=100))
     print("Headline translation failed; keeping original:", "; ".join(errors), file=sys.stderr)
     return text
 
@@ -149,7 +150,7 @@ def coin_snapshot(sym, tickers):
                 "rsi14":rsi(closes),"last4hVolumeRatio":round(vols[-1]/avgv,2) if avgv else None,
                 "aboveMA20":last>sma(closes,20),"aboveMA50":last>sma(closes,50)}
     except Exception as e:
-        return {"symbol":sym,"error":str(e)[:160]}
+        return {"symbol":sym,"error":redact_secrets(e)}
 
 def rss_news(url, source, limit=8):
     items=[]
@@ -170,7 +171,7 @@ def rss_news(url, source, limit=8):
                 link=linknode.attrib.get("href","") if linknode is not None else ""
                 if title and link: items.append({"source":source,"title":title[:240],"url":link,"published":"","summary":""})
     except Exception as e:
-        print("RSS warning",source,str(e)[:120],file=sys.stderr)
+        print("RSS warning",source,redact_secrets(e),file=sys.stderr)
     return items
 
 def scanner_data_age_seconds(scan, now=None, *, max_future_skew_seconds=300):
