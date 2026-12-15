@@ -1832,7 +1832,7 @@ function applyStrategyCatalog(catalog){
   select.appendChild(option);
  });
  select.value=active.id;state.strategyCatalog=catalog;state.activeStrategyId=active.id;
- const updateStatus=item=>{status.textContent='Активна стратегія: '+String(item.name||'')+'. '+String(item.description||'')+' Інші модулі залишаються недоступними до реалізації та перевірки.';};
+ const updateStatus=item=>{status.textContent='Активний режим: '+String(item.name||'')+'. '+String(item.description||'');};
  updateStatus(active);
  select.addEventListener('change',()=>{
   const selected=strategies.find(item=>item.id===select.value);
