@@ -7,10 +7,10 @@ No application data, filtering, sorting, selected-coin behavior, signal logic, S
 
 ## Validation
 - Added `tests/test_task017_mobile_coin_table.py` covering mobile no-horizontal-scroll/card layout, all metric labels and data retention, desktop table preservation, TASK-015/TASK-016 preservation, and script constraints.
-- CI result: pending at report creation; update with the final GitHub Actions run ID and conclusion after the PR workflow completes.
+- CI: **SUCCESS** — GitHub Actions run `49552275635` (run #198). The `test` job passed, including Python compilation, full unittest discovery, dashboard JavaScript syntax/DOM-ID validation, Cloudflare Worker syntax, and workflow YAML validation. Tested head commit: `9429559bef7c1f2a13f797e0d3de67ec430efb4c`.
 - Physical phone testing: **not performed**. Validation is automated; actual device/browser visual confirmation remains outstanding.
 
 ## Commits
 - Implementation commit: 58b36575904fafa46988965d7d38312f69e187a9
 - Regression test commit: 0186d2aafdeb03d269b85a73b18a4f365562ec00
-- CI run ID: pending
+- CI run ID: `49552275635` — https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49552275635
