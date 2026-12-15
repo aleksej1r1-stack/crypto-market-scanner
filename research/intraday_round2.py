@@ -144,6 +144,7 @@ def backtest(datasets, strategy_name, start_ms, end_ms):
         by_asset[asset] = {int(row.timestamp): (i,row) for i,row in d.iterrows()}
     sigs = {a: signals_for(d)[strategy_name] for a,d in datasets.items()}
     cash, positions, pending, trades = INITIAL_EQUITY, {}, {}, []
+    max_open_positions = 0
     curve = []
     for timestamp in timeline:
         current = {a: by_asset[a][timestamp] for a in by_asset if timestamp in by_asset[a]}
@@ -174,6 +175,7 @@ def backtest(datasets, strategy_name, start_ms, end_ms):
                 qty = alloc / (fill*(1+FEE))
                 positions[asset] = {"qty":qty,"allocated":alloc,"entry_ts":timestamp}
                 cash -= alloc
+        max_open_positions = max(max_open_positions, len(positions))
         mark = cash
         for asset,p in positions.items():
             if asset in current:
@@ -227,7 +229,7 @@ def backtest(datasets, strategy_name, start_ms, end_ms):
         "ending_equity":cash,
         "trade_wins":sum(1 for x in pnl if x>0),
         "trade_losses":sum(1 for x in pnl if x<0),
-        "max_positions":15,
+        "max_positions_observed":max_open_positions,
     }
 
 def main():
