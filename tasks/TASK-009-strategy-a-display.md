@@ -1,6 +1,6 @@
 # TASK-009: показ LONG / HOLD / EXIT за стратегією A
 
-Статус: TODO
+Статус: DONE — branch prototype ready for preview
 Гілка: `feature/strategy-a-display`
 Звіт: `research/STRATEGY_A_DISPLAY_REPORT.md`
 
