@@ -29,7 +29,7 @@
         "SPOT",
         "FUTURES"
       ],
-      "description": "Планується: сигнали 1m/5m із фільтром тренду 15m. Алгоритм ще не реалізований."
+      "description": "Готується: алгоритм ще не реалізований."
     },
     {
       "id": "intraday",
@@ -44,22 +44,20 @@
         "SPOT",
         "FUTURES"
       ],
-      "description": "Планується: внутрішньоденний тренд, імпульс, обсяг та OI. Алгоритм ще не реалізований."
+      "description": "Готується: алгоритм ще не реалізований."
     },
     {
       "id": "swing",
       "name": "Swing",
-      "status": "planned",
-      "enabled": false,
-      "planned_timeframes": [
-        "4h",
+      "status": "active",
+      "enabled": true,
+      "description": "Donchian 55/20 + денна SMA200. Серверні стани за Binance Spot і лише повністю закритими денними свічками.",
+      "supported_timeframes": [
         "1d"
       ],
-      "planned_market_modes": [
-        "SPOT",
-        "FUTURES"
-      ],
-      "description": "Планується: ширший тренд, MA та OBV. Алгоритм ще не реалізований."
+      "supported_market_modes": [
+        "SPOT"
+      ]
     }
   ]
 }

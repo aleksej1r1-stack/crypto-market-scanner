@@ -1,0 +1,50 @@
+import re
+import unittest
+from pathlib import Path
+
+
+class SwingModeContractTests(unittest.TestCase):
+    def test_scanner_publishes_separate_server_calculated_swing_payload(self):
+        scanner = Path("scanner.py").read_text(encoding="utf-8")
+        self.assertIn('"swing":{"calculated_at"', scanner)
+        self.assertIn('"timeframe":"1d"', scanner)
+        self.assertIn('"states":swing_by_symbol', scanner)
+        self.assertIn('from swing_donchian import calculate_swing_state', scanner)
+
+    def test_browser_reads_server_states_without_recalculating_donchian(self):
+        html = Path("index.html").read_text(encoding="utf-8")
+        self.assertIn("state.swing=data.swing||null;", html)
+        self.assertIn("const data=state.swing,states=data?.states||{};", html)
+        self.assertNotIn("calculate_swing_state", html)
+        self.assertNotIn("donchian55", html.lower())
+
+    def test_swing_mode_is_available_but_other_modes_are_planned(self):
+        html = Path("index.html").read_text(encoding="utf-8")
+        catalog = Path("strategy-catalog.json").read_text(encoding="utf-8")
+        self.assertIn('"id": "swing"', catalog)
+        self.assertIn('"status": "active"', catalog)
+        self.assertIn("Готується: алгоритм ще не реалізований.", catalog)
+        self.assertIn("state.activeStrategyId==='swing'", html)
+        self.assertIn('id="swingBoard"', html)
+
+    def test_swing_groups_and_verified_statistics_are_displayed(self):
+        html = Path("index.html").read_text(encoding="utf-8")
+        for token in ('id="swingLong"', 'id="swingHold"', 'id="swingExit"',
+                      'id="swingReturn"', 'id="swingDrawdown"',
+                      'id="swingTrades"', 'id="swingWinRate"',
+                      "Сигнали 1D · лише закриті свічки",
+                      "Історичні результати не гарантують майбутньої дохідності."):
+            self.assertIn(token, html)
+
+    def test_html_keeps_one_inline_script_and_one_empty_external_script(self):
+        html = Path("index.html").read_text(encoding="utf-8")
+        scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", html, re.IGNORECASE)
+        inline = [(attrs, body) for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        external = [(attrs, body) for attrs, body in scripts if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        self.assertEqual(len(inline), 1)
+        self.assertEqual(len(external), 1)
+        self.assertEqual(external[0][1].strip(), "")
+
+
+if __name__ == "__main__":
+    unittest.main()
