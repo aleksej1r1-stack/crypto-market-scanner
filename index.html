@@ -1031,7 +1031,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 @media(max-width:600px){.strategy-switcher{grid-template-columns:1fr;gap:9px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сповіщення</button></div></header>
+<header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
 <div id="error" class="error"></div>
 <section class="cards">
 <div class="card"><div class="kicker">BITCOIN · BTC/USDT</div><div class="big" id="btcPrice">—</div><div id="btcChange" class="muted">CMC не надає цей індекс</div></div>
@@ -1595,7 +1595,7 @@ function updateChartMABox(raw,coin,interval){
  }
  $('chartMaCross').textContent=crosses.length?'Остання закрита свічка: '+crosses.join(' · '):'На останній закритій свічці нового перетину MA не було.';
 }
-function render(){updateSignalHistory();renderSignalHistory();renderMarketContext();const btc=state.data.BTC;if(!btc)return;$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;$('btcTrend').textContent=!trendReady?'Недостатньо історії':bull?'Бичачий':'Ведмежий / слабкий';$('btcTrend').className='big '+(!trendReady?'yellow':bull?'green':'red');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails()}
+function render(){updateSignalHistory();renderSignalHistory();renderMarketContext();const btc=state.data.BTC;if(!btc)return;$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;$('btcTrend').textContent=!trendReady?'Недостатньо історії':bull?'Бичачий':'Ведмежий / слабкий';$('btcTrend').className='big '+(!trendReady?'yellow':bull?'green':'red');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();notifyNewSignals()}
 function drawRows(){
  const btc=state.data.BTC;
  const q=$('search').value.toLowerCase(),f=$('filter').value;
@@ -1788,9 +1788,25 @@ function syncNotifyButton(){
  const supported='Notification' in window;
  const denied=supported&&Notification.permission==='denied';
  b.disabled=notifyBusy;
- b.textContent=notifyEnabled?'🔔 Сповіщення увімкнено':(denied?'🔒 Дозвіл заблоковано':'🔕 Сповіщення вимкнено');
+ b.textContent=notifyEnabled?'🔔 Сигнали увімкнено':(denied?'🔒 Дозвіл заблоковано':'🔕 Сигнали вимкнено');
  b.setAttribute('aria-pressed',notifyEnabled?'true':'false');
- b.title=!supported?'Цей браузер не підтримує вебсповіщення':denied?'Браузер повертає статус заборони. Дозволь сповіщення в налаштуваннях браузера':'Увімкнути або вимкнути сповіщення';
+ b.title=!supported?'Цей браузер не підтримує вебсповіщення':denied?'Браузер заборонив сповіщення':'Отримувати сповіщення про нові Classic 4H LONG/SHORT кандидати; повтори не надсилаються';
+}
+function notifyNewSignals(){
+ if(!notifyEnabled||!('Notification' in window)||Notification.permission!=='granted')return;
+ const btc=state.data.BTC;if(!btc||btc.error)return;
+ let seen=[];try{const saved=JSON.parse(localStorage.getItem('csp_notified_signals_v1')||'[]');if(Array.isArray(saved))seen=saved.filter(x=>typeof x==='string')}catch(_){}
+ const known=new Set(seen);
+ for(const sym of COINS){
+  if(sym==='BTC')continue;
+  const d=state.data[sym];if(!d||d.error)continue;
+  for(const [side,status] of [['LONG',setupStatus(d,btc)],['SHORT',shortStatus(d,btc)]]){
+   const key=sym+':'+side;
+   if(status.key!=='candidate'||known.has(key))continue;
+   try{new Notification('Новий '+side+' кандидат · '+sym+'/USDT',{body:'Classic 4H · оцінка '+status.score+'/100. Перевір деталі сигналу в Crypto Scanner Pro.'});known.add(key)}catch(_){return}
+  }
+ }
+ try{localStorage.setItem('csp_notified_signals_v1',JSON.stringify([...known].slice(-100)))}catch(_){}
 }
 function setNotifyEnabled(value){
  notifyEnabled=!!value;
