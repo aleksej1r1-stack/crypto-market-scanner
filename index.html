@@ -1618,6 +1618,9 @@ tbody tr.active{border-left-color:#e5e5e5!important}
 .swing-chart-legend i{display:inline-block;width:17px;height:2px;border-radius:2px}
 .swing-chart-legend i.upper{background:#32e0a1}.swing-chart-legend i.lower{background:#ff647f}.swing-chart-legend i.sma{background:#aab3c0}
 .swing-chart-legend b{margin-left:auto;padding:4px 7px;border:1px solid rgba(173,184,199,.25);border-radius:6px;color:#d4dbe5;letter-spacing:.5px}
+.scalping-warning{display:flex;flex-direction:column;gap:7px;margin:12px 0 16px;padding:13px 15px;border:1px solid rgba(255,201,104,.42);border-left:3px solid #ffc968;border-radius:11px;background:rgba(94,62,18,.2);color:#e9d7b4;font-size:12px;line-height:1.55}.scalping-warning strong{color:#ffd078;font-size:11px;letter-spacing:.6px}
+.scalping-chart-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 2px 2px;padding:9px 11px;border:1px solid rgba(173,184,199,.24);border-radius:9px;background:#080b10;color:#aeb8c6;font-size:10px}.scalping-chart-legend[hidden]{display:none}.scalping-chart-legend span{display:inline-flex;align-items:center;gap:6px}.scalping-chart-legend i{display:inline-block;width:17px;height:2px;border-radius:2px}.scalping-chart-legend i.upper{background:#32e0a1}.scalping-chart-legend i.lower{background:#ff647f}.scalping-chart-legend i.signal{width:7px;height:7px;border-radius:50%;background:#ffc968}
+@media(max-width:600px){.scalping-chart-legend{gap:9px;font-size:9px}.scalping-warning{font-size:11px}}
 body.swing-chart-mode .chartbox{height:430px;background:#05070c;border:1px solid #59616d;border-radius:10px;padding:3px}
 body.swing-chart-mode .chart-primary{background:#090c12;border-color:#59616d}
 body.swing-chart-mode #chartMaPanel,
@@ -1694,6 +1697,19 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
  <div id="swingUpdated" class="strategy-a-updated">Останнє закриття 1D, за яким розраховано стани: —</div>
  <p class="strategy-a-legal">Історичні результати не гарантують майбутньої дохідності. Це технічні сигнали, не інвестиційна порада; рішення залишається за користувачем.</p>
 </section>
+
+<section id="scalpingBoard" class="strategy-a-board" aria-label="Експериментальні сигнали Scalping 30m" hidden>
+ <div class="strategy-a-head"><div><h2>Scalping · Donchian 55/20</h2><p>BTC / ETH / SOL · серверні стани за закритими 30m свічками</p></div><span class="strategy-a-live">SERVER CALCULATED</span></div>
+ <div class="scalping-warning"><strong>⚠ РЕЖИМ ЕКСПЕРИМЕНТАЛЬНИЙ</strong><span>Стратегія не пройшла правило відбору: результат Donchian 55/20 + 4H MA200 становив +0,56% net при taker-комісії, PF 1,067; перша половина періоду була від’ємною. Увімкнення режиму не означає, що стратегія пройшла перевірку або є прибутковою.</span></div>
+ <div class="strategy-a-groups">
+  <section class="strategy-a-group long"><h3>LONG <small class="strategy-a-count" id="scalpingCountLong">· —</small></h3><div id="scalpingLong" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group hold"><h3>HOLD <small class="strategy-a-count" id="scalpingCountHold">· —</small></h3><div id="scalpingHold" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group exit"><h3>EXIT <small class="strategy-a-count" id="scalpingCountExit">· —</small></h3><div id="scalpingExit" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group"><h3>NEUTRAL <small class="strategy-a-count" id="scalpingCountNeutral">· —</small></h3><div id="scalpingNeutral" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+ </div>
+ <div id="scalpingUpdated" class="strategy-a-updated">Останнє закриття 30m: —</div>
+ <p class="strategy-a-legal">Дані Binance Spot · без розміщення ордерів. Ціна сигналу — close свічки сигналу; поточна ціна показана окремо. Історичний результат не гарантує майбутньої дохідності.</p>
+</section>
 <section class="cards terminal-meta">
 
 <div class="card"><div class="kicker">ОСТАННЄ ОНОВЛЕННЯ</div><div class="big" id="updated" style="font-size:18px">—</div><div class="muted">Оновлення автоматично · без ручного запуску</div></div>
@@ -1711,7 +1727,7 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
  <button type="button" class="strategy-choice active" data-strategy-select="classic_4h" aria-pressed="true"><span class="strategy-choice-meta">СЕРЕДНЬОСТРОКОВА · 4H</span><strong>Стратегія A</strong><span>LONG / HOLD / EXIT · підтвердження за закритими 4H-свічками</span></button>
  <button type="button" class="strategy-choice" data-strategy-select="swing" aria-pressed="false"><span class="strategy-choice-meta">SWING · 1D</span><strong>Swing · Donchian 55/20</strong><span>Денні сигнали · Donchian 55/20 + SMA200</span></button>
  <div class="strategy-choice planned" aria-disabled="true"><span class="strategy-choice-meta">15M / 1H</span><strong>Intraday</strong><span>Готується</span></div>
- <div class="strategy-choice planned" aria-disabled="true"><span class="strategy-choice-meta">1M / 5M / 15M</span><strong>Scalping</strong><span>Готується</span></div>
+ <button type="button" class="strategy-choice" data-strategy-select="scalping" aria-pressed="false"><span class="strategy-choice-meta">30M · SPOT</span><strong>Scalping · Donchian 55/20</strong><span>Експериментальний режим · BTC / ETH / SOL</span></button>
 </div>
 <div id="strategyStatus" class="strategy-status">Активна стратегія: Середньострокова · 4H.</div>
 </section>
@@ -1719,7 +1735,7 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
 <nav class="quick-nav" aria-label="Швидкий перехід до блоків"><span class="quick-nav-label">ШВИДКИЙ ПЕРЕХІД</span><a href="#nav-market">Ринок</a><a href="#nav-flow">Потік покупок</a><a href="#nav-whales">Рух китів</a><a href="#nav-capital">Потік капіталу</a><a href="#nav-early">Раннє виявлення</a><a href="#nav-history">Історія сигналів</a><a href="#nav-comment">Коментар ринку</a><a href="#nav-news">Криптоновини</a></nav>
 <details id="nav-market" class="compact-accordion"><summary><span>Ринок · 15 монет</span><span class="accordion-meta" id="coinCount">0 / 15</span></summary><div class="accordion-content"><div class="accordion-inner"><section class="panel compact-inner"><div class="toolbar"><strong>Фільтр монет</strong><input id="search" placeholder="Знайти монету…"><select id="filter"><option value="all">Усі монети</option><option value="long">LONG-кандидати</option><option value="short">SHORT-кандидати</option><option value="strong">Вище MA20/50</option><option value="oversold">RSI нижче 35</option></select></div><div class="tablewrap"><table><thead><tr><th>Монета</th><th>Ціна</th><th>24H</th><th>MA20</th><th>MA50</th><th>MA100</th><th>MA200</th><th>RSI</th><th>Обсяг ×</th><th>Δ до BTC</th><th>Funding</th><th>Стан</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="muted">Завантаження ринкових даних…</td></tr></tbody></table></div></section></div></div></details>
 
-<div class="layout chart-layout"><section class="panel chart-primary"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div id="chartSubtitle" class="sub">Японські свічки · обсяг · MA20/50/100/200 · RSI</div></div><div class="chart-controls"><select id="chartCoin" aria-label="Монета"></select><select id="chartInterval" aria-label="Таймфрейм"><option value="1m">1 хв</option><option value="3m">3 хв</option><option value="5m">5 хв</option><option value="15m">15 хв</option><option value="30m">30 хв</option><option value="1h">1 год</option><option value="2h">2 год</option><option value="4h" selected>4 год</option><option value="6h">6 год</option><option value="8h">8 год</option><option value="12h">12 год</option><option value="1d">1 день</option><option value="3d">3 дні</option><option value="1w">1 тиждень</option><option value="1M">1 місяць</option></select></div></div><div id="chartMaPanel" class="chart-ma-panel"><div class="chart-ma-title">Ковзні середні та перетини · <span id="chartMaContext">очікування даних</span></div><div id="chartMaValues" class="chart-ma-values"><span>MA20: —</span><span>MA50: —</span><span>MA100: —</span><span>MA200: —</span></div><div id="chartMaCross" class="chart-ma-cross">Перетини: очікування даних…</div></div><div id="chartMessage" class="chart-message">Завантаження свічок…</div><div class="chartbox"><div id="priceChart" class="price-chart"></div></div><div id="swingChartLegend" class="swing-chart-legend" hidden><span><i class="upper"></i>Donchian High 55</span><span><i class="lower"></i>Donchian Low 20</span><span><i class="sma"></i>SMA200</span><b>1D</b></div><div id="rsiPanel" class="indicator-panel"><div class="rsi-caption">RSI (14) · рівні 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel"><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="adxPanel" class="indicator-panel"><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div><div class="indicator-controls"><b>Індикатори</b><div class="indicator-toggles"><button type="button" class="indicator-btn" data-indicator="volume" aria-pressed="true">Обсяг</button><button type="button" class="indicator-btn" data-indicator="ma20" aria-pressed="true">MA20</button><button type="button" class="indicator-btn" data-indicator="ma50" aria-pressed="true">MA50</button><button type="button" class="indicator-btn" data-indicator="ma100" aria-pressed="false">MA100</button><button type="button" class="indicator-btn" data-indicator="ma200" aria-pressed="false">MA200</button><button type="button" class="indicator-btn" data-indicator="ema20" aria-pressed="false">EMA20</button><button type="button" class="indicator-btn" data-indicator="ema50" aria-pressed="false">EMA50</button><button type="button" class="indicator-btn" data-indicator="bollinger" aria-pressed="false">Bollinger</button><button type="button" class="indicator-btn" data-indicator="vwap" aria-pressed="false">VWAP20</button><button type="button" class="indicator-btn" data-indicator="rsi" aria-pressed="true">RSI</button><button type="button" class="indicator-btn" data-indicator="macd" aria-pressed="true">MACD</button><button type="button" class="indicator-btn" data-indicator="adx" aria-pressed="true">ADX</button><button type="button" class="indicator-btn" data-indicator="ichimoku" aria-pressed="false">Ichimoku</button><button type="button" class="indicator-btn" data-indicator="supertrend" aria-pressed="false">Supertrend</button><button type="button" class="indicator-btn" data-indicator="fibonacci" aria-pressed="false">Fibonacci</button><button type="button" class="indicator-btn" data-indicator="logScale" aria-pressed="false">Log</button></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b><span>Тут з’являться OHLC, максимум, мінімум та обсяг вибраної свічки.</span></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div></section>
+<div class="layout chart-layout"><section class="panel chart-primary"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div id="chartSubtitle" class="sub">Японські свічки · обсяг · MA20/50/100/200 · RSI</div></div><div class="chart-controls"><select id="chartCoin" aria-label="Монета"></select><select id="chartInterval" aria-label="Таймфрейм"><option value="1m">1 хв</option><option value="3m">3 хв</option><option value="5m">5 хв</option><option value="15m">15 хв</option><option value="30m">30 хв</option><option value="1h">1 год</option><option value="2h">2 год</option><option value="4h" selected>4 год</option><option value="6h">6 год</option><option value="8h">8 год</option><option value="12h">12 год</option><option value="1d">1 день</option><option value="3d">3 дні</option><option value="1w">1 тиждень</option><option value="1M">1 місяць</option></select></div></div><div id="chartMaPanel" class="chart-ma-panel"><div class="chart-ma-title">Ковзні середні та перетини · <span id="chartMaContext">очікування даних</span></div><div id="chartMaValues" class="chart-ma-values"><span>MA20: —</span><span>MA50: —</span><span>MA100: —</span><span>MA200: —</span></div><div id="chartMaCross" class="chart-ma-cross">Перетини: очікування даних…</div></div><div id="chartMessage" class="chart-message">Завантаження свічок…</div><div class="chartbox"><div id="priceChart" class="price-chart"></div></div><div id="swingChartLegend" class="swing-chart-legend" hidden><span><i class="upper"></i>Donchian High 55</span><span><i class="lower"></i>Donchian Low 20</span><span><i class="sma"></i>SMA200</span><b>1D</b></div><div id="scalpingChartLegend" class="scalping-chart-legend" hidden><span><i class="upper"></i>Donchian High 55</span><span><i class="lower"></i>Donchian Low 20</span><span><i class="signal"></i>Ціна сигналу</span><b>30M</b></div><div id="rsiPanel" class="indicator-panel"><div class="rsi-caption">RSI (14) · рівні 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel"><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="adxPanel" class="indicator-panel"><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div><div class="indicator-controls"><b>Індикатори</b><div class="indicator-toggles"><button type="button" class="indicator-btn" data-indicator="volume" aria-pressed="true">Обсяг</button><button type="button" class="indicator-btn" data-indicator="ma20" aria-pressed="true">MA20</button><button type="button" class="indicator-btn" data-indicator="ma50" aria-pressed="true">MA50</button><button type="button" class="indicator-btn" data-indicator="ma100" aria-pressed="false">MA100</button><button type="button" class="indicator-btn" data-indicator="ma200" aria-pressed="false">MA200</button><button type="button" class="indicator-btn" data-indicator="ema20" aria-pressed="false">EMA20</button><button type="button" class="indicator-btn" data-indicator="ema50" aria-pressed="false">EMA50</button><button type="button" class="indicator-btn" data-indicator="bollinger" aria-pressed="false">Bollinger</button><button type="button" class="indicator-btn" data-indicator="vwap" aria-pressed="false">VWAP20</button><button type="button" class="indicator-btn" data-indicator="rsi" aria-pressed="true">RSI</button><button type="button" class="indicator-btn" data-indicator="macd" aria-pressed="true">MACD</button><button type="button" class="indicator-btn" data-indicator="adx" aria-pressed="true">ADX</button><button type="button" class="indicator-btn" data-indicator="ichimoku" aria-pressed="false">Ichimoku</button><button type="button" class="indicator-btn" data-indicator="supertrend" aria-pressed="false">Supertrend</button><button type="button" class="indicator-btn" data-indicator="fibonacci" aria-pressed="false">Fibonacci</button><button type="button" class="indicator-btn" data-indicator="logScale" aria-pressed="false">Log</button></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b><span>Тут з’являться OHLC, максимум, мінімум та обсяг вибраної свічки.</span></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div></section>
 <aside class="panel chart-detail"><div class="terminal-eyebrow">АНАЛІТИКА АКТИВУ</div><h2 id="detailTitle">Детальний аналіз BTC</h2><div class="stats" id="details"><div class="stat"><span>RSI (14)</span><b>—</b></div></div><h2 style="margin-top:18px">Рівні 4H</h2><div class="stats" id="levels"></div><div style="margin-top:14px"><div class="kicker">ТЕХНІЧНА ОЦІНКА</div><p id="comment" class="muted" style="line-height:1.5">Дані завантажуються…</p></div></aside></div>
 
 <details id="nav-signals" class="compact-accordion"><summary><span>LONG / SHORT</span><span class="accordion-meta">Оцінка сигналів 4H</span></summary><div class="accordion-content"><div class="accordion-inner"><section class="signal-board" aria-label="Кандидати LONG і SHORT"><div class="signal-panel long"><div class="signal-title"><span class="green">▲ LONG</span><span class="pill good" id="longBoardCount">0</span></div><div class="signal-list" id="longCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div><div class="signal-panel short"><div class="signal-title"><span class="red">▼ SHORT</span><span class="pill bad" id="shortBoardCount">0</span></div><div class="signal-list" id="shortCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div></section></div></div></details>
@@ -1851,10 +1867,10 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
 const COINS=['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'];
-const state={data:{},strategyA:null,swing:null,activeStrategyId:'classic_4h',strategyCatalog:null,selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:(()=>{try{const saved=localStorage.getItem('csp_chart_interval');return ['1m','3m','5m','15m','30m','1h','2h','4h','6h','8h','12h','1d','3d','1w','1M'].includes(saved)?saved:'4h'}catch(_){return '4h'}})(),chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false};
+const state={data:{},strategyA:null,swing:null,scalping:null,activeStrategyId:'classic_4h',strategyCatalog:null,selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:(()=>{try{const saved=localStorage.getItem('csp_chart_interval');return ['1m','3m','5m','15m','30m','1h','2h','4h','6h','8h','12h','1d','3d','1w','1M'].includes(saved)?saved:'4h'}catch(_){return '4h'}})(),chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false};
 const $=id=>document.getElementById(id);
 
-const fallbackStrategyCatalog={"schema_version":1,"default_strategy_id":"classic_4h","strategies":[{"id":"classic_4h","name":"Середньострокова · 4H","status":"active","enabled":true,"supported_timeframes":["4h"],"supported_market_modes":["SPOT"],"description":"Стратегія A: серверні стани LONG/HOLD/EXIT за закритими 4H-свічками."},{"id":"swing","name":"Swing · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["1d"],"supported_market_modes":["SPOT"],"description":"Денні серверні стани LONG/HOLD/EXIT за закритими свічками; Donchian 55/20 + SMA200."},{"id":"intraday","name":"Intraday","status":"planned","enabled":false,"planned_timeframes":["15m","1h"],"planned_market_modes":["SPOT","FUTURES"],"description":"Готується."},{"id":"scalping","name":"Scalping","status":"planned","enabled":false,"planned_timeframes":["1m","5m","15m"],"planned_market_modes":["SPOT","FUTURES"],"description":"Готується."}]}
+const fallbackStrategyCatalog={"schema_version":1,"default_strategy_id":"classic_4h","strategies":[{"id":"classic_4h","name":"Середньострокова · 4H","status":"active","enabled":true,"supported_timeframes":["4h"],"supported_market_modes":["SPOT"],"description":"Стратегія A: серверні стани LONG/HOLD/EXIT за закритими 4H-свічками."},{"id":"swing","name":"Swing · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["1d"],"supported_market_modes":["SPOT"],"description":"Денні серверні стани LONG/HOLD/EXIT за закритими свічками; Donchian 55/20 + SMA200."},{"id":"intraday","name":"Intraday","status":"planned","enabled":false,"planned_timeframes":["15m","1h"],"planned_market_modes":["SPOT","FUTURES"],"description":"Готується."},{"id":"scalping","name":"Scalping · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["30m"],"supported_market_modes":["SPOT"],"description":"Експериментально: BTC/ETH/SOL · Donchian 55/20 + 4H MA200. Не пройшла правило відбору."}]}
 function applyStrategyCatalog(catalog){
  const status=$('strategyStatus');
  if(!status)return;
@@ -2391,7 +2407,7 @@ function renderSwingBoard(){
  const board=$('swingBoard'),classic=$('strategyABoard');
  const active=state.activeStrategyId==='swing';
  if(board)board.hidden=!active;
- if(classic)classic.hidden=active;
+ if(classic)classic.hidden=active||state.activeStrategyId==='scalping';
  if(!active)return;
  const data=state.swing,states=data?.states||{};
  const stats=data?.backtest||{};
@@ -2418,6 +2434,36 @@ function renderSwingBoard(){
  const stamp=data?.last_closed_at,date=stamp?new Date(stamp):null;
  $('swingUpdated').textContent='Останнє закриття 1D, за яким розраховано стани: '+(date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'н/д');
 }
+
+function renderScalpingBoard(){
+ const active=state.activeStrategyId==='scalping';
+ const board=$('scalpingBoard'),classic=$('strategyABoard'),swing=$('swingBoard');
+ if(board)board.hidden=!active;
+ if(classic)classic.hidden=active;
+ if(swing)swing.hidden=active||state.activeStrategyId!=='swing';
+ if(!active)return;
+ const data=state.scalping,states=data?.states||{};
+ const groups=[['LONG','scalpingLong','scalpingCountLong'],['HOLD','scalpingHold','scalpingCountHold'],['EXIT','scalpingExit','scalpingCountExit'],['NEUTRAL','scalpingNeutral','scalpingCountNeutral']];
+ for(const [status,id,countId] of groups){
+  const items=Object.entries(states).filter(([,item])=>item&&item.status===status);
+  $(countId).textContent='· '+String(items.length);
+  $(id).innerHTML=items.length?items.map(([symbol,item])=>{
+   const signal=item.signal_price==null?'н/д':fmtPrice(Number(item.signal_price),symbol);
+   const current=item.current_price==null?'н/д':fmtPrice(Number(item.current_price),symbol);
+   const breakout=item.breakout_level==null?'н/д':fmtPrice(Number(item.breakout_level),symbol);
+   const exit=item.exit_level==null?'н/д':fmtPrice(Number(item.exit_level),symbol);
+   const stamp=item.last_closed_at||data?.last_closed_at,date=stamp?new Date(stamp):null;
+   const time=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'н/д';
+   const signalTime=item.signal_time?new Date(item.signal_time).toLocaleString('uk-UA'):'н/д';
+   const signalLabel=status==='LONG'?'LONG close':status==='EXIT'?'EXIT close':'Ціна входу';
+   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-scalping-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>Поточна '+current+'</b><span>'+signalLabel+': '+signal+'</span></div><div class="strategy-a-reason">Пробій 55: '+breakout+' · Вихід 20: '+exit+'<br>Свічка: '+time+' · Сигнал: '+signalTime+'</div></article>';
+  }).join(''):'<div class="strategy-a-empty">Немає монет у цій групі</div>';
+ }
+ const stamp=data?.last_closed_at,date=stamp?new Date(stamp):null;
+ $('scalpingUpdated').textContent='Останнє спільне закриття 30m: '+(date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'н/д')+' · історія 90 днів';
+ if(board&&!board.dataset.bound){board.dataset.bound='1';board.addEventListener('click',event=>{const card=event.target.closest('[data-scalping-coin]');if(card){selectCoin(card.dataset.scalpingCoin);$('chartTitle').scrollIntoView({behavior:'auto',block:'center'});}});}
+}
+
 function renderStrategyABoard(){
  const data=state.strategyA;
  const btc=state.data.BTC;
@@ -2461,7 +2507,7 @@ function renderDataHealth(){
  el.textContent=labels.map(([key,label])=>{const b=key==='ai_news'?(state.aiNewsHealth||blocks[key]):blocks[key];if(!b)return label+': очікування';const stateLabel=statusLabel[b.status]||'невідомо';return label+': '+stateLabel+(Number.isFinite(Number(b.available))?' ('+b.available+'/'+b.expected+')':'')}).join(' · ');
  if(Array.isArray(state.health?.errors)&&state.health.errors.length)el.title=state.health.errors.join('\n');else el.removeAttribute('title');
 }
-function render(){renderStrategyABoard();renderSwingBoard();updateSignalHistory();renderSignalHistory();renderMarketContext();renderDataHealth();const btc=state.data.BTC;if(!btc||btc.error){$('btcPrice').textContent='н/д';$('btcChange').textContent='BTC недоступний · інші доступні монети залишаються видимими';$('btcChange').className='yellow';$('btcTrend').textContent='Немає BTC-контексту';$('btcTrend').className='big yellow';$('btcMa').textContent='Середньострокові сигнали тимчасово вимкнені';$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;$('status').textContent='● BTC недоступний · сигнали вимкнені; доступні монети показані';$('status').className='status yellow';drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();return}$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;const bear=trendReady&&btc.price<btc.ma20&&btc.price<btc.ma50;$('btcTrend').textContent=!trendReady?'Нейтральний · недостатньо даних':bull?'Бичачий':bear?'Ведмежий':'Нейтральний';$('btcTrend').className='market-regime '+(!trendReady?'yellow':bull?'green':bear?'red':'yellow');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();notifyNewSignals()}
+function render(){renderStrategyABoard();renderSwingBoard();renderScalpingBoard();updateSignalHistory();renderSignalHistory();renderMarketContext();renderDataHealth();const btc=state.data.BTC;if(!btc||btc.error){$('btcPrice').textContent='н/д';$('btcChange').textContent='BTC недоступний · інші доступні монети залишаються видимими';$('btcChange').className='yellow';$('btcTrend').textContent='Немає BTC-контексту';$('btcTrend').className='big yellow';$('btcMa').textContent='Середньострокові сигнали тимчасово вимкнені';$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;$('status').textContent='● BTC недоступний · сигнали вимкнені; доступні монети показані';$('status').className='status yellow';drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();return}$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;const bear=trendReady&&btc.price<btc.ma20&&btc.price<btc.ma50;$('btcTrend').textContent=!trendReady?'Нейтральний · недостатньо даних':bull?'Бичачий':bear?'Ведмежий':'Нейтральний';$('btcTrend').className='market-regime '+(!trendReady?'yellow':bull?'green':bear?'red':'yellow');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();notifyNewSignals()}
 function drawRows(){
  const btc=state.data.BTC;
  const q=$('search').value.toLowerCase(),f=$('filter').value;
@@ -2487,6 +2533,7 @@ function drawRows(){
 }
 function selectCoin(s){
  if(!COINS.includes(s))return;
+ if(state.activeStrategyId==='scalping'&&!['BTC','ETH','SOL'].includes(s)){if($('chartCoin'))$('chartCoin').value=state.selected;return;}
  playCoinClick();
  state.selected=s;
  if($('chartCoin'))$('chartCoin').value=s;
@@ -2628,12 +2675,51 @@ function syncChartTimeScales(charts){
  }));
 }
 function drawChart(){
+ if(state.activeStrategyId==='scalping'){loadScalpingCandlestickChart();return}
  if(state.activeStrategyId==='swing'){loadSwingCandlestickChart();return}
  document.body.classList.remove('swing-chart-mode');
  const legend=$('swingChartLegend');if(legend)legend.hidden=true;
+ const scalpingLegend=$('scalpingChartLegend');if(scalpingLegend)scalpingLegend.hidden=true;
  const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Японські свічки · обсяг · MA20/50/100/200 · RSI';
  loadCandlestickChart();
 }
+
+async function loadScalpingCandlestickChart(){
+ const request=++state.chartRequest,coin=state.selected,msg=$('chartMessage');
+ if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
+ document.body.classList.add('swing-chart-mode');
+ const oldLegend=$('swingChartLegend');if(oldLegend)oldLegend.hidden=true;
+ const legend=$('scalpingChartLegend');if(legend)legend.hidden=false;
+ const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='30m свічки · Donchian High 55 / Low 20 · серверні рівні';
+ if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · 30M …'}
+ const item=state.scalping?.states?.[coin];
+ if(!item||!Array.isArray(item.chart_candles)||!item.chart_candles.length){if(msg)msg.textContent='Немає серверної історії 30m для '+coin+'. Дані оновлюються разом зі scanner-data.json.';return}
+ if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
+ try{
+  const raw=item.chart_candles;if(request!==state.chartRequest)return;
+  for(const key of ['priceChart','rsiChart','macdChart','adxChart']){if(state[key]){state[key].remove();state[key]=null}}
+  state.chartSeries={};state.candleSeries=null;state.volumeSeries=null;state.chartWidths={};
+  const candles=raw.map(row=>({time:Number(row.time),open:Number(row.open),high:Number(row.high),low:Number(row.low),close:Number(row.close)}));
+  const el=$('priceChart'),pc=LightweightCharts.createChart(el,chartOptions(el,430));state.priceChart=pc;
+  pc.applyOptions({layout:{background:{type:'solid',color:'#05070c'},textColor:'#b7c0cc',fontFamily:'Inter,system-ui,sans-serif'},
+   grid:{vertLines:{visible:true,color:'rgba(173,184,199,.08)'},horzLines:{visible:true,color:'rgba(173,184,199,.10)'}},
+   rightPriceScale:{visible:true,borderVisible:true,borderColor:'#69727e',ticksVisible:true,scaleMargins:{top:.08,bottom:.12}},
+   timeScale:{visible:true,borderVisible:true,borderColor:'#69727e',timeVisible:true,secondsVisible:false,ticksVisible:true,lockVisibleTimeRangeOnResize:true},
+   crosshair:{mode:1,vertLine:{color:'rgba(190,199,210,.48)',width:1,style:3,labelBackgroundColor:'#303944'},horzLine:{color:'rgba(190,199,210,.48)',width:1,style:3,labelBackgroundColor:'#303944'}}});
+  const cs=pc.addCandlestickSeries({upColor:'#32d69b',downColor:'#ff647f',borderUpColor:'#32d69b',borderDownColor:'#ff647f',wickUpColor:'#32d69b',wickDownColor:'#ff647f',priceLineVisible:true,lastValueVisible:true,priceLineColor:'#b7c0cc',priceLineStyle:2,priceFormat:chartPriceFormat(coin)});
+  cs.setData(candles);state.candleSeries=cs;state.chartCandles=candles;
+  const addLine=(key,color)=>{const line=pc.addLineSeries({color,lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});line.setData(raw.filter(row=>row[key]!=null).map(row=>({time:Number(row.time),value:Number(row[key])})));return line};
+  state.chartSeries.scalpingDonchianHigh=addLine('donchian55_high','#32e0a1');
+  state.chartSeries.scalpingDonchianLow=addLine('donchian20_low','#ff647f');
+  if(item.signal_marker?.time&&item.signal_marker?.price){cs.setMarkers([{time:Number(item.signal_marker.time),position:item.signal_marker.side==='LONG'?'belowBar':'aboveBar',color:'#ffc968',shape:item.signal_marker.side==='LONG'?'arrowUp':'arrowDown',text:item.signal_marker.side+' '+fmtPrice(Number(item.signal_marker.price),coin)}]);}
+  state.chartCoin=coin;state.chartLoadedInterval='30m';observeChartPanels();resizeChartPanels();pc.timeScale().fitContent();
+  const lastIndex=candles.length-1,visibleBars=Math.max(50,Math.min(110,Math.floor((el.clientWidth||600)/7))),half=visibleBars/2;
+  pc.timeScale().setVisibleLogicalRange({from:Math.max(-1,lastIndex-half),to:lastIndex+half});
+  if(msg)msg.style.display='none';
+  $('chartTitle').textContent='Графік '+coin+'/USDT · 30M · Scalping · '+candles.length+' свічок';
+ }catch(error){if(request!==state.chartRequest)return;if(msg){msg.style.display='block';msg.textContent='Помилка графіка Scalping '+coin+': '+(error.message||'невідома помилка')+'.'}if(state.priceChart){state.priceChart.remove();state.priceChart=null}}
+}
+
 async function loadSwingCandlestickChart(){
  const request=++state.chartRequest,coin=state.selected,msg=$('chartMessage');
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
@@ -2708,7 +2794,7 @@ async function refresh(options=false){
  if(!quiet){$('status').textContent='● Перечитую опубліковані дані…';$('status').className='status loading';$('error').style.display='none';}
  try{
   const data=await get('./scanner-data.json?t='+Date.now());
-  state.strategyA=data.strategyA||null;state.swing=data.swing||null;
+  state.strategyA=data.strategyA||null;state.swing=data.swing||null;state.scalping=data.scalping||null;
   state.top100Flow=data.top100Flow||null;state.marketData=data.marketData||{};state.health=data.health||null;
   for(const a of (data.assets||[]))loadCMCAsset(a);
   applyCoinMarketData();

@@ -45,19 +45,16 @@
     },
     {
       "id": "scalping",
-      "name": "Scalping",
-      "status": "planned",
-      "enabled": false,
-      "planned_timeframes": [
-        "1m",
-        "5m",
-        "15m"
+      "name": "Scalping · Donchian 55/20",
+      "status": "active",
+      "enabled": true,
+      "description": "Експериментально: BTC/ETH/SOL · Donchian 55/20 + 4H MA200. Не пройшла правило відбору.",
+      "supported_timeframes": [
+        "30m"
       ],
-      "planned_market_modes": [
-        "SPOT",
-        "FUTURES"
-      ],
-      "description": "Готується."
+      "supported_market_modes": [
+        "SPOT"
+      ]
     }
   ]
 }
