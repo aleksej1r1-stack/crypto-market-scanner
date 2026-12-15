@@ -56,7 +56,7 @@ class Task007MarketValidationTests(unittest.TestCase):
             "symbol": "TAO", "side": "LONG", "score": 80,
             "entry": 100, "stop": 95, "target": 110, "rr": 2,
         }]
-        self.assertEqual(len(validate_market_data(data, now=self.now)["assets"]), 15)
+        self.assertEqual(validate_market_data(data, now=self.now)["assets"], 15)
         data["signals"][0]["stop"] = 105
         with self.assertRaisesRegex(ValueError, "LONG price geometry"):
             validate_market_data(data, now=self.now)
