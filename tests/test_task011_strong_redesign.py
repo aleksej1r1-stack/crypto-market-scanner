@@ -33,8 +33,8 @@ class StrongRedesignTests(unittest.TestCase):
 
     def test_existing_strategy_a_and_classic_dom_nodes_are_preserved(self):
         for element_id in (
-            "strategyABoard", "strategyASummaryLong", "strategyASummaryHold",
-            "strategyASummaryExit", "strategyALong", "strategyAHold",
+            "strategyABoard", "strategyACountLong", "strategyACountHold",
+            "strategyACountExit", "strategyALong", "strategyAHold",
             "strategyAExit", "btcContextRegime", "btcContextMomentum",
             "strategySelect", "longCandidates", "shortCandidates",
         ):

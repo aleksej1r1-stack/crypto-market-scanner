@@ -1128,12 +1128,8 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
 
 /* TASK-010 addendum · desktop terminal hierarchy + competitor-grade signal summary */
 .strategy-a-honesty{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 10px;border-left:2px solid #6f8097;background:rgba(121,139,164,.055);font-size:9px;line-height:1.45;color:#8794a8}.strategy-a-honesty strong{flex:0 0 auto;font-size:8px;letter-spacing:.7px;color:#b0bdcf}.strategy-a-honesty span{min-width:0}
-.strategy-a-summary{display:grid;grid-template-columns:repeat(3,minmax(90px,auto)) minmax(0,1fr);align-items:center;gap:8px;margin:0 0 12px;padding:9px 11px;border:1px solid rgba(143,164,194,.12);border-radius:9px;background:#070c13}
-.strategy-a-summary-item{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:750;letter-spacing:.55px;color:#aeb9c9}
-.strategy-a-summary-item b{margin-left:auto;min-width:20px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;color:var(--text)}
-.summary-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
-.summary-dot.long{background:var(--green)}.summary-dot.hold{background:var(--yellow)}.summary-dot.exit{background:var(--red)}
-.strategy-a-summary-context{text-align:right;font-size:9px;letter-spacing:1px;color:#77859a}
+.strategy-a-group-title{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
+.strategy-a-count{font-size:10px;font-weight:800;letter-spacing:0;color:inherit;opacity:.82;font-variant-numeric:tabular-nums}
 .strategy-a-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
 .strategy-a-group{min-width:0}
 .strategy-a-coins{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1174,9 +1170,6 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
  .chart-detail{position:static}
 }
 @media(max-width:760px){
- .strategy-a-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
- .strategy-a-summary-item{font-size:9px;gap:5px}
- .strategy-a-summary-context{grid-column:1/-1;text-align:left;padding-top:5px;border-top:1px solid rgba(143,164,194,.1);font-size:8px}
  .strategy-a-groups{grid-template-columns:1fr}
  .strategy-a-coins{grid-template-columns:repeat(2,minmax(0,1fr))}
  .chart-layout{grid-template-columns:1fr!important}
@@ -1185,7 +1178,6 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
  .quick-nav-label{width:100%;margin-bottom:2px}
  .quick-nav a{min-height:34px;padding:6px 9px}
 }
-@media(max-width:380px){.strategy-a-summary-item{font-size:8px}.strategy-a-summary-item b{font-size:12px}}
 
 
 /* TASK-011 strong redesign: hierarchy and responsive composition */
@@ -1214,7 +1206,6 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
 .strong-hero .strategy-a-board{margin:0;padding:14px;border-radius:15px}
 .strong-hero .strategy-a-head{margin-bottom:10px}
 .strong-hero .strategy-a-head h2{font-size:19px}
-.strong-hero .strategy-a-summary{margin:0 0 10px}
 .strong-hero .strategy-a-groups{gap:8px}
 .strong-hero .strategy-a-group{min-width:0}
 .strong-hero .strategy-a-legal{margin:8px 0 0}
@@ -1314,7 +1305,6 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
  }
  .strong-hero .strategy-a-board{padding:10px;margin:0}
  .strong-hero .strategy-a-head{margin-bottom:7px}
- .strong-hero .strategy-a-summary{margin-bottom:7px}
  .strong-hero .strategy-a-groups{gap:6px}
  .strong-tabs{margin-top:9px}
 }
@@ -1633,12 +1623,11 @@ tbody tr.active{border-left-color:#e5e5e5!important}
 </section>
 <section id="strategyABoard" class="strategy-a-board" aria-label="Стратегія A">
  <div class="strategy-a-head"><div><div class="terminal-eyebrow">СЕРЕДНЬОСТРОКОВА СИСТЕМА</div><h2>Стратегія A</h2><p>Сигнали 4H · лише закриті свічки</p></div><span class="strategy-a-live">SERVER CALCULATED</span></div>
- <div class="strategy-a-summary" aria-live="polite"><div class="strategy-a-summary-item"><span class="summary-dot long"></span><span>LONG</span><b id="strategyASummaryLong">—</b></div><div class="strategy-a-summary-item"><span class="summary-dot hold"></span><span>HOLD</span><b id="strategyASummaryHold">—</b></div><div class="strategy-a-summary-item"><span class="summary-dot exit"></span><span>EXIT</span><b id="strategyASummaryExit">—</b></div><div class="strategy-a-summary-context">СТАНИ СТРАТЕГІЇ · 4H</div></div>
  <div class="strategy-a-honesty"><strong>ПЕРЕВІРЕНА СТАТИСТИКА</strong><span>Ще формується · не показуємо відсоток успішності без повного перевіреного журналу угод.</span></div>
  <div class="strategy-a-groups">
-  <section class="strategy-a-group long"><h3><span>LONG</span><button class="strategy-a-info" type="button" data-strategy-a-info="long" aria-label="Пояснення LONG" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoLong" class="strategy-a-explain" hidden>Умови входу стратегії A виконалися на останній закритій 4H-свічці.</div><div id="strategyALong" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
-  <section class="strategy-a-group hold"><h3><span>HOLD</span><button class="strategy-a-info" type="button" data-strategy-a-info="hold" aria-label="Пояснення HOLD" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoHold" class="strategy-a-explain" hidden>Вхід за стратегією A відбувся раніше; умова виходу ще не спрацювала.</div><div id="strategyAHold" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
-  <section class="strategy-a-group exit"><h3><span>EXIT</span><button class="strategy-a-info" type="button" data-strategy-a-info="exit" aria-label="Пояснення EXIT" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoExit" class="strategy-a-explain" hidden>На останній закритій 4H-свічці MA20 перетнула MA50 вниз.</div><div id="strategyAExit" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group long"><h3><span class="strategy-a-group-title">LONG <small class="strategy-a-count" id="strategyACountLong">· —</small></span><button class="strategy-a-info" type="button" data-strategy-a-info="long" aria-label="Пояснення LONG" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoLong" class="strategy-a-explain" hidden>Умови входу стратегії A виконалися на останній закритій 4H-свічці.</div><div id="strategyALong" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group hold"><h3><span class="strategy-a-group-title">HOLD <small class="strategy-a-count" id="strategyACountHold">· —</small></span><button class="strategy-a-info" type="button" data-strategy-a-info="hold" aria-label="Пояснення HOLD" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoHold" class="strategy-a-explain" hidden>Вхід за стратегією A відбувся раніше; умова виходу ще не спрацювала.</div><div id="strategyAHold" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group exit"><h3><span class="strategy-a-group-title">EXIT <small class="strategy-a-count" id="strategyACountExit">· —</small></span><button class="strategy-a-info" type="button" data-strategy-a-info="exit" aria-label="Пояснення EXIT" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoExit" class="strategy-a-explain" hidden>На останній закритій 4H-свічці MA20 перетнула MA50 вниз.</div><div id="strategyAExit" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
  </div>
  <div id="strategyAUpdated" class="strategy-a-updated">Останнє закриття 4H, за яким розраховано стани: —</div>
  <p class="strategy-a-legal">Сигнали за правилами стратегії A, не інвестиційна порада. Рішення залишається за користувачем.</p>
@@ -2329,7 +2318,7 @@ function renderStrategyABoard(){
  const mode=ready&&price>ma20&&price>ma50?'bull':ready&&price<ma20&&price<ma50?'bear':'neutral';
  document.querySelectorAll('[data-market-lamp]').forEach(lamp=>lamp.classList.toggle('active',lamp.dataset.marketLamp===mode));
  const groups=[['LONG','strategyALong'],['HOLD','strategyAHold'],['EXIT','strategyAExit']];
- for(const [status,id] of groups){const count=Object.values(data?.states||{}).filter(item=>item&&item.available===true&&item.status===status).length;const summaryId=status==='LONG'?'strategyASummaryLong':status==='HOLD'?'strategyASummaryHold':'strategyASummaryExit';const summary=$(summaryId);if(summary)summary.textContent=String(count)}
+ for(const [status,id] of groups){const count=Object.values(data?.states||{}).filter(item=>item&&item.available===true&&item.status===status).length;const countId=status==='LONG'?'strategyACountLong':status==='HOLD'?'strategyACountHold':'strategyACountExit';const counter=$(countId);if(counter)counter.textContent='· '+String(count)}
  groups.forEach(([status,id])=>{
   const el=$(id);if(!el)return;
   const items=Object.entries(data?.states||{}).filter(([,item])=>item&&item.available===true&&item.status===status);
