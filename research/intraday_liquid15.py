@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import numpy as np
 BASE="https://data-api.binance.vision"; FEE=.001; SLIP=.0005; START_CASH=100000.; FRACTION=.05; MAX_POS=15; DAYS=730
-EXCLUDED={"USDT","USDC","BUSD","FDUSD","TUSD","USDP","DAI","USDE","USDS","UST","USTC","EUR","EURI","AEUR","GBP","TRY","PYUSD","USDD","GUSD","FRAX","LUSD","SUSD","CRVUSD","USD1","USDJ","EUSD","RLUSD","U","USAT","USX","USYC","TRYB","BKRW","BRL","AUD","IDRT","UAH","RUB","ZAR","PLN","RON","NGN","WBTC","WETH","WBNB","WBETH","BETH","STETH","WSTETH","RETH","CBETH","BTCB","WAVAX","WMATIC","WPOL","WSOL","WFTM","WFIL","WTON","WNEAR","WADA","WDOT","WATOM","WOSMO"}
+EXCLUDED={"USDT","USDC","BUSD","FDUSD","TUSD","USDP","DAI","USDE","USDS","UST","USTC","EUR","EURI","AEUR","GBP","TRY","PYUSD","USDD","GUSD","FRAX","LUSD","SUSD","CRVUSD","USD1","USDJ","EUSD","RLUSD","RWUSD","U","USAT","USX","USYC","TRYB","BKRW","BRL","AUD","IDRT","UAH","RUB","ZAR","PLN","RON","NGN","NVDAB","SOXLB","WBTC","WETH","WBNB","WBETH","BETH","STETH","WSTETH","RETH","CBETH","BTCB","WAVAX","WMATIC","WPOL","WSOL","WFTM","WFIL","WTON","WNEAR","WADA","WDOT","WATOM","WOSMO"}
 LEVERAGED=re.compile(r"(UP|DOWN|BULL|BEAR|[0-9]+L|[0-9]+S)$",re.I)
 def api(path,params=None):
  req=urllib.request.Request(BASE+path+"?"+urllib.parse.urlencode(params or {}),headers={"User-Agent":"TASK030-research/1.0"})
@@ -54,12 +54,14 @@ def atr(h,l,c,n=10):
  return o
 def supertrend(h,l,c,n=10,m=3.):
  a=atr(h,l,c,n);mid=(h+l)/2;u=mid+m*a;lo=mid-m*a;fu=u.copy();fl=lo.copy();d=np.ones(len(c),dtype=np.int8);line=np.full(len(c),np.nan)
- for i in range(1,len(c)):
-  if not np.isnan(a[i]):
-   fu[i]=u[i] if u[i]<fu[i-1] or c[i-1]>fu[i-1] else fu[i-1]
-   fl[i]=lo[i] if lo[i]>fl[i-1] or c[i-1]<fl[i-1] else fl[i-1]
-   d[i]=(-1 if c[i]<fl[i] else 1) if d[i-1]==1 else (1 if c[i]>fu[i] else -1)
-   line[i]=fl[i] if d[i]==1 else fu[i]
+ valid=np.flatnonzero(~np.isnan(a))
+ if len(valid)==0:return d,line
+ first=int(valid[0]);fu[first]=u[first];fl[first]=lo[first];d[first]=1;line[first]=fl[first]
+ for i in range(first+1,len(c)):
+  fu[i]=u[i] if u[i]<fu[i-1] or c[i-1]>fu[i-1] else fu[i-1]
+  fl[i]=lo[i] if lo[i]>fl[i-1] or c[i-1]<fl[i-1] else fl[i-1]
+  d[i]=(-1 if c[i]<fl[i] else 1) if d[i-1]==1 else (1 if c[i]>fu[i] else -1)
+  line[i]=fl[i] if d[i]==1 else fu[i]
  return d,line
 def daily_filter(h,d):
  ix=np.searchsorted(d["close_time"],h["close_time"],side="right")-1;ds=sma(d["close"],200);o=np.full(len(ix),np.nan);v=ix>=199;o[v]=ds[ix[v]];return o
