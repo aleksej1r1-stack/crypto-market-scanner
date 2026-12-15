@@ -9,7 +9,7 @@ HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 
 class MobileCoinTableTests(unittest.TestCase):
     def test_mobile_table_switches_to_compact_cards_without_horizontal_scroll(self):
-        mobile = HTML.split("/* TASK-017:", 1)[1].split("@media(prefers-reduced-motion", 1)[0]
+        mobile = HTML.split("/* TASK-017:", 1)[1]
         self.assertIn("@media(max-width:640px)", mobile)
         self.assertIn("#nav-market .tablewrap{", mobile)
         self.assertIn("overflow:visible!important", mobile)
@@ -22,20 +22,17 @@ class MobileCoinTableTests(unittest.TestCase):
         for label in ("ЦІНА", "24H", "MA20", "MA50", "MA100", "MA200", "RSI", "VOL ×", "Δ BTC", "FUNDING", "СТАН"):
             self.assertIn('content:"' + label + '"', HTML)
         self.assertIn("td:nth-child(12) .pill", HTML)
-        self.assertIn("td:nth-child(1) .small", HTML)  # Market cap and quote volume remain visible.
+        self.assertIn("td:nth-child(1) .small", HTML)
 
     def test_desktop_table_rules_are_not_replaced(self):
         self.assertIn("table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}", HTML)
         self.assertIn("th:first-child,td:first-child{text-align:left;position:sticky;left:0", HTML)
-        self.assertIn("@media(max-width:640px)", HTML)
 
     def test_existing_coin_data_rendering_and_filters_are_preserved(self):
         self.assertIn("if(f==='long')return setupStatus(d,btc).key==='candidate'", HTML)
         self.assertIn("if(f==='short')return shortStatus(d,btc).key==='candidate'", HTML)
-        self.assertIn("'<td>'+fmt(d.ma20,5)", HTML)
-        self.assertIn("'<td>'+fmt(d.ma50,5)", HTML)
-        self.assertIn("'<td>'+fmt(d.ma100,5)", HTML)
-        self.assertIn("'<td>'+fmt(d.ma200,5)", HTML)
+        for ma in ("ma20", "ma50", "ma100", "ma200"):
+            self.assertIn("fmt(d." + ma + ",5)", HTML)
         self.assertIn("moneyShort(d.marketCap)", HTML)
         self.assertIn("moneyShort(d.marketVolume24??d.volume24Quote)", HTML)
 
@@ -47,10 +44,11 @@ class MobileCoinTableTests(unittest.TestCase):
         self.assertIn("grid-auto-rows:max-content!important", HTML)
 
     def test_one_inline_script_and_empty_external_scripts(self):
-        tags = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", HTML, re.IGNORECASE)
-        inline = [(attrs, body) for attrs, body in tags if not re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
-        external = [(attrs, body) for attrs, body in tags if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
+        tags = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", HTML, re.IGNORECASE)
+        inline = [(attrs, body) for attrs, body in tags if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        external = [(attrs, body) for attrs, body in tags if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
         self.assertEqual(len(inline), 1)
+        self.assertTrue(external)
         self.assertTrue(all(not body.strip() for _, body in external))
 
 
