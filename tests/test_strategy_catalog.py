@@ -5,7 +5,7 @@ from pathlib import Path
 from strategy_catalog import StrategyCatalogError, get_strategy_profile, load_strategy_catalog
 
 class StrategyCatalogTests(unittest.TestCase):
-    def test_classic_remains_default_and_swing_is_an_independent_active_mode(self):
+    def test_medium_term_remains_default_and_swing_is_an_independent_active_mode(self):
         catalog=load_strategy_catalog()
         profiles={item["id"]:item for item in catalog["strategies"]}
         self.assertEqual(catalog["default_strategy_id"],"classic_4h")
@@ -26,7 +26,7 @@ class StrategyCatalogTests(unittest.TestCase):
             self.assertFalse(profiles[key]["enabled"])
     def test_lookup_returns_profile_or_none(self):
         catalog=load_strategy_catalog()
-        self.assertEqual(get_strategy_profile("classic_4h",catalog)["name"],"Classic 4H")
+        self.assertEqual(get_strategy_profile("classic_4h",catalog)["name"],"Середньострокова · 4H")
         self.assertIsNone(get_strategy_profile("unknown",catalog))
     def test_duplicate_ids_are_rejected(self):
         catalog=load_strategy_catalog();catalog["strategies"].append(dict(catalog["strategies"][0]))

@@ -9,7 +9,7 @@ class BrowserNotificationTests(unittest.TestCase):
 
     def test_button_is_described_as_signal_notifications(self):
         self.assertIn('id="notifyBtn">🔔 Сигнали браузера', self.html)
-        self.assertIn("Отримувати сповіщення про нові Classic 4H LONG/SHORT кандидати", self.html)
+        self.assertIn("Отримувати сповіщення про нові середньострокові LONG/SHORT кандидати", self.html)
 
     def test_new_signal_notifications_use_deduplication_storage(self):
         start = self.html.index("function notifyNewSignals(){")
