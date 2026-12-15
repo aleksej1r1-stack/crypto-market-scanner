@@ -13,7 +13,7 @@ def four_hour(count=200):
              "high": 101.0, "low": 99.0} for i in range(count)]
 
 def flat(count=60):
-    return [bar((i+1)*HALF-1) for i in range(count)]
+    return [bar(200*4*HOUR+(i+1)*HALF-1) for i in range(count)]
 
 class ScalpingDonchianTests(unittest.TestCase):
     def test_requires_200_closed_four_hour_bars(self):
