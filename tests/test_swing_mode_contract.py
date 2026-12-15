@@ -16,7 +16,10 @@ class SwingModeContractTests(unittest.TestCase):
         self.assertIn("state.swing=data.swing||null;", html)
         self.assertIn("const data=state.swing,states=data?.states||{};", html)
         self.assertNotIn("calculate_swing_state", html)
-        self.assertNotIn("donchian55", html.lower())
+        self.assertIn("state.scalping=data.scalping||null;", html)
+        self.assertIn("const data=state.swing,states=data?.states||{};", html)
+        self.assertIn("donchian55_high", html.lower())
+        self.assertNotIn("calculate_scalping_state", html)
 
     def test_swing_mode_is_available_but_other_modes_are_planned(self):
         html = Path("index.html").read_text(encoding="utf-8")
