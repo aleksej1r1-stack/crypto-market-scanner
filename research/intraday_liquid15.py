@@ -5,7 +5,7 @@ import json, math, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
-BASE="https://api.binance.com"; FEE=.001; SLIP=.0005; START_CASH=100000.; FRACTION=.05; MAX_POS=15; DAYS=730
+BASE="https://data-api.binance.vision"; FEE=.001; SLIP=.0005; START_CASH=100000.; FRACTION=.05; MAX_POS=15; DAYS=730
 EXCLUDED={"USDT","USDC","BUSD","FDUSD","TUSD","USDP","DAI","USDE","USDS","UST","USTC","EUR","EURI","AEUR","GBP","TRY","WBTC","WETH","WBETH","BETH","STETH","WSTETH","RETH"}
 LEVERAGED=re.compile(r"(UP|DOWN|BULL|BEAR|[0-9]+L|[0-9]+S)$",re.I)
 def api(path,params=None):
