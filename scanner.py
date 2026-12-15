@@ -4,6 +4,7 @@ import concurrent.futures, json, os, re, sys, time, urllib.parse, urllib.request
 from security_utils import redact_secrets
 from strategy_a import calculate_strategy_a_state
 from swing_donchian import calculate_swing_state
+from scalping_donchian import calculate_scalping_state, SCALPING_SYMBOLS
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
@@ -1001,6 +1002,55 @@ def calculate_swing_for_asset(history, common_close_ms):
     return {"symbol":symbol,**result}
 
 
+
+def fetch_scalping_history(symbol, lookback_days=90):
+    """Fetch complete, closed 30m OHLCV bars for BTC/ETH/SOL."""
+    now_ms=int(time.time()*1000)
+    start_ms=now_ms-lookback_days*24*60*60*1000
+    rows=[]
+    while start_ms<now_ms:
+        params=urllib.parse.urlencode({"symbol":symbol,"interval":"30m","limit":1000,"startTime":start_ms,"endTime":now_ms})
+        batch=request_json(BASE+"/api/v3/klines?"+params)
+        if not isinstance(batch,list) or not batch: break
+        rows.extend(row for row in batch if int(row[6])<=now_ms)
+        next_start=int(batch[-1][0])+1
+        if next_start<=start_ms or len(batch)<1000: break
+        start_ms=next_start
+    unique={int(row[0]):row for row in rows}
+    return [{"open_time":int(row[0]),"close_time":int(row[6]),"open":float(row[1]),
+        "high":float(row[2]),"low":float(row[3]),"close":float(row[4]),"volume":float(row[5])}
+        for _,row in sorted(unique.items()) if int(row[6])<=now_ms]
+
+
+def fetch_scalping_history_for_symbol(symbol):
+    try:
+        return {"symbol":symbol,"candles":fetch_scalping_history(binance_symbol(symbol)),"error":None}
+    except Exception as exc:
+        return {"symbol":symbol,"candles":[],"error":redact_secrets(str(exc),limit=180)}
+
+
+def calculate_scalping_for_asset(history, four_hour, common_close_ms, current_price):
+    symbol=history["symbol"]
+    if history.get("error"):
+        return {"symbol":symbol,"status":"NEUTRAL","available":False,
+            "reason":"Дані Binance Spot 30m тимчасово недоступні.","last_closed_at":None,
+            "history_30m":0,"history_4h":len(four_hour or []),"signal_price":None,
+            "signal_time":None,"signal_type":None,"current_price":current_price,
+            "breakout_level":None,"exit_level":None,"ma200_4h":None,
+            "chart_candles":[],"signal_marker":None,"error":history["error"]}
+    candles=[row for row in history.get("candles",[]) if row["close_time"]<=common_close_ms]
+    four=[row for row in four_hour or [] if row["close_time"]<=common_close_ms]
+    result=calculate_scalping_state(candles,four,current_price=current_price,now_ms=common_close_ms)
+    if result.get("last_closed_at")!=common_close_ms:
+        result.update({"status":"NEUTRAL","available":False,
+            "reason":"Немає 30m закритої свічки для спільного часу розрахунку.",
+            "signal_price":None,"signal_time":None,"signal_type":None})
+    for key in ("last_closed_at","signal_time"):
+        if result.get(key) is not None:
+            result[key]=datetime.fromtimestamp(result[key]/1000,timezone.utc).isoformat()
+    return {"symbol":symbol,**result}
+
+
 def main():
     assets=[]; errors=[]
     btc_closes=None
@@ -1106,6 +1156,28 @@ def main():
     swing_common_close=(datetime.fromtimestamp(swing_common_close_ms/1000,timezone.utc).isoformat()
         if swing_common_close_ms is not None else None)
 
+
+    # Experimental Scalping is isolated to BTC/ETH/SOL and does not feed Strategy A or Swing.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        scalping_history=list(pool.map(fetch_scalping_history_for_symbol,SCALPING_SYMBOLS))
+    scalping_close_candidates=[item["candles"][-1]["close_time"] for item in scalping_history if item.get("candles")]
+    scalping_common_close_ms=min(scalping_close_candidates) if scalping_close_candidates else None
+    four_hour_by_symbol={item["symbol"]:item.get("four_hour",[]) for item in strategy_a_history}
+    spot_price_by_symbol={item["symbol"]:(item.get("spot") or {}).get("close") for item in assets}
+    if scalping_common_close_ms is not None:
+        scalping_by_symbol={item["symbol"]:calculate_scalping_for_asset(
+            item,four_hour_by_symbol.get(item["symbol"],[]),scalping_common_close_ms,
+            spot_price_by_symbol.get(item["symbol"])) for item in scalping_history}
+    else:
+        scalping_by_symbol={symbol:{"symbol":symbol,"status":"NEUTRAL","available":False,
+            "reason":"Немає спільної закритої 30m свічки для розрахунку.","last_closed_at":None,
+            "history_30m":0,"history_4h":0,"signal_price":None,"signal_time":None,
+            "signal_type":None,"current_price":spot_price_by_symbol.get(symbol),
+            "breakout_level":None,"exit_level":None,"ma200_4h":None,
+            "chart_candles":[],"signal_marker":None} for symbol in SCALPING_SYMBOLS}
+    scalping_common_close=(datetime.fromtimestamp(scalping_common_close_ms/1000,timezone.utc).isoformat()
+        if scalping_common_close_ms is not None else None)
+
     btc_change20=pct(btc_closes[-21],btc_closes[-1]) if btc_closes and len(btc_closes)>=21 else None
     for a in assets:
         s=a["spot"]
@@ -1127,7 +1199,12 @@ def main():
             "states":swing_by_symbol,
             "backtest":{"strategy":"Donchian 55/20 + daily SMA200","period":"2021–2026",
                 "net_return_pct":219.97,"max_drawdown_pct":29.08,"trades":109,"win_rate_pct":40.37,
-                "disclaimer":"Історичні результати не гарантують майбутньої дохідності."}}}
+                "disclaimer":"Історичні результати не гарантують майбутньої дохідності."}},
+        "scalping":{"calculated_at":datetime.now(timezone.utc).isoformat(),
+            "provider":"Binance Spot","timeframe":"30m","last_closed_at":scalping_common_close,
+            "universe":list(SCALPING_SYMBOLS),"lookback_days":90,
+            "strategy":"Donchian 55/20 + 4h SMA200","experimental":True,
+            "states":scalping_by_symbol}}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     top100_flow=update_whale_history(fetch_top100_flow())
     output["top100Flow"]=top100_flow

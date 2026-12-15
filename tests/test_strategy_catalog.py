@@ -17,13 +17,16 @@ class StrategyCatalogTests(unittest.TestCase):
         self.assertTrue(profiles["swing"]["enabled"])
         self.assertEqual(profiles["swing"]["supported_timeframes"],["1d"])
         self.assertEqual(profiles["swing"]["supported_market_modes"],["SPOT"])
-    def test_intraday_and_scalping_remain_planned(self):
+    def test_scalping_is_active_and_intraday_remains_planned(self):
         catalog=load_strategy_catalog()
         profiles={item["id"]:item for item in catalog["strategies"]}
         self.assertEqual(set(profiles),{"classic_4h","scalping","intraday","swing"})
-        for key in ("scalping","intraday"):
-            self.assertEqual(profiles[key]["status"],"planned")
-            self.assertFalse(profiles[key]["enabled"])
+        self.assertEqual(profiles["scalping"]["status"],"active")
+        self.assertTrue(profiles["scalping"]["enabled"])
+        self.assertEqual(profiles["scalping"]["supported_timeframes"],["30m"])
+        self.assertEqual(profiles["scalping"]["supported_market_modes"],["SPOT"])
+        self.assertEqual(profiles["intraday"]["status"],"planned")
+        self.assertFalse(profiles["intraday"]["enabled"])
     def test_lookup_returns_profile_or_none(self):
         catalog=load_strategy_catalog()
         self.assertEqual(get_strategy_profile("classic_4h",catalog)["name"],"Середньострокова · 4H")
@@ -33,10 +36,10 @@ class StrategyCatalogTests(unittest.TestCase):
         self.assert_invalid(catalog,"Duplicate strategy id")
     def test_planned_strategy_cannot_be_enabled(self):
         catalog=load_strategy_catalog()
-        next(x for x in catalog["strategies"] if x["id"]=="scalping")["enabled"]=True
+        next(x for x in catalog["strategies"] if x["id"]=="intraday")["enabled"]=True
         self.assert_invalid(catalog,"cannot be enabled")
     def test_default_must_be_enabled_and_active(self):
-        catalog=load_strategy_catalog();catalog["default_strategy_id"]="scalping"
+        catalog=load_strategy_catalog();catalog["default_strategy_id"]="intraday"
         self.assert_invalid(catalog,"default_strategy_id")
     def test_active_strategy_requires_timeframes_and_modes(self):
         catalog=load_strategy_catalog();catalog["strategies"][0]["supported_timeframes"]=[]
