@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile scanner and validator
-        run: python -m py_compile scanner.py validate_market_data.py
+        run: python -m py_compile scanner.py validate_market_data.py ai_market_brief.py data_watchdog.py security_utils.py
       - name: Check inline browser JavaScript syntax
         run: |
           python - <<'PY'
