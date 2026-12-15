@@ -54,6 +54,16 @@ class StrongRedesignTests(unittest.TestCase):
         ):
             self.assertIn(token, HTML)
 
+
+    def test_exactly_one_inline_script_contains_redesign_and_app(self):
+        inline_scripts = re.findall(
+            r'<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)</script\s*>',
+            HTML,
+            flags=re.IGNORECASE,
+        )
+        self.assertEqual(len(inline_scripts), 1, "Expected exactly one inline application script")
+        self.assertIn("function initStrongRedesign", inline_scripts[0])
+
     def test_external_script_tags_have_no_inline_code(self):
         external_script_bodies = re.findall(
             r'<script\b(?=[^>]*\bsrc\s*=)[^>]*>([\s\S]*?)</script\s*>',
