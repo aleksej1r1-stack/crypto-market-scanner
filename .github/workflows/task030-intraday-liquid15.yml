@@ -21,7 +21,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}
-        run: python -m research.intraday_liquid15 | tee task030-run.log
+        run: set -o pipefail; python -m research.intraday_liquid15 | tee task030-run.log
       - name: Job summary
         if: always()
         run: |
