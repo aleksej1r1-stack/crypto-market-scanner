@@ -1521,6 +1521,7 @@ tbody tr.active{border-left-color:#cbd5e2!important}
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js" integrity="sha384-qQnpH1Chlwm0r93GZ6NgZoEehIelWkhwbBtJMWh0P5wPqySGEt8UjETGKMF0GUdn" crossorigin="anonymous"></script>
 <script>
 /* TASK-011: reorganize existing dashboard nodes without changing data or signal logic */
+/* TASK-014: activate the owning tab before following a quick-navigation target */
 (function initStrongRedesign(){
  const $id=id=>document.getElementById(id);
  const main=document.querySelector('main.wrap');
@@ -1533,18 +1534,54 @@ tbody tr.active{border-left-color:#cbd5e2!important}
   quick:main.querySelector('.quick-nav'),market:$id('nav-market'),chart:main.querySelector('.chart-layout'),
   signals:$id('nav-signals'),flow:$id('nav-flow'),whales:$id('nav-whales'),
   capital:$id('nav-capital'),early:$id('nav-early'),history:$id('nav-history'),
-  news:main.querySelector('.market-grid'),foot:main.querySelector('.foot')
+  comment:$id('nav-comment'),newsSection:$id('nav-news'),news:main.querySelector('.market-grid'),
+  foot:main.querySelector('.foot')
  };
- if(Object.values(nodes).some(node=>!node))return;
+ const required=['top','health','error','traffic','strategyA','terminal','context','btc','switcher','chart','foot'];
+ if(required.some(key=>!nodes[key]))return;
+ const targetDefinitions=[
+  ['nav-market','Ринок'],['nav-signals','LONG / SHORT'],['nav-flow','Потік покупок'],
+  ['nav-whales','Рух китів'],['nav-capital','Потік капіталу'],['nav-early','Раннє виявлення'],
+  ['nav-history','Історія сигналів'],['nav-comment','Коментар ринку'],['nav-news','Криптоновини']
+ ];
+ const targetNodes={};
+ function makeFallbackTarget(id,label){
+  const details=document.createElement('details');details.id=id;details.className='compact-accordion';
+  const summary=document.createElement('summary'),title=document.createElement('span'),meta=document.createElement('span');
+  title.textContent=label;meta.className='accordion-meta';meta.textContent='Немає даних';
+  summary.append(title,meta);details.appendChild(summary);return details;
+ }
+ function ensureHonestContent(target){
+  let body=target.querySelector('.accordion-content');
+  if(!body){body=document.createElement('div');body.className='accordion-content';target.appendChild(body);}
+  let inner=body.querySelector('.accordion-inner');
+  if(!inner){inner=document.createElement('div');inner.className='accordion-inner';body.appendChild(inner);}
+  if(!inner.textContent.trim()&&!inner.children.length){
+   const empty=document.createElement('p');empty.className='muted';
+   empty.textContent='Наразі немає доступного вмісту для цього розділу.';inner.appendChild(empty);
+  }
+ }
+ targetDefinitions.forEach(([id,label])=>{
+  let target=$id(id);if(!target)target=makeFallbackTarget(id,label);
+  ensureHonestContent(target);targetNodes[id]=target;
+ });
+ if(!nodes.news){nodes.news=document.createElement('section');nodes.news.className='market-grid';}
+ if(!nodes.comment)nodes.news.appendChild(targetNodes['nav-comment']);
+ if(!nodes.newsSection)nodes.news.appendChild(targetNodes['nav-news']);
+ const quick=nodes.quick||document.createElement('nav');
+ quick.className='quick-nav';quick.setAttribute('aria-label','Швидкий перехід до блоків');
+ const quickLabel=document.createElement('span');quickLabel.className='quick-nav-label';quickLabel.textContent='ШВИДКИЙ ПЕРЕХІД';
+ quick.replaceChildren(quickLabel);
+ targetDefinitions.forEach(([id,label])=>{const link=document.createElement('a');link.href='#'+id;link.textContent=label;quick.appendChild(link);});
  const hero=document.createElement('section');hero.className='strong-hero';hero.setAttribute('aria-label','Головний огляд ринку');
  [nodes.top,nodes.error,nodes.traffic,nodes.context,nodes.strategyA].forEach(node=>hero.appendChild(node));
  const tabs=document.createElement('section');tabs.className='strong-tabs';tabs.setAttribute('aria-label','Детальні розділи сканера');
  const tablist=document.createElement('div');tablist.className='strong-tablist';tablist.setAttribute('role','tablist');tablist.setAttribute('aria-label','Розділи сканера');
  const definitions=[
-  ['market','Ринок','Ринок · 15 монет',[nodes.market,nodes.quick]],
-  ['classic','Classic','Classic',[nodes.btc,nodes.switcher,nodes.signals]],
+  ['market','Ринок','Ринок · 15 монет',[targetNodes['nav-market'],quick]],
+  ['classic','Classic','Classic',[nodes.btc,nodes.switcher,targetNodes['nav-signals']]],
   ['chart','Графік','Графік',[nodes.chart]],
-  ['whales','Кити','Кити',[nodes.flow,nodes.whales,nodes.capital,nodes.early,nodes.history]],
+  ['whales','Кити','Кити',[targetNodes['nav-flow'],targetNodes['nav-whales'],targetNodes['nav-capital'],targetNodes['nav-early'],targetNodes['nav-history']]],
   ['news','Новини','Новини',[nodes.news]]
  ];
  const panels=[];
@@ -1568,12 +1605,32 @@ tbody tr.active{border-left-color:#cbd5e2!important}
   if(key==='chart'&&window.state&&typeof window.drawChart==='function'&&!window.state.chartLoadedInterval)window.drawChart();
   if(key==='chart'&&typeof window.resizeChartPanels==='function')requestAnimationFrame(window.resizeChartPanels);
  }
+ const targetTabs={
+  'nav-market':'market','nav-signals':'classic','nav-flow':'whales',
+  'nav-whales':'whales','nav-capital':'whales','nav-early':'whales',
+  'nav-history':'whales','nav-comment':'news','nav-news':'news'
+ };
+ quick.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#nav-"]');if(!link||!quick.contains(link))return;
+  const targetId=link.getAttribute('href').slice(1),tabKey=targetTabs[targetId];if(!tabKey)return;
+  event.preventDefault();activate(tabKey);
+  const target=targetNodes[targetId];if(!target)return;
+  if(target.tagName==='DETAILS')target.open=true;
+  requestAnimationFrame(()=>{
+   const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   target.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
+  });
+ });
  tabs.appendChild(tablist);panels.forEach(item=>tabs.appendChild(item.panel));
  const footer=document.createElement('section');footer.className='strong-system-footer';footer.appendChild(nodes.terminal);footer.appendChild(nodes.health);footer.appendChild(nodes.foot);
  main.insertBefore(hero,main.firstChild);main.insertBefore(tabs,hero.nextSibling);main.appendChild(footer);
  main.dataset.strongRedesign='ready';
+ const initialTarget=location.hash.slice(1);
+ if(targetTabs[initialTarget]){
+  activate(targetTabs[initialTarget]);const target=targetNodes[initialTarget];if(target&&target.tagName==='DETAILS')target.open=true;
+  requestAnimationFrame(()=>targetNodes[initialTarget]?.scrollIntoView({behavior:'auto',block:'start'}));
+ }
 })();
-
 
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
