@@ -7,8 +7,10 @@ class ClassicScoreContractTests(unittest.TestCase):
         html = Path("index.html").read_text(encoding="utf-8")
         self.assertIn("classicLongScore:s.classic_long_score", html)
         self.assertIn("classicShortScore:s.classic_short_score", html)
-        self.assertIn("const score=d.classicLongScore", html)
-        self.assertIn("const score=d.classicShortScore", html)
+        self.assertIn("const score=isBtc?checks.reduce", html)
+        self.assertIn(":d.classicLongScore", html)
+        self.assertIn("const score=isBtc?checks.reduce", html)
+        self.assertIn(":d.classicShortScore", html)
 
     def test_browser_volume_breakdown_uses_python_threshold(self):
         html = Path("index.html").read_text(encoding="utf-8")
