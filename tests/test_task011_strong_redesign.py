@@ -56,7 +56,7 @@ class StrongRedesignTests(unittest.TestCase):
 
     def test_external_script_tags_have_no_inline_code(self):
         external_script_bodies = re.findall(
-            r'<script\\b(?=[^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)</script\\s*>',
+            r'<script\b(?=[^>]*\bsrc\s*=)[^>]*>([\s\S]*?)</script\s*>',
             HTML,
             flags=re.IGNORECASE,
         )
