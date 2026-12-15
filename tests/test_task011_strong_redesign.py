@@ -57,7 +57,7 @@ class StrongRedesignTests(unittest.TestCase):
 
     def test_exactly_one_inline_script_contains_redesign_and_app(self):
         inline_scripts = re.findall(
-            r'<script\\b(?![^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)</script\\s*>',
+            r'<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)</script\s*>',
             HTML,
             flags=re.IGNORECASE,
         )
