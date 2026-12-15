@@ -269,7 +269,7 @@ def main():
     for name,r in results.items():
         pf=r["profit_factor"]
         passed=(r["half1_return_pct"]>0 and r["half2_return_pct"]>0 and
-            r["max_drawdown_pct"]<35 and isinstance(pf,(int,float)) and pf>1.1 and r["trades"]>=50)
+            r["max_drawdown_pct"]<35 and (pf=="Infinity" or (isinstance(pf,(int,float)) and pf>1.1)) and r["trades"]>=50)
         r["selection_rule_pass"]=bool(passed)
     report={
         "task":"TASK-028","venue":"Binance Spot","timeframe":"1H",
