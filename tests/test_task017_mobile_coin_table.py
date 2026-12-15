@@ -1,0 +1,58 @@
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+class MobileCoinTableTests(unittest.TestCase):
+    def test_mobile_table_switches_to_compact_cards_without_horizontal_scroll(self):
+        mobile = HTML.split("/* TASK-017:", 1)[1].split("@media(prefers-reduced-motion", 1)[0]
+        self.assertIn("@media(max-width:640px)", mobile)
+        self.assertIn("#nav-market .tablewrap{", mobile)
+        self.assertIn("overflow:visible!important", mobile)
+        self.assertIn("grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.78fr)", mobile)
+        self.assertIn("thead{display:none!important}", mobile)
+        self.assertIn("white-space:normal!important", mobile)
+        self.assertIn("overflow-wrap:anywhere!important", mobile)
+
+    def test_all_coin_table_metrics_remain_visible_with_mobile_labels(self):
+        for label in ("ЦІНА", "24H", "MA20", "MA50", "MA100", "MA200", "RSI", "VOL ×", "Δ BTC", "FUNDING", "СТАН"):
+            self.assertIn('content:"' + label + '"', HTML)
+        self.assertIn("td:nth-child(12) .pill", HTML)
+        self.assertIn("td:nth-child(1) .small", HTML)  # Market cap and quote volume remain visible.
+
+    def test_desktop_table_rules_are_not_replaced(self):
+        self.assertIn("table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}", HTML)
+        self.assertIn("th:first-child,td:first-child{text-align:left;position:sticky;left:0", HTML)
+        self.assertIn("@media(max-width:640px)", HTML)
+
+    def test_existing_coin_data_rendering_and_filters_are_preserved(self):
+        self.assertIn("if(f==='long')return setupStatus(d,btc).key==='candidate'", HTML)
+        self.assertIn("if(f==='short')return shortStatus(d,btc).key==='candidate'", HTML)
+        self.assertIn("'<td>'+fmt(d.ma20,5)", HTML)
+        self.assertIn("'<td>'+fmt(d.ma50,5)", HTML)
+        self.assertIn("'<td>'+fmt(d.ma100,5)", HTML)
+        self.assertIn("'<td>'+fmt(d.ma200,5)", HTML)
+        self.assertIn("moneyShort(d.marketCap)", HTML)
+        self.assertIn("moneyShort(d.marketVolume24??d.volume24Quote)", HTML)
+
+    def test_task016_silver_style_and_task015_regressions_remain(self):
+        self.assertIn("/* TASK-016: Pure Silver", HTML)
+        self.assertIn("--bg:#080808!important", HTML)
+        self.assertIn("n.titleLanguage==='uk'", HTML)
+        self.assertIn("language.textContent='ОРИГІНАЛ EN'", HTML)
+        self.assertIn("grid-auto-rows:max-content!important", HTML)
+
+    def test_one_inline_script_and_empty_external_scripts(self):
+        tags = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", HTML, re.IGNORECASE)
+        inline = [(attrs, body) for attrs, body in tags if not re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
+        external = [(attrs, body) for attrs, body in tags if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
+        self.assertEqual(len(inline), 1)
+        self.assertTrue(all(not body.strip() for _, body in external))
+
+
+if __name__ == "__main__":
+    unittest.main()
