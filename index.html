@@ -1219,7 +1219,7 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
 .strong-tabpanel .quick-nav{margin:0 0 10px}
 .strong-system-footer{margin-top:14px}
 .strong-system-footer .terminal-meta{display:none}
-.strong-system-footer .data-health{font-size:10px;margin:0}
+.strong-system-footer .data-health{display:block;font-size:9px;line-height:1.35;margin:4px 2px 0;padding:0;border:0;background:transparent;color:var(--muted);overflow-wrap:anywhere}
 .strong-system-footer .foot{margin-top:8px}
 @media(min-width:1000px){
  .strong-hero{gap:12px}
@@ -1770,7 +1770,7 @@ tbody tr.active{border-left-color:#e5e5e5!important}
   });
  });
  tabs.appendChild(tablist);panels.forEach(item=>tabs.appendChild(item.panel));
- const footer=document.createElement('section');footer.className='strong-system-footer';footer.appendChild(nodes.terminal);footer.appendChild(nodes.health);footer.appendChild(nodes.foot);
+ const footer=document.createElement('section');footer.className='strong-system-footer';footer.appendChild(nodes.terminal);footer.appendChild(nodes.foot);footer.appendChild(nodes.health);
  main.insertBefore(hero,main.firstChild);main.insertBefore(tabs,hero.nextSibling);main.appendChild(footer);
  main.dataset.strongRedesign='ready';
  const initialTarget=location.hash.slice(1);

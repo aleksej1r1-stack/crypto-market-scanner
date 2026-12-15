@@ -111,6 +111,32 @@ class DashboardContractTests(unittest.TestCase):
         """
         subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
 
+
+    def test_data_health_is_a_small_footer_line_below_the_disclaimer(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        footer_start = dashboard.index(
+            "const footer=document.createElement('section');footer.className='strong-system-footer'"
+        )
+        footer_end = dashboard.index("main.insertBefore(hero", footer_start)
+        footer = dashboard[footer_start:footer_end]
+        self.assertLess(footer.index("footer.appendChild(nodes.foot)"),
+                        footer.index("footer.appendChild(nodes.health)"))
+        self.assertIn(
+            ".strong-system-footer .data-health{display:block;font-size:9px;",
+            dashboard,
+        )
+        self.assertIn("color:var(--muted)", dashboard)
+        self.assertNotIn("nodes.health", dashboard[dashboard.index("const definitions="):footer_start])
+
+    def test_dashboard_has_exactly_one_inline_script_and_empty_external_script(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", dashboard, re.IGNORECASE)
+        inline = [(attrs, body) for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        external = [(attrs, body) for attrs, body in scripts if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        self.assertEqual(len(inline), 1)
+        self.assertEqual(len(external), 1)
+        self.assertEqual(external[0][1].strip(), "")
+
     def test_chart_mouse_wheel_zoom_is_enabled_without_wheel_scrolling(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
