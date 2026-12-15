@@ -1094,7 +1094,7 @@ function applyStrategyCatalog(catalog){
   select.appendChild(option);
  });
  select.value=active.id;state.strategyCatalog=catalog;state.activeStrategyId=active.id;
- const updateStatus=item=>{status.innerHTML='<strong>Активна стратегія: '+item.name+'.</strong> '+item.description+' Інші модулі залишаються недоступними до реалізації та перевірки.';};
+ const updateStatus=item=>{status.textContent='Активна стратегія: '+String(item.name||'')+'. '+String(item.description||'')+' Інші модулі залишаються недоступними до реалізації та перевірки.';};
  updateStatus(active);
  select.addEventListener('change',()=>{
   const selected=strategies.find(item=>item.id===select.value);
@@ -1570,7 +1570,7 @@ function renderSignalHistory(){
  const rows=readSignalHistory(),active=rows.filter(x=>x.status==='open').length,wins=rows.filter(x=>x.status==='TP').length,losses=rows.filter(x=>x.status==='SL').length,closed=wins+losses;
  $('historyActive').textContent=active;$('historyWins').textContent=wins;$('historyLosses').textContent=losses;$('historyWinRate').textContent=closed?Math.round(wins/closed*100)+'%':'н/д';
  const body=$('signalHistoryRows');if(!body)return;
- body.innerHTML=rows.length?rows.slice(0,12).map(x=>'<tr><td>'+escapeHtml(x.symbol)+'/USDT</td><td class="'+(x.side==='LONG'?'green':'red')+'">'+x.side+(x.source==='TOP-100 FLOW'?' · FLOW':x.source==='4H'?' · 4H':'')+'</td><td>'+x.score+'/100</td><td>'+fmt(x.entry,6)+'</td><td>'+(x.exit==null?'—':fmt(x.exit,6))+'</td><td><span class="pill '+(x.status==='TP'?'good':x.status==='SL'?'bad':'wait')+'">'+(x.status==='open'?'АКТИВНИЙ':x.status)+'</span></td></tr>').join(''):'<tr><td colspan="6" class="muted">Історія поки порожня. Вона почне накопичуватися, коли з’являться підтверджені сигнали.</td></tr>';
+ body.innerHTML=rows.length?rows.slice(0,12).map(x=>'<tr><td>'+escapeHtml(x.symbol)+'/USDT</td><td class="'+(x.side==='LONG'?'green':'red')+'">'+escapeHtml(x.side)+(x.source==='TOP-100 FLOW'?' · FLOW':x.source==='4H'?' · 4H':'')+'</td><td>'+escapeHtml(x.score)+'/100</td><td>'+fmt(x.entry,6)+'</td><td>'+(x.exit==null?'—':fmt(x.exit,6))+'</td><td><span class="pill '+(x.status==='TP'?'good':x.status==='SL'?'bad':'wait')+'">'+(x.status==='open'?'АКТИВНИЙ':escapeHtml(x.status))+'</span></td></tr>').join(''):'<tr><td colspan="6" class="muted">Історія поки порожня. Вона почне накопичуватися, коли з’являться підтверджені сигнали.</td></tr>';
 }
 function renderMarketContext(){
  const btc=state.data.BTC;if(!btc)return;
@@ -1620,7 +1620,7 @@ function drawRows(){
  });
  $('rows').innerHTML=list.map(s=>{
   const d=state.data[s];
-  if(!d||d.error)return '<tr><td class="coin">'+s+'</td><td colspan="11" class="red">Дані недоступні: '+(d?.error||'очікування')+'</td></tr>';
+  if(!d||d.error)return '<tr><td class="coin">'+s+'</td><td colspan="11" class="red">Дані недоступні: '+escapeHtml(d?.error||'очікування')+'</td></tr>';
   const plan=entryPlan(d,btc),rel=s==='BTC'||d.change20==null||!btc||btc.change20==null?null:d.change20-btc.change20;
   return '<tr class="'+(s===state.selected?'active':'')+'" data-s="'+s+'"><td><span class="coin">'+s+'</span><span class="small">MC '+moneyShort(d.marketCap)+' · VOL '+moneyShort(d.marketVolume24??d.volume24Quote)+'</span></td><td>'+fmtPrice(d.price,s)+'</td><td class="'+(d.change24>=0?'green':'red')+'">'+signed(d.change24)+'</td><td>'+fmt(d.ma20,5)+'</td><td>'+fmt(d.ma50,5)+'</td><td>'+fmt(d.ma100,5)+'</td><td>'+fmt(d.ma200,5)+'</td><td class="'+(d.rsi>70?'red':d.rsi<30?'green':'')+'">'+fmt(d.rsi,1)+'</td><td>'+fmt(d.volRatio,2)+'×</td><td class="'+(rel>0?'green':rel<0?'red':'')+'">'+signed(rel)+'</td><td>'+(d.funding==null?(d.fundingStatus==='no_contract'?'немає контракту':d.fundingStatus==='api_error'?'API помилка':'н/д'):(d.funding*100).toFixed(4)+'%')+'</td><td><span class="pill '+(plan.key==='candidate'?'good':plan.key==='early'?'wait':plan.key==='late'?'bad':'')+'">'+plan.label+'</span></td></tr>';
  }).join('')||'<tr><td colspan="12">Нічого не знайдено</td></tr>';
