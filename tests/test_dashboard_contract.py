@@ -78,6 +78,38 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("chart.applyOptions({width,height})", dashboard)
 
 
+
+    def test_btc_full_data_is_scored_without_relative_change_or_server_score(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        long_status = re.search(
+            r"function setupStatus\\(d,btc\\)\\{[\\s\\S]*?\\n\\}",
+            dashboard,
+        ).group(0)
+        short_status = re.search(
+            r"function shortStatus\\(d,btc\\)\\{[\\s\\S]*?\\n\\}",
+            dashboard,
+        ).group(0)
+        script = """
+        function signalDriftLimit(){return 1;}
+        function riskMetrics(){return {rr:null};}
+        """ + long_status + "\\n" + short_status + """
+        const btc = {
+          price: 100, signalPrice: 100, ma20: 95, ma50: 90,
+          rsi: 60, volRatio: 1.5, atr14: 5, support: 80, resistance: 120
+        };
+        const long = setupStatus(btc, btc);
+        const short = shortStatus(btc, btc);
+        if (long.key === "unknown" || short.key === "unknown") {
+          throw new Error("Complete BTC data was classified as insufficient");
+        }
+        const incomplete = {...btc, atr14: null};
+        if (setupStatus(incomplete, incomplete).key !== "unknown") {
+          throw new Error("Genuinely incomplete BTC data must remain unknown");
+        }
+        console.log("BTC full-data and missing-data checks passed");
+        """
+        subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+
     def test_chart_mouse_wheel_zoom_is_enabled_without_wheel_scrolling(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
