@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only multi-source crypto scanner: Binance Spot/Futures + CMC global metrics."""
-import concurrent.futures, json, os, sys, time, urllib.parse, urllib.request, urllib.error
+import concurrent.futures, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
+from security_utils import redact_secrets
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
@@ -19,7 +20,7 @@ def request_json(url, timeout=20, retries=3):
             with urllib.request.urlopen(req,timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            detail=e.read().decode("utf-8",errors="replace")
+            detail=redact_secrets(e.read().decode("utf-8",errors="replace"),limit=500)
             last_error=RuntimeError(f"HTTP {e.code}: {detail[:500]}")
             if e.code not in (408,425,429,500,502,503,504) or attempt+1>=retries:
                 raise last_error from e
@@ -32,7 +33,7 @@ def request_json(url, timeout=20, retries=3):
         except (urllib.error.URLError,TimeoutError) as e:
             last_error=e
             if attempt+1>=retries:
-                raise RuntimeError(f"Network request failed after {retries} attempts: {e}") from e
+                raise RuntimeError(redact_secrets(f"Network request failed after {retries} attempts: {e}")) from e
             time.sleep(2**attempt)
     raise RuntimeError(f"JSON request failed: {last_error}")
 
@@ -408,7 +409,7 @@ def fetch_cmc_market_data(symbols):
             result[symbol]={"market_cap":usd.get("market_cap"),"volume_24h":usd.get("volume_24h"),"cmc_rank":coin.get("cmc_rank")}
         return result
     except Exception as e:
-        print("CMC per-coin market data warning:",str(e)[:180])
+        print("CMC per-coin market data warning:",redact_secrets(e))
         return {}
 
 
@@ -1000,6 +1001,7 @@ def main():
         s=a["spot"]
         s["relative_btc_20"]=None if s.get("change20") is None or btc_change20 is None else s["change20"]-btc_change20
 
+    errors=[redact_secrets(item) for item in errors]
     market_data=fetch_cmc_market_data([a.get("symbol") for a in assets])
     signals=build_signals(assets,btc_change20)
     notify_telegram(signals)
