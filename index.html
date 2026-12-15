@@ -1161,6 +1161,7 @@ function sma(a,p){const out=Array(a.length).fill(null);if(a.length<p)return out;
 function calcRsi(a){if(a.length<15)return null;let g=0,l=0;for(let i=a.length-14;i<a.length;i++){let d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}if(l===0)return g?100:50;return 100-100/(1+(g/14)/(l/14))}
 
 function moneyShort(v){if(v==null||!Number.isFinite(Number(v)))return 'н/д';const n=Number(v);if(n>=1e12)return '$'+(n/1e12).toFixed(2)+' трлн';if(n>=1e9)return '$'+(n/1e9).toFixed(2)+' млрд';if(n>=1e6)return '$'+(n/1e6).toFixed(1)+' млн';return '$'+n.toLocaleString('en-US',{maximumFractionDigits:0})}
+function safeHttpUrl(value){try{const url=new URL(String(value||''),'https://crypto-scanner.invalid/');return url.protocol==='http:'||url.protocol==='https:'?url.href:null}catch(_){return null}}
 function renderAIMarket(d){
  const fg=d.fearGreed&&d.fearGreed[0];
  $('fearValue').textContent=fg?fg.value+'/100':'н/д';
@@ -1224,7 +1225,9 @@ function renderAIMarket(d){
  });
  news.slice(0,10).forEach(n=>{
    const item=document.createElement('div');item.className='news-item';
-   const a=document.createElement('a');a.href=n.url||'#';a.target='_blank';a.rel='noopener noreferrer';a.textContent=n.title;item.appendChild(a);
+   const safeUrl=safeHttpUrl(n.url);
+   if(safeUrl){const a=document.createElement('a');a.href=safeUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent=n.title;item.appendChild(a);}
+   else{const title=document.createElement('span');title.textContent=n.title;item.appendChild(title);}
    const meta=document.createElement('div');meta.className='news-meta';meta.textContent=[n.source,n.published].filter(Boolean).join(' · ');item.appendChild(meta);list.appendChild(item);
  });
  if(!news.length)list.textContent='Новини тимчасово недоступні.';
