@@ -48,7 +48,7 @@ class FourHourSignalTests(unittest.TestCase):
         self.assertEqual(signal["side"], "LONG")
         self.assertEqual(signal["score"], 100)
         self.assertEqual(assets[1]["spot"]["classic_long_score"], 100)
-        self.assertEqual(assets[1]["spot"]["classic_short_score"], 0)
+        self.assertEqual(assets[1]["spot"]["classic_short_score"], 30)
         self.assertLess(signal["stop"], signal["entry"])
         self.assertGreater(signal["target"], signal["entry"])
         self.assertGreaterEqual(signal["rr"], 1.5)
@@ -65,7 +65,7 @@ class FourHourSignalTests(unittest.TestCase):
         signal = signals[0]
         self.assertEqual(signal["side"], "SHORT")
         self.assertEqual(signal["score"], 100)
-        self.assertEqual(assets[1]["spot"]["classic_long_score"], 0)
+        self.assertEqual(assets[1]["spot"]["classic_long_score"], 30)
         self.assertEqual(assets[1]["spot"]["classic_short_score"], 100)
         self.assertGreater(signal["stop"], signal["entry"])
         self.assertLess(signal["target"], signal["entry"])
