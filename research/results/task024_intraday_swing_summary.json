@@ -1,0 +1,547 @@
+{
+  "task": "TASK-024",
+  "status": "COMPLETED",
+  "generated_utc": "2026-12-15T17:30:51.170009+00:00",
+  "source": "Binance Spot public REST data-api.binance.vision only",
+  "source_status": "OK",
+  "requests_completed": 304,
+  "universe": [
+    "BTC",
+    "TAO",
+    "FET",
+    "RENDER",
+    "VIRTUAL",
+    "GRT",
+    "ETH",
+    "SOL",
+    "INJ",
+    "NEAR",
+    "APT",
+    "SEI",
+    "ACE",
+    "ZEC",
+    "APE"
+  ],
+  "assets_expected": 15,
+  "assets_downloaded": 15,
+  "assets_unavailable": {},
+  "data_totals": {
+    "daily_rows": 29244,
+    "hourly_rows": 262347,
+    "daily_internal_gaps": 0,
+    "hourly_internal_gaps": 0,
+    "invalid_ohlc_rows": 0
+  },
+  "evaluation": {
+    "swing_main": {
+      "start_utc": "2021-01-01T00:00:00+00:00",
+      "end_exclusive_utc": "2026-12-15T17:30:51.170000+00:00",
+      "timeframe": "1d"
+    },
+    "swing_legacy": {
+      "start_utc": "2019-01-01T00:00:00+00:00",
+      "end_exclusive_utc": "2021-01-01T00:00:00+00:00",
+      "timeframe": "1d"
+    },
+    "intraday": {
+      "start_utc": "2024-12-15T17:00:00+00:00",
+      "end_exclusive_utc": "2026-12-15T17:30:51.170000+00:00",
+      "timeframe": "1h",
+      "requested_days": 730
+    }
+  },
+  "method": {
+    "swing_entry": "Daily SMA20>SMA50; previous daily close<SMA20(previous); current daily close>SMA20; RSI14 45..65 inclusive; close>SMA200; SMA200>SMA200 30 completed daily bars earlier.",
+    "swing_exit": "Daily SMA20 crosses below SMA50.",
+    "intraday_entry": "1H SMA20>SMA50; previous 1H close<SMA20(previous); current 1H close>SMA20; RSI14 45..65 inclusive; 1H close>the latest fully closed daily SMA200 available at that 1H close.",
+    "intraday_exit": "1H SMA20 crosses below SMA50.",
+    "execution": "Signals use completed bars only; fill at next exact interval candle open; no gap-fill; open positions liquidated at final available close.",
+    "portfolio": "10,000 USDT shared cash; 5% of current equity target per entry; max 15 open positions; one position per asset; long-only Binance Spot; no leverage; no stop-loss or trailing stop.",
+    "costs": "10 bps fee per side plus 5 bps adverse slippage per side.",
+    "rsi": "Wilder RSI(14).",
+    "parameters_frozen": true
+  },
+  "data": {
+    "BTC": {
+      "symbol": "BTCUSDT",
+      "daily": {
+        "rows": 3270,
+        "first_utc": "2018-01-01T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "94466d7dd95103c5902b29d7b2c1941d43ed78a96ea1531526c0bdbf3587c2c8"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "420f3ca66bfcfe98183f987ad7fa9a34a32cb7c44015e13e79595cd46699a6d4"
+      }
+    },
+    "TAO": {
+      "symbol": "TAOUSDT",
+      "daily": {
+        "rows": 978,
+        "first_utc": "2024-04-11T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "f210e02d70b0bf33183c600f7f5b599c349e33c7d345b137472fb1d6cf44710c"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "f8eab35019b945ed8706cf3f95704fdf2eb3e4cae6fe30790b22d15a382fc248"
+      }
+    },
+    "FET": {
+      "symbol": "FETUSDT",
+      "daily": {
+        "rows": 2847,
+        "first_utc": "2019-02-28T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "ef48b7e6eca35077f4e0b92dd68f3933cab72b6ccf5001eaaa93d968d1cbad71"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "e9380f8070bfe9d39f1fcd8908c0d97c0080409592253b80ed854e7522a2dfbc"
+      }
+    },
+    "RENDER": {
+      "symbol": "RENDERUSDT",
+      "daily": {
+        "rows": 872,
+        "first_utc": "2024-07-26T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "12ea8036284c3ee00f608c99e411f13bf5fc2779d6e45610aae641fb9df7c8ae"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "322ca6867aad1c98bd59af6b282c9d4897657ce3a59ca0061d35e37452382a53"
+      }
+    },
+    "VIRTUAL": {
+      "symbol": "VIRTUALUSDT",
+      "daily": {
+        "rows": 613,
+        "first_utc": "2025-04-11T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "9d1de12a25c59593c93b049624486a86e492484784c42cb7af9442483fe30c0d"
+      },
+      "hourly": {
+        "rows": 14715,
+        "first_utc": "2025-04-11T14:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "0417cefdc59f6299e89ae0de4960eb57d1dbeaacce97593d918e8cf51386cc5f"
+      }
+    },
+    "GRT": {
+      "symbol": "GRTUSDT",
+      "daily": {
+        "rows": 2189,
+        "first_utc": "2020-12-17T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "fca9554d7f7a097e4ac30d68cd79d2339c5df3a87d7627329dfb33184b059b5f"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "49dbd6328102f1a6dd7944cd79f6667ae0d629d713053980bfbc4a4a0be4726a"
+      }
+    },
+    "ETH": {
+      "symbol": "ETHUSDT",
+      "daily": {
+        "rows": 3270,
+        "first_utc": "2018-01-01T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "e1bf26d2f263123355e48bf842dae20d1679bc5eec947d0baf7f8b0665ea33af"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "1432a7c71cb29d882dbc2492e73f20e645036072938615a72cec6ab3908b38bf"
+      }
+    },
+    "SOL": {
+      "symbol": "SOLUSDT",
+      "daily": {
+        "rows": 2317,
+        "first_utc": "2020-08-11T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "bd1922dd0c5c31a19df521afe9fc49ef7ec2e5bef45853795b059c97516e5696"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "d276dd483df2d8824c3a5719c2da627f5c10bda97c1d6033e31da6cf23ac0292"
+      }
+    },
+    "INJ": {
+      "symbol": "INJUSDT",
+      "daily": {
+        "rows": 2246,
+        "first_utc": "2020-10-21T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "f2b8764cdf07ee4a77978132b111c68b3f6efb915007682620e37175ca738861"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "bced11103d3e92924ace110660e345990975b42c2b3cd69a488ae0d7eb00b4c9"
+      }
+    },
+    "NEAR": {
+      "symbol": "NEARUSDT",
+      "daily": {
+        "rows": 2253,
+        "first_utc": "2020-10-14T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "a49115c94119b138cd6c2a7740803c44db2671a957ebdbd7139033cd644a0bd0"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "092117665a1759f6275ba93173a3b474e547aebfa9933fd90672e120bc84650d"
+      }
+    },
+    "APT": {
+      "symbol": "APTUSDT",
+      "daily": {
+        "rows": 1518,
+        "first_utc": "2022-10-19T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "6a37022799012cf14efcb133e9bcfb71e9f461a5bcbc47aeda219b40da136f66"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "a3c276704b8e309021af8bd601d82b09598290cc1334785cedce9885b6f00761"
+      }
+    },
+    "SEI": {
+      "symbol": "SEIUSDT",
+      "daily": {
+        "rows": 1218,
+        "first_utc": "2023-08-15T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "a5c59f1d48c34b380b215d12b75ebb61cdeceedb24ceac29ce221d0a9ee55336"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "334942ad54900b17b2fa82e31d19089e1ef37fc8e3ac0b603e16d0cfd1093c71"
+      }
+    },
+    "ACE": {
+      "symbol": "ACEUSDT",
+      "daily": {
+        "rows": 1093,
+        "first_utc": "2023-12-18T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "57f5534c580fe905e8c27bc9482f9cb83a38543a58d5abeebec8c42e29bf7797"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "00baf9bafbcc5e4659e612f7a55a2ff2f3868a216b95a5e6936036520869d1f3"
+      }
+    },
+    "ZEC": {
+      "symbol": "ZECUSDT",
+      "daily": {
+        "rows": 2826,
+        "first_utc": "2019-03-21T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "9bd9bb52ab8088ef0ac6ee21d922cf2331b28f30a2548341978778e11c9c4125"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "e67b0dacc34d838c3636508e8de211cecbaf849dddcbfaa0f3366f4d1ab5727f"
+      }
+    },
+    "APE": {
+      "symbol": "APEUSDT",
+      "daily": {
+        "rows": 1734,
+        "first_utc": "2022-03-17T00:00:00+00:00",
+        "last_utc": "2026-12-14T00:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "77923cc7f5698566340bf1044d9c49c4e05902eb2ac051587ba2d2cea5bae3dc"
+      },
+      "hourly": {
+        "rows": 17688,
+        "first_utc": "2024-12-08T17:00:00+00:00",
+        "last_utc": "2026-12-15T16:00:00+00:00",
+        "gaps": 0,
+        "gap_examples": [],
+        "invalid_ohlc_rows": 0,
+        "sha256": "e37169eeb16bbe56254714b6b01e83f56a993256da5ba804d4b5975a528434bf"
+      }
+    }
+  },
+  "results": {
+    "swing_main": {
+      "status": "COMPLETED",
+      "initial_equity_usdt": 10000,
+      "ending_equity_usdt": 11471.956288737598,
+      "total_return_pct": 14.71956288737597,
+      "trade_count": 74,
+      "win_rate_pct": 25.675675675675674,
+      "profit_factor": 1.2815814484905612,
+      "max_drawdown_pct": 28.766659046575988,
+      "fees_usdt": 91.70032255324251,
+      "entry_fees_usdt": 45.068332970975845,
+      "exit_fees_usdt": 46.63198958226667,
+      "estimated_slippage_cost_usdt": 45.850563653409374,
+      "max_open_positions": 11,
+      "entry_signals_seen": 74,
+      "stale_mark_observations": 0,
+      "first_timestamp": "2021-01-01T00:00:00+00:00",
+      "last_timestamp": "2026-12-14T00:00:00+00:00",
+      "first_half_return_pct": 53.44620625685648,
+      "second_half_return_pct": -25.237928205703074,
+      "yearly_returns_pct": {
+        "2021": 7.356951412485446,
+        "2022": -2.4839449584037387,
+        "2023": 40.361503575382955,
+        "2024": -14.55946730480575,
+        "2025": -3.0765945545165763,
+        "2026": -5.726297205186381
+      },
+      "asset_trade_counts": {
+        "ACE": 1,
+        "APE": 3,
+        "APT": 3,
+        "BTC": 13,
+        "ETH": 10,
+        "FET": 8,
+        "GRT": 3,
+        "INJ": 6,
+        "NEAR": 9,
+        "RENDER": 1,
+        "SOL": 8,
+        "TAO": 1,
+        "VIRTUAL": 1,
+        "ZEC": 7
+      }
+    },
+    "swing_legacy": {
+      "status": "COMPLETED",
+      "initial_equity_usdt": 10000,
+      "ending_equity_usdt": 10717.11153426524,
+      "total_return_pct": 7.171115342652401,
+      "trade_count": 12,
+      "win_rate_pct": 50,
+      "profit_factor": 2.341438278761969,
+      "max_drawdown_pct": 8.683684192937655,
+      "fees_usdt": 12.984821436238068,
+      "entry_fees_usdt": 6.127362540268296,
+      "exit_fees_usdt": 6.857458895969772,
+      "estimated_slippage_cost_usdt": 6.49259486535598,
+      "max_open_positions": 4,
+      "entry_signals_seen": 12,
+      "stale_mark_observations": 0,
+      "first_timestamp": "2019-01-01T00:00:00+00:00",
+      "last_timestamp": "2020-12-31T00:00:00+00:00",
+      "first_half_return_pct": -0.015907236374113065,
+      "second_half_return_pct": 7.188166017585895,
+      "yearly_returns_pct": {
+        "2019": -0.015907236374113065,
+        "2020": 7.188166017585895
+      },
+      "asset_trade_counts": {
+        "BTC": 4,
+        "ETH": 4,
+        "FET": 1,
+        "ZEC": 3
+      }
+    },
+    "intraday": {
+      "status": "COMPLETED",
+      "initial_equity_usdt": 10000,
+      "ending_equity_usdt": 7462.043614344331,
+      "total_return_pct": -25.379563856556686,
+      "trade_count": 662,
+      "win_rate_pct": 24.773413897280967,
+      "profit_factor": 0.6385549602012565,
+      "max_drawdown_pct": 26.715848282503224,
+      "fees_usdt": 591.1250929582739,
+      "entry_fees_usdt": 296.5359621254856,
+      "exit_fees_usdt": 294.5891308327882,
+      "estimated_slippage_cost_usdt": 295.5621336618141,
+      "max_open_positions": 14,
+      "entry_signals_seen": 662,
+      "stale_mark_observations": 0,
+      "first_timestamp": "2024-12-15T17:00:00+00:00",
+      "last_timestamp": "2026-12-15T16:00:00+00:00",
+      "first_half_return_pct": -9.228708725908419,
+      "second_half_return_pct": -17.79291106686959,
+      "yearly_returns_pct": {
+        "2024": -1.5014022853471976,
+        "2025": -7.333399440782129,
+        "2026": -18.246848352094336
+      },
+      "asset_trade_counts": {
+        "ACE": 21,
+        "APE": 44,
+        "APT": 15,
+        "BTC": 75,
+        "ETH": 59,
+        "FET": 22,
+        "GRT": 15,
+        "INJ": 64,
+        "NEAR": 63,
+        "RENDER": 26,
+        "SEI": 32,
+        "SOL": 51,
+        "TAO": 57,
+        "VIRTUAL": 16,
+        "ZEC": 102
+      }
+    }
+  },
+  "benchmarks": {
+    "swing_main": {
+      "status": "COMPLETED",
+      "return_pct": 57.66764037263259,
+      "max_drawdown_pct": 77.08136279109785,
+      "ending_equity_usdt": 15766.76403726326,
+      "first_open_utc": "2021-01-01T00:00:00+00:00",
+      "last_close_utc": "2026-12-14T23:59:59.999000+00:00"
+    },
+    "swing_legacy": {
+      "status": "COMPLETED",
+      "return_pct": 679.1190797288598,
+      "max_drawdown_pct": 71.11510791366906,
+      "ending_equity_usdt": 77911.90797288598,
+      "first_open_utc": "2019-01-01T00:00:00+00:00",
+      "last_close_utc": "2020-12-31T23:59:59.999000+00:00"
+    },
+    "intraday": {
+      "status": "COMPLETED",
+      "return_pct": -56.500041326081394,
+      "max_drawdown_pct": 67.59583554411601,
+      "ending_equity_usdt": 4349.995867391861,
+      "first_open_utc": "2024-12-15T17:00:00+00:00",
+      "last_close_utc": "2026-12-15T16:59:59.999000+00:00"
+    }
+  },
+  "strategy_a_reference": {
+    "return_pct": 37.08,
+    "max_drawdown_pct": 23.83,
+    "universe": "14 assets, ACE excluded",
+    "timeframe": "4H",
+    "source_note": "Reference quoted by TASK-024; not recalculated in this experiment."
+  },
+  "comparisons": {
+    "swing_main_vs_strategy_a_pp": -22.360437112624027,
+    "intraday_vs_strategy_a_pp": -62.459563856556684,
+    "swing_main_vs_btc_buy_hold_pp": -42.94807748525662,
+    "intraday_vs_btc_buy_hold_pp": 31.120477469524708
+  },
+  "ci": {
+    "run_id": 49603255593,
+    "test_summary": "2026-12-15T17:35:41.4697489Z Ran 228 tests in 290.599s",
+    "tests_success": true,
+    "workflow_result": "success"
+  }
+}
