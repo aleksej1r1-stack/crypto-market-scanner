@@ -38,8 +38,8 @@ class SwipeTableNoOverlayTests(unittest.TestCase):
     def test_header_and_selected_row_have_opaque_consistent_backgrounds(self):
         self.assertIn("top:0!important", self.mobile)
         self.assertIn("z-index:8!important", self.mobile)
-        self.assertIn("tbody tr:hover td{", self.mobile)
-        self.assertIn("tbody tr.active td{", self.mobile)
+        self.assertIn("tbody tr:hover td,#nav-market", self.mobile)
+        self.assertIn("tbody tr.active td{background:#292e35!important}", self.mobile)
         self.assertIn("background:#292e35!important", self.mobile)
         self.assertIn("tbody tr.active td:first-child", self.mobile)
 
@@ -50,7 +50,7 @@ class SwipeTableNoOverlayTests(unittest.TestCase):
         self.assertIn("signed(d.change24)", HTML)
 
     def test_table_metrics_remain_present(self):
-        for metric in ("MA20", "MA50", "MA100", "MA200", "RSI", "VOL ×", "Δ BTC", "FUNDING", "СТАН"):
+        for metric in ("MA20", "MA50", "MA100", "MA200", "RSI", "Обсяг ×", "Δ до BTC", "Funding", "Стан"):
             self.assertIn(metric, HTML)
         self.assertIn("td:nth-child(12) .pill", HTML)
 
