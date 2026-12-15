@@ -23,17 +23,18 @@
 | 15 | Виправлено | Заголовок показує 15 монет; початковий лічильник — 0/15, динамічний — за `COINS.length`. |
 | 16 | Виправлено | Зовнішні значення каталогу, помилок і localStorage історії екрануються або вставляються через `textContent`. |
 | 17 | Виправлено | URL новин приймаються лише з HTTP/HTTPS; інші значення показуються як текст. |
-| 18 | У роботі | CI завантажує точний standalone-файл Lightweight Charts 4.2.2 з jsDelivr і обчислює SHA-384 через OpenSSL. SRI буде додано в `index.html` лише після отримання хешу з реального workflow run. |
+| 18 | Виправлено в коді | `index.html` підключає pinned jsDelivr Lightweight Charts 4.2.2 з `integrity` і `crossorigin="anonymous"`. SHA-384 `qQnpH1Chlwm0r93GZ6NgZoEehIelWkhwbBtJMWh0P5wPqySGEt8UjETGKMF0GUdn` отримано з реального CI-завантаження точного CDN-файлу через OpenSSL; workflow повторно обчислює digest і звіряє його з HTML. |
 | 19 | Виправлено | `security_utils.redact_secrets()` застосовано до діагностики scanner, AI brief та watchdog; маскуються відомі env secrets і загальні token/api_key/bearer значення. |
 
 ## Регресійні перевірки
 
 Додано тести для notifications, degraded BTC mode, validator, health summary, refresh/precision/freshness, AI brief, market count, external content та secret redaction. Workflow перевіряє Python compile, синтаксис inline JavaScript через Node і повний `python -m unittest discover -v`.
 
-## Історія запусків і поточний результат
+## Поточний результат перевірки
 
 - Раніше успішні прогони: `49477600644` (117 tests), `49477882707` (119), `49477981360` (122).
-- Run `49479595306` виконав 148 тестів, але завершився FAILURE через три помилки тестових очікувань; їх виправлено у наступних комітах.
-- Поточний повний SUCCESS після цих виправлень ще не підтверджено. Новий workflow commit `4359d694b5b3e03d44898b181bb3cdeeb96d8a23` додав реальне завантаження CDN-артефакту та обчислення SHA-384; результат запуску очікується.
-- TASK-007 не можна позначати DONE, доки пункт 18 не буде внесений у HTML з перевіреним digest і останній workflow не завершиться SUCCESS.
+- Run `49479595306` виконав 148 тестів, але завершився FAILURE через три застарілі тестові очікування; ці очікування виправлено.
+- CI run `49480270437` завантажив точний CDN-файл і вивів SHA-384, але завершився FAILURE через один застарілий тестовий маркер (`updatePrices()` вже видалений під час об'єднання refresh). Тест виправлено у commit `f82f8bce0593f98f058d75bfa6f617be4e50921a`.
+- Новий run `49480355428` проходить після цього виправлення; на момент оновлення звіту Python compile та CDN download/hash завершилися SUCCESS, JavaScript syntax check ще виконувався, unit tests очікувалися.
+- Після додавання SRI у HTML і CI-перевірки збігу digest потрібен ще один повний run на актуальному HEAD. Не позначати TASK-007 DONE до його SUCCESS.
 
