@@ -887,6 +887,46 @@ def update_whale_history(flow):
     flow["whale_method"] = "Оцінка за погодинною історією Binance Spot aggTrades, унікальними записами великих агрегованих угод ≥$25k (ID дедупліковані між опитуваннями), taker-потоком 1H/4H/24H, обсягом і реакцією ціни. Вибірка великих угод може не покривати весь 6H період; це не ідентифікація гаманців і не доказ власника."
     return flow
 
+
+def build_data_health(assets, top100_flow, market_data, scanner_errors=None):
+    """Summarize independent feed health and surface partial failures in the published JSON."""
+    assets = assets if isinstance(assets, list) else []
+    scanner_errors = list(scanner_errors or [])
+    total = len(assets)
+    spot_ok = sum(1 for item in assets if (item.get("spot") or {}).get("close") is not None)
+    futures_ok = sum(1 for item in assets if isinstance(item.get("futures"), dict) and any(
+        item["futures"].get(key) is not None for key in ("funding", "oi")))
+    flow_assets = (top100_flow or {}).get("assets") or []
+    flow_errors = [item for item in flow_assets if isinstance(item, dict) and item.get("error")]
+    cmc_ok = sum(1 for value in (market_data or {}).values() if isinstance(value, dict) and any(
+        value.get(key) is not None for key in ("market_cap", "volume_24h", "price")))
+
+    def status(available, expected):
+        if expected == 0 or available == 0:
+            return "unavailable"
+        return "healthy" if available == expected else "partial"
+
+    blocks = {
+        "spot": {"status": status(spot_ok, total), "available": spot_ok, "expected": total},
+        "futures": {"status": status(futures_ok, total), "available": futures_ok, "expected": total},
+        "top100": {"status": "error" if (top100_flow or {}).get("error") else status(len(flow_assets) - len(flow_errors), len(flow_assets)),
+                   "available": len(flow_assets) - len(flow_errors), "expected": len(flow_assets), "errors": len(flow_errors)},
+        "cmc": {"status": status(cmc_ok, total), "available": cmc_ok, "expected": total},
+        "ai_news": {"status": "unknown", "note": "AI/news feed is published separately in ai-market.json and is not part of the scanner process."},
+    }
+    errors = list(scanner_errors)
+    if spot_ok < total:
+        errors.append(f"Spot: {total - spot_ok}/{total} assets unavailable")
+    if futures_ok < total:
+        errors.append(f"Futures: {total - futures_ok}/{total} assets without funding/OI")
+    if flow_errors:
+        errors.append(f"TOP-100: {len(flow_errors)}/{len(flow_assets)} assets returned errors")
+    if (top100_flow or {}).get("error"):
+        errors.append("TOP-100: " + str(top100_flow["error"])[:180])
+    if cmc_ok < total:
+        errors.append(f"CMC: {total - cmc_ok}/{total} assets without market metrics")
+    return {"status": "healthy" if not errors else "partial", "blocks": blocks, "errors": errors}
+
 def main():
     assets=[]; errors=[]
     btc_closes=None
@@ -971,6 +1011,8 @@ def main():
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     top100_flow=update_whale_history(fetch_top100_flow())
     output["top100Flow"]=top100_flow
+    output["health"]=build_data_health(assets,top100_flow,market_data,errors)
+    output["errors"]=output["health"]["errors"]
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     def fmt(v,n=4):return "н/д" if v is None else f"{v:.{n}f}"
     lines=["# Звіт крипторинку — Binance Spot · 4H","",
