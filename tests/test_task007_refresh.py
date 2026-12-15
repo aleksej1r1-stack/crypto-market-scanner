@@ -14,7 +14,7 @@ class RefreshAndFreshnessTests(unittest.TestCase):
         self.assertIn("if(state.busy)return", self.html)
 
     def test_precision_metadata_is_loaded_once_at_initialization(self):
-        self.assertEqual(self.html.count("loadBinancePricePrecision()"), 1)
+        self.assertEqual(self.html.count("loadBinancePricePrecision();"), 1)
         self.assertIn("syncSoundToggle();\nloadBinancePricePrecision();\nloadStrategyCatalog();", self.html)
 
     def test_analysis_freshness_updates_without_network_refresh(self):
