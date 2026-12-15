@@ -5,19 +5,23 @@ from pathlib import Path
 from strategy_catalog import StrategyCatalogError, get_strategy_profile, load_strategy_catalog
 
 class StrategyCatalogTests(unittest.TestCase):
-    def test_repository_catalog_has_one_active_baseline(self):
+    def test_classic_remains_default_and_swing_is_an_independent_active_mode(self):
         catalog=load_strategy_catalog()
-        active=[item for item in catalog["strategies"] if item["status"]=="active"]
+        profiles={item["id"]:item for item in catalog["strategies"]}
         self.assertEqual(catalog["default_strategy_id"],"classic_4h")
-        self.assertEqual([item["id"] for item in active],["classic_4h"])
-        self.assertTrue(active[0]["enabled"])
-        self.assertEqual(active[0]["supported_timeframes"],["4h"])
-        self.assertEqual(active[0]["supported_market_modes"],["SPOT"])
-    def test_future_strategies_are_visible_but_disabled(self):
+        self.assertEqual(profiles["classic_4h"]["status"],"active")
+        self.assertTrue(profiles["classic_4h"]["enabled"])
+        self.assertEqual(profiles["classic_4h"]["supported_timeframes"],["4h"])
+        self.assertEqual(profiles["classic_4h"]["supported_market_modes"],["SPOT"])
+        self.assertEqual(profiles["swing"]["status"],"active")
+        self.assertTrue(profiles["swing"]["enabled"])
+        self.assertEqual(profiles["swing"]["supported_timeframes"],["1d"])
+        self.assertEqual(profiles["swing"]["supported_market_modes"],["SPOT"])
+    def test_intraday_and_scalping_remain_planned(self):
         catalog=load_strategy_catalog()
         profiles={item["id"]:item for item in catalog["strategies"]}
         self.assertEqual(set(profiles),{"classic_4h","scalping","intraday","swing"})
-        for key in ("scalping","intraday","swing"):
+        for key in ("scalping","intraday"):
             self.assertEqual(profiles[key]["status"],"planned")
             self.assertFalse(profiles[key]["enabled"])
     def test_lookup_returns_profile_or_none(self):
