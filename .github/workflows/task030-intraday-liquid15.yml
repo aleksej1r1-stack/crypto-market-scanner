@@ -1,0 +1,38 @@
+name: TASK-030 Intraday liquid 15 research
+on:
+  push:
+    branches: [research/intraday-liquid15]
+    paths: [.github/workflows/task030-intraday-liquid15.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check numpy
+      - name: Run frozen TASK-030
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: set -o pipefail; python -m research.intraday_liquid15 | tee task030-run.log
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f INTRADAY_LIQUID15_REPORT.md ]; then cat INTRADAY_LIQUID15_REPORT.md >> "$GITHUB_STEP_SUMMARY"; else tail -200 task030-run.log >> "$GITHUB_STEP_SUMMARY" || true; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: task030-intraday-liquid15-evidence
+          path: |
+            INTRADAY_LIQUID15_REPORT.md
+            task030_universe.json
+            task030-run.log
+          if-no-files-found: warn
+          retention-days: 30
