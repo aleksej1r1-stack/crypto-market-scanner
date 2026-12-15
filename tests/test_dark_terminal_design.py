@@ -64,6 +64,31 @@ class DarkTerminalDesignContractTests(unittest.TestCase):
         self.assertIn("не інвестиційна порада", self.html)
         self.assertIn("Рішення залишається за користувачем", self.html)
 
+    def test_competitor_grade_signal_summary_has_live_counts_and_transparent_stats(self):
+        for token in (
+            'class="strategy-a-summary"',
+            'id="strategyASummaryLong"',
+            'id="strategyASummaryHold"',
+            'id="strategyASummaryExit"',
+            "const count=Object.values(data?.states||{}).filter",
+            "ПЕРЕВІРЕНА СТАТИСТИКА",
+            "без повного перевіреного журналу угод",
+        ):
+            self.assertIn(token, self.html)
+
+    def test_desktop_has_three_signal_columns_and_two_column_chart_detail(self):
+        self.assertIn(".strategy-a-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))", self.html)
+        self.assertIn(".chart-layout{grid-template-columns:minmax(0,1.55fr) minmax(310px,.85fr)!important", self.html)
+        self.assertIn('<aside class="panel chart-detail">', self.html)
+        self.assertIn("@media(max-width:1050px)", self.html)
+        self.assertIn(".chart-layout{grid-template-columns:1fr!important}", self.html)
+
+    def test_quick_navigation_is_styled_as_compact_tabs_without_changing_destinations(self):
+        self.assertIn('class="quick-nav"', self.html)
+        for target in ("#nav-market", "#nav-signals", "#nav-flow", "#nav-history"):
+            self.assertIn('href="' + target + '"', self.html)
+        self.assertIn(".quick-nav a:hover", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()
