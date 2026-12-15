@@ -37,3 +37,12 @@ Added `tests/test_task018_swipe_table_no_overlay.py` and removed the obsolete TA
 - Branch: `fix/swipe-table-no-overlay`
 - Target: `main`
 - State: open, unmerged. Merge was intentionally not performed.
+
+
+## Final pull-request head check
+
+- GitHub Actions **SUCCESS** — Scanner tests, run #215, ID `49559758865`.
+- Run: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49559758865
+- Tested pull-request head: `a86f8dd7f8c4b3fc61e6c485e5f63b87168813dd`.
+- The `test` job and all steps completed successfully, including Python compilation, full unittest discovery, dashboard JavaScript syntax/DOM-ID validation, Cloudflare Worker syntax, and workflow YAML validation.
+- This report-only follow-up records the later successful PR-head run; it does not change application code or tests.
