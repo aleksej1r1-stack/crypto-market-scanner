@@ -45,10 +45,8 @@ class Task028FrozenContractTests(unittest.TestCase):
         self.assertIn('pf>1.1', self.script)
         self.assertIn('r["trades"]>=50', self.script)
 
-    def test_temporary_workflow_is_research_only(self):
-        self.assertIn("research/intraday-round2", self.workflow)
-        self.assertIn("research/intraday_round2.py", self.workflow)
-        self.assertNotIn("schedule:", self.workflow)
+    def test_temporary_workflow_is_removed_from_pr_branch(self):
+        self.assertFalse(WORKFLOW.exists())
 
 
 if __name__ == "__main__":
