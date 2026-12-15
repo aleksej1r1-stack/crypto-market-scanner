@@ -38,19 +38,22 @@ class StrategyAStateTests(unittest.TestCase):
         self.assertTrue(result["available"])
 
     def test_hold_when_prior_entry_remains_open(self):
-        closes = entry_pattern()
-        closes.append(closes[-1] + 0.1)
-        result = calculate_strategy_a_state(
-            four_hour_history(closes), daily_history()
-        )
+        candles = four_hour_history(entry_pattern())
+        candles.append({
+            "close_time": candles[-1]["close_time"] + FOUR_HOURS,
+            "close": candles[-1]["close"] + 0.1,
+        })
+        result = calculate_strategy_a_state(candles, daily_history())
         self.assertEqual(result["status"], "HOLD")
 
     def test_exit_on_downward_ma20_ma50_cross(self):
-        closes = entry_pattern()
-        closes.extend(closes[-1] - 0.12 * step for step in range(1, 14))
-        result = calculate_strategy_a_state(
-            four_hour_history(closes), daily_history()
-        )
+        candles = four_hour_history(entry_pattern())
+        for step in range(1, 14):
+            candles.append({
+                "close_time": candles[-1]["close_time"] + FOUR_HOURS,
+                "close": candles[-1]["close"] - 0.12,
+            })
+        result = calculate_strategy_a_state(candles, daily_history())
         self.assertEqual(result["status"], "EXIT")
 
     def test_neutral_when_no_entry_or_open_position(self):
