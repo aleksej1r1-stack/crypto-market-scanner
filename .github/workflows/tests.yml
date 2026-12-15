@@ -64,11 +64,11 @@ jobs:
           import re, subprocess, tempfile
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", html, re.I)
           if not scripts:
               raise SystemExit("Expected at least one inline script")
-          ids = set(re.findall(r"\\bid=[\"']([^\"']+)[\"']", html))
-          refs = set().union(*(set(re.findall(r"\\$\\([\"']([^\"']+)[\"']\\)", script)) for script in scripts))
+          ids = set(re.findall(r"\bid=[\"']([^\"']+)[\"']", html))
+          refs = set().union(*(set(re.findall(r"\$\([\"']([^\"']+)[\"']\)", script)) for script in scripts))
           missing = sorted(refs - ids)
           if missing:
               raise SystemExit("Missing DOM IDs: " + ", ".join(missing))
