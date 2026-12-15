@@ -1,0 +1,52 @@
+name: Dark terminal design regression
+
+on:
+  push:
+    branches:
+      - feature/design-dark-terminal
+    paths:
+      - "index.html"
+      - "tests/**"
+      - ".github/workflows/design-dark-terminal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Lightweight Charts SRI
+        run: |
+          curl --fail --location --silent --show-error \
+            https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js \
+            --output /tmp/lightweight-charts-4.2.2.js
+          HASH="$(openssl dgst -sha384 -binary /tmp/lightweight-charts-4.2.2.js | openssl base64 -A)"
+          grep -Fq "integrity=\"sha384-$HASH\"" index.html
+          grep -Fq 'crossorigin="anonymous"' index.html
+      - name: Compile Python modules
+        run: python -m py_compile scanner.py strategy_a.py validate_market_data.py ai_market_brief.py data_watchdog.py security_utils.py
+      - name: Check inline browser JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self): super().__init__(); self.active = False; self.parts = []
+              def handle_starttag(self, tag, attrs):
+                  self.active = tag == "script" and not dict(attrs).get("src")
+              def handle_endtag(self, tag):
+                  if tag == "script": self.active = False
+              def handle_data(self, data):
+                  if self.active: self.parts.append(data)
+          parser = Scripts(); parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          Path("/tmp/index-inline.js").write_text("\\n".join(parser.parts), encoding="utf-8")
+          PY
+          node --check /tmp/index-inline.js
+      - name: Run complete unit test suite
+        run: python -m unittest discover -v
