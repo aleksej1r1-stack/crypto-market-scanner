@@ -20,12 +20,15 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertNotIn('id="strategySelect"', HTML)
         self.assertIn("['strategies','Стратегії'", HTML)
 
-    def test_intraday_and_scalping_remain_planned_and_disabled(self):
+    def test_scalping_is_active_and_intraday_remains_planned(self):
         strategies = {item["id"]: item for item in CATALOG["strategies"]}
-        for name in ("intraday", "scalping"):
-            self.assertEqual(strategies[name]["status"], "planned")
-            self.assertFalse(strategies[name]["enabled"])
-            self.assertIn("Готується", strategies[name]["description"])
+        self.assertEqual(strategies["scalping"]["status"], "active")
+        self.assertTrue(strategies["scalping"]["enabled"])
+        self.assertEqual(strategies["scalping"]["supported_timeframes"], ["30m"])
+        self.assertEqual(strategies["scalping"]["supported_market_modes"], ["SPOT"])
+        self.assertEqual(strategies["intraday"]["status"], "planned")
+        self.assertFalse(strategies["intraday"]["enabled"])
+        self.assertIn("Готується", strategies["intraday"]["description"])
         self.assertIn('class="strategy-choice planned"', HTML)
 
     def test_strategy_a_and_swing_boards_are_separate_and_selectable(self):
