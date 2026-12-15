@@ -82,17 +82,17 @@ class DashboardContractTests(unittest.TestCase):
     def test_btc_full_data_is_scored_without_relative_change_or_server_score(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         long_status = re.search(
-            r"function setupStatus\\(d,btc\\)\\{[\\s\\S]*?\\n\\}",
+            r"function setupStatus\(d,btc\)\{[\s\S]*?\n\}",
             dashboard,
         ).group(0)
         short_status = re.search(
-            r"function shortStatus\\(d,btc\\)\\{[\\s\\S]*?\\n\\}",
+            r"function shortStatus\(d,btc\)\{[\s\S]*?\n\}",
             dashboard,
         ).group(0)
         script = """
         function signalDriftLimit(){return 1;}
         function riskMetrics(){return {rr:null};}
-        """ + long_status + "\\n" + short_status + """
+        """ + long_status + "\n" + short_status + """
         const btc = {
           price: 100, signalPrice: 100, ma20: 95, ma50: 90,
           rsi: 60, volRatio: 1.5, atr14: 5, support: 80, resistance: 120
