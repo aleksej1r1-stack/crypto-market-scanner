@@ -2,6 +2,7 @@
 """Read-only multi-source crypto scanner: Binance Spot/Futures + CMC global metrics."""
 import concurrent.futures, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
 from security_utils import redact_secrets
+from strategy_a import calculate_strategy_a_state
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
@@ -928,6 +929,58 @@ def build_data_health(assets, top100_flow, market_data, scanner_errors=None):
         errors.append(f"CMC: {total - cmc_ok}/{total} assets without market metrics")
     return {"status": "healthy" if not errors else "partial", "blocks": blocks, "errors": errors}
 
+def fetch_strategy_a_history(symbol, interval, lookback_days):
+    """Fetch paginated, closed Binance candles for Strategy A reconstruction."""
+    now_ms=int(time.time()*1000)
+    start_ms=now_ms-lookback_days*24*60*60*1000
+    rows=[]
+    while start_ms<now_ms:
+        params=urllib.parse.urlencode({"symbol":symbol,"interval":interval,"limit":1000,"startTime":start_ms,"endTime":now_ms})
+        batch=request_json(BASE+"/api/v3/klines?"+params)
+        if not isinstance(batch,list) or not batch:
+            break
+        rows.extend(row for row in batch if int(row[6])<=now_ms)
+        last_open=int(batch[-1][0])
+        next_start=last_open+1
+        if next_start<=start_ms or len(batch)<1000:
+            break
+        start_ms=next_start
+    unique={int(row[0]):row for row in rows}
+    return [{"close_time":int(row[6]),"close":float(row[4])}
+        for _,row in sorted(unique.items()) if int(row[6])<=now_ms]
+
+
+def fetch_strategy_a_history_for_asset(asset):
+    """Fetch Strategy A history without deciding state at a per-symbol timestamp."""
+    symbol=asset["symbol"]
+    try:
+        pair=binance_symbol(symbol)
+        four_hour=fetch_strategy_a_history(pair,"4h",5*365+2)
+        daily=fetch_strategy_a_history(pair,"1d",6*365)
+        return {"symbol":symbol,"four_hour":four_hour,"daily":daily,"error":None}
+    except Exception as exc:
+        return {"symbol":symbol,"four_hour":[],"daily":[],
+            "error":redact_secrets(str(exc),limit=180)}
+
+
+def calculate_strategy_a_for_asset(history, common_close_ms):
+    """Calculate every symbol at one shared, latest-available 4H close."""
+    symbol=history["symbol"]
+    if history.get("error"):
+        return {"symbol":symbol,"status":"NEUTRAL","available":False,
+            "reason":"Дані Strategy A тимчасово недоступні: "+history["error"],
+            "last_closed_at":None,"history_4h":0,"history_1d":0}
+    result=calculate_strategy_a_state(
+        history.get("four_hour"),history.get("daily"),now_ms=common_close_ms)
+    if result.get("last_closed_at")!=common_close_ms:
+        result.update({"status":"NEUTRAL","available":False,
+            "reason":"Немає закритої 4H-свічки для спільного часу розрахунку."})
+    if result.get("last_closed_at"):
+        result["last_closed_at"]=datetime.fromtimestamp(
+            result["last_closed_at"]/1000,timezone.utc).isoformat()
+    return {"symbol":symbol,**result}
+
+
 def main():
     assets=[]; errors=[]
     btc_closes=None
@@ -996,6 +1049,27 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
         assets=list(pool.map(attach_futures,assets))
 
+    # Strategy A is calculated server-side from fully closed 4H candles only.
+    # It is independent of Classic and has no BTC, stop-loss, trailing, or
+    # additional exit/filter logic.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        strategy_a_history=list(pool.map(fetch_strategy_a_history_for_asset,assets))
+    common_close_candidates=[item["four_hour"][-1]["close_time"]
+        for item in strategy_a_history if item.get("four_hour")]
+    strategy_a_common_close_ms=min(common_close_candidates) if common_close_candidates else None
+    strategy_a_states=(
+        [calculate_strategy_a_for_asset(item,strategy_a_common_close_ms)
+            for item in strategy_a_history]
+        if strategy_a_common_close_ms is not None else
+        [{"symbol":item["symbol"],"status":"NEUTRAL","available":False,
+          "reason":"Немає спільної закритої 4H-свічки для розрахунку.",
+          "last_closed_at":None,"history_4h":0,"history_1d":0}
+         for item in strategy_a_history]
+    )
+    strategy_a_by_symbol={item["symbol"]:item for item in strategy_a_states}
+    strategy_a_common_close=(datetime.fromtimestamp(strategy_a_common_close_ms/1000,timezone.utc).isoformat()
+        if strategy_a_common_close_ms is not None else None)
+
     btc_change20=pct(btc_closes[-21],btc_closes[-1]) if btc_closes and len(btc_closes)>=21 else None
     for a in assets:
         s=a["spot"]
@@ -1009,7 +1083,9 @@ def main():
     # This keeps the dashboard usable even if an external market-flow API is slow.
     output={"generatedAt":datetime.now(timezone.utc).isoformat(),"provider":"Binance Spot + multi-exchange Futures",
         "top100Flow":{"assets":[],"loading":True},
-        "globalProvider":"CoinMarketCap (ai-market.json)","marketData":market_data,"assets":assets,"signals":signals,"errors":errors}
+        "globalProvider":"CoinMarketCap (ai-market.json)","marketData":market_data,"assets":assets,"signals":signals,"errors":errors,
+        "strategyA":{"calculated_at":datetime.now(timezone.utc).isoformat(),
+            "last_closed_at":strategy_a_common_close,"states":strategy_a_by_symbol}}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     top100_flow=update_whale_history(fetch_top100_flow())
     output["top100Flow"]=top100_flow

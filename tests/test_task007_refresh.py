@@ -9,7 +9,7 @@ class RefreshAndFreshnessTests(unittest.TestCase):
 
     def test_scanner_data_uses_one_refresh_function_and_one_timer(self):
         self.assertNotIn("function updatePrices()", self.html)
-        self.assertEqual(self.html.count("setInterval(()=>refresh(true),240000)"), 1)
+        self.assertEqual(self.html.count("setInterval(()=>refresh(true),300000)"), 1)
         self.assertIn("async function refresh(options=false)", self.html)
         self.assertIn("if(state.busy)return", self.html)
 
