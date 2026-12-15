@@ -1456,6 +1456,22 @@ tbody tr.active{border-left-color:#cbd5e2!important}
 /* Signal semantics intentionally retain green LONG, yellow HOLD and red EXIT. */
 /* TASK-012 mobile 2×2 grid and text wrapping are intentionally untouched. */
 
+
+/* TASK-015: content-sized whale grids; never stretch cards into empty tracks */
+#flowGrid,#whaleActivityGrid,#whalePeriodGrid{
+  grid-auto-rows:max-content!important;
+  align-content:start!important;
+  align-items:stretch!important;
+}
+#flowGrid .flow-card,#whaleActivityGrid .flow-card,#whalePeriodGrid .flow-card{
+  height:auto!important;
+  min-height:0!important;
+  align-self:start!important;
+}
+.news-language-label{
+  display:inline-block;margin-top:5px;padding:3px 7px;border:1px solid rgba(145,164,194,.28);
+  border-radius:6px;color:#aab8ce;font-size:9px;font-weight:750;letter-spacing:.45px;
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
@@ -1777,17 +1793,20 @@ function renderAIMarket(d){
    return 1-prev[b.length]/Math.max(a.length,b.length)>=0.76;
  };
  (d.news||[]).forEach(n=>{
-   const title=cleanTitle(n.title||n.originalTitle||'');
+   const translated=n.titleLanguage==='uk'&&cleanTitle(n.title);
+   const title=cleanTitle(translated?n.title:(n.originalTitle||n.title||''));
+   const isEnglishOriginal=!translated&&/[A-Za-z]/.test(title);
    const key=titleKey(n.originalTitle||n.title||'');
    const url=String(n.url||'').split('#')[0].split('?')[0].replace(/\/amp\/?$/i,'').replace(/\/$/,'').toLowerCase();
    if(!title||!key||(url&&seenUrls.has(url))||seenTitles.some(old=>nearSame(key,old)))return;
-   seenTitles.push(key);if(url)seenUrls.add(url);news.push({...n,title});
+   seenTitles.push(key);if(url)seenUrls.add(url);news.push({...n,title,isEnglishOriginal});
  });
  news.slice(0,10).forEach(n=>{
    const item=document.createElement('div');item.className='news-item';
    const safeUrl=safeHttpUrl(n.url);
    if(safeUrl){const a=document.createElement('a');a.href=safeUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent=n.title;item.appendChild(a);}
    else{const title=document.createElement('span');title.textContent=n.title;item.appendChild(title);}
+   if(n.isEnglishOriginal){const language=document.createElement('span');language.className='news-language-label';language.textContent='ОРИГІНАЛ EN';item.appendChild(language);}
    const meta=document.createElement('div');meta.className='news-meta';meta.textContent=[n.source,n.published].filter(Boolean).join(' · ');item.appendChild(meta);list.appendChild(item);
  });
  if(!news.length)list.textContent='Новини тимчасово недоступні.';
