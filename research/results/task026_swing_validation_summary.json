@@ -516,18 +516,18 @@
       "sha256": "db289c941c7c069250902b4dc6ff8f46e87c5abac3f67e386fbe5ab22b33adbf"
     }
   },
-  "decision": "Swing remains research-only unless at least one frozen candidate passes all four TASK-026 gates.",
+  "decision": "Both SW-DON55 and SW-WMOM4 pass all four frozen TASK-026 gates. Swing is eligible for owner-approved controlled rollout; production remains unchanged. OKX coverage is 14/15, with uneven listing history.",
   "method": {
-    "base_slippage_bps_per_side": 5.0,
+    "base_slippage_bps_per_side": 5,
     "btc_eth": "only BTC and ETH retained; same position sizing and shared portfolio cash",
     "candidate_rules": "Unchanged from TASK-025; SW-DON55 and SW-WMOM4 exact signal definitions",
     "execution": "completed candle close signal; next candle open fill; final liquidation at last close",
-    "fee_bps_per_side": 10.0,
+    "fee_bps_per_side": 10,
     "frozen_candidate_rules": true,
-    "initial_equity_usdt": 10000.0,
+    "initial_equity_usdt": 10000,
     "leaders": "top three assets ranked by baseline net realized trade PnL, removed per candidate",
     "max_positions": 15,
-    "position_pct_current_equity": 5.0,
+    "position_pct_current_equity": 5,
     "sensitivity_slippage_bps_per_side": 10,
     "source": "Binance public Spot REST API and OKX public Spot history-candles; no keys; no fallback",
     "spot_long_only": true,
