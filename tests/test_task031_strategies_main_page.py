@@ -16,7 +16,7 @@ class StrategiesMainPageTests(unittest.TestCase):
             self.assertIn("<strong>" + label + "</strong>", HTML)
         self.assertNotIn("Стратегія A", HTML)
         visible_html = HTML.split("<script>", 1)[0]
-        self.assertNotIn("4H", visible_html)
+        self.assertNotIn("4H", visible_html.replace("24H", ""))
 
     def test_scalping_is_active_and_intraday_remains_planned(self):
         strategies = {item["id"]: item for item in CATALOG["strategies"]}
