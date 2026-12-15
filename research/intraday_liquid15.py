@@ -102,9 +102,15 @@ def backtest(packs,name,start,end):
  return {"net_return_pct":(cash/START_CASH-1)*100,"max_drawdown_pct":abs(float(dd.min())) if len(dd) else 0.,"trades":len(trades),"win_rate_pct":len(wins)/len(trades)*100 if trades else 0.,"profit_factor":pf,"first_half_return_pct":(first/START_CASH-1)*100,"second_half_return_pct":(cash/first-1)*100,"final_equity":cash}
 def main():
  now=datetime.now(timezone.utc);nowms=int(now.timestamp()*1000);start=now-timedelta(days=DAYS);startms=int(start.timestamp()*1000);print("TASK030_START_UTC",now.isoformat(),flush=True)
- eligible=set(symbols())
- ticker_rows=api("/api/v3/ticker",{"windowSize":"30d"})
- ranked=[(row["symbol"],float(row["quoteVolume"])/30.0) for row in ticker_rows if row.get("symbol") in eligible and row.get("quoteVolume") is not None]
+ eligible=symbols()
+ ranked=[]
+ for idx,s in enumerate(eligible,1):
+  try:
+   d=klines(s,"1d",nowms-40*86400000,nowms)
+   closed=[r for r in d if int(r[6])<nowms][-30:]
+   if len(closed)==30:ranked.append((s,sum(float(r[7]) for r in closed)/30))
+  except Exception as e:print("UNIVERSE_SKIP",s,str(e),flush=True)
+  if idx%25==0:print("UNIVERSE_PROGRESS",idx,"/",len(eligible),flush=True)
  ranked.sort(key=lambda z:(-z[1],z[0]));selected=ranked[:15]
  if len(selected)!=15:raise RuntimeError("Could not select 15 eligible symbols: "+str(len(selected)))
  universe=[{"rank":i+1,"symbol":s,"avg_daily_quote_volume_usdt":q} for i,(s,q) in enumerate(selected)]
