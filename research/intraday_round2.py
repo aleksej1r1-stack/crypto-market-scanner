@@ -248,7 +248,7 @@ def main():
         if len(h)<100 or len(d)<200:
             return asset,None,{"symbol":sym,"hourly_bars":len(h),"daily_bars":len(d),"status":"INSUFFICIENT_HISTORY"}
         h=attach_daily_sma(h,d)
-        h=h[(h.timestamp>=start_ms)&(h.timestamp<end_ms)].reset_index(drop=True)
+        h=h[(h.timestamp>=start_ms)&((h.timestamp+HOUR_MS)<=end_ms)].reset_index(drop=True)
         return asset,h,{"symbol":sym,"hourly_bars":len(h),"daily_bars":len(d),
             "start_utc":dt.datetime.fromtimestamp(h.timestamp.iloc[0]/1000,dt.timezone.utc).isoformat(),
             "end_utc":dt.datetime.fromtimestamp(h.timestamp.iloc[-1]/1000,dt.timezone.utc).isoformat(),
