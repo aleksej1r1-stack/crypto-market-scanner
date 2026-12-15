@@ -1628,6 +1628,48 @@ tbody tr.active{border-left-color:#e5e5e5!important}
     background:linear-gradient(145deg,#242424,#111)!important;
     box-shadow:0 5px 16px rgba(0,0,0,.38),0 0 12px rgba(225,225,225,.07)!important;
   }
+  /* BTC is also a regular coin row; pin the mobile card layout explicitly
+     so legacy BTC-specific/sticky table styles cannot override the card grid. */
+  #nav-market .tablewrap tbody tr[data-s="BTC"]{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.78fr)!important;
+    grid-auto-flow:row!important;
+    align-items:stretch!important;
+    min-width:0!important;
+    width:100%!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+    position:relative!important;
+    border:1px solid rgba(222,222,222,.43)!important;
+    border-radius:11px!important;
+    background:linear-gradient(145deg,#242424,#111)!important;
+    box-shadow:0 5px 16px rgba(0,0,0,.38),0 0 12px rgba(225,225,225,.07)!important;
+  }
+  #nav-market .tablewrap tbody tr[data-s="BTC"] > td{
+    position:static!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:flex-start!important;
+    float:none!important;
+    clear:none!important;
+    min-width:0!important;
+    width:auto!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    white-space:normal!important;
+    overflow:hidden!important;
+    overflow-wrap:anywhere!important;
+    word-break:break-word!important;
+  }
+  #nav-market .tablewrap tbody tr[data-s="BTC"] > td:nth-child(-n+3){
+    min-height:47px!important;
+    background:rgba(255,255,255,.025)!important;
+  }
+  #nav-market .tablewrap tbody tr[data-s="BTC"] > td:nth-child(n+4){
+    min-height:36px!important;
+    background:rgba(255,255,255,.012)!important;
+  }
   #nav-market .tablewrap tbody tr[data-s] td{
     position:static!important;
     display:flex!important;
