@@ -389,9 +389,14 @@ def main():
         print("Could not save news translation cache:", str(error)[:120], file=sys.stderr)
     payload={"generatedAt":now.isoformat(),"fearGreed":fear,"global":global_data,"assets":assets,"news":unique}
     comment,model=openai_comment('',payload)
+    ai_status = "healthy" if isinstance(comment, str) and comment.strip() else "unavailable"
+    news_status = "healthy" if unique else "unavailable"
+    health_status = "healthy" if ai_status == "healthy" and news_status == "healthy" else ("unavailable" if ai_status == "unavailable" and news_status == "unavailable" else "partial")
     output={"generatedAt":now.isoformat(),"model":model,"commentary":comment,
             "fearGreed":fear,"global":global_data,"news":unique,
-            "assetSummary":assets}
+            "assetSummary":assets,
+            "health":{"status":health_status,"ai_status":ai_status,"news_status":news_status,
+                      "news_count":len(unique),"expected_news":10}}
     with open("ai-market.json","w",encoding="utf-8") as f: json.dump(output,f,ensure_ascii=False,indent=2)
     print("Wrote ai-market.json with",len(unique),"news items using",model)
 
