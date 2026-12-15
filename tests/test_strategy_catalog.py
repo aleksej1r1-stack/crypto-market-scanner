@@ -36,7 +36,7 @@ class StrategyCatalogTests(unittest.TestCase):
         next(x for x in catalog["strategies"] if x["id"]=="scalping")["enabled"]=True
         self.assert_invalid(catalog,"cannot be enabled")
     def test_default_must_be_enabled_and_active(self):
-        catalog=load_strategy_catalog();catalog["default_strategy_id"]="swing"
+        catalog=load_strategy_catalog();catalog["default_strategy_id"]="scalping"
         self.assert_invalid(catalog,"default_strategy_id")
     def test_active_strategy_requires_timeframes_and_modes(self):
         catalog=load_strategy_catalog();catalog["strategies"][0]["supported_timeframes"]=[]
