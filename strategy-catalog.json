@@ -4,7 +4,7 @@
   "strategies": [
     {
       "id": "classic_4h",
-      "name": "Classic 4H",
+      "name": "Середньострокова · 4H",
       "status": "active",
       "enabled": true,
       "supported_timeframes": [
@@ -13,7 +13,35 @@
       "supported_market_modes": [
         "SPOT"
       ],
-      "description": "Поточний production-сканер: чинна 4H логіка LONG/SHORT. Її пороги та розрахунки не змінені."
+      "description": "Стратегія A: серверні стани LONG/HOLD/EXIT за закритими 4H-свічками."
+    },
+    {
+      "id": "swing",
+      "name": "Swing · Donchian 55/20",
+      "status": "active",
+      "enabled": true,
+      "description": "Денні серверні стани LONG/HOLD/EXIT за закритими свічками; Donchian 55/20 + SMA200.",
+      "supported_timeframes": [
+        "1d"
+      ],
+      "supported_market_modes": [
+        "SPOT"
+      ]
+    },
+    {
+      "id": "intraday",
+      "name": "Intraday",
+      "status": "planned",
+      "enabled": false,
+      "planned_timeframes": [
+        "15m",
+        "1h"
+      ],
+      "planned_market_modes": [
+        "SPOT",
+        "FUTURES"
+      ],
+      "description": "Готується."
     },
     {
       "id": "scalping",
@@ -29,35 +57,7 @@
         "SPOT",
         "FUTURES"
       ],
-      "description": "Готується: алгоритм ще не реалізований."
-    },
-    {
-      "id": "intraday",
-      "name": "Intraday",
-      "status": "planned",
-      "enabled": false,
-      "planned_timeframes": [
-        "15m",
-        "1h"
-      ],
-      "planned_market_modes": [
-        "SPOT",
-        "FUTURES"
-      ],
-      "description": "Готується: алгоритм ще не реалізований."
-    },
-    {
-      "id": "swing",
-      "name": "Swing",
-      "status": "active",
-      "enabled": true,
-      "description": "Donchian 55/20 + денна SMA200. Серверні стани за Binance Spot і лише повністю закритими денними свічками.",
-      "supported_timeframes": [
-        "1d"
-      ],
-      "supported_market_modes": [
-        "SPOT"
-      ]
+      "description": "Готується."
     }
   ]
 }
