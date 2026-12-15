@@ -1484,7 +1484,7 @@ function renderWhalePeriods(){
 }
 function renderCandidateBoard(){
  const btc=state.data.BTC;
- const makeRows=(side)=>COINS.filter(sym=>sym!=='BTC'&&state.data[sym]&&!state.data[sym].error).map(sym=>({sym,d:state.data[sym],plan:entryPlan(state.data[sym],btc,side)})).filter(x=>x.plan.key!=='unknown').sort((a,b)=>b.plan.score-a.plan.score);
+ const makeRows=(side)=>COINS.filter(sym=>sym!=='BTC'&&state.data[sym]&&!state.data[sym].error).map(sym=>({sym,d:state.data[sym],plan:entryPlan(state.data[sym],btc,side)})).filter(x=>x.plan.key==='candidate').sort((a,b)=>b.plan.score-a.plan.score);
  const draw=(items,id,isShort)=>{
   const el=$(id);if(!el)return;
   if(!items.length){el.innerHTML='<div class="signal-empty">Недостатньо даних для оцінки.</div>';return;}
@@ -1642,11 +1642,15 @@ function drawDetails(){
  const items=[['Ціна','$'+fmtPrice(d.price)],['Сигнальна ціна · закрита 4H','$'+fmtPrice(d.signalPrice)],['Час закриття 4H',d.signalCandleClose?new Date(d.signalCandleClose).toLocaleString('uk-UA'):'н/д'],['RSI (14)',fmt(d.rsi,1)],['Обсяг / середній',fmt(d.volRatio,2)+'×'],['Funding',d.funding==null?(d.fundingStatus==='no_contract'?'Немає USDT-M контракту':d.fundingStatus==='api_error'?'Помилка API':'н/д'):(d.funding*100).toFixed(5)+'%'],['Інтервал Funding',d.fundingIntervalHours?d.fundingIntervalHours+' год':'не надано'],['Наступний Funding',Number.isFinite(Number(d.nextFundingTime))&&Number(d.nextFundingTime)>0?new Date(Number(d.nextFundingTime)).toLocaleString('uk-UA'):'час не надано'],...(d.fundingError?[['Причина помилки Funding',String(d.fundingError).replace(/</g,'&lt;').replace(/>/g,'&gt;')]]:[]),['Open Interest',d.oi==null?'н/д':fmt(d.oi,6)+' '+d.symbol+(d.oiUsdApprox!=null?' (≈ $'+fmt(d.oiUsdApprox,0)+')':'')],['Одиниця Open Interest','базова монета; USD — орієнтовно'],...(d.oiError?[['Причина помилки OI',String(d.oiError).replace(/</g,'&lt;').replace(/>/g,'&gt;')]]:[]),['OI зміна 1H / 4H / 24H',[d.oiChange?.['1h'],d.oiChange?.['4h'],d.oiChange?.['24h']].map(v=>v==null?'н/д':signed(v)).join(' / ')],...(d.oiChangeError?[['Причина помилки історії OI',String(d.oiChangeError).replace(/</g,'&lt;').replace(/>/g,'&gt;')]]:[]),['Зміна за 20 свічок',signed(d.change20)]];
  $('details').innerHTML=items.map(x=>'<div class="stat"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
  $('levels').innerHTML=[['Підтримка',fmtPrice(d.support)],['Опір',fmtPrice(d.resistance)],['MA20',fmtPrice(d.ma20)],['MA50',fmtPrice(d.ma50)]].map(x=>'<div class="stat"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
- const plan=entryPlan(d,state.data.BTC);
  let planBox=$('entryPlan');
  if(!planBox){planBox=document.createElement('div');planBox.id='entryPlan';planBox.style.cssText='margin-top:14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(5,12,24,.38)';$('levels').after(planBox);}
- const planColor=plan.key==='candidate'?'var(--green)':plan.key==='early'?'var(--yellow)':plan.key==='late'?'var(--red)':'var(--muted)';
- planBox.innerHTML='<div class="kicker">ПЛАН ВХОДУ · ЗАКРИТА 4H-СВІЧКА</div><div style="font-weight:750;color:'+planColor+';margin:7px 0">'+plan.label+'</div><div class="muted" style="font-size:12px;line-height:1.45;margin-bottom:10px">'+plan.reason+'</div><div class="stats"><div class="stat"><span>Орієнтир входу</span><b>'+(plan.entry==null?'н/д':fmtPrice(plan.entry))+'</b></div><div class="stat"><span>Стоп-лосс</span><b>'+(plan.stop==null?'н/д':fmtPrice(plan.stop))+'</b></div><div class="stat"><span>Ціль</span><b>'+(plan.target==null?'н/д':fmtPrice(plan.target))+'</b></div><div class="stat"><span>Прибуток / ризик</span><b>'+(plan.rr==null?'н/д':fmt(plan.rr,2)+'R')+'</b></div></div>';
+ if(d.symbol==='BTC'){
+  planBox.innerHTML='<div class="kicker">BTC · КОНТЕКСТ РИНКУ</div><div class="muted" style="font-size:12px;line-height:1.5;margin-top:8px">Для Bitcoin торговий план входу не формується. BTC використовується як фільтр ринкового контексту для LONG/SHORT сигналів інших монет.</div>';
+ }else{
+  const plans=[['LONG',entryPlan(d,state.data.BTC,'long')],['SHORT',entryPlan(d,state.data.BTC,'short')]];
+  const renderPlan=(side,plan)=>{const color=plan.grade==='green'?'var(--green)':plan.grade==='yellow'?'var(--yellow)':plan.grade==='red'?'var(--red)':'var(--muted)';return '<section style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px"><div class="kicker">ПЛАН '+side+' · ЗАКРИТА 4H-СВІЧКА</div><div style="font-weight:750;color:'+color+';margin:7px 0">'+escapeHtml(plan.label)+'</div><div class="muted" style="font-size:12px;line-height:1.45;margin-bottom:10px">'+escapeHtml(plan.reason)+'</div><div class="stats"><div class="stat"><span>Орієнтир входу</span><b>'+(plan.entry==null?'н/д':fmtPrice(plan.entry,d.symbol))+'</b></div><div class="stat"><span>Стоп-лосс</span><b>'+(plan.stop==null?'н/д':fmtPrice(plan.stop,d.symbol))+'</b></div><div class="stat"><span>Ціль</span><b>'+(plan.target==null?'н/д':fmtPrice(plan.target,d.symbol))+'</b></div><div class="stat"><span>Прибуток / ризик</span><b>'+(plan.rr==null?'н/д':fmt(plan.rr,2)+'R')+'</b></div></div></section>'};
+  planBox.innerHTML=plans.map(([side,plan])=>renderPlan(side,plan)).join('');
+ }
  let visual=$('techVisuals');
  if(!visual){visual=document.createElement('div');visual.id='techVisuals';visual.className='tech-visuals';$('details').after(visual);}
  const rv=Math.max(0,Math.min(100,Number(d.rsi)||0));
