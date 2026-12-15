@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
 BASE="https://data-api.binance.vision"; FEE=.001; SLIP=.0005; START_CASH=100000.; FRACTION=.05; MAX_POS=15; DAYS=730
-EXCLUDED={"USDT","USDC","BUSD","FDUSD","TUSD","USDP","DAI","USDE","USDS","UST","USTC","EUR","EURI","AEUR","GBP","TRY","WBTC","WETH","WBETH","BETH","STETH","WSTETH","RETH"}
+EXCLUDED={"USDT","USDC","BUSD","FDUSD","TUSD","USDP","DAI","USDE","USDS","UST","USTC","EUR","EURI","AEUR","GBP","TRY","PYUSD","USDD","GUSD","FRAX","LUSD","SUSD","CRVUSD","USD1","USDJ","EUSD","TRYB","BKRW","BRL","AUD","IDRT","UAH","RUB","ZAR","PLN","RON","NGN","WBTC","WETH","WBNB","WBETH","BETH","STETH","WSTETH","RETH","CBETH","BTCB","WAVAX","WMATIC","WPOL","WSOL","WFTM","WFIL","WTON","WNEAR","WADA","WDOT","WATOM","WOSMO"}
 LEVERAGED=re.compile(r"(UP|DOWN|BULL|BEAR|[0-9]+L|[0-9]+S)$",re.I)
 def api(path,params=None):
  req=urllib.request.Request(BASE+path+"?"+urllib.parse.urlencode(params or {}),headers={"User-Agent":"TASK030-research/1.0"})
@@ -97,12 +97,9 @@ def backtest(packs,name,start,end):
  return {"net_return_pct":(cash/START_CASH-1)*100,"max_drawdown_pct":abs(float(dd.min())) if len(dd) else 0.,"trades":len(trades),"win_rate_pct":len(wins)/len(trades)*100 if trades else 0.,"profit_factor":pf,"first_half_return_pct":(first/START_CASH-1)*100,"second_half_return_pct":(cash/first-1)*100,"final_equity":cash}
 def main():
  now=datetime.now(timezone.utc);nowms=int(now.timestamp()*1000);start=now-timedelta(days=DAYS);startms=int(start.timestamp()*1000);print("TASK030_START_UTC",now.isoformat(),flush=True)
- ranked=[]
- for s in symbols():
-  try:
-   d=klines(s,"1d",nowms-40*86400000,nowms);closed=[r for r in d if int(r[6])<nowms][-30:]
-   if len(closed)==30:ranked.append((s,sum(float(r[7]) for r in closed)/30))
-  except Exception as e:print("UNIVERSE_SKIP",s,str(e),flush=True)
+ eligible=set(symbols())
+ ticker_rows=api("/api/v3/ticker",{"windowSize":"30d"})
+ ranked=[(row["symbol"],float(row["quoteVolume"])/30.0) for row in ticker_rows if row.get("symbol") in eligible and row.get("quoteVolume") is not None]
  ranked.sort(key=lambda z:(-z[1],z[0]));selected=ranked[:15]
  if len(selected)!=15:raise RuntimeError("Could not select 15 eligible symbols: "+str(len(selected)))
  universe=[{"rank":i+1,"symbol":s,"avg_daily_quote_volume_usdt":q} for i,(s,q) in enumerate(selected)]
@@ -114,7 +111,7 @@ def main():
  results={}
  for name in ("Volume breakout 20H","Donchian 55/20","Supertrend(10,3)"):
   r=backtest(packs,name,startms,nowms);r["gate"]=r["first_half_return_pct"]>0 and r["second_half_return_pct"]>0 and r["max_drawdown_pct"]<35 and r["profit_factor"]>1.1 and r["trades"]>=50;results[name]=r;print("RESULT",name,json.dumps(r,allow_nan=True),flush=True)
- lines=["# TASK-030 — Intraday на найліквідніших 15 монетах","",f"- Запуск UTC: {now.isoformat()}",f"- Період: {start.isoformat()} — {now.isoformat()}, тільки закриті 1H свічки.","- Джерело: Binance Spot API; USDT quote volume.","- Universe: top-15 за середнім quote volume 30 останніх повністю закритих 1D свічок; stablecoins, wrapped та leveraged assets виключені.","- Обмеження: universe зафіксовано сьогодні, є survivorship bias; результат не є історичним тестом тодішнього top-15.","- Fee 0,1%/сторона; slippage 5 bps/сторона; позиція 5%; одна на монету; max 15; спільний cash; next 1H open; Spot long-only; без стопів.","","## Заморожений universe — до результатів","","| # | Symbol | Avg daily quote volume, USDT |","|---:|---|---:|"]
+ lines=["# TASK-030 — Intraday на найліквідніших 15 монетах","",f"- Запуск UTC: {now.isoformat()}",f"- Період: {start.isoformat()} — {now.isoformat()}, тільки закриті 1H свічки.","- Джерело: Binance Spot market-data API; 30d rolling quoteVolume у USDT, average daily = quoteVolume / 30.","- Universe: top-15 за 30d rolling quoteVolume Binance Spot, поділеним на 30 для середнього денного обсягу; stablecoins, wrapped та leveraged assets виключені.","- Обмеження: universe зафіксовано сьогодні, є survivorship bias; результат не є історичним тестом тодішнього top-15.","- Fee 0,1%/сторона; slippage 5 bps/сторона; позиція 5%; одна на монету; max 15; спільний cash; next 1H open; Spot long-only; без стопів.","","## Заморожений universe — до результатів","","| # | Symbol | Avg daily quote volume, USDT |","|---:|---|---:|"]
  for u in universe:lines.append(f"| {u['rank']} | {u['symbol']} | {u['avg_daily_quote_volume_usdt']:,.2f} |")
  lines+=["","## Результати","","| Стратегія | Net return | Max DD | Trades | Win rate | PF | First half | Second half | Gate |","|---|---:|---:|---:|---:|---:|---:|---:|---|"]
  for n,r in results.items():
