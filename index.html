@@ -1905,7 +1905,7 @@ document.querySelectorAll('[data-strategy-select]').forEach(button=>button.addEv
  const selected=strategies.find(item=>item.id===button.dataset.strategySelect);
  if(!selected||selected.status!=='active'||selected.enabled!==true)return;
  state.activeStrategyId=selected.id;
- const strategyMenu=$('strategyChoicePanel');if(strategyMenu)strategyMenu.hidden=true;const strategyTab=$('strong-tab-strategies');if(strategyTab)strategyTab.setAttribute('aria-expanded','false');
+ const strategyMenu=$('strategyChoicePanel');if(strategyMenu)strategyMenu.hidden=true;const strategyTab=document.querySelector('[aria-controls="strategyChoicePanel"]');if(strategyTab)strategyTab.setAttribute('aria-expanded','false');
  const status=$('strategyStatus');if(status)status.textContent='Обрано: '+String(selected.name||'');
  document.querySelectorAll('[data-strategy-select]').forEach(card=>{
   const active=card.dataset.strategySelect===selected.id;
