@@ -27,3 +27,11 @@ Automated tests cover Donchian entry, HOLD, EXIT, 55/20 prior-bar exclusion, clo
 ## Research statistics source
 
 The displayed figures are the previously validated TASK-025 Donchian 55/20 backtest, not a live performance calculation and not a promise of future returns. Historical returns do not guarantee future results.
+
+## CI result
+
+- GitHub Actions run ID: `49619823747` — SUCCESS.
+- Tested head commit: `b7827ff02fe61f5c7b667eef3b979e63a19c0e38`.
+- Full repository suite: 236 tests passed.
+- Python compilation, dashboard JavaScript syntax/DOM-ID validation, Cloudflare Worker syntax, and workflow YAML validation passed.
+- The first PR run (`49619711953`) exposed one outdated catalog test that still expected Swing to be disabled. The fixture was corrected to use planned Scalping as the invalid default. No strategy calculation or production code was changed by this correction.
