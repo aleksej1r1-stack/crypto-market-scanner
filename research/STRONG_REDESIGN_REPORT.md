@@ -29,19 +29,20 @@ The existing dashboard DOM nodes are reorganized at runtime; their IDs and data 
 ## Tests
 
 - Added `tests/test_task011_strong_redesign.py` for the new hierarchy, responsive breakpoints, tab definitions and retained dashboard elements.
-- Full repository test workflow: **PENDING**.
-- GitHub Actions run ID: **PENDING**.
+- Full repository test workflow: **SUCCESS** — GitHub Actions ran the repository's `Scanner tests` workflow, including Python compilation, complete `unittest` discovery, dashboard JavaScript syntax/DOM-ID validation, Cloudflare Worker syntax validation and workflow YAML validation.
+- GitHub Actions run ID: **49502347800** (run number 158), conclusion `success`, tested head `ead1bb4f935400596b9dce0ff7512d0b2a1c5eea`.
 - Phone and desktop: structural CSS/DOM checks added; no real-device visual/browser session was available in this execution, so pixel-level visual acceptance is not claimed.
 
 ## Commits
 
 - `5598a1f370443c8f68147e13590995baa5ca22bf` — strong dashboard redesign.
 - `94b2a93122950f9627296796572e73fb4e233fe1` — redesign regression tests.
-- Report commit and final CI run ID will be appended after Actions completes.
+- `ead1bb4f935400596b9dce0ff7512d0b2a1c5eea` — report and regression tests committed before the successful CI run.
+- Final report update commit is recorded in the repository history after this file update.
 
 ## Not done / limitations
 
 - No merge to `main`.
 - No production deployment or claim of a live-site visual result.
 - No real-device screenshots or browser-based interaction test were available.
-- Final CI status and run ID are pending; this report must be updated from the actual Actions result, not inferred.
+- CI completed successfully on the recorded run. Browser/device visual acceptance remains unverified and is explicitly not claimed.
