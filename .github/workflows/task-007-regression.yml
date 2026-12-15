@@ -1,6 +1,7 @@
 name: TASK-007 regression tests
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - fix/site-audit-2026-12-14
