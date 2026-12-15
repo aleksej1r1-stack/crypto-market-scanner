@@ -15,17 +15,25 @@ No application logic, data, Strategy A, Classic, thresholds, coin list, JSON, or
 
 ## Regression coverage
 
-Added `tests/test_task018_swipe_table_no_overlay.py` and removed the obsolete TASK-017 card-layout regression test. The new tests cover mobile horizontal scrolling, regular table display, sticky opaque first column, opaque header, consistent selected-row background, retained metrics/data rendering, desktop table behavior, and script constraints.
+Added `tests/test_task018_swipe_table_no_overlay.py` and removed the obsolete TASK-017 card-layout regression test. The new tests cover mobile horizontal scrolling, regular table display, sticky opaque first column, opaque header, consistent selected-row background, retained table metrics and data rendering, desktop table behavior, and script constraints.
 
 ## Validation
 
-- Automated GitHub Actions workflow: pending at report creation; final run details are recorded below after CI completes.
-- Physical phone/browser testing: **not performed**. The checks are automated source/contract tests and CI; rendered geometry on a physical device remains unverified.
+- GitHub Actions **SUCCESS** — Scanner tests, run #213, ID `49559643338`.
+- Run: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49559643338
+- Tested commit: `1d4dc829f090f02d14c5968aca080a1077afd24b`.
+- The final branch includes a subsequent newline-only test-file formatting commit; the test and implementation content are unchanged from the successful run.
+- Physical phone/browser testing: **not performed**. CI verifies automated source contracts, Python tests, dashboard JavaScript syntax/DOM IDs, Cloudflare Worker syntax, and workflow YAML; it does not prove rendered geometry on a physical device.
 
-## Commit and CI
+## Commits
 
-- Implementation commit: pending
-- Regression test and report commit: pending
-- GitHub Actions run ID: pending
-- Pull request: pending
-- Target branch: `main`; merge intentionally not performed.
+- CSS implementation: `4d7ccc4d7beb44076aae0fc76165ac5f422d48ad`
+- Regression assertion corrections: `66ac6afc9f455c76127b2281b75a4ae21f09e46e`
+- Test-file newline-only follow-up: `d36e6606fdcb9da2929040d252262348906ed10b`
+
+## Pull request
+
+- PR #76: https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/76
+- Branch: `fix/swipe-table-no-overlay`
+- Target: `main`
+- State: open, unmerged. Merge was intentionally not performed.
