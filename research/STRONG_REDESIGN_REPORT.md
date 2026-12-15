@@ -1,48 +1,53 @@
 # TASK-011 — Strong redesign report
 
-## Scope and implementation
+## Result
 
-Implemented on `feature/strong-redesign` only. The branch was created from the then-current `main` head. No changes were made to `main`, and nothing was merged.
+Implemented on `feature/strong-redesign`. The branch remains separate from `main`; PR #67 is open and unmerged. No production deployment was performed.
 
-The existing dashboard DOM nodes are reorganized at runtime; their IDs and data bindings remain in place. The implementation changes presentation and navigation only.
+Final implementation head tested by GitHub Actions: `341a45f6fba6ca88039e82399e6c261c8c9a899a`.
 
-### Phone
+## Phone layout
 
-- Compact header with product name, compact update status, sound and notification icon controls.
-- The initial hierarchy is market traffic light, one compact four-metric context strip (Fear & Greed, market capitalization, 24h volume, BTC dominance), then Strategy A.
-- Strategy A retains its existing LONG / HOLD / EXIT groups, counts, explanations, last closed-candle timestamp and disclaimer.
-- Five lower navigation tabs: Market (15 coins), Classic, Chart, Whales and News. Exactly one tab panel is visible at a time.
-- At narrow widths, the market context remains a four-cell strip and the tab controls remain in a single compact row.
+- Compact header: product name, concise analysis freshness status, sound control and notification bell.
+- Initial screen order: BTC market traffic light and BTC price/change/MA context; one compact four-metric strip (Fear & Greed, market capitalization, 24h volume, BTC dominance); Strategy A.
+- Strategy A keeps LONG / HOLD / EXIT counters and coin groups, explanations, last closed 4H candle timestamp and disclaimer.
+- Five lower tabs: Market (15 coins), Classic, Chart, Whales and News. Only one tab panel is visible at a time.
+- Tab controls support pointer and keyboard navigation. On narrow screens the four context metrics and five tabs stay in compact responsive grids.
 
-### Desktop
+## Desktop layout
 
-- Same content order and same five tabs.
-- Header and market context use available width without turning the phone layout into a stretched single column.
-- Tab panels use the available desktop width; existing chart and table responsive rules remain in force.
+- Preserves the same information order and five-tab navigation.
+- Uses the available width for the market context and tab content rather than simply stretching a phone column.
+- Existing chart and coin table layouts remain within their existing responsive rules; no data or columns were removed.
 
-## Preserved behavior and data
+## Preserved behavior and scope
 
-- No edits to strategy calculation modules, Classic rules, thresholds, configured coin universe, scanner data JSON contracts or data JSON files.
-- Existing DOM IDs, dashboard rendering functions, data refresh, chart, signal groups, whale panels, history, AI market comment and news elements are retained and moved into their respective tabs.
-- No existing data or dashboard functions were intentionally removed.
+- Presentation-only change in `index.html`; existing dashboard nodes are moved, not recreated with replacement data sources.
+- Existing DOM IDs, refresh/render functions, chart, market data, Strategy A display groups, Classic module UI, signal candidates, whale/flow panels, history, AI commentary and news are retained.
+- No changes to strategy calculation modules, Classic rules, signal thresholds, the configured 15-coin universe, JSON contracts or JSON data files.
+- Compare against `main` showed changes limited to `index.html`, this report, `tasks/TASK-011-strong-redesign.md` and `tests/test_task011_strong_redesign.py`. No backend or JSON files changed.
+- The compact notification control uses a bell glyph; sound and notification handlers remain attached to their original controls.
 
-## Tests
+## Tests and CI
 
-- Added `tests/test_task011_strong_redesign.py` for the new hierarchy, responsive breakpoints, tab definitions and retained dashboard elements.
-- Full repository test workflow: **SUCCESS** — GitHub Actions ran the repository's `Scanner tests` workflow, including Python compilation, complete `unittest` discovery, dashboard JavaScript syntax/DOM-ID validation, Cloudflare Worker syntax validation and workflow YAML validation.
-- GitHub Actions run ID: **49502347800** (run number 158), conclusion `success`, tested head `ead1bb4f935400596b9dce0ff7512d0b2a1c5eea`.
-- Phone and desktop: structural CSS/DOM checks added; no real-device visual/browser session was available in this execution, so pixel-level visual acceptance is not claimed.
+- Added `tests/test_task011_strong_redesign.py`: checks initial hierarchy, four context metrics, five tabs, preserved Strategy A/Classic DOM IDs, phone/desktop breakpoints and retained data/render function markers.
+- Full repository workflow `Scanner tests`: **SUCCESS**.
+- Final run ID: **49502836379** (run number 161).
+- Run URL: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49502836379
+- Tested head: `341a45f6fba6ca88039e82399e6c261c8c9a899a`.
+- Job `test`: SUCCESS. Python compilation, full `unittest` discovery, dashboard inline JavaScript syntax and DOM-ID validation, Cloudflare Worker syntax and workflow YAML validation all completed successfully.
 
 ## Commits
 
 - `5598a1f370443c8f68147e13590995baa5ca22bf` — strong dashboard redesign.
 - `94b2a93122950f9627296796572e73fb4e233fe1` — redesign regression tests.
-- `ead1bb4f935400596b9dce0ff7512d0b2a1c5eea` — report and regression tests committed before the successful CI run.
-- Final report update commit is recorded in the repository history after this file update.
+- `ead1bb4f935400596b9dce0ff7512d0b2a1c5eea` — implementation report and regression tests.
+- `776793087d873d9b42b29b98d8bf1ec22ecf80b0` — successful validation report record.
+- `2a21cd8124da586b215359d8082517c11f5a5060` — mark TASK-011 complete.
+- `341a45f6fba6ca88039e82399e6c261c8c9a899a` — clarify notification bell in compact header.
 
 ## Not done / limitations
 
-- No merge to `main`.
-- No production deployment or claim of a live-site visual result.
-- No real-device screenshots or browser-based interaction test were available.
-- CI completed successfully on the recorded run. Browser/device visual acceptance remains unverified and is explicitly not claimed.
+- No merge to `main`; PR #67 remains open and unmerged.
+- No production deployment.
+- No real-device screenshots or interactive browser session were available. Phone and desktop behavior is covered by responsive CSS/DOM regression checks, but pixel-level visual acceptance on physical devices is not claimed.
