@@ -1044,24 +1044,178 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .strategy-a-empty{color:var(--muted);font-size:11px}
 .strategy-a-legal{margin-top:12px}
 @media(max-width:650px){.strategy-a-board{padding:12px}.strategy-a-groups{grid-template-columns:1fr}.strategy-a-group{padding:10px}}
+
+/* TASK-010 · dark terminal display layer (presentation only) */
+:root{--bg:#05070c;--panel:#090e16;--panel2:#0d1420;--line:rgba(143,164,194,.13);--muted:#8794a8;--text:#e9eef7;--green:#35df91;--red:#ff5368;--yellow:#e8bd62;--blue:#729cff}
+body{background:#05070c!important;background-image:radial-gradient(ellipse at 50% -22%,rgba(38,57,86,.18),transparent 54%),linear-gradient(180deg,#070a10 0%,#05070c 70%,#04060a 100%)!important}
+.top,.panel,.card,.stat,.strategy-a-group,.market-signal{box-shadow:none!important}
+.top{background:#090e16!important;border:1px solid var(--line)!important;border-radius:13px;padding:13px 16px}
+.top:after,.card:before,.panel:before{display:none!important}
+.logo{box-shadow:none!important}
+.wrap{max-width:1600px;padding:16px 20px 30px}
+.data-health{background:#080d14;border-color:var(--line)}
+.market-signal{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 12px;padding:16px 19px;border:1px solid var(--line);border-radius:13px;background:#090e16}
+.market-signal-main{display:grid;grid-template-columns:auto 1fr;column-gap:13px;align-items:center;min-width:0}
+.market-signal-label,.terminal-eyebrow{font-size:9px;letter-spacing:1.15px;font-weight:800;color:var(--muted)}
+.market-signal-label{grid-column:1/-1;margin-bottom:8px}
+.market-traffic{display:flex;gap:8px;align-items:center}
+.market-lamp{display:block;width:13px;height:13px;border-radius:50%;background:#202a38;border:1px solid #344052;opacity:.48;transition:opacity .2s,box-shadow .2s}
+.market-lamp.bear{--lamp:var(--red)}.market-lamp.neutral{--lamp:var(--yellow)}.market-lamp.bull{--lamp:var(--green)}
+.market-lamp.active{background:var(--lamp);border-color:var(--lamp);opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--lamp) 12%,transparent),0 0 12px color-mix(in srgb,var(--lamp) 42%,transparent)}
+.market-regime{font-size:15px;font-weight:800;letter-spacing:.2px}
+.market-ma{grid-column:2;font-size:10px;color:var(--muted);margin-top:2px}
+.market-btc-price{text-align:right;min-width:0}
+.market-btc-value{font-size:23px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin:3px 0}
+.market-btc-change{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.terminal-meta{grid-template-columns:minmax(0,1fr)!important;margin:0 0 12px!important}
+.terminal-meta>.card{min-height:0!important;padding:9px 13px!important;background:#080d14!important;border-radius:10px!important}
+.terminal-meta .kicker{font-size:9px!important}
+.terminal-meta .big{font-size:15px!important;margin:1px 0!important}
+.terminal-meta .muted{font-size:10px!important}
+.strategy-a-board{margin:0 0 14px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#090e16}
+.strategy-a-head{align-items:center;margin-bottom:12px}
+.strategy-a-head h2{font-size:16px;margin-top:3px}
+.strategy-a-head p{font-size:10px;margin-top:2px}
+.strategy-a-live{font-size:9px;letter-spacing:.8px;color:#8794a8;border:1px solid var(--line);border-radius:5px;padding:5px 7px}
+.strategy-a-groups{gap:9px}
+.strategy-a-group{padding:11px;background:#070b12;border:1px solid rgba(143,164,194,.12);border-radius:10px}
+.strategy-a-group h3{justify-content:space-between;margin-bottom:9px;font-size:12px;letter-spacing:.5px}
+.strategy-a-group.long{border-top:2px solid rgba(53,223,145,.65)}.strategy-a-group.hold{border-top:2px solid rgba(232,189,98,.65)}.strategy-a-group.exit{border-top:2px solid rgba(255,83,104,.65)}
+.strategy-a-info{width:25px;height:25px;min-width:25px;border-radius:7px;background:#0b111a;color:#a7b4c6;font-size:13px;touch-action:manipulation}
+.strategy-a-explain{background:#0d1420;border:1px solid var(--line);font-size:10px}
+.strategy-a-coins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-height:0}
+.strategy-a-coin-card{min-width:0;padding:9px;border:1px solid rgba(143,164,194,.12);border-radius:8px;background:#090f18}
+.strategy-a-coin-card.long{border-left:2px solid var(--green)}.strategy-a-coin-card.hold{border-left:2px solid var(--yellow)}.strategy-a-coin-card.exit{border-left:2px solid var(--red)}
+.strategy-a-coin-top,.strategy-a-market{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.strategy-a-coin-top strong{font-size:15px;letter-spacing:.3px}
+.strategy-a-badge{font-size:9px;font-weight:800;letter-spacing:.6px;padding:3px 6px;border:1px solid currentColor;border-radius:4px;color:var(--muted)}
+.strategy-a-coin-card.long .strategy-a-badge{color:var(--green)}.strategy-a-coin-card.hold .strategy-a-badge{color:var(--yellow)}.strategy-a-coin-card.exit .strategy-a-badge{color:var(--red)}
+.strategy-a-market{margin-top:6px;flex-wrap:wrap}
+.strategy-a-market b{font-size:13px;font-variant-numeric:tabular-nums}
+.strategy-a-market span{font-size:10px;font-variant-numeric:tabular-nums}
+.strategy-a-reason{margin-top:6px;font-size:9px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.strategy-a-empty{display:block;grid-column:1/-1;padding:7px 2px;color:var(--muted);font-size:10px}
+.strategy-a-updated{margin-top:10px;font-size:10px}
+.strategy-a-legal{margin-top:5px;font-size:9px}
+.card,.panel,.strategy-a-group,.strategy-a-coin-card{transition:border-color .15s ease}
+.btn,.strategy-a-info{box-shadow:none!important}
+.btn:active,.strategy-a-info:active{transform:none!important}
+@media(max-width:760px){
+ .wrap{padding:9px 9px 22px}
+ .market-signal{padding:12px;gap:10px;border-radius:11px}
+ .market-btc-value{font-size:19px}
+ .market-signal-label{font-size:8px}
+ .strategy-a-board{padding:10px}
+ .strategy-a-groups{grid-template-columns:1fr;gap:7px}
+ .strategy-a-group{padding:9px}
+ .strategy-a-coins{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .strategy-a-coin-card{padding:8px}
+ .strategy-a-coin-top strong{font-size:14px}
+ .strategy-a-market b{font-size:12px}
+ .strategy-a-reason{font-size:9px}
+ .strategy-a-info{width:32px;height:32px;min-width:32px}
+ .strategy-a-live{font-size:8px}
+ .terminal-meta{margin-bottom:8px!important}
+}
+@media(max-width:380px){
+ .market-signal{align-items:flex-start}
+ .market-btc-value{font-size:17px}
+ .strategy-a-coins{grid-template-columns:1fr}
+ .strategy-a-coin-card{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){.market-lamp{transition:none}}
+
+
+/* TASK-010 addendum · desktop terminal hierarchy + competitor-grade signal summary */
+.strategy-a-honesty{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 10px;border-left:2px solid #6f8097;background:rgba(121,139,164,.055);font-size:9px;line-height:1.45;color:#8794a8}.strategy-a-honesty strong{flex:0 0 auto;font-size:8px;letter-spacing:.7px;color:#b0bdcf}.strategy-a-honesty span{min-width:0}
+.strategy-a-summary{display:grid;grid-template-columns:repeat(3,minmax(90px,auto)) minmax(0,1fr);align-items:center;gap:8px;margin:0 0 12px;padding:9px 11px;border:1px solid rgba(143,164,194,.12);border-radius:9px;background:#070c13}
+.strategy-a-summary-item{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:750;letter-spacing:.55px;color:#aeb9c9}
+.strategy-a-summary-item b{margin-left:auto;min-width:20px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;color:var(--text)}
+.summary-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.summary-dot.long{background:var(--green)}.summary-dot.hold{background:var(--yellow)}.summary-dot.exit{background:var(--red)}
+.strategy-a-summary-context{text-align:right;font-size:9px;letter-spacing:1px;color:#77859a}
+.strategy-a-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.strategy-a-group{min-width:0}
+.strategy-a-coins{grid-template-columns:repeat(2,minmax(0,1fr))}
+.strategy-a-coin-card{min-width:0}
+.strategy-a-reason{min-height:26px}
+.chart-layout{grid-template-columns:minmax(0,1.55fr) minmax(310px,.85fr)!important;align-items:start}
+.chart-primary,.chart-detail{min-width:0}
+.chart-detail{position:sticky;top:12px}
+.chart-detail .terminal-eyebrow{margin-bottom:7px}
+.chart-detail .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 14px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#090e16}
+.quick-nav-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#78869a;margin-right:3px}
+.quick-nav a{display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;border:1px solid transparent;border-radius:6px;color:#aebbd0;text-decoration:none;font-size:10px;font-weight:650;white-space:nowrap}
+.quick-nav a:hover,.quick-nav a:focus-visible{border-color:rgba(121,173,255,.3);background:#111c2c;color:#eaf1ff;outline:none}
+.strategy-a-board{background:linear-gradient(160deg,#0a1019,#080c13)}
+.strategy-a-group{background:#080d15}
+.strategy-a-coin-card{background:#0b121c;border-color:rgba(143,164,194,.15)}
+.strategy-a-coin-card:hover{border-color:rgba(143,164,194,.34)}
+.strategy-a-badge{padding:4px 7px}
+.strategy-a-updated{padding-top:9px;border-top:1px solid rgba(143,164,194,.1)}
+.strategy-a-legal{color:#7f8da0}
+@media(min-width:1200px){
+ .wrap{max-width:1720px;padding:22px 26px 36px}
+ .strategy-a-board{padding:18px}
+ .strategy-a-groups{gap:12px}
+ .strategy-a-group{padding:13px}
+ .strategy-a-coins{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .strategy-a-coin-card{padding:11px}
+ .strategy-a-coin-top strong{font-size:17px}
+ .strategy-a-market b{font-size:14px}
+ .strategy-a-market span{font-size:11px}
+ .strategy-a-reason{font-size:10px}
+ .chart-layout{gap:16px}
+ .chart-detail{padding:18px}
+}
+@media(max-width:1050px){
+ .chart-layout{grid-template-columns:1fr!important}
+ .chart-detail{position:static}
+}
+@media(max-width:760px){
+ .strategy-a-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
+ .strategy-a-summary-item{font-size:9px;gap:5px}
+ .strategy-a-summary-context{grid-column:1/-1;text-align:left;padding-top:5px;border-top:1px solid rgba(143,164,194,.1);font-size:8px}
+ .strategy-a-groups{grid-template-columns:1fr}
+ .strategy-a-coins{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chart-layout{grid-template-columns:1fr!important}
+ .chart-detail{position:static}
+ .quick-nav{gap:5px;padding:8px}
+ .quick-nav-label{width:100%;margin-bottom:2px}
+ .quick-nav a{min-height:34px;padding:6px 9px}
+}
+@media(max-width:380px){.strategy-a-summary-item{font-size:8px}.strategy-a-summary-item b{font-size:12px}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
 <div id="dataHealth" class="data-health" aria-live="polite">Діагностика джерел очікує першого оновлення…</div>
 <div id="error" class="error"></div>
+<section class="market-signal" aria-label="Стан ринку за трендом BTC">
+ <div class="market-signal-main">
+  <div class="market-signal-label">СТАН РИНКУ · BTC 4H</div>
+  <div class="market-traffic" role="img" aria-label="Індикатор ведмежого, нейтрального та бичачого режиму">
+   <span class="market-lamp bear" data-market-lamp="bear"></span><span class="market-lamp neutral" data-market-lamp="neutral"></span><span class="market-lamp bull" data-market-lamp="bull"></span>
+  </div>
+  <div class="market-regime" id="btcTrend">Очікування даних</div>
+  <div class="market-ma" id="btcMa">MA20 / MA50</div>
+ </div>
+ <div class="market-btc-price"><div class="market-signal-label">BITCOIN · BTC/USDT</div><div class="market-btc-value" id="btcPrice">—</div><div id="btcChange" class="market-btc-change">Зміна за 24 години —</div></div>
+</section>
 <section id="strategyABoard" class="strategy-a-board" aria-label="Стратегія A">
- <div class="strategy-a-head"><div><h2>Стратегія A · середньострокові сигнали</h2><p>4H · сигнали розраховані сервером за закритими свічками</p></div></div>
+ <div class="strategy-a-head"><div><div class="terminal-eyebrow">СЕРЕДНЬОСТРОКОВА СИСТЕМА</div><h2>Стратегія A</h2><p>Сигнали 4H · лише закриті свічки</p></div><span class="strategy-a-live">SERVER CALCULATED</span></div>
+ <div class="strategy-a-summary" aria-live="polite"><div class="strategy-a-summary-item"><span class="summary-dot long"></span><span>LONG</span><b id="strategyASummaryLong">—</b></div><div class="strategy-a-summary-item"><span class="summary-dot hold"></span><span>HOLD</span><b id="strategyASummaryHold">—</b></div><div class="strategy-a-summary-item"><span class="summary-dot exit"></span><span>EXIT</span><b id="strategyASummaryExit">—</b></div><div class="strategy-a-summary-context">СТАНИ СТРАТЕГІЇ · 4H</div></div>
+ <div class="strategy-a-honesty"><strong>ПЕРЕВІРЕНА СТАТИСТИКА</strong><span>Ще формується · не показуємо відсоток успішності без повного перевіреного журналу угод.</span></div>
  <div class="strategy-a-groups">
-  <section class="strategy-a-group long"><h3>LONG <button class="strategy-a-info" type="button" data-strategy-a-info="long" aria-label="Пояснення LONG" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoLong" class="strategy-a-explain" hidden>Умови входу стратегії A виконалися на останній закритій 4H-свічці.</div><div id="strategyALong" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
-  <section class="strategy-a-group hold"><h3>HOLD <button class="strategy-a-info" type="button" data-strategy-a-info="hold" aria-label="Пояснення HOLD" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoHold" class="strategy-a-explain" hidden>Вхід за стратегією A відбувся раніше; умова виходу ще не спрацювала.</div><div id="strategyAHold" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
-  <section class="strategy-a-group exit"><h3>EXIT <button class="strategy-a-info" type="button" data-strategy-a-info="exit" aria-label="Пояснення EXIT" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoExit" class="strategy-a-explain" hidden>На останній закритій 4H-свічці MA20 перетнула MA50 вниз.</div><div id="strategyAExit" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group long"><h3><span>LONG</span><button class="strategy-a-info" type="button" data-strategy-a-info="long" aria-label="Пояснення LONG" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoLong" class="strategy-a-explain" hidden>Умови входу стратегії A виконалися на останній закритій 4H-свічці.</div><div id="strategyALong" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group hold"><h3><span>HOLD</span><button class="strategy-a-info" type="button" data-strategy-a-info="hold" aria-label="Пояснення HOLD" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoHold" class="strategy-a-explain" hidden>Вхід за стратегією A відбувся раніше; умова виходу ще не спрацювала.</div><div id="strategyAHold" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
+  <section class="strategy-a-group exit"><h3><span>EXIT</span><button class="strategy-a-info" type="button" data-strategy-a-info="exit" aria-label="Пояснення EXIT" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoExit" class="strategy-a-explain" hidden>На останній закритій 4H-свічці MA20 перетнула MA50 вниз.</div><div id="strategyAExit" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
  </div>
  <div id="strategyAUpdated" class="strategy-a-updated">Останнє закриття 4H, за яким розраховано стани: —</div>
  <p class="strategy-a-legal">Сигнали за правилами стратегії A, не інвестиційна порада. Рішення залишається за користувачем.</p>
 </section>
-<section class="cards">
-<div class="card"><div class="kicker">BITCOIN · BTC/USDT</div><div class="big" id="btcPrice">—</div><div id="btcChange" class="muted">CMC не надає цей індекс</div></div>
-<div class="card"><div class="kicker">BTC ТРЕНД 4H</div><div class="big" id="btcTrend">—</div><div class="muted" id="btcMa">MA20 / MA50</div></div>
+<section class="cards terminal-meta">
 
 <div class="card"><div class="kicker">ОСТАННЄ ОНОВЛЕННЯ</div><div class="big" id="updated" style="font-size:18px">—</div><div class="muted">Оновлення автоматично · без ручного запуску</div></div>
 </section>
@@ -1081,8 +1235,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <nav class="quick-nav" aria-label="Швидкий перехід до блоків"><span class="quick-nav-label">ШВИДКИЙ ПЕРЕХІД</span><a href="#nav-market">Ринок</a><a href="#nav-signals">LONG / SHORT</a><a href="#nav-flow">Потік покупок</a><a href="#nav-whales">Рух китів</a><a href="#nav-capital">Потік капіталу</a><a href="#nav-early">Раннє виявлення</a><a href="#nav-history">Історія сигналів</a><a href="#nav-comment">Коментар ринку</a><a href="#nav-news">Криптоновини</a></nav>
 <details id="nav-market" class="compact-accordion"><summary><span>Ринок · 15 монет</span><span class="accordion-meta" id="coinCount">0 / 15</span></summary><div class="accordion-content"><div class="accordion-inner"><section class="panel compact-inner"><div class="toolbar"><strong>Фільтр монет</strong><input id="search" placeholder="Знайти монету…"><select id="filter"><option value="all">Усі монети</option><option value="long">LONG-кандидати</option><option value="short">SHORT-кандидати</option><option value="strong">Вище MA20/50</option><option value="oversold">RSI нижче 35</option></select></div><div class="tablewrap"><table><thead><tr><th>Монета</th><th>Ціна</th><th>24H</th><th>MA20</th><th>MA50</th><th>MA100</th><th>MA200</th><th>RSI</th><th>Обсяг ×</th><th>Δ до BTC</th><th>Funding</th><th>Стан</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="muted">Завантаження ринкових даних…</td></tr></tbody></table></div></section></div></div></details>
 
-<div class="layout chart-layout"><section class="panel"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div class="sub">Японські свічки · обсяг · MA20/50/100/200 · RSI</div></div><div class="chart-controls"><select id="chartCoin" aria-label="Монета"></select><select id="chartInterval" aria-label="Таймфрейм"><option value="1m">1 хв</option><option value="3m">3 хв</option><option value="5m">5 хв</option><option value="15m">15 хв</option><option value="30m">30 хв</option><option value="1h">1 год</option><option value="2h">2 год</option><option value="4h" selected>4 год</option><option value="6h">6 год</option><option value="8h">8 год</option><option value="12h">12 год</option><option value="1d">1 день</option><option value="3d">3 дні</option><option value="1w">1 тиждень</option><option value="1M">1 місяць</option></select></div></div><div id="chartMaPanel" class="chart-ma-panel"><div class="chart-ma-title">Ковзні середні та перетини · <span id="chartMaContext">очікування даних</span></div><div id="chartMaValues" class="chart-ma-values"><span>MA20: —</span><span>MA50: —</span><span>MA100: —</span><span>MA200: —</span></div><div id="chartMaCross" class="chart-ma-cross">Перетини: очікування даних…</div></div><div id="chartMessage" class="chart-message">Завантаження свічок…</div><div class="chartbox"><div id="priceChart" class="price-chart"></div></div><div id="rsiPanel" class="indicator-panel"><div class="rsi-caption">RSI (14) · рівні 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel"><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="adxPanel" class="indicator-panel"><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div><div class="indicator-controls"><b>Індикатори</b><div class="indicator-toggles"><button type="button" class="indicator-btn" data-indicator="volume" aria-pressed="true">Обсяг</button><button type="button" class="indicator-btn" data-indicator="ma20" aria-pressed="true">MA20</button><button type="button" class="indicator-btn" data-indicator="ma50" aria-pressed="true">MA50</button><button type="button" class="indicator-btn" data-indicator="ma100" aria-pressed="false">MA100</button><button type="button" class="indicator-btn" data-indicator="ma200" aria-pressed="false">MA200</button><button type="button" class="indicator-btn" data-indicator="ema20" aria-pressed="false">EMA20</button><button type="button" class="indicator-btn" data-indicator="ema50" aria-pressed="false">EMA50</button><button type="button" class="indicator-btn" data-indicator="bollinger" aria-pressed="false">Bollinger</button><button type="button" class="indicator-btn" data-indicator="vwap" aria-pressed="false">VWAP20</button><button type="button" class="indicator-btn" data-indicator="rsi" aria-pressed="true">RSI</button><button type="button" class="indicator-btn" data-indicator="macd" aria-pressed="true">MACD</button><button type="button" class="indicator-btn" data-indicator="adx" aria-pressed="true">ADX</button><button type="button" class="indicator-btn" data-indicator="ichimoku" aria-pressed="false">Ichimoku</button><button type="button" class="indicator-btn" data-indicator="supertrend" aria-pressed="false">Supertrend</button><button type="button" class="indicator-btn" data-indicator="fibonacci" aria-pressed="false">Fibonacci</button><button type="button" class="indicator-btn" data-indicator="logScale" aria-pressed="false">Log</button></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b><span>Тут з’являться OHLC, максимум, мінімум та обсяг вибраної свічки.</span></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div></section></div>
-<aside class="panel"><h2 id="detailTitle">Детальний аналіз BTC</h2><div class="stats" id="details"><div class="stat"><span>RSI (14)</span><b>—</b></div></div><h2 style="margin-top:18px">Рівні 4H</h2><div class="stats" id="levels"></div><div style="margin-top:14px"><div class="kicker">ТЕХНІЧНА ОЦІНКА</div><p id="comment" class="muted" style="line-height:1.5">Дані завантажуються…</p></div></aside>
+<div class="layout chart-layout"><section class="panel chart-primary"><div class="charthead"><div><h2 id="chartTitle">Графік BTC/USDT · 4H</h2><div class="sub">Японські свічки · обсяг · MA20/50/100/200 · RSI</div></div><div class="chart-controls"><select id="chartCoin" aria-label="Монета"></select><select id="chartInterval" aria-label="Таймфрейм"><option value="1m">1 хв</option><option value="3m">3 хв</option><option value="5m">5 хв</option><option value="15m">15 хв</option><option value="30m">30 хв</option><option value="1h">1 год</option><option value="2h">2 год</option><option value="4h" selected>4 год</option><option value="6h">6 год</option><option value="8h">8 год</option><option value="12h">12 год</option><option value="1d">1 день</option><option value="3d">3 дні</option><option value="1w">1 тиждень</option><option value="1M">1 місяць</option></select></div></div><div id="chartMaPanel" class="chart-ma-panel"><div class="chart-ma-title">Ковзні середні та перетини · <span id="chartMaContext">очікування даних</span></div><div id="chartMaValues" class="chart-ma-values"><span>MA20: —</span><span>MA50: —</span><span>MA100: —</span><span>MA200: —</span></div><div id="chartMaCross" class="chart-ma-cross">Перетини: очікування даних…</div></div><div id="chartMessage" class="chart-message">Завантаження свічок…</div><div class="chartbox"><div id="priceChart" class="price-chart"></div></div><div id="rsiPanel" class="indicator-panel"><div class="rsi-caption">RSI (14) · рівні 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel"><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="adxPanel" class="indicator-panel"><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div><div class="indicator-controls"><b>Індикатори</b><div class="indicator-toggles"><button type="button" class="indicator-btn" data-indicator="volume" aria-pressed="true">Обсяг</button><button type="button" class="indicator-btn" data-indicator="ma20" aria-pressed="true">MA20</button><button type="button" class="indicator-btn" data-indicator="ma50" aria-pressed="true">MA50</button><button type="button" class="indicator-btn" data-indicator="ma100" aria-pressed="false">MA100</button><button type="button" class="indicator-btn" data-indicator="ma200" aria-pressed="false">MA200</button><button type="button" class="indicator-btn" data-indicator="ema20" aria-pressed="false">EMA20</button><button type="button" class="indicator-btn" data-indicator="ema50" aria-pressed="false">EMA50</button><button type="button" class="indicator-btn" data-indicator="bollinger" aria-pressed="false">Bollinger</button><button type="button" class="indicator-btn" data-indicator="vwap" aria-pressed="false">VWAP20</button><button type="button" class="indicator-btn" data-indicator="rsi" aria-pressed="true">RSI</button><button type="button" class="indicator-btn" data-indicator="macd" aria-pressed="true">MACD</button><button type="button" class="indicator-btn" data-indicator="adx" aria-pressed="true">ADX</button><button type="button" class="indicator-btn" data-indicator="ichimoku" aria-pressed="false">Ichimoku</button><button type="button" class="indicator-btn" data-indicator="supertrend" aria-pressed="false">Supertrend</button><button type="button" class="indicator-btn" data-indicator="fibonacci" aria-pressed="false">Fibonacci</button><button type="button" class="indicator-btn" data-indicator="logScale" aria-pressed="false">Log</button></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b><span>Тут з’являться OHLC, максимум, мінімум та обсяг вибраної свічки.</span></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div></section>
+<aside class="panel chart-detail"><div class="terminal-eyebrow">АНАЛІТИКА АКТИВУ</div><h2 id="detailTitle">Детальний аналіз BTC</h2><div class="stats" id="details"><div class="stat"><span>RSI (14)</span><b>—</b></div></div><h2 style="margin-top:18px">Рівні 4H</h2><div class="stats" id="levels"></div><div style="margin-top:14px"><div class="kicker">ТЕХНІЧНА ОЦІНКА</div><p id="comment" class="muted" style="line-height:1.5">Дані завантажуються…</p></div></aside></div>
 
 <details id="nav-signals" class="compact-accordion"><summary><span>LONG / SHORT</span><span class="accordion-meta">Оцінка сигналів 4H</span></summary><div class="accordion-content"><div class="accordion-inner"><section class="signal-board" aria-label="Кандидати LONG і SHORT"><div class="signal-panel long"><div class="signal-title"><span class="green">▲ LONG</span><span class="pill good" id="longBoardCount">0</span></div><div class="signal-list" id="longCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div><div class="signal-panel short"><div class="signal-title"><span class="red">▼ SHORT</span><span class="pill bad" id="shortBoardCount">0</span></div><div class="signal-list" id="shortCandidates"><div class="signal-empty">Очікування аналізу 4H…</div></div></div></section></div></div></details>
 <details id="nav-flow" class="compact-accordion"><summary><span>Потік покупок і великих угод</span><span class="accordion-meta" id="flowUpdated">TOP-100 · ринкові угоди</span></summary><div class="accordion-content"><div class="accordion-inner"><section class="panel flow-panel compact-inner"><div class="flow-grid" id="flowGrid"><div class="muted">Очікування ринкових даних…</div></div><div class="flow-note">CVD = обсяг агресивних покупок мінус обсяг агресивних продажів. Великою вважається окрема агрегована угода від $25 000 (не повний ордер). Вибірка — останні до 1000 агрегованих угод, а не фіксований часовий інтервал. Індекс 0–100 — технічна оцінка балансу потоку, не доказ того, що купують саме кити, і не торговий сигнал.</div></section></div></div></details>
@@ -1626,11 +1780,27 @@ function updateChartMABox(raw,coin,interval){
 }
 function renderStrategyABoard(){
  const data=state.strategyA;
+ const btc=state.data.BTC;
+ const ready=btc&&!btc.error&&btc.price!=null&&btc.ma20!=null&&btc.ma50!=null;
+ const price=ready?Number(btc.price):NaN,ma20=ready?Number(btc.ma20):NaN,ma50=ready?Number(btc.ma50):NaN;
+ const mode=ready&&price>ma20&&price>ma50?'bull':ready&&price<ma20&&price<ma50?'bear':'neutral';
+ document.querySelectorAll('[data-market-lamp]').forEach(lamp=>lamp.classList.toggle('active',lamp.dataset.marketLamp===mode));
  const groups=[['LONG','strategyALong'],['HOLD','strategyAHold'],['EXIT','strategyAExit']];
+ for(const [status,id] of groups){const count=Object.values(data?.states||{}).filter(item=>item&&item.available===true&&item.status===status).length;const summaryId=status==='LONG'?'strategyASummaryLong':status==='HOLD'?'strategyASummaryHold':'strategyASummaryExit';const summary=$(summaryId);if(summary)summary.textContent=String(count)}
  groups.forEach(([status,id])=>{
   const el=$(id);if(!el)return;
-  const symbols=Object.entries(data?.states||{}).filter(([,item])=>item&&item.available===true&&item.status===status).map(([symbol])=>symbol);
-  el.innerHTML=symbols.length?symbols.map(symbol=>'<span class="strategy-a-coin">'+escapeHtml(symbol)+'</span>').join(''):'<span class="strategy-a-empty">Немає монет у цій групі</span>';
+  const items=Object.entries(data?.states||{}).filter(([,item])=>item&&item.available===true&&item.status===status);
+  el.innerHTML=items.length?items.map(([symbol,item])=>{
+   const asset=state.data[symbol];
+   const priceText=asset&&!asset.error&&asset.price!=null?fmtPrice(asset.price):'Ціна недоступна';
+   const changeText=asset&&!asset.error&&asset.change24!=null?signed(asset.change24)+' за 24H':'24H —';
+   const changeClass=asset&&asset.change24!=null?(Number(asset.change24)>=0?'green':'red'):'muted';
+   const stamp=item.last_closed_at||data?.last_closed_at;
+   const date=stamp?new Date(stamp):null;
+   const time=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'час свічки н/д';
+   const explanation=status==='LONG'?'Вхід за стратегією A · '+time:status==='HOLD'?'Позиція відкрита за правилами A':'Вихід за правилами A · '+time;
+   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>'+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+explanation+'</div></article>';
+  }).join(''):'<div class="strategy-a-empty">Немає монет у цій групі</div>';
  });
  const stamp=data?.last_closed_at;
  const date=stamp?new Date(stamp):null;
@@ -1651,7 +1821,7 @@ function renderDataHealth(){
  el.textContent=labels.map(([key,label])=>{const b=key==='ai_news'?(state.aiNewsHealth||blocks[key]):blocks[key];if(!b)return label+': очікування';const stateLabel=statusLabel[b.status]||'невідомо';return label+': '+stateLabel+(Number.isFinite(Number(b.available))?' ('+b.available+'/'+b.expected+')':'')}).join(' · ');
  if(Array.isArray(state.health?.errors)&&state.health.errors.length)el.title=state.health.errors.join('\n');else el.removeAttribute('title');
 }
-function render(){renderStrategyABoard();updateSignalHistory();renderSignalHistory();renderMarketContext();renderDataHealth();const btc=state.data.BTC;if(!btc||btc.error){$('btcPrice').textContent='н/д';$('btcChange').textContent='BTC недоступний · інші доступні монети залишаються видимими';$('btcChange').className='yellow';$('btcTrend').textContent='Немає BTC-контексту';$('btcTrend').className='big yellow';$('btcMa').textContent='Classic 4H сигнали тимчасово вимкнені';$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;$('status').textContent='● BTC недоступний · сигнали вимкнені; доступні монети показані';$('status').className='status yellow';drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();return}$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;$('btcTrend').textContent=!trendReady?'Недостатньо історії':bull?'Бичачий':'Ведмежий / слабкий';$('btcTrend').className='big '+(!trendReady?'yellow':bull?'green':'red');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();notifyNewSignals()}
+function render(){renderStrategyABoard();updateSignalHistory();renderSignalHistory();renderMarketContext();renderDataHealth();const btc=state.data.BTC;if(!btc||btc.error){$('btcPrice').textContent='н/д';$('btcChange').textContent='BTC недоступний · інші доступні монети залишаються видимими';$('btcChange').className='yellow';$('btcTrend').textContent='Немає BTC-контексту';$('btcTrend').className='big yellow';$('btcMa').textContent='Classic 4H сигнали тимчасово вимкнені';$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;$('status').textContent='● BTC недоступний · сигнали вимкнені; доступні монети показані';$('status').className='status yellow';drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();return}$('btcPrice').textContent='$'+fmt(btc.price,2);$('btcChange').textContent=signed(btc.change24)+' за 24 години';$('btcChange').className=btc.change24>=0?'green':'red';const trendReady=btc.ma20!=null&&btc.ma50!=null;const bull=trendReady&&btc.price>btc.ma20&&btc.price>btc.ma50;const bear=trendReady&&btc.price<btc.ma20&&btc.price<btc.ma50;$('btcTrend').textContent=!trendReady?'Нейтральний · недостатньо даних':bull?'Бичачий':bear?'Ведмежий':'Нейтральний';$('btcTrend').className='market-regime '+(!trendReady?'yellow':bull?'green':bear?'red':'yellow');$('btcMa').textContent='MA20 '+fmt(btc.ma20,2)+' · MA50 '+fmt(btc.ma50,2);const count=COINS.slice(1).filter(s=>setupStatus(state.data[s],btc).key==='candidate').length;$('updated').textContent=state.analysisUpdated?new Date(state.analysisUpdated).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';$('coinCount').textContent=Object.keys(state.data).filter(k=>state.data[k]&&!state.data[k].error).length+' / '+COINS.length;drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard();renderWhaleActivity();renderWhalePeriods();drawDetails();notifyNewSignals()}
 function drawRows(){
  const btc=state.data.BTC;
  const q=$('search').value.toLowerCase(),f=$('filter').value;

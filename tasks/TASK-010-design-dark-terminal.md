@@ -1,6 +1,6 @@
 # TASK-010: дизайн «темний термінал» головного екрана
 
-Статус: TODO
+Статус: IN PROGRESS — desktop/mobile implementation and CI done; manual visual preview pending
 Гілка: `feature/design-dark-terminal`
 Звіт: `research/DESIGN_DARK_TERMINAL_REPORT.md`
 
