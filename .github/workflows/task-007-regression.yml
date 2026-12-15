@@ -25,6 +25,8 @@ jobs:
           HASH="$(openssl dgst -sha384 -binary /tmp/lightweight-charts-4.2.2.js | openssl base64 -A)"
           echo "LIGHTWEIGHT_CHARTS_SRI=sha384-$HASH"
           test -s /tmp/lightweight-charts-4.2.2.js
+          grep -Fq 'integrity="sha384-$HASH"' index.html
+          grep -Fq 'crossorigin="anonymous"' index.html
       - name: Compile scanner and validator
         run: python -m py_compile scanner.py validate_market_data.py ai_market_brief.py data_watchdog.py security_utils.py
       - name: Check inline browser JavaScript syntax
