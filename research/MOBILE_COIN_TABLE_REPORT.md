@@ -45,3 +45,28 @@ The owner clarified that the defect affects **whichever coin is selected**, not 
 - Regression-test commit: `8f057ea37e6ccf2aef57e0ee6575beeff7b0ea15`
 - Physical phone/browser visual testing: **not performed**. CI validates the source-level mobile CSS constraints and existing project checks; it does not prove rendered geometry on a physical device.
 - PR #75 remains open and unmerged; `main` was not changed.
+
+## Radical mobile layout correction — 2026-12-15
+
+The owner clarified the actual root cause: the desktop first column is sticky and the selected row shifts horizontally on mobile, causing duplicated/overlapping text. The prior incremental active-row override did not solve the underlying layout. It has now been replaced with a hard mobile layout reset.
+
+### Implementation
+- At `max-width:640px`, the table wrapper clips horizontal overflow (`overflow-x:hidden`) and is constrained to the viewport width.
+- The table and `tbody` become block containers; every coin row (including the active row) becomes a full-width block card.
+- Every cell becomes an `inline-block` sized to one third of the card width, with border-box sizing and aggressive text wrapping.
+- Explicitly disables sticky positioning on both `th:first-child` and `td:first-child`: `position:static`, `left/right/inset:auto`.
+- Removes row/cell positional offsets and transforms (`left/right/top/bottom:auto`, `transform:none`, `translate:none`), including active and hover states.
+- Keeps the silver active-card highlight and the existing 12 metrics. Desktop sticky-column behavior remains outside the mobile breakpoint.
+- No JavaScript, market data, filters, coin selection behavior, trading signals, thresholds, coin list, JSON, navigation, or workflow files were changed.
+
+### Tests and CI
+- Replaced the earlier grid-based source assertions with checks for the block-card layout, no sticky first column, no transforms/offsets, and all-symbol active row behavior.
+- Added a FET-selected-row 360px breakpoint contract test. FET is covered by the same `tr[data-s]` / `.active` selectors as every other symbol.
+- GitHub Actions: **SUCCESS** — run #208, ID `49557221738`; the `test` job and all steps completed successfully. Run: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49557221738
+- CSS hard-reset commit: `f3d118d7f635c0d66a80a1ceeeadae775740257b`
+- Explicit first-column reset commit: `d2a9bc6914e3007935c82d61325a824a492f8a9e`
+- Regression-test commit: `b438d8841972e81d068a731ee3037f066a6cc231`
+- Tested head commit: `d2a9bc6914e3007935c82d61325a824a492f8a9e`
+
+**Verification limitation:** the FET/360px test verifies the shared CSS contract and breakpoint in CI; it is not a real browser screenshot or physical-device rendering test. A rendered visual check at 360px is still outstanding.
+- PR #75 remains open and unmerged. `main` was not changed.
