@@ -950,25 +950,35 @@ def fetch_strategy_a_history(symbol, interval, lookback_days):
         for _,row in sorted(unique.items()) if int(row[6])<=now_ms]
 
 
-def attach_strategy_a(asset):
-    """Attach the frozen Strategy A state; data failure is explicit and non-fatal."""
+def fetch_strategy_a_history_for_asset(asset):
+    """Fetch Strategy A history without deciding state at a per-symbol timestamp."""
     symbol=asset["symbol"]
     try:
         pair=binance_symbol(symbol)
-        # Five years of 4H history reconstructs prior entries/exits. Daily history
-        # starts one year earlier so SMA200 and its 30-day comparison exist at
-        # the beginning of the 4H reconstruction window.
         four_hour=fetch_strategy_a_history(pair,"4h",5*365+2)
         daily=fetch_strategy_a_history(pair,"1d",6*365)
-        result=calculate_strategy_a_state(four_hour,daily)
-        if result.get("last_closed_at"):
-            result["last_closed_at"]=datetime.fromtimestamp(
-                result["last_closed_at"]/1000,timezone.utc).isoformat()
-        return {"symbol":symbol,**result}
+        return {"symbol":symbol,"four_hour":four_hour,"daily":daily,"error":None}
     except Exception as exc:
+        return {"symbol":symbol,"four_hour":[],"daily":[],
+            "error":redact_secrets(str(exc),limit=180)}
+
+
+def calculate_strategy_a_for_asset(history, common_close_ms):
+    """Calculate every symbol at one shared, latest-available 4H close."""
+    symbol=history["symbol"]
+    if history.get("error"):
         return {"symbol":symbol,"status":"NEUTRAL","available":False,
-            "reason":"Дані Strategy A тимчасово недоступні: "+redact_secrets(str(exc),limit=180),
+            "reason":"Дані Strategy A тимчасово недоступні: "+history["error"],
             "last_closed_at":None,"history_4h":0,"history_1d":0}
+    result=calculate_strategy_a_state(
+        history.get("four_hour"),history.get("daily"),now_ms=common_close_ms)
+    if result.get("last_closed_at")!=common_close_ms:
+        result.update({"status":"NEUTRAL","available":False,
+            "reason":"Немає закритої 4H-свічки для спільного часу розрахунку."})
+    if result.get("last_closed_at"):
+        result["last_closed_at"]=datetime.fromtimestamp(
+            result["last_closed_at"]/1000,timezone.utc).isoformat()
+    return {"symbol":symbol,**result}
 
 
 def main():
@@ -1043,12 +1053,22 @@ def main():
     # It is independent of Classic and has no BTC, stop-loss, trailing, or
     # additional exit/filter logic.
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        strategy_a_states=list(pool.map(attach_strategy_a,assets))
+        strategy_a_history=list(pool.map(fetch_strategy_a_history_for_asset,assets))
+    common_close_candidates=[item["four_hour"][-1]["close_time"]
+        for item in strategy_a_history if item.get("four_hour")]
+    strategy_a_common_close_ms=min(common_close_candidates) if common_close_candidates else None
+    strategy_a_states=(
+        [calculate_strategy_a_for_asset(item,strategy_a_common_close_ms)
+            for item in strategy_a_history]
+        if strategy_a_common_close_ms is not None else
+        [{"symbol":item["symbol"],"status":"NEUTRAL","available":False,
+          "reason":"Немає спільної закритої 4H-свічки для розрахунку.",
+          "last_closed_at":None,"history_4h":0,"history_1d":0}
+         for item in strategy_a_history]
+    )
     strategy_a_by_symbol={item["symbol"]:item for item in strategy_a_states}
-    closed_stamps=[datetime.fromisoformat(item["last_closed_at"]).timestamp()
-        for item in strategy_a_states if item.get("last_closed_at")]
-    strategy_a_common_close=(datetime.fromtimestamp(min(closed_stamps),timezone.utc).isoformat()
-        if closed_stamps else None)
+    strategy_a_common_close=(datetime.fromtimestamp(strategy_a_common_close_ms/1000,timezone.utc).isoformat()
+        if strategy_a_common_close_ms is not None else None)
 
     btc_change20=pct(btc_closes[-21],btc_closes[-1]) if btc_closes and len(btc_closes)>=21 else None
     for a in assets:
