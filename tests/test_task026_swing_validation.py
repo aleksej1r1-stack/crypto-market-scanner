@@ -55,8 +55,8 @@ class Task026SwingValidationTests(unittest.TestCase):
         curve=[(start+DAY,11000.0),(start+365*DAY,12000.0),
                (start+366*DAY,13200.0)]
         result=annual_returns(curve,start,end)
-        self.assertAlmostEqual(result["2021"],20.0)
-        self.assertAlmostEqual(result["2022"],10.0)
+        self.assertAlmostEqual(result["2021"],10.0)
+        self.assertAlmostEqual(result["2022"],20.0)
 
     def test_btc_buy_hold_uses_same_two_sided_costs(self):
         data=[row(0,100,100),row(DAY,110,120)]
