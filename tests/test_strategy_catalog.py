@@ -29,7 +29,7 @@ class StrategyCatalogTests(unittest.TestCase):
         self.assertFalse(profiles["intraday"]["enabled"])
     def test_lookup_returns_profile_or_none(self):
         catalog=load_strategy_catalog()
-        self.assertEqual(get_strategy_profile("classic_4h",catalog)["name"],"Середньострокова · 4H")
+        self.assertEqual(get_strategy_profile("classic_4h",catalog)["name"],"Medium-term")
         self.assertIsNone(get_strategy_profile("unknown",catalog))
     def test_duplicate_ids_are_rejected(self):
         catalog=load_strategy_catalog();catalog["strategies"].append(dict(catalog["strategies"][0]))
