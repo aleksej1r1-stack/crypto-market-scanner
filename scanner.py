@@ -3,6 +3,7 @@
 import concurrent.futures, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
 from security_utils import redact_secrets
 from strategy_a import calculate_strategy_a_state
+from swing_donchian import calculate_swing_state
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
@@ -946,7 +947,8 @@ def fetch_strategy_a_history(symbol, interval, lookback_days):
             break
         start_ms=next_start
     unique={int(row[0]):row for row in rows}
-    return [{"close_time":int(row[6]),"close":float(row[4])}
+    return [{"close_time":int(row[6]),"close":float(row[4]),
+        "high":float(row[2]),"low":float(row[3])}
         for _,row in sorted(unique.items()) if int(row[6])<=now_ms]
 
 
@@ -975,6 +977,24 @@ def calculate_strategy_a_for_asset(history, common_close_ms):
     if result.get("last_closed_at")!=common_close_ms:
         result.update({"status":"NEUTRAL","available":False,
             "reason":"Немає закритої 4H-свічки для спільного часу розрахунку."})
+    if result.get("last_closed_at"):
+        result["last_closed_at"]=datetime.fromtimestamp(
+            result["last_closed_at"]/1000,timezone.utc).isoformat()
+    return {"symbol":symbol,**result}
+
+
+def calculate_swing_for_asset(history, common_close_ms):
+    """Calculate Donchian Swing independently from Classic and Strategy A."""
+    symbol=history["symbol"]
+    if history.get("error") or not history.get("daily"):
+        return {"symbol":symbol,"status":"NEUTRAL","available":False,
+            "reason":"Денні дані Binance Spot тимчасово недоступні.",
+            "last_closed_at":None,"history_1d":0}
+    daily=[row for row in history["daily"] if row["close_time"]<=common_close_ms]
+    result=calculate_swing_state(daily,now_ms=common_close_ms)
+    if result.get("last_closed_at")!=common_close_ms:
+        result.update({"status":"NEUTRAL","available":False,
+            "reason":"Немає денної закритої свічки для спільного часу розрахунку."})
     if result.get("last_closed_at"):
         result["last_closed_at"]=datetime.fromtimestamp(
             result["last_closed_at"]/1000,timezone.utc).isoformat()
@@ -1070,6 +1090,22 @@ def main():
     strategy_a_common_close=(datetime.fromtimestamp(strategy_a_common_close_ms/1000,timezone.utc).isoformat()
         if strategy_a_common_close_ms is not None else None)
 
+    # Swing uses the same fetched daily OHLC history but its own frozen rules and
+    # a shared latest fully closed daily candle. Strategy A calculations stay untouched.
+    swing_close_candidates=[item["daily"][-1]["close_time"]
+        for item in strategy_a_history if item.get("daily")]
+    swing_common_close_ms=min(swing_close_candidates) if swing_close_candidates else None
+    swing_states=(
+        [calculate_swing_for_asset(item,swing_common_close_ms) for item in strategy_a_history]
+        if swing_common_close_ms is not None else
+        [{"symbol":item["symbol"],"status":"NEUTRAL","available":False,
+          "reason":"Немає спільної закритої денної свічки для розрахунку.","last_closed_at":None,"history_1d":0}
+         for item in strategy_a_history]
+    )
+    swing_by_symbol={item["symbol"]:item for item in swing_states}
+    swing_common_close=(datetime.fromtimestamp(swing_common_close_ms/1000,timezone.utc).isoformat()
+        if swing_common_close_ms is not None else None)
+
     btc_change20=pct(btc_closes[-21],btc_closes[-1]) if btc_closes and len(btc_closes)>=21 else None
     for a in assets:
         s=a["spot"]
@@ -1085,7 +1121,13 @@ def main():
         "top100Flow":{"assets":[],"loading":True},
         "globalProvider":"CoinMarketCap (ai-market.json)","marketData":market_data,"assets":assets,"signals":signals,"errors":errors,
         "strategyA":{"calculated_at":datetime.now(timezone.utc).isoformat(),
-            "last_closed_at":strategy_a_common_close,"states":strategy_a_by_symbol}}
+            "last_closed_at":strategy_a_common_close,"states":strategy_a_by_symbol},
+        "swing":{"calculated_at":datetime.now(timezone.utc).isoformat(),
+            "provider":"Binance Spot","timeframe":"1d","last_closed_at":swing_common_close,
+            "states":swing_by_symbol,
+            "backtest":{"strategy":"Donchian 55/20 + daily SMA200","period":"2021–2026",
+                "net_return_pct":219.97,"max_drawdown_pct":29.08,"trades":109,"win_rate_pct":40.37,
+                "disclaimer":"Історичні результати не гарантують майбутньої дохідності."}}}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     top100_flow=update_whale_history(fetch_top100_flow())
     output["top100Flow"]=top100_flow
