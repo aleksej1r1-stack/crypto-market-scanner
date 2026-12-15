@@ -11,11 +11,12 @@ class SecretRedactionTests(unittest.TestCase):
             "CMC_API_KEY": "cmc-super-secret",
             "TELEGRAM_BOT_TOKEN": "telegram-super-secret",
             "GH_TOKEN": "github-super-secret",
+            "HELIUS_API_KEY": "helius-super-secret",
         }):
-            message = "cmc-super-secret telegram-super-secret github-super-secret"
+            message = "cmc-super-secret telegram-super-secret github-super-secret helius-super-secret"
             redacted = redact_secrets(message)
         self.assertNotIn("super-secret", redacted)
-        self.assertEqual(redacted.count("[REDACTED]"), 3)
+        self.assertEqual(redacted.count("[REDACTED]"), 4)
 
     def test_redacts_key_token_and_bearer_values_in_urls_and_messages(self):
         message = "https://host.test/?api_key=abc123&token=xyz789 Authorization: Bearer ghp_secret"
