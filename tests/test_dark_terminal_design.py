@@ -64,17 +64,18 @@ class DarkTerminalDesignContractTests(unittest.TestCase):
         self.assertIn("не інвестиційна порада", self.html)
         self.assertIn("Рішення залишається за користувачем", self.html)
 
-    def test_competitor_grade_signal_summary_has_live_counts_and_transparent_stats(self):
+    def test_strategy_group_headings_have_live_counts_and_transparent_stats(self):
         for token in (
-            'class="strategy-a-summary"',
-            'id="strategyASummaryLong"',
-            'id="strategyASummaryHold"',
-            'id="strategyASummaryExit"',
+            'id="strategyACountLong"',
+            'id="strategyACountHold"',
+            'id="strategyACountExit"',
             "const count=Object.values(data?.states||{}).filter",
+            "counter.textContent='· '+String(count)",
             "ПЕРЕВІРЕНА СТАТИСТИКА",
             "без повного перевіреного журналу угод",
         ):
             self.assertIn(token, self.html)
+        self.assertNotIn('class="strategy-a-summary"', self.html)
 
     def test_desktop_has_three_signal_columns_and_two_column_chart_detail(self):
         self.assertIn(".strategy-a-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))", self.html)
