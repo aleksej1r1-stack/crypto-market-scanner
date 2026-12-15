@@ -51,3 +51,16 @@ Final implementation head tested by GitHub Actions: `341a45f6fba6ca88039e82399e6
 - No merge to `main`; PR #67 remains open and unmerged.
 - No production deployment.
 - No real-device screenshots or interactive browser session were available. Phone and desktop behavior is covered by responsive CSS/DOM regression checks, but pixel-level visual acceptance on physical devices is not claimed.
+
+
+## TASK-011 follow-up: script loading regression
+
+- Fixed the Lightweight Charts tag: the external `<script src="...">` is now immediately closed and remains empty. Its SRI value is unchanged.
+- Moved the complete `initStrongRedesign` block into its own following inline `<script>`, before the existing dashboard application script. No strategy or signal logic was changed.
+- Added `test_external_script_tags_have_no_inline_code` to `tests/test_task011_strong_redesign.py`; it checks every script tag with `src` has an empty body.
+- Updated `.github/workflows/tests.yml` to syntax-check every inline script, because the page now correctly has two inline scripts rather than exactly one.
+- Verified by source inspection: all external script bodies are empty and the Lightweight Charts integrity attribute is unchanged.
+- GitHub Actions run **49515012747** (run 164), tested commit `a6973b645c6d55a93ea88444dc69258414560008`: all **174 Python unit tests passed**, including the new regression test. The overall workflow did not pass because its old JavaScript-validation step still required exactly one inline script (the step stopped before Node syntax checks).
+- Updated that CI validation in commit `f83258c71d6fd26e921c4f94ed6e7cb939edd7b4` to validate all inline scripts. No subsequent Actions run was available for the latest branch head during this update, so an overall CI **SUCCESS is not claimed**.
+- Follow-up commits: `939ad3dacbdd2f3bea6ef0bfb358697805b3ec52` (script separation + regression test), `a6973b645c6d55a93ea88444dc69258414560008` (regex correction), `963cfcf89adea22a6b1a92efbb438ca3b1173b2c` and `f83258c71d6fd26e921c4f94ed6e7cb939edd7b4` (CI supports multiple inline scripts), `d439a0ca2a1b687371138ae4336851a5237f1707` (validation retry commit).
+- Branch remains `feature/strong-redesign`; PR #67 remains open and unmerged. `main` was not changed.
