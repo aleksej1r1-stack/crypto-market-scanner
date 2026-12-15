@@ -18,7 +18,7 @@ jobs:
       - run: python -m pip install --disable-pip-version-check numpy
       - name: Test research calculations
         run: python -m unittest discover -s research -p 'test_intraday_liquid15.py' -v
-      # TASK-030 frozen liquid universe runner
+      # TASK-030 frozen liquid universe runner; research-only
       - name: Run frozen TASK-030
         env:
           GITHUB_RUN_ID: ${{ github.run_id }}
