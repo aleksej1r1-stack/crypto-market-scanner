@@ -8,35 +8,43 @@ HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 
 
 class MobileCoinTableTests(unittest.TestCase):
-    def test_mobile_table_switches_to_compact_cards_without_horizontal_scroll(self):
-        mobile = HTML.split("/* TASK-017:", 1)[1]
+    def test_mobile_table_is_block_cards_with_no_horizontal_overflow(self):
+        mobile = HTML.split("/* TASK-017 mobile hard reset:", 1)[1].split("</style>", 1)[0]
         self.assertIn("@media(max-width:640px)", mobile)
         self.assertIn("#nav-market .tablewrap{", mobile)
-        self.assertIn("overflow:visible!important", mobile)
-        self.assertIn("grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.78fr)", mobile)
+        self.assertIn("overflow-x:hidden!important", mobile)
+        self.assertIn("#nav-market .tablewrap table{", mobile)
+        self.assertIn("tbody{", mobile)
+        self.assertIn("tbody tr[data-s],", mobile)
+        self.assertIn("display:block!important", mobile)
+        self.assertIn("display:inline-block!important", mobile)
+        self.assertIn("width:33.333333%!important", mobile)
         self.assertIn("thead{display:none!important}", mobile)
         self.assertIn("white-space:normal!important", mobile)
         self.assertIn("overflow-wrap:anywhere!important", mobile)
 
-    def test_active_mobile_row_resets_sticky_column_and_horizontal_offset(self):
-        self.assertIn('tbody tr[data-s].active', HTML)
-        self.assertIn('tbody tr[data-s].active > td', HTML)
-        self.assertIn('position:relative!important', HTML)
-        self.assertIn('position:static!important', HTML)
-        self.assertIn('left:auto!important', HTML)
-        self.assertIn('right:auto!important', HTML)
-        self.assertIn('inset:auto!important', HTML)
-        self.assertIn('transform:none!important', HTML)
-        self.assertIn('border-left-width:1px!important', HTML)
+    def test_mobile_first_column_has_no_sticky_or_horizontal_offset(self):
+        mobile = HTML.split("/* TASK-017 mobile hard reset:", 1)[1].split("</style>", 1)[0]
+        self.assertIn("th:first-child", mobile)
+        self.assertIn("td:first-child", mobile)
+        self.assertIn("position:static!important", mobile)
+        self.assertIn("left:auto!important", mobile)
+        self.assertIn("right:auto!important", mobile)
+        self.assertIn("inset:auto!important", mobile)
+        self.assertIn("transform:none!important", mobile)
+        self.assertIn("translate:none!important", mobile)
 
-    def test_mobile_coin_row_fix_applies_to_every_symbol_not_only_btc(self):
-        self.assertNotIn('tr[data-s="BTC"]', HTML)
-        self.assertIn('tbody tr[data-s],', HTML)
-        self.assertIn('tbody tr[data-s].active,', HTML)
-        self.assertIn('overflow-x:hidden!important', HTML)
-        self.assertIn('width:100%!important', HTML)
-        self.assertIn('max-width:100%!important', HTML)
-        self.assertIn('box-sizing:border-box!important', HTML)
+    def test_fet_selected_row_360px_layout_contract(self):
+        # FET and every other symbol use the same data-s row selector; the 360px
+        # viewport is inside the <=640px hard-reset breakpoint.
+        mobile = HTML.split("/* TASK-017 mobile hard reset:", 1)[1].split("</style>", 1)[0]
+        self.assertIn("@media(max-width:640px)", mobile)
+        self.assertIn("tbody tr[data-s].active", mobile)
+        self.assertIn("tbody tr[data-s]:hover", mobile)
+        self.assertIn("width:100%!important", mobile)
+        self.assertIn("max-width:100%!important", mobile)
+        self.assertIn("overflow-x:hidden!important", mobile)
+
 
     def test_all_coin_table_metrics_remain_visible_with_mobile_labels(self):
         for label in ("ЦІНА", "24H", "MA20", "MA50", "MA100", "MA200", "RSI", "VOL ×", "Δ BTC", "FUNDING", "СТАН"):
