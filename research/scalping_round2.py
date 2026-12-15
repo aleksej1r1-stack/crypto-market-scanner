@@ -106,7 +106,7 @@ def build_signals(bars, h4, interval, strategy):
             entries[i] = high55[i] is not None and hma200 is not None and bar["close"] > high55[i] and bar["close"] > hma200
             exits[i] = low20[i] is not None and bar["close"] < low20[i]
         else:
-            breakout = high20[i] is not None and vol20[i] is not None and bar["close"] > high20[i] and bar["volume"] > 2.0*vol20[i]
+            breakout = i > 0 and high20[i] is not None and vol20[i-1] is not None and bar["close"] > high20[i] and bar["volume"] > 2.0*vol20[i-1]
             if strategy == "volume_breakout_30m_ma50":
                 entries[i] = breakout and hma50 is not None and bar["close"] > hma50
             elif strategy == "volume_breakout_30m_ma200_rsi50_70":
