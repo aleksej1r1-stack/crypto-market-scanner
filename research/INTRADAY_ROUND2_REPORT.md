@@ -67,6 +67,7 @@ The MA20/50 reclaim candidate is the control for the already-investigated 1H MA 
 - Authoritative research workflow run: [49621274985](https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49621274985) — SUCCESS.
 - Tested research-runner commit: `f4aac067d00737a657a9ed362459acf91e0b2a40`.
 - The workflow uploaded `results.json` and `report.md` as the `task028-intraday-round2-results` artifact.
+- PR CI run: [49621774336](https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49621774336) — SUCCESS; 241 repository tests passed, including 5 TASK-028 contract tests.
 - Preliminary runs before the final closed-hour-candle correction are superseded and are not used for this report.
 
 ## Conclusion
