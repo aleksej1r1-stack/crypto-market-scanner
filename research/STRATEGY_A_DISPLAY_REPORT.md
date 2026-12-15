@@ -57,6 +57,7 @@
 - All workflow steps succeeded: SRI verification, Python compilation, inline JavaScript syntax check, and unit tests.
 - Full suite: **158 tests — OK**.
 - The run includes the Strategy A calculator, browser contract, and existing repository regression tests.
+- Final branch-head verification after the report and TASK status commits: run **`49483980971`** (run #9) — **SUCCESS**, again **158 tests — OK**.
 
 ## Screen preview description
 
