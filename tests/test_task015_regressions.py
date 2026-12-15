@@ -8,7 +8,7 @@ class Task015RegressionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.html = Path("index.html").read_text(encoding="utf-8")
         cls.inline_scripts = re.findall(
-            r"<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>",
+            r"<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>",
             cls.html,
             re.IGNORECASE,
         )
@@ -31,10 +31,10 @@ class Task015RegressionTests(unittest.TestCase):
         self.assertIn("min-height:0!important", self.html)
 
     def test_external_chart_script_remains_external_and_single_inline_script(self):
-        tags = re.findall(r"<script\\b[^>]*>", self.html, re.IGNORECASE)
+        tags = re.findall(r"<script\b[^>]*>", self.html, re.IGNORECASE)
         inline_tags = [
             tag for tag in tags
-            if not re.search(r"\\bsrc=", tag, re.IGNORECASE)
+            if not re.search(r"\bsrc=", tag, re.IGNORECASE)
         ]
         self.assertEqual(len(inline_tags), 1)
         self.assertEqual(len(re.findall(r"</script>", self.html, re.IGNORECASE)), 2)
