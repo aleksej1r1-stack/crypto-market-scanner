@@ -18,14 +18,25 @@ class MobileCoinTableTests(unittest.TestCase):
         self.assertIn("white-space:normal!important", mobile)
         self.assertIn("overflow-wrap:anywhere!important", mobile)
 
-    def test_btc_row_has_explicit_mobile_card_overrides(self):
-        self.assertIn('tr[data-s="BTC"]{', HTML)
-        self.assertIn('tr[data-s="BTC"] > td{', HTML)
-        self.assertIn('tr[data-s="BTC"] > td:nth-child(-n+3)', HTML)
-        self.assertIn('tr[data-s="BTC"] > td:nth-child(n+4)', HTML)
-        self.assertIn('grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.78fr)!important', HTML)
+    def test_active_mobile_row_resets_sticky_column_and_horizontal_offset(self):
+        self.assertIn('tbody tr[data-s].active', HTML)
+        self.assertIn('tbody tr[data-s].active > td', HTML)
+        self.assertIn('position:relative!important', HTML)
+        self.assertIn('position:static!important', HTML)
+        self.assertIn('left:auto!important', HTML)
+        self.assertIn('right:auto!important', HTML)
+        self.assertIn('inset:auto!important', HTML)
+        self.assertIn('transform:none!important', HTML)
+        self.assertIn('border-left-width:1px!important', HTML)
+
+    def test_mobile_coin_row_fix_applies_to_every_symbol_not_only_btc(self):
+        self.assertNotIn('tr[data-s="BTC"]', HTML)
+        self.assertIn('tbody tr[data-s],', HTML)
+        self.assertIn('tbody tr[data-s].active,', HTML)
+        self.assertIn('overflow-x:hidden!important', HTML)
+        self.assertIn('width:100%!important', HTML)
+        self.assertIn('max-width:100%!important', HTML)
         self.assertIn('box-sizing:border-box!important', HTML)
-        self.assertIn('overflow-wrap:anywhere!important', HTML)
 
     def test_all_coin_table_metrics_remain_visible_with_mobile_labels(self):
         for label in ("ЦІНА", "24H", "MA20", "MA50", "MA100", "MA200", "RSI", "VOL ×", "Δ BTC", "FUNDING", "СТАН"):
