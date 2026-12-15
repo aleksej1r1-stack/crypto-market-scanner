@@ -1372,7 +1372,7 @@ function shortStatus(d,btc){
   {label:'Відносна слабкість проти BTC',ok:relative!=null&&relative<0,weight:15},
   {label:'Ціна не далеко нижче MA20 (не більше 3%)',ok:distance>=-3,weight:10}
  ];
- const volumePoints=d.volRatio>=1.2?20:(0:0);
+ const volumePoints=d.volRatio>=1.2?20:0;
  const breakdown=checks.map(x=>({label:x.label,points:x.ok?x.weight:0,max:x.weight}));
  breakdown.splice(3,0,{label:'Обсяг від середнього (≥1,2× = 20)',points:volumePoints,max:20});
  const score=d.classicShortScore,risk=riskMetrics(d,'short');
