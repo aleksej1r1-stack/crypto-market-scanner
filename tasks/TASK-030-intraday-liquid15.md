@@ -18,4 +18,4 @@
 Позитивний net return в обох половинах, max DD <35%, PF >1,1, угод >=50. PASS потребує незалежної перевірки до будь-якого ввімкнення.
 
 ## Статус
-DONE — звіт research/INTRADAY_LIQUID15_REPORT.md; тимчасовий TASK-030-only workflow видаляється в цьому PR. Гілка research/intraday-liquid15; PR до main; не зливати автоматично.
+IN PROGRESS — дослідницький запуск; звіт буде зафіксований після успішного отримання universe та backtest. Тимчасовий TASK-030-only workflow видаляється в цьому PR. Гілка research/intraday-liquid15; PR до main; не зливати автоматично.
