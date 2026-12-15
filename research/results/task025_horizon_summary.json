@@ -1,0 +1,771 @@
+{
+  "task": "TASK-025",
+  "source": "Binance public Spot REST API data-api.binance.vision; klines; no API key; no exchange fallback",
+  "universe": [
+    "BTCUSDT",
+    "TAOUSDT",
+    "FETUSDT",
+    "RENDERUSDT",
+    "VIRTUALUSDT",
+    "GRTUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "INJUSDT",
+    "NEARUSDT",
+    "APTUSDT",
+    "SEIUSDT",
+    "ACEUSDT",
+    "ZECUSDT",
+    "APEUSDT"
+  ],
+  "rules": {
+    "fee_bps_per_side": 10.0,
+    "slippage_bps_per_side": 5.0,
+    "allocation_pct_of_current_equity": 5.0,
+    "max_positions": 15,
+    "initial_equity_usdt": 10000.0,
+    "direction": "Spot LONG only",
+    "execution": "signal at completed candle close; fill at next candle open",
+    "stops": "none",
+    "selection": "positive total return and positive return in both halves; max DD <35%; >=50 trades (Swing >=30); PF >1.1",
+    "frozen": true
+  },
+  "download": {
+    "successful_http_requests": 985,
+    "datasets": {
+      "BTC_1d": {
+        "rows": 3270,
+        "first_open_utc": "2018-01-01 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "b133cf4331612cda349c2e6a89d889ea5b663cf5c066e6cedeed47d7d695ce70"
+      },
+      "TAO_1d": {
+        "rows": 978,
+        "first_open_utc": "2024-04-11 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "dcf84c33767b89f9cc8789eee8699a3ac71a8fb4704d59b87396257aa42f9764"
+      },
+      "FET_1d": {
+        "rows": 2847,
+        "first_open_utc": "2019-02-28 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "df9fc7428e782890d801039c6632789ee50701a63edd10ffbf7c45131b8d32ad"
+      },
+      "RENDER_1d": {
+        "rows": 872,
+        "first_open_utc": "2024-07-26 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "c2060c37a99bc10ca51407b3d527bb27b511ee04f7701de407a91b7ddf9f1cd6"
+      },
+      "VIRTUAL_1d": {
+        "rows": 613,
+        "first_open_utc": "2025-04-11 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "3461a8bda1892db08edc9d3afc697371ff2a0d308bf684c3387d71fc80ae8c12"
+      },
+      "GRT_1d": {
+        "rows": 2189,
+        "first_open_utc": "2020-12-17 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "65079e62c8eea17e0a485d738d91022843470466f0bc6836db91db41b82b75be"
+      },
+      "ETH_1d": {
+        "rows": 3270,
+        "first_open_utc": "2018-01-01 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "a2e8b9cef545bcb399571d1a778cd92f787f41bc9a56cf972901e10b20070632"
+      },
+      "SOL_1d": {
+        "rows": 2317,
+        "first_open_utc": "2020-08-11 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "6172d10416f4340ac67f4ace572843f53f4f4acfa885a5671a9cb968ce37f84f"
+      },
+      "INJ_1d": {
+        "rows": 2246,
+        "first_open_utc": "2020-10-21 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "cf39a90c0b256410df2dc13d7d0d9cb9bc025feb659262a67fe4c2f5bc1ceaae"
+      },
+      "NEAR_1d": {
+        "rows": 2253,
+        "first_open_utc": "2020-10-14 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "467e4b15d4b3cb62f552879f4b943f487340812465e87556dd5e5e9282f3010b"
+      },
+      "APT_1d": {
+        "rows": 1518,
+        "first_open_utc": "2022-10-19 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "b9bee163d4fb5cb71e9e1d3ddd42232a176dce29e6e5948bd43bb33127022568"
+      },
+      "SEI_1d": {
+        "rows": 1218,
+        "first_open_utc": "2023-08-15 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "08980e0aec909d723ae2c4b53830af160cf5d363deba8f87b3b9f135446667f5"
+      },
+      "ACE_1d": {
+        "rows": 1093,
+        "first_open_utc": "2023-12-18 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "1d47efce4de3fd6ff36744d470f5df2745be88facd327b5cb31f8b0bace1e5d9"
+      },
+      "ZEC_1d": {
+        "rows": 2826,
+        "first_open_utc": "2019-03-21 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "ffa065fd05938028f12a4f766efe7dc3377866f3ca962f1f8c6ffbe9060dcb89"
+      },
+      "APE_1d": {
+        "rows": 1734,
+        "first_open_utc": "2022-03-17 00:00",
+        "last_open_utc": "2026-12-14 00:00",
+        "sha256": "2df4e19db1729c135b505e4b94bea9afea9417d004b2e9c0935dc8413d00ec8a"
+      },
+      "BTC_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "8497809876e9da34d9236fc0ac2b1a1f389bd5270abf4e5741cecd89b69945da"
+      },
+      "TAO_1h": {
+        "rows": 23478,
+        "first_open_utc": "2024-04-11 12:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "8d4fdead1c70180f9337e46f727d5ae6f4776cfa29d22053bb5294974f410697"
+      },
+      "FET_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "7d7d4d703b0ef7d38d5684a84655662f15b5ec457556ac1048961f09645ac55d"
+      },
+      "RENDER_1h": {
+        "rows": 20938,
+        "first_open_utc": "2024-07-26 08:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "79e2abe90fcea0c5c4a68273dad7ff04d28440ae3511311bb6a7b5ba5b4d947d"
+      },
+      "VIRTUAL_1h": {
+        "rows": 14716,
+        "first_open_utc": "2025-04-11 14:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "43c5437db694aec43ae626c284e27bfad4478bd2aaee03ed1693ff65b4e808e1"
+      },
+      "GRT_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "edfe6b3b2a046e71800f56a112f74048277512e9d310f4e23a2327a06e8e7cca"
+      },
+      "ETH_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "6cd4fc8092ea1b0b704987770e5fdf978d07f5434e494ab3bc86580ade56eb8b"
+      },
+      "SOL_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "312f33d8d6651a32656c910bfbb022b825c0950f8e906430b6b65dc2816694c4"
+      },
+      "INJ_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "1a962ad5bb77529493db5ac1ceaf7328edbd70f962581038383b4bc531d35876"
+      },
+      "NEAR_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "c98ca41699e5fd4708e06fd854efde6a1c060e7d45d85e53da7fa47b80bf3e8c"
+      },
+      "APT_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "978944c1e480730d65eff24abab4c66707a8d27b0e4cdc795d362cc4802f5670"
+      },
+      "SEI_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "87bf295b3e387888b3bdc7b83932121a05c3f051f9ec53920ead26c86ddc96ce"
+      },
+      "ACE_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "6e6f89269b7d03db40535c6736d8fc46e44ac283fc182d1ba022089c5877e8e6"
+      },
+      "ZEC_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "69847c71adb497dbecbd0e77ae1043c23a7e853f47a17c3d8dc89647b56aceb7"
+      },
+      "APE_1h": {
+        "rows": 23730,
+        "first_open_utc": "2024-04-01 00:00",
+        "last_open_utc": "2026-12-15 17:00",
+        "sha256": "b1be78f3ddc26981911c8174a75a3c3eeedb1b1aa45a0633082db933d17cff17"
+      },
+      "BTC_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "4b24d2ef7b4c10eecdfce4f9bc1c4b2339eebe3e099eb8c674c359e23e216933"
+      },
+      "TAO_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "912d21ac05e82aa83de45a349f2f16316901a8a29b7233c44261c712432b1757"
+      },
+      "FET_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "2da1bfc3b78d6210197a8cfddb2ca2800ac86d0a5d59d5645e73ecf427525bd5"
+      },
+      "RENDER_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "99dff852fdc81c5955fbd1226ebb5915fbeecad761a890c0d75cc1c7d5afef85"
+      },
+      "VIRTUAL_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "455ec800a88224c5edf73c2533f106a8fa54e8434cc908c72d6d50ac9d1d314f"
+      },
+      "GRT_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "4852085d9dacc318f3c5e434cb2a40e1b30df03bc5333645372f7e77294303c0"
+      },
+      "ETH_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "17a3e8b2dbc059bfaf9cd9c1ceeeb9a95c684a6752c7c820b08aaf29524c51a3"
+      },
+      "SOL_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "5d2e42f87166a6d83f579762835df22df5de903906f88899b7042d94666571b0"
+      },
+      "INJ_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "6e34d7dba05fdbaa031bddd9a952808ddbf2dc17d71270e21e960886a9ea101e"
+      },
+      "NEAR_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "4e8aca354b5047d57fd147438276d30fd9059088a6bc3368a8c659cfa61933f7"
+      },
+      "APT_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "1d29cae048fc2c5bfd554818a751c240373406b57b6e6776d9bbf9cb9711d12e"
+      },
+      "SEI_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "81c0e00d5ab4e5eed6a9c7b55b81ca9902708a46f69f9e131f91be67a58ce022"
+      },
+      "ACE_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "ee35f5dcbd577da70b05e41d66f4b04985523aface9fea0d7797a2a61e577a16"
+      },
+      "ZEC_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "7f1fa8f50a1240af012af4dd0975fcb426ee19a9af329ccfdc52ed001010d452"
+      },
+      "APE_15m": {
+        "rows": 39336,
+        "first_open_utc": "2025-11-01 00:00",
+        "last_open_utc": "2026-12-15 17:45",
+        "sha256": "2cf34440e744de82ed83ed8b8f62ef80a6fca2e512cd66c16ae5c049530aeeb4"
+      }
+    }
+  },
+  "periods": {
+    "swing_main": {
+      "start": "2021-01-01 00:00",
+      "end_exclusive": "2026-12-15 00:00"
+    },
+    "swing_legacy": {
+      "start": "2019-01-01 00:00",
+      "end_exclusive": "2021-01-01 00:00"
+    },
+    "intraday": {
+      "start": "2024-12-15 18:00",
+      "end_exclusive": "2026-12-15 18:00"
+    },
+    "scalping": {
+      "start": "2025-12-15 18:00",
+      "end_exclusive": "2026-12-15 18:00"
+    }
+  },
+  "candidates": [
+    {
+      "id": "SW-DON55",
+      "mode": "Swing",
+      "candidate": "Donchian 55/20 + daily SMA200",
+      "interval": "1d",
+      "minimum_trades": 30,
+      "primary": {
+        "trades": 109,
+        "return_pct": 219.96916119442767,
+        "max_drawdown_pct": 29.083643544057118,
+        "win_rate_pct": 40.36697247706422,
+        "profit_factor": 2.3211029235552325,
+        "first_half_return_pct": 192.50267700979143,
+        "second_half_return_pct": 9.390165062905309,
+        "fees_usdt": 304.39580565773895,
+        "fees_pct_initial_equity": 3.0439580565773894,
+        "slippage_usdt": 152.20351620771405,
+        "slippage_pct_initial_equity": 1.5220351620771404,
+        "ending_equity": 31996.916119442765,
+        "max_open_positions": 15,
+        "trades_by_asset": {
+          "BTC": 15,
+          "TAO": 4,
+          "FET": 8,
+          "RENDER": 3,
+          "VIRTUAL": 4,
+          "GRT": 5,
+          "ETH": 12,
+          "SOL": 11,
+          "INJ": 9,
+          "NEAR": 9,
+          "APT": 5,
+          "SEI": 4,
+          "ACE": 2,
+          "ZEC": 13,
+          "APE": 5
+        },
+        "period_start_utc": "2021-01-01 00:00",
+        "period_end_exclusive_utc": "2026-12-15 00:00"
+      },
+      "legacy_2019_2020": {
+        "trades": 14,
+        "return_pct": 24.788727288255295,
+        "max_drawdown_pct": 12.419071493515107,
+        "win_rate_pct": 64.28571428571429,
+        "profit_factor": 7.698144888931519,
+        "first_half_return_pct": 4.58816523074832,
+        "second_half_return_pct": 19.314386109498493,
+        "fees_usdt": 17.401600644308047,
+        "fees_pct_initial_equity": 0.1740160064430805,
+        "slippage_usdt": 8.701426566092088,
+        "slippage_pct_initial_equity": 0.08701426566092088,
+        "ending_equity": 12478.87272882553,
+        "max_open_positions": 4,
+        "trades_by_asset": {
+          "BTC": 4,
+          "TAO": 0,
+          "FET": 1,
+          "RENDER": 0,
+          "VIRTUAL": 0,
+          "GRT": 0,
+          "ETH": 6,
+          "SOL": 0,
+          "INJ": 0,
+          "NEAR": 0,
+          "APT": 0,
+          "SEI": 0,
+          "ACE": 0,
+          "ZEC": 3,
+          "APE": 0
+        },
+        "period_start_utc": "2019-01-01 00:00",
+        "period_end_exclusive_utc": "2021-01-01 00:00"
+      },
+      "accepted": true
+    },
+    {
+      "id": "SW-GC50-200",
+      "mode": "Swing",
+      "candidate": "Golden Cross SMA50/200",
+      "interval": "1d",
+      "minimum_trades": 30,
+      "primary": {
+        "trades": 71,
+        "return_pct": -18.577112429813813,
+        "max_drawdown_pct": 59.95628560538403,
+        "win_rate_pct": 25.352112676056336,
+        "profit_factor": 0.8190109920678729,
+        "first_half_return_pct": 28.682412844259787,
+        "second_half_return_pct": -36.72570651225687,
+        "fees_usdt": 78.98881436811197,
+        "fees_pct_initial_equity": 0.7898881436811198,
+        "slippage_usdt": 39.49397237693809,
+        "slippage_pct_initial_equity": 0.39493972376938086,
+        "ending_equity": 8142.2887570186185,
+        "max_open_positions": 15,
+        "trades_by_asset": {
+          "BTC": 6,
+          "TAO": 4,
+          "FET": 8,
+          "RENDER": 3,
+          "VIRTUAL": 1,
+          "GRT": 5,
+          "ETH": 6,
+          "SOL": 6,
+          "INJ": 7,
+          "NEAR": 5,
+          "APT": 3,
+          "SEI": 3,
+          "ACE": 2,
+          "ZEC": 7,
+          "APE": 5
+        },
+        "period_start_utc": "2021-01-01 00:00",
+        "period_end_exclusive_utc": "2026-12-15 00:00"
+      },
+      "legacy_2019_2020": {
+        "trades": 9,
+        "return_pct": 22.026834077983672,
+        "max_drawdown_pct": 15.702668575686904,
+        "win_rate_pct": 55.55555555555556,
+        "profit_factor": 4.470263621107752,
+        "first_half_return_pct": 3.4979223610474675,
+        "second_half_return_pct": 17.902689536413096,
+        "fees_usdt": 11.221662756952705,
+        "fees_pct_initial_equity": 0.11221662756952706,
+        "slippage_usdt": 5.611386257590047,
+        "slippage_pct_initial_equity": 0.056113862575900474,
+        "ending_equity": 12202.683407798368,
+        "max_open_positions": 4,
+        "trades_by_asset": {
+          "BTC": 3,
+          "TAO": 0,
+          "FET": 1,
+          "RENDER": 0,
+          "VIRTUAL": 0,
+          "GRT": 0,
+          "ETH": 3,
+          "SOL": 0,
+          "INJ": 0,
+          "NEAR": 0,
+          "APT": 0,
+          "SEI": 0,
+          "ACE": 0,
+          "ZEC": 2,
+          "APE": 0
+        },
+        "period_start_utc": "2019-01-01 00:00",
+        "period_end_exclusive_utc": "2021-01-01 00:00"
+      },
+      "accepted": false
+    },
+    {
+      "id": "SW-WMOM4",
+      "mode": "Swing",
+      "candidate": "Weekly 4-week momentum + daily SMA200",
+      "interval": "1d",
+      "minimum_trades": 30,
+      "primary": {
+        "trades": 180,
+        "return_pct": 277.1242929668915,
+        "max_drawdown_pct": 31.84974050164274,
+        "win_rate_pct": 36.11111111111111,
+        "profit_factor": 2.0262830207615137,
+        "first_half_return_pct": 222.026879555933,
+        "second_half_return_pct": 17.10956970018667,
+        "fees_usdt": 560.4189442416434,
+        "fees_pct_initial_equity": 5.604189442416434,
+        "slippage_usdt": 280.2166103870042,
+        "slippage_pct_initial_equity": 2.802166103870042,
+        "ending_equity": 37712.42929668915,
+        "max_open_positions": 15,
+        "trades_by_asset": {
+          "BTC": 20,
+          "TAO": 8,
+          "FET": 13,
+          "RENDER": 5,
+          "VIRTUAL": 4,
+          "GRT": 10,
+          "ETH": 21,
+          "SOL": 16,
+          "INJ": 20,
+          "NEAR": 17,
+          "APT": 7,
+          "SEI": 8,
+          "ACE": 4,
+          "ZEC": 17,
+          "APE": 10
+        },
+        "period_start_utc": "2021-01-01 00:00",
+        "period_end_exclusive_utc": "2026-12-15 00:00"
+      },
+      "legacy_2019_2020": {
+        "trades": 23,
+        "return_pct": 32.543743282365156,
+        "max_drawdown_pct": 13.291781961020494,
+        "win_rate_pct": 52.17391304347826,
+        "profit_factor": 7.274082269613525,
+        "first_half_return_pct": 2.559996005702825,
+        "second_half_return_pct": 29.235324146263707,
+        "fees_usdt": 27.760259334667097,
+        "fees_pct_initial_equity": 0.277602593346671,
+        "slippage_usdt": 13.880953671217318,
+        "slippage_pct_initial_equity": 0.1388095367121732,
+        "ending_equity": 13254.374328236516,
+        "max_open_positions": 4,
+        "trades_by_asset": {
+          "BTC": 9,
+          "TAO": 0,
+          "FET": 1,
+          "RENDER": 0,
+          "VIRTUAL": 0,
+          "GRT": 0,
+          "ETH": 7,
+          "SOL": 0,
+          "INJ": 0,
+          "NEAR": 0,
+          "APT": 0,
+          "SEI": 0,
+          "ACE": 0,
+          "ZEC": 6,
+          "APE": 0
+        },
+        "period_start_utc": "2019-01-01 00:00",
+        "period_end_exclusive_utc": "2021-01-01 00:00"
+      },
+      "accepted": true
+    },
+    {
+      "id": "IN-EMA9-21",
+      "mode": "Intraday",
+      "candidate": "1h EMA9/21 cross + daily SMA200",
+      "interval": "1h",
+      "minimum_trades": 50,
+      "primary": {
+        "trades": 1620,
+        "return_pct": -28.613635128561874,
+        "max_drawdown_pct": 28.814803493160994,
+        "win_rate_pct": 24.25925925925926,
+        "profit_factor": 0.764456833431638,
+        "first_half_return_pct": -13.673421670088992,
+        "second_half_return_pct": -17.3066206810334,
+        "fees_usdt": 1392.8609781739435,
+        "fees_pct_initial_equity": 13.928609781739434,
+        "slippage_usdt": 696.4302960688326,
+        "slippage_pct_initial_equity": 6.964302960688326,
+        "ending_equity": 7138.636487143813,
+        "max_open_positions": 15,
+        "trades_by_asset": {
+          "BTC": 193,
+          "TAO": 128,
+          "FET": 41,
+          "RENDER": 58,
+          "VIRTUAL": 32,
+          "GRT": 52,
+          "ETH": 152,
+          "SOL": 130,
+          "INJ": 157,
+          "NEAR": 166,
+          "APT": 35,
+          "SEI": 79,
+          "ACE": 53,
+          "ZEC": 252,
+          "APE": 92
+        },
+        "period_start_utc": "2024-12-15 18:00",
+        "period_end_exclusive_utc": "2026-12-15 18:00"
+      },
+      "legacy_2019_2020": null,
+      "accepted": false
+    },
+    {
+      "id": "IN-DON20-10",
+      "mode": "Intraday",
+      "candidate": "1h Donchian 20/10 + daily SMA200",
+      "interval": "1h",
+      "minimum_trades": 50,
+      "primary": {
+        "trades": 1186,
+        "return_pct": -24.26143774953291,
+        "max_drawdown_pct": 24.510743615894132,
+        "win_rate_pct": 30.86003372681282,
+        "profit_factor": 0.7736868908929752,
+        "first_half_return_pct": -14.604322539847669,
+        "second_half_return_pct": -11.30866982604768,
+        "fees_usdt": 1020.7965896742242,
+        "fees_pct_initial_equity": 10.207965896742241,
+        "slippage_usdt": 510.3980710997776,
+        "slippage_pct_initial_equity": 5.103980710997776,
+        "ending_equity": 7573.8562250467085,
+        "max_open_positions": 15,
+        "trades_by_asset": {
+          "BTC": 144,
+          "TAO": 106,
+          "FET": 47,
+          "RENDER": 53,
+          "VIRTUAL": 29,
+          "GRT": 34,
+          "ETH": 91,
+          "SOL": 102,
+          "INJ": 100,
+          "NEAR": 119,
+          "APT": 29,
+          "SEI": 56,
+          "ACE": 36,
+          "ZEC": 165,
+          "APE": 75
+        },
+        "period_start_utc": "2024-12-15 18:00",
+        "period_end_exclusive_utc": "2026-12-15 18:00"
+      },
+      "legacy_2019_2020": null,
+      "accepted": false
+    },
+    {
+      "id": "IN-RSI2",
+      "mode": "Intraday",
+      "candidate": "1h RSI(2) <10/>90 + SMA50 + daily SMA200",
+      "interval": "1h",
+      "minimum_trades": 50,
+      "primary": {
+        "trades": 1006,
+        "return_pct": -22.6949147665373,
+        "max_drawdown_pct": 23.357764111670605,
+        "win_rate_pct": 56.759443339960235,
+        "profit_factor": 0.6900738807745302,
+        "first_half_return_pct": -13.860038057387724,
+        "second_half_return_pct": -10.256420492773731,
+        "fees_usdt": 890.3863783109673,
+        "fees_pct_initial_equity": 8.903863783109674,
+        "slippage_usdt": 445.1929556773988,
+        "slippage_pct_initial_equity": 4.4519295567739885,
+        "ending_equity": 7730.5085233462705,
+        "max_open_positions": 12,
+        "trades_by_asset": {
+          "BTC": 106,
+          "TAO": 89,
+          "FET": 22,
+          "RENDER": 40,
+          "VIRTUAL": 29,
+          "GRT": 30,
+          "ETH": 89,
+          "SOL": 80,
+          "INJ": 93,
+          "NEAR": 110,
+          "APT": 17,
+          "SEI": 52,
+          "ACE": 27,
+          "ZEC": 167,
+          "APE": 55
+        },
+        "period_start_utc": "2024-12-15 18:00",
+        "period_end_exclusive_utc": "2026-12-15 18:00"
+      },
+      "legacy_2019_2020": null,
+      "accepted": false
+    },
+    {
+      "id": "SC-EMA9-21",
+      "mode": "Scalping",
+      "candidate": "15m EMA9/21 cross + completed 1h SMA50",
+      "interval": "15m",
+      "minimum_trades": 50,
+      "primary": {
+        "trades": 5961,
+        "return_pct": -69.05840615921844,
+        "max_drawdown_pct": 69.14523868658864,
+        "win_rate_pct": 20.634121791645697,
+        "profit_factor": 0.5920956740839709,
+        "first_half_return_pct": -42.69366727653717,
+        "second_half_return_pct": -46.00667610315743,
+        "fees_usdt": 3599.370243256363,
+        "fees_pct_initial_equity": 35.99370243256364,
+        "slippage_usdt": 1799.6847449315733,
+        "slippage_pct_initial_equity": 17.996847449315734,
+        "ending_equity": 3094.159384078157,
+        "max_open_positions": 15,
+        "trades_by_asset": {
+          "BTC": 427,
+          "TAO": 392,
+          "FET": 379,
+          "RENDER": 416,
+          "VIRTUAL": 413,
+          "GRT": 362,
+          "ETH": 415,
+          "SOL": 394,
+          "INJ": 386,
+          "NEAR": 421,
+          "APT": 396,
+          "SEI": 371,
+          "ACE": 412,
+          "ZEC": 408,
+          "APE": 369
+        },
+        "period_start_utc": "2025-12-15 18:00",
+        "period_end_exclusive_utc": "2026-12-15 18:00"
+      },
+      "legacy_2019_2020": null,
+      "accepted": false
+    },
+    {
+      "id": "SC-DON20-10",
+      "mode": "Scalping",
+      "candidate": "15m Donchian 20/10 + completed 1h SMA50",
+      "interval": "15m",
+      "minimum_trades": 50,
+      "primary": {
+        "trades": 5418,
+        "return_pct": -69.16046437730856,
+        "max_drawdown_pct": 69.89033657312032,
+        "win_rate_pct": 25.41528239202658,
+        "profit_factor": 0.618727445902763,
+        "first_half_return_pct": -46.18125292394254,
+        "second_half_return_pct": -42.697410664152855,
+        "fees_usdt": 3124.708853539462,
+        "fees_pct_initial_equity": 31.247088535394617,
+        "slippage_usdt": 1562.3538695236252,
+        "slippage_pct_initial_equity": 15.623538695236252,
+        "ending_equity": 3083.9535622691446,
+        "max_open_positions": 15,
+        "trades_by_asset": {
+          "BTC": 401,
+          "TAO": 365,
+          "FET": 357,
+          "RENDER": 379,
+          "VIRTUAL": 387,
+          "GRT": 354,
+          "ETH": 373,
+          "SOL": 376,
+          "INJ": 378,
+          "NEAR": 389,
+          "APT": 337,
+          "SEI": 328,
+          "ACE": 280,
+          "ZEC": 356,
+          "APE": 358
+        },
+        "period_start_utc": "2025-12-15 18:00",
+        "period_end_exclusive_utc": "2026-12-15 18:00"
+      },
+      "legacy_2019_2020": null,
+      "accepted": false
+    }
+  ]
+}
