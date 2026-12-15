@@ -1306,7 +1306,7 @@ function connectBinanceLive(){
 
 async function get(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function pool(items,limit,fn){let i=0;const workers=Array.from({length:limit},async()=>{while(i<items.length){const item=items[i++];try{await fn(item)}catch(e){state.data[item]={symbol:item,error:e.message}}}});await Promise.all(workers)}
-function loadCMCAsset(a){const s=a.spot||{},closes=Array.isArray(s.closes)?s.closes.map(Number):[],fu=a.futures||{};const last=s.close==null?(closes.at(-1)??null):Number(s.close);const series=p=>closes.map((_,i)=>i>=p-1?avg(closes.slice(i-p+1,i+1)):null);state.data[a.symbol]={symbol:a.symbol,price:last,close:last,signalPrice:s.signal_close==null?(closes.at(-1)??last):Number(s.signal_close),signalCandleClose:s.candle_close||null,atr14:s.atr14==null?null:Number(s.atr14),change24:s.change24==null?null:Number(s.change24),ma20:s.ma20,ma50:s.ma50,ma100:s.ma100,ma200:s.ma200,rsi:s.rsi,volume:s.volume,volume24Quote:s.quote_volume24??s.volume??null,marketCap:null,marketVolume24:s.quote_volume24??s.volume??null,volRatio:s.vol_ratio??null,support:s.support??null,resistance:s.resistance??null,change20:s.change20,relativeBtc:s.relative_btc_20??null,closes,ma20series:series(20),ma50series:series(50),ma200series:series(200),funding:fu.funding??null,fundingStatus:fu.funding_status||"unknown",fundingSource:fu.funding_source||null,fundingTime:fu.funding_time==null?null:Number(fu.funding_time),nextFundingTime:fu.next_funding_time==null?null:Number(fu.next_funding_time),fundingIntervalHours:fu.funding_interval_hours??null,fundingError:fu.funding_error||null,oi:fu.oi??null,oiUnit:fu.oi_unit||"base_coin",oiUsdApprox:fu.oi_usd_approx??null,oiUsdMethod:fu.oi_usd_method||null,oiSource:fu.oi_source||null,oiError:fu.oi_error||null,flow:a.flow||null,periodFlow:a.flow?.period_flow||null,oiChange:fu.oi_change||{},oiChangeSource:fu.oi_change?.source||null,oiChangeError:fu.oi_change?.error||null,provider:s.provider||'Binance Spot',historyPoints:s.history_points||closes.length,error:last==null?(a.errors?.[0]||'Binance не повернув ціну'):null}}
+function loadCMCAsset(a){const s=a.spot||{},closes=Array.isArray(s.closes)?s.closes.map(Number):[],fu=a.futures||{};const last=s.close==null?(closes.at(-1)??null):Number(s.close);const series=p=>closes.map((_,i)=>i>=p-1?avg(closes.slice(i-p+1,i+1)):null);state.data[a.symbol]={symbol:a.symbol,price:last,close:last,signalPrice:s.signal_close==null?(closes.at(-1)??last):Number(s.signal_close),signalCandleClose:s.candle_close||null,atr14:s.atr14==null?null:Number(s.atr14),change24:s.change24==null?null:Number(s.change24),ma20:s.ma20,ma50:s.ma50,ma100:s.ma100,ma200:s.ma200,rsi:s.rsi,volume:s.volume,volume24Quote:s.quote_volume24??s.volume??null,marketCap:null,marketVolume24:s.quote_volume24??s.volume??null,volRatio:s.vol_ratio??null,support:s.support??null,resistance:s.resistance??null,change20:s.change20,relativeBtc:s.relative_btc_20??null,closes,ma20series:series(20),ma50series:series(50),ma200series:series(200),funding:fu.funding??null,fundingStatus:fu.funding_status||"unknown",fundingSource:fu.funding_source||null,fundingTime:fu.funding_time==null?null:Number(fu.funding_time),nextFundingTime:fu.next_funding_time==null?null:Number(fu.next_funding_time),fundingIntervalHours:fu.funding_interval_hours??null,fundingError:fu.funding_error||null,oi:fu.oi??null,oiUnit:fu.oi_unit||"base_coin",oiUsdApprox:fu.oi_usd_approx??null,oiUsdMethod:fu.oi_usd_method||null,oiSource:fu.oi_source||null,oiError:fu.oi_error||null,flow:a.flow||null,periodFlow:a.flow?.period_flow||null,oiChange:fu.oi_change||{},oiChangeSource:fu.oi_change?.source||null,oiChangeError:fu.oi_change?.error||null,provider:s.provider||'Binance Spot',classicLongScore:s.classic_long_score==null?null:Number(s.classic_long_score),classicShortScore:s.classic_short_score==null?null:Number(s.classic_short_score),historyPoints:s.history_points||closes.length,error:last==null?(a.errors?.[0]||'Binance не повернув ціну'):null}}
 function applyCoinMarketData(){
  const meta=state.marketData||{};
  for(const [symbol,d] of Object.entries(state.data)){
@@ -1340,7 +1340,7 @@ function signalDriftLimit(d){
  return Math.min(2,Math.max(.75,(atr/signalPrice*100)*.5));
 }
 function setupStatus(d,btc){
- if(!d||d.error||!btc||d.price==null||d.signalPrice==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null||d.atr14==null||btc.ma20==null||btc.ma50==null)return {key:'unknown',label:'Недостатньо даних',reason:'Не всі дані закритої 4H-свічки доступні.',score:0,grade:'red',breakdown:['Недостатньо даних для оцінки.']};
+ if(!d||d.error||!btc||d.price==null||d.signalPrice==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null||d.atr14==null||btc.ma20==null||btc.ma50==null||d.classicLongScore==null)return {key:'unknown',label:'Недостатньо даних',reason:'Очікується серверна оцінка Classic із scanner-data.json.',score:0,grade:'red',breakdown:['Недостатньо даних для оцінки.']};
  const signalPrice=Number(d.signalPrice),btcSignal=Number(btc.signalPrice??btc.price),distance=(signalPrice/d.ma20-1)*100,relative=d.relativeBtc!=null?Number(d.relativeBtc):(d.change20!=null&&btc.change20!=null?d.change20-btc.change20:null),drift=Math.abs(Number(d.price)/signalPrice-1)*100,limit=signalDriftLimit(d);
  const checks=[
   {label:'BTC вище MA20 і MA50',ok:btcSignal>btc.ma20&&btcSignal>btc.ma50&&btc.price>btc.ma20&&btc.price>btc.ma50,weight:20},
@@ -1349,10 +1349,10 @@ function setupStatus(d,btc){
   {label:'Відносна сила краща за BTC',ok:relative!=null&&relative>0,weight:15},
   {label:'Ціна не далеко від MA20 (до +2,5%)',ok:distance<=2.5,weight:10}
  ];
- const volumePoints=d.volRatio>=1.2?20:(d.volRatio>=.8?10:0);
+ const volumePoints=d.volRatio>=1.2?20:0;
  const breakdown=checks.map(x=>({label:x.label,points:x.ok?x.weight:0,max:x.weight}));
- breakdown.splice(3,0,{label:'Обсяг від середнього (≥1,2× = 20; 0,8–1,19× = 10)',points:volumePoints,max:20});
- const score=breakdown.reduce((sum,x)=>sum+x.points,0),risk=riskMetrics(d,'long');
+ breakdown.splice(3,0,{label:'Обсяг від середнього (≥1,2× = 20)',points:volumePoints,max:20});
+ const score=d.classicLongScore,risk=riskMetrics(d,'long');
  let lateReason='';
  if(drift>limit)lateReason='Поточна ціна відійшла від закритої 4H-свічки на '+drift.toFixed(2)+'%. Не наздоганяй рух.';
  else if(distance>3||d.rsi>=72)lateReason='Ціна закритої 4H-свічки далеко від MA20 ('+distance.toFixed(1)+'%) або RSI перегрітий.';
@@ -1363,7 +1363,7 @@ function setupStatus(d,btc){
  return {key,label,reason,score,rr:risk.rr,grade,breakdown,drift,distance};
 }
 function shortStatus(d,btc){
- if(!d||d.error||!btc||d.price==null||d.signalPrice==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null||d.atr14==null||btc.ma20==null||btc.ma50==null)return {key:'unknown',label:'Недостатньо даних',reason:'Недостатньо даних закритої 4H-свічки для SHORT.',score:0,grade:'red',breakdown:['Недостатньо даних для оцінки.']};
+ if(!d||d.error||!btc||d.price==null||d.signalPrice==null||d.ma20==null||d.ma50==null||d.rsi==null||d.volRatio==null||d.atr14==null||btc.ma20==null||btc.ma50==null||d.classicShortScore==null)return {key:'unknown',label:'Недостатньо даних',reason:'Очікується серверна оцінка Classic із scanner-data.json.',score:0,grade:'red',breakdown:['Недостатньо даних для оцінки.']};
  const signalPrice=Number(d.signalPrice),btcSignal=Number(btc.signalPrice??btc.price),distance=(signalPrice/d.ma20-1)*100,relative=d.relativeBtc!=null?Number(d.relativeBtc):(d.change20!=null&&btc.change20!=null?d.change20-btc.change20:null),drift=Math.abs(Number(d.price)/signalPrice-1)*100,limit=signalDriftLimit(d);
  const checks=[
   {label:'BTC нижче MA20 і MA50',ok:btcSignal<btc.ma20&&btcSignal<btc.ma50&&btc.price<btc.ma20&&btc.price<btc.ma50,weight:20},
@@ -1375,7 +1375,7 @@ function shortStatus(d,btc){
  const volumePoints=d.volRatio>=1.2?20:(d.volRatio>=.8?10:0);
  const breakdown=checks.map(x=>({label:x.label,points:x.ok?x.weight:0,max:x.weight}));
  breakdown.splice(3,0,{label:'Обсяг від середнього (≥1,2× = 20; 0,8–1,19× = 10)',points:volumePoints,max:20});
- const score=breakdown.reduce((sum,x)=>sum+x.points,0),risk=riskMetrics(d,'short');
+ const score=d.classicShortScore,risk=riskMetrics(d,'short');
  let lateReason='';
  if(drift>limit)lateReason='Поточна ціна відійшла від закритої 4H-свічки на '+drift.toFixed(2)+'%. Не наздоганяй рух.';
  else if(distance< -3||d.rsi<=25)lateReason='Ціна вже сильно просіла відносно MA20 або RSI перепроданий. Не наздоганяй падіння.';
