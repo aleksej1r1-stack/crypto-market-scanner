@@ -287,7 +287,7 @@ def run(out):
  "- Spot long-only, 5% of current equity per new position, max 15, one position per asset, shared 10,000 USDT account, next-open fills, 10 bps fee per side, no stops.",
  "- The three leader assets are selected separately per candidate by highest net realized trade PnL in its full-universe Binance baseline; those three are then removed and the remaining universe is replayed.",
  "- BTC+ETH-only scenario keeps only those two assets and the same sizing rules.",
- "- Strategy A comparison uses the exact main-branch \`strategy_a.py\` 4H rules on the same UTC evaluation window; BTC buy-and-hold uses same fee/slippage assumptions.",
+ "- Strategy A comparison uses the exact main-branch `strategy_a.py` 4H rules on the same UTC evaluation window; BTC buy-and-hold uses same fee/slippage assumptions.",
  "- Annual returns are extracted from the continuous baseline equity curve, not independently reset yearly.","",
  "## Candidate validation results","",
  "| Candidate | Binance baseline | No top-3 leaders | OKX Spot | 10 bps slippage | BTC+ETH only | Losing years | Qualifies? |",
@@ -321,7 +321,7 @@ def run(out):
   lines.append("At least one candidate passed all four frozen TASK-026 gates: "+", ".join(passed)+". This is a research result only; it is not an automatic production enablement.")
  else:lines.append("Neither candidate passed all four frozen TASK-026 gates. **Swing remains research-only and must not be enabled.**")
  lines += ["","## Reproducibility","",f"- Binance successful requests: {req_bin}; OKX successful requests: {req_okx}.",
- f"- Validated datasets with SHA-256: {len(manifest)}. Full manifest is in \`research/results/task026_swing_validation_summary.json\`.",
+ f"- Validated datasets with SHA-256: {len(manifest)}. Full manifest is in `research/results/task026_swing_validation_summary.json`.",
  "- OKX coverage is reported explicitly; unavailable/invalid assets were not substituted with Binance data.",
  "- All internal candle gaps abort that dataset; no missing candles are filled.",
  "- Strategy A is recalculated on the same period from the exact frozen main-branch rule implementation, rather than reusing the historical +37.08% figure from a different interval/sample.",
