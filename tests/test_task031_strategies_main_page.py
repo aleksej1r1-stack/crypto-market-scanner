@@ -9,6 +9,7 @@ CATALOG = json.loads(Path("strategy-catalog.json").read_text(encoding="utf-8"))
 
 
 class StrategiesMainPageTests(unittest.TestCase):
+    """Keep the strategy-first dashboard presentation and legacy calculations separate."""
     def test_strategy_cards_replace_classic_mode_on_main_page(self):
         self.assertIn('data-strategy-select="classic_4h"', HTML)
         self.assertIn('data-strategy-select="swing"', HTML)
