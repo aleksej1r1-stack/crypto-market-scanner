@@ -64,3 +64,14 @@ Final implementation head tested by GitHub Actions: `341a45f6fba6ca88039e82399e6
 - Updated that CI validation in commit `f83258c71d6fd26e921c4f94ed6e7cb939edd7b4` to validate all inline scripts. Full GitHub Actions workflow **SUCCESS**: run #168, ID **49515402178**, tested head `9c4613c81b32aa83824c5144db6ad2e19f75b3eb`. Run URL: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49515402178.
 - Follow-up commits: `939ad3dacbdd2f3bea6ef0bfb358697805b3ec52` (script separation + regression test), `a6973b645c6d55a93ea88444dc69258414560008` (regex correction), `963cfcf89adea22a6b1a92efbb438ca3b1173b2c` and `f83258c71d6fd26e921c4f94ed6e7cb939edd7b4` (CI supports multiple inline scripts), `d439a0ca2a1b687371138ae4336851a5237f1707` (validation retry commit).
 - Branch remains `feature/strong-redesign`; PR #67 remains open and unmerged. `main` was not changed.
+
+
+## TASK-011 deployment compatibility follow-up
+
+- In branch `fix/redesign-inline-script`, moved the entire `initStrongRedesign` IIFE into the existing application inline `<script>`. There is now exactly one inline script; the separate second inline script was removed.
+- The Lightweight Charts external script tag remains empty and its original SRI value is unchanged.
+- No application/trading logic was changed. No workflow files were modified.
+- Regression tests now assert exactly one inline application script containing `initStrongRedesign`, and separately assert every external `script[src]` body is empty.
+- GitHub Actions validation: **SUCCESS**, run #173, ID **49516466842**, commit `64244e131b4822c99b34f56857331c77d19e782f`. Run: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49516466842.
+- An earlier attempt on the same PR failed because the new test's regex was over-escaped; the matcher was corrected before the successful run above.
+- PR #69 targets `main` and remains open, unmerged. The fix is not live on Pages until this PR is merged and the Pages deploy workflow runs successfully.
