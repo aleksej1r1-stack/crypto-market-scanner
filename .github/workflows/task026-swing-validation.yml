@@ -1,0 +1,51 @@
+name: TASK-026 frozen Swing validation
+on:
+  push:
+    branches:
+      - research/swing-validation
+    paths:
+      - research/TASK026_READY
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile and run isolated tests
+        run: |
+          python -m py_compile research/swing_validation.py
+          python -m unittest discover -s tests -p "test_task026_swing_validation.py" -v
+      - name: Fetch Binance and OKX Spot history; replay frozen candidates and benchmarks
+        run: python research/swing_validation.py --output-dir task026-output
+      - name: Commit generated report and reproducibility summary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp task026-output/SWING_VALIDATION_REPORT.md research/SWING_VALIDATION_REPORT.md
+          mkdir -p research/results
+          cp task026-output/task026_swing_validation_summary.json research/results/task026_swing_validation_summary.json
+          git add research/SWING_VALIDATION_REPORT.md research/results/task026_swing_validation_summary.json
+          if git diff --cached --quiet; then
+            echo "No generated report changes"
+          else
+            git commit -m "research: record TASK-026 Swing validation results"
+            git push
+          fi
+      - name: Upload final research report and datasets manifest
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: task026-swing-validation
+          path: |
+            task026-output/
+            research/SWING_VALIDATION_REPORT.md
+            research/results/task026_swing_validation_summary.json
+          if-no-files-found: warn
+          retention-days: 30
