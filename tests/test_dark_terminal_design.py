@@ -84,10 +84,11 @@ class DarkTerminalDesignContractTests(unittest.TestCase):
         self.assertIn("@media(max-width:1050px)", self.html)
         self.assertIn(".chart-layout{grid-template-columns:1fr!important}", self.html)
 
-    def test_quick_navigation_is_styled_as_compact_tabs_without_changing_destinations(self):
+    def test_quick_navigation_is_styled_and_omits_legacy_classic_signals(self):
         self.assertIn('class="quick-nav"', self.html)
-        for target in ("#nav-market", "#nav-signals", "#nav-flow", "#nav-history"):
+        for target in ("#nav-market", "#nav-flow", "#nav-history"):
             self.assertIn('href="' + target + '"', self.html)
+        self.assertNotIn('href="#nav-signals"', self.html)
         self.assertIn(".quick-nav a:hover", self.html)
 
 
