@@ -173,6 +173,46 @@ def rss_news(url, source, limit=8):
         print("RSS warning",source,str(e)[:120],file=sys.stderr)
     return items
 
+def scanner_data_age_seconds(scan, now=None, *, max_future_skew_seconds=300):
+    """Return age of the scanner snapshot; reject missing, naive, or future timestamps."""
+    stamp = scan.get("generatedAt") if isinstance(scan, dict) else None
+    if not isinstance(stamp, str) or not stamp:
+        raise ValueError("scanner-data.json has no generatedAt timestamp")
+    generated = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    if generated.tzinfo is None:
+        raise ValueError("scanner-data.json generatedAt must include a timezone")
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    age = (now - generated.astimezone(datetime.timezone.utc)).total_seconds()
+    if age < -max_future_skew_seconds:
+        raise ValueError("scanner-data.json timestamp is in the future")
+    return max(0.0, age)
+
+
+def scanner_assets_from_payload(scan):
+    """Build AI commentary inputs using the last closed 4H close, never live spot for MA tests."""
+    assets = []
+    for item in scan.get("assets", []):
+        spot = item.get("spot") if isinstance(item, dict) else None
+        symbol = item.get("symbol", "") if isinstance(item, dict) else ""
+        if not isinstance(spot, dict):
+            assets.append({"symbol": symbol, "error": "Spot data unavailable"})
+            continue
+        signal_close = spot.get("signal_close")
+        ma20, ma50 = spot.get("ma20"), spot.get("ma50")
+        if signal_close is None:
+            assets.append({"symbol": symbol, "error": "Closed 4H signal_close unavailable"})
+            continue
+        assets.append({
+            "symbol": symbol, "price": spot.get("close"), "signalClose": signal_close,
+            "ma20": ma20, "ma50": ma50, "ma100": spot.get("ma100"), "ma200": spot.get("ma200"),
+            "rsi14": spot.get("rsi"), "last4hVolumeRatio": spot.get("vol_ratio"),
+            "aboveMA20": ma20 is not None and signal_close > ma20,
+            "aboveMA50": ma50 is not None and signal_close > ma50,
+            "provider": spot.get("provider"),
+        })
+    return assets
+
+
 def openai_comment(api_key, payload):
     return rule_comment(payload), 'Автоматичний аналіз'
 
@@ -222,22 +262,13 @@ def main():
     try:
         with open("scanner-data.json",encoding="utf-8") as scan_file:
             scan=json.load(scan_file)
-        scan_assets=[]
-        for item in scan.get("assets",[]):
-            sp=item.get("spot")
-            symbol=item.get("symbol","").replace("USDT","")
-            if sp:
-                scan_assets.append({"symbol":symbol,"price":sp.get("close"),
-                    "ma20":sp.get("ma20"),"ma50":sp.get("ma50"),"ma100":sp.get("ma100"),"ma200":sp.get("ma200"),
-                    "rsi14":sp.get("rsi"),"last4hVolumeRatio":sp.get("vol_ratio"),
-                    "aboveMA20":sp.get("close") is not None and sp.get("ma20") is not None and sp["close"]>sp["ma20"],
-                    "aboveMA50":sp.get("close") is not None and sp.get("ma50") is not None and sp["close"]>sp["ma50"],
-                    "provider":sp.get("provider")})
-            else:
-                scan_assets.append({"symbol":symbol,"error":"; ".join(item.get("errors",[]))[:160]})
+        scan_age = scanner_data_age_seconds(scan, now)
+        if scan_age > 15 * 60:
+            raise ValueError(f"scanner-data.json is stale ({scan_age:.0f}s); refusing stale AI commentary")
+        scan_assets = scanner_assets_from_payload(scan)
         if scan_assets:
-            assets=scan_assets
-            print("Using multi-source 4H scanner data for market commentary")
+            assets = scan_assets
+            print("Using fresh scanner snapshot and closed 4H signal_close for market commentary")
     except Exception as e:
         print("Scanner data not available; using direct market snapshot:",str(e)[:120],file=sys.stderr)
     # Fear & Greed is provided by Alternative.me (separate from CoinMarketCap).
