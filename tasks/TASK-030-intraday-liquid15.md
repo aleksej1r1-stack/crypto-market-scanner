@@ -4,7 +4,7 @@
 2026-12-15 Oleksii: Intraday перевірити на найліквідніших 15 монетах.
 
 ## Заморожений universe
-Топ-15 Binance Spot USDT за середнім quote volume 30 останніх повністю закритих денних свічок на момент запуску; stablecoins, wrapped і leveraged assets виключені. Список і обсяги фіксуються до розрахунку результатів. Поточний universe створює survivorship bias; його не можна переносити назад як історичний доказ.
+Топ-15 Binance Spot USDT за середнім денним обсягом за 30-денне rolling window на момент запуску (Binance 30d quoteVolume / 30); stablecoins, wrapped і leveraged assets виключені. Список і обсяги фіксуються до розрахунку результатів. Поточний universe створює survivorship bias; його не можна переносити назад як історичний доказ.
 
 ## Кандидати
 1. Volume breakout 1H: close вище максимуму попередніх 20 годин, volume >2× середнього за попередні 20 годин, close вище daily SMA200; вихід close нижче MA20 1H.
