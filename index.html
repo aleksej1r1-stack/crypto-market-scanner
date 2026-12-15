@@ -1611,15 +1611,6 @@ tbody tr.active{border-left-color:#e5e5e5!important}
   #nav-market .tablewrap tbody tr:not([data-s]) td[colspan]{position:static!important;white-space:normal!important}
 }
 
-/* Keep the Lightweight Charts TradingView attribution visible and clickable, at a smaller size. */
-#priceChart a[href*="tradingview.com"],
-#rsiChart a[href*="tradingview.com"],
-#macdChart a[href*="tradingview.com"],
-#adxChart a[href*="tradingview.com"]{
- transform:scale(.6);
- transform-origin:bottom left;
-}
-
 /* TASK-029: dedicated daily Swing chart presentation */
 .swing-chart-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 2px 2px;padding:9px 11px;border:1px solid rgba(173,184,199,.24);border-radius:9px;background:#080b10;color:#aeb8c6;font-size:10px}
 .swing-chart-legend[hidden]{display:none}
@@ -1639,6 +1630,15 @@ body.swing-chart-mode #candleInfo{display:none!important}
 body.swing-chart-mode #chartInterval{display:none!important}
 body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
 @media(max-width:600px){body.swing-chart-mode .chartbox{height:340px}.swing-chart-legend{gap:9px;font-size:9px}}
+
+/* Keep the Lightweight Charts TradingView attribution visible and clickable, at a smaller size. */
+#priceChart a[href*="tradingview.com"],
+#rsiChart a[href*="tradingview.com"],
+#macdChart a[href*="tradingview.com"],
+#adxChart a[href*="tradingview.com"]{
+ transform:scale(.6);
+ transform-origin:bottom left;
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
