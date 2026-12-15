@@ -17,6 +17,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Download Lightweight Charts 4.2.2 and calculate SHA-384
+        run: |
+          curl --fail --location --silent --show-error \
+            https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js \
+            --output /tmp/lightweight-charts-4.2.2.js
+          HASH="$(openssl dgst -sha384 -binary /tmp/lightweight-charts-4.2.2.js | openssl base64 -A)"
+          echo "LIGHTWEIGHT_CHARTS_SRI=sha384-$HASH"
+          test -s /tmp/lightweight-charts-4.2.2.js
       - name: Compile scanner and validator
         run: python -m py_compile scanner.py validate_market_data.py ai_market_brief.py data_watchdog.py security_utils.py
       - name: Check inline browser JavaScript syntax
