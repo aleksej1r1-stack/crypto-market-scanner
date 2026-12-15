@@ -28,6 +28,8 @@ class StrategiesMenuTask036Tests(unittest.TestCase):
         self.assertIn("nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,nodes.chart", HTML)
         for node in ('id="strategyALong"', 'id="swingLong"', 'id="scalpingLong"', 'id="chartInterval"'):
             self.assertIn(node, HTML)
+        self.assertIn("intervalLabel=interval==='4h'?'4 год'", HTML)
+        self.assertNotIn("interval.toUpperCase()", HTML)
 
     def test_visible_legacy_labels_are_removed(self):
         self.assertNotIn("Стратегія A", HTML)
