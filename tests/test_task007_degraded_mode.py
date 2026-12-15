@@ -13,7 +13,7 @@ class DegradedModeAndHistoryDisclosureTests(unittest.TestCase):
         self.assertIn("drawRows();renderCandidateBoard();renderEarlyBoard();renderFlowBoard()", self.html)
 
     def test_missing_btc_does_not_throw_from_refresh(self):
-        start = self.html.index("async function refresh(){")
+        start = self.html.index("async function refresh(options=false)")
         end = self.html.index("async function updatePrices()", start)
         block = self.html[start:end]
         self.assertNotIn("throw Error(state.data.BTC", block)
