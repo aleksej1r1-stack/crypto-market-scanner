@@ -2439,8 +2439,8 @@ function renderScalpingBoard(){
  const active=state.activeStrategyId==='scalping';
  const board=$('scalpingBoard'),classic=$('strategyABoard'),swing=$('swingBoard');
  if(board)board.hidden=!active;
- if(classic)classic.hidden=active;
- if(swing)swing.hidden=active||state.activeStrategyId!=='swing';
+ if(classic)classic.hidden=active||state.activeStrategyId==='swing';
+ if(swing)swing.hidden=state.activeStrategyId!=='swing';
  if(!active)return;
  const data=state.scalping,states=data?.states||{};
  const groups=[['LONG','scalpingLong','scalpingCountLong'],['HOLD','scalpingHold','scalpingCountHold'],['EXIT','scalpingExit','scalpingCountExit'],['NEUTRAL','scalpingNeutral','scalpingCountNeutral']];
