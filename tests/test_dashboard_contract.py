@@ -145,5 +145,22 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("mouseWheel:false", dashboard)
 
 
+    def test_tradingview_logo_is_scaled_not_hidden_on_every_chart(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        style = dashboard.split("</style>", 1)[0]
+        for chart_id in ("priceChart", "rsiChart", "macdChart", "adxChart"):
+            self.assertIn(
+                f'#{chart_id} a[href*="tradingview.com"]',
+                style,
+            )
+        marker = "/* Keep the Lightweight Charts TradingView attribution"
+        rule = style[style.index(marker):]
+        self.assertIn("transform:scale(.6)", rule)
+        self.assertIn("transform-origin:bottom left", rule)
+        self.assertNotIn("display:none", rule)
+        self.assertNotIn("visibility:hidden", rule)
+        self.assertNotIn("pointer-events:none", rule)
+
+
 if __name__ == "__main__":
     unittest.main()
