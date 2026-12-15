@@ -30,11 +30,11 @@
 
 Додано тести для notifications, degraded BTC mode, validator, health summary, refresh/precision/freshness, AI brief, market count, external content та secret redaction. Workflow перевіряє Python compile, синтаксис inline JavaScript через Node і повний `python -m unittest discover -v`.
 
-## Поточний результат перевірки
+## Фінальна перевірка
 
-- Раніше успішні прогони: `49477600644` (117 tests), `49477882707` (119), `49477981360` (122).
-- Run `49479595306` виконав 148 тестів, але завершився FAILURE через три застарілі тестові очікування; ці очікування виправлено.
-- CI run `49480270437` завантажив точний CDN-файл і вивів SHA-384, але завершився FAILURE через один застарілий тестовий маркер (`updatePrices()` вже видалений під час об'єднання refresh). Тест виправлено у commit `f82f8bce0593f98f058d75bfa6f617be4e50921a`.
-- Новий run `49480355428` проходить після цього виправлення; на момент оновлення звіту Python compile та CDN download/hash завершилися SUCCESS, JavaScript syntax check ще виконувався, unit tests очікувалися.
-- Після додавання SRI у HTML і CI-перевірки збігу digest потрібен ще один повний run на актуальному HEAD. Не позначати TASK-007 DONE до його SUCCESS.
-
+- GitHub Actions run: `49480448257` (run #71) — **SUCCESS**.
+- Усі етапи успішні: завантаження Lightweight Charts 4.2.2 із jsDelivr, SHA-384 calculation + порівняння з `index.html`, Python compile, inline JavaScript syntax check, unit tests.
+- Повний набір: **148 tests — OK**.
+- Фактичний SHA-384, надрукований CI: `sha384-qQnpH1Chlwm0r93GZ6NgZoEehIelWkhwbBtJMWh0P5wPqySGEt8UjETGKMF0GUdn`.
+- Усі пункти 1–19 виправлені. Classic, його пороги/ваги та список 15 монет не змінювались.
+- Робота залишилась у `fix/site-audit-2026-12-14`; merge у `main` не виконувався.
