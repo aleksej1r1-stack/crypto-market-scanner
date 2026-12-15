@@ -11,7 +11,7 @@ Generated: 2026-12-15 18:26 UTC
 - No missing candles filled, no cross-exchange substitutions. Any internal OHLCV gap aborts the run.
 - Higher-timeframe filters use only the latest fully completed higher-timeframe candle available at signal close.
 - Weekly momentum checks Sunday UTC closes only; 4-week return uses close four completed Sundays earlier; filter is daily SMA200.
-- RSI(2) uses Wilder smoothing. Donchian levels exclude signal candle; Donchian exits use prior 10-bar low.
+- RSI(2) uses Wilder smoothing. Donchian levels exclude the signal candle; exits use the prior 10-bar low. The TASK-025 15m Donchian candidate did not specify an exit band, so the 10-bar low exit from the 1H Donchian 20/10 definition was carried over as the fixed interpretation before the replay.
 - Drawdown uses shared portfolio close-to-close liquidation-marked equity. Half periods split each primary evaluation window at its temporal midpoint.
 
 ## All eight candidates
@@ -34,6 +34,8 @@ Generated: 2026-12-15 18:26 UTC
 | SW-DON55 | 14 | 24.79% | 12.42% | 64.29% | 4.59% | 19.31% | 7.70 | 17.40 (0.17%) | 8.70 (0.09%) |
 | SW-GC50-200 | 9 | 22.03% | 15.70% | 55.56% | 3.50% | 17.90% | 4.47 | 11.22 (0.11%) | 5.61 (0.06%) |
 | SW-WMOM4 | 23 | 32.54% | 13.29% | 52.17% | 2.56% | 29.24% | 7.27 | 27.76 (0.28%) | 13.88 (0.14%) |
+
+**Legacy-period interpretation:** the frozen selection rule is applied to the primary 2021–2026 Swing window. The 2019–2021 segment is reported separately and is not pooled with the primary period. None of the three legacy samples reaches the Swing minimum of 30 trades (14, 9 and 23 trades respectively), so none independently validates the Swing selection rule in that legacy segment.
 
 ## Data coverage and reproducibility
 
