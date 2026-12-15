@@ -1,0 +1,29 @@
+name: TASK-028 intraday round 2 research
+on:
+  push:
+    branches:
+      - research/intraday-round2
+    paths:
+      - "research/intraday_round2.py"
+      - ".github/workflows/task028-intraday-round2.yml"
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check pandas requests
+      - name: Run frozen TASK-028 backtest
+        run: python research/intraday_round2.py --output-dir task028-output
+      - name: Upload reproducible results
+        uses: actions/upload-artifact@v4
+        with:
+          name: task028-intraday-round2-results
+          path: task028-output/
+          if-no-files-found: error
