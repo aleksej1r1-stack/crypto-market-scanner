@@ -24,6 +24,5 @@ Added a BTC-specific regression test in `tests/test_task017_mobile_coin_table.py
 
 - CSS commit: `17f9e25efef64ec269ac5c200bc858b04ac7a006`
 - Regression-test commit / current branch head: `9bc1b03d6363a16b8eeffd4a2b9ed7c100ea5825`
-- GitHub Actions: **no new run was created for the BTC follow-up commits**. The last available run is `49552355824` (run #199), but it tested the earlier head `33eb5331df1e343ea59d20f2361641eeb51168fe`; it does **not** validate this BTC follow-up. Therefore CI status for the BTC follow-up is **PENDING**, not SUCCESS, and there is no valid new run ID to report yet.
-- Local test execution could not be performed in this environment because the GitHub repository could not be cloned (network/DNS unavailable).
+- GitHub Actions: **SUCCESS** — run #200, ID `49553719890`, tested head `9bc1b03d6363a16b8eeffd4a2b9ed7c100ea5825`. The `test` job and all its steps completed successfully, including Python/dashboard JavaScript validation. Run: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49553719890
 - Physical phone testing: not performed.
