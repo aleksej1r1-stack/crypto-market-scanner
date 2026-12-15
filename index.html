@@ -1645,7 +1645,6 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
 
 /* TASK-031: strategy-first main page; Classic is no longer a user-facing mode */
 .strategy-choice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.strategy-choice-panel[hidden]{display:none!important}
 #strong-tab-strategies{border-color:rgba(207,218,235,.68);color:#e4eaf3;background:linear-gradient(145deg,rgba(218,227,241,.13),rgba(92,111,143,.12));box-shadow:inset 0 0 0 1px rgba(235,241,250,.1),0 0 14px rgba(190,205,225,.09)}
 #strong-tab-strategies[aria-selected="true"]{border-color:rgba(225,233,246,.9);color:#fff;background:linear-gradient(145deg,rgba(210,222,242,.2),rgba(105,124,159,.18));box-shadow:inset 0 0 0 1px rgba(235,241,250,.18),0 0 18px rgba(190,205,225,.14)}
 .strategy-choice{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:rgba(8,15,28,.62);color:var(--text);text-align:left;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
@@ -1816,6 +1815,7 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
  const definitions=[
   ['strategies','Strategies','Strategies',[nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,nodes.chart]],
   ['market','Ринок','Ринок · 15 монет',[targetNodes['nav-market'],quick]],
+  ['chart','Графік','Графік',[nodes.chart]],
   ['whales','Кити','Кити',[targetNodes['nav-flow'],targetNodes['nav-whales'],targetNodes['nav-capital'],targetNodes['nav-early'],targetNodes['nav-history']]],
   ['news','Новини','Новини',[nodes.news]]
  ];
@@ -1843,7 +1843,10 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
    strategyMenu.hidden=key==='strategies'?(wasActive?!strategyMenu.hidden:false):true;
    if(strategyTab)strategyTab.setAttribute('aria-expanded',String(!strategyMenu.hidden));
   }
-  if(key==='strategies'&&typeof window.resizeChartPanels==='function')requestAnimationFrame(window.resizeChartPanels);
+  const strategyPanel=panels.find(item=>item.key==='strategies')?.panel,chartPanel=panels.find(item=>item.key==='chart')?.panel;
+  if(key==='chart'&&chartPanel&&nodes.chart)chartPanel.appendChild(nodes.chart);
+  else if(key==='strategies'&&strategyPanel&&nodes.chart)strategyPanel.appendChild(nodes.chart);
+  if((key==='strategies'||key==='chart')&&typeof window.resizeChartPanels==='function')requestAnimationFrame(window.resizeChartPanels);
  }
  const targetTabs={
   'nav-market':'market','nav-flow':'whales',
@@ -1862,6 +1865,7 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
   });
  });
  tabs.appendChild(tablist);panels.forEach(item=>tabs.appendChild(item.panel));
+ const strategyPanel=panels.find(item=>item.key==='strategies')?.panel;if(strategyPanel&&nodes.chart)strategyPanel.appendChild(nodes.chart);
  const footer=document.createElement('section');footer.className='strong-system-footer';footer.appendChild(nodes.terminal);footer.appendChild(nodes.foot);footer.appendChild(nodes.health);
  main.insertBefore(hero,main.firstChild);main.insertBefore(tabs,hero.nextSibling);main.appendChild(footer);
  main.dataset.strongRedesign='ready';
@@ -2838,7 +2842,7 @@ function notifyNewSignals(){
   for(const [side,status] of [['LONG',setupStatus(d,btc)],['SHORT',shortStatus(d,btc)]]){
    const key=sym+':'+side;
    if(status.key!=='candidate'||known.has(key))continue;
-   try{new Notification('Новий '+side+' кандидат · '+sym+'/USDT',{body:'Середньострокова ·  оцінка '+status.score+'/100. Перевір деталі сигналу в Crypto Scanner Pro.'});known.add(key)}catch(_){return}
+   try{new Notification('Новий '+side+' кандидат · '+sym+'/USDT',{body:'Medium-term ·  оцінка '+status.score+'/100. Перевір деталі сигналу в Crypto Scanner Pro.'});known.add(key)}catch(_){return}
   }
  }
  try{localStorage.setItem('csp_notified_signals_v1',JSON.stringify([...known].slice(-100)))}catch(_){}

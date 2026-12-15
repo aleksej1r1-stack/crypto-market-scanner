@@ -26,7 +26,7 @@ class StrongRedesignTests(unittest.TestCase):
 
     def test_all_five_detail_tabs_are_defined(self):
         for key, label in (
-            ("strategies", "Стратегії"), ("market", "Ринок"),
+            ("strategies", "Strategies"), ("market", "Ринок"),
             ("chart", "Графік"), ("whales", "Кити"), ("news", "Новини"),
         ):
             self.assertRegex(HTML, rf"\['{key}','{label}'")

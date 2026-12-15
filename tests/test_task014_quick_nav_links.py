@@ -23,7 +23,7 @@ class QuickNavigationTests(unittest.TestCase):
         for key in ("strategies", "market", "chart", "whales", "news"):
             self.assertIn("['" + key + "'", self.dashboard)
         for definition in (
-            "['strategies','Стратегії'", "['market','Ринок'", "['chart','Графік'",
+            "['strategies','Strategies'", "['market','Ринок'", "['chart','Графік'",
             "['whales','Кити'", "['news','Новини'",
         ):
             self.assertEqual(self.dashboard.count(definition), 1)
