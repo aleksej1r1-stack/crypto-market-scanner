@@ -6,6 +6,7 @@ import re
 
 SECRET_ENV_NAMES = (
     "CMC_API_KEY",
+    "HELIUS_API_KEY",
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_CHAT_ID",
     "GH_TOKEN",
