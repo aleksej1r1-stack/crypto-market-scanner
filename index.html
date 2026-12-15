@@ -1605,6 +1605,15 @@ tbody tr.active{border-left-color:#e5e5e5!important}
   #nav-market .tablewrap tbody tr.active{box-shadow:inset 0 0 0 1px rgba(235,240,247,.35)!important}
   #nav-market .tablewrap tbody tr:not([data-s]) td[colspan]{position:static!important;white-space:normal!important}
 }
+
+/* Keep the Lightweight Charts TradingView attribution visible and clickable, at a smaller size. */
+#priceChart a[href*="tradingview.com"],
+#rsiChart a[href*="tradingview.com"],
+#macdChart a[href*="tradingview.com"],
+#adxChart a[href*="tradingview.com"]{
+ transform:scale(.6);
+ transform-origin:bottom left;
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Таймфрейм: 4 години</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
