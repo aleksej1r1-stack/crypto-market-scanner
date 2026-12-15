@@ -1,6 +1,6 @@
 # TASK-010: дизайн «темний термінал» головного екрана
 
-Статус: TODO
+Статус: DONE — дизайн-прототип готовий до перегляду
 Гілка: `feature/design-dark-terminal`
 Звіт: `research/DESIGN_DARK_TERMINAL_REPORT.md`
 
