@@ -18,7 +18,7 @@
 
 ## Scope verification
 
-- Only `index.html` and `tests/test_pure_silver_style.py` changed relative to `main`.
+- Exactly three files changed relative to `main`: `index.html`, `tests/test_pure_silver_style.py`, and this report `research/PURE_SILVER_REPORT.md`.
 - No JavaScript, application logic, data, markup structure, tabs, navigation, or workflow files changed.
 - Exactly one inline script remains. External script tags have empty bodies.
 - TASK-015 behavior and styling markers remain present.
