@@ -2710,7 +2710,7 @@ function renderStrategyIndicatorGuide(){
  }else if(active==='swing'){
   guide.innerHTML='<h3>SWING · ІНДИКАТОРИ ТА РІВНІ</h3><div class="guide-levels"><span>Donchian High 55 · верхня межа</span><span>Donchian Low 20 · вихідна межа</span><span>SMA200 · довгий тренд</span><span>Ціна пробою</span><span>Ціна виходу</span></div><p><b>LONG:</b> серверний стан входу та рівень пробою показують ціну, за якою зафіксовано сигнал.</p><p><b>HOLD:</b> позиція залишається активною, доки серверний стан не повідомить EXIT.</p><p><b>EXIT:</b> відображається серверний рівень виходу Donchian Low 20.</p><p>Рівні беруться з готових даних стратегії; повторного розрахунку правил у браузері немає.</p>';
  }else if(active==='scalping'){
-  guide.innerHTML='<h3>SCALPING · ЕКСПЕРИМЕНТАЛЬНІ ІНДИКАТОРИ</h3><div class="guide-levels"><span>Donchian High 55 · пробій</span><span>Donchian Low 20 · вихід</span><span>MA200 старшого ТФ · фільтр</span><span>Ціна сигналу</span><span>Рівень пробою</span><span>Рівень виходу</span></div><p><b>LONG:</b> позначка ціни серверного сигналу та рівня пробою.</p><p><b>HOLD:</b> активний серверний стан без підтвердженого виходу.</p><p><b>EXIT:</b> серверна ціна виходу; рівень показується окремою лінією.</p><p class="guide-note">Експериментальний режим. Не пройшов правило відбору; відображення індикаторів не є підтвердженням прибутковості.</p>';
+  guide.innerHTML='<h3>SCALPING · ЕКСПЕРИМЕНТАЛЬНІ ІНДИКАТОРИ</h3><div class="guide-levels"><span>Donchian High 55 · пробій</span><span>Donchian Low 20 · вихід</span><span>SMA200 · довгий тренд<span>Ціна сигналу</span><span>Рівень пробою</span><span>Рівень виходу</span></div><p><b>LONG:</b> позначка ціни серверного сигналу та рівня пробою.</p><p><b>HOLD:</b> активний серверний стан без підтвердженого виходу.</p><p><b>EXIT:</b> серверна ціна виходу; рівень показується окремою лінією.</p><p class="guide-note">Експериментальний режим. Не пройшов правило відбору; відображення індикаторів не є підтвердженням прибутковості.</p>';
  }
 }
 function drawChart(){
@@ -2737,7 +2737,7 @@ async function loadScalpingCandlestickChart(){
  const request=++state.chartRequest,coin=state.selected,interval=state.chartInterval||'30m',intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[interval]||String(interval)),msg=$('chartMessage');
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
  document.body.classList.add('swing-chart-mode');
- const oldLegend=$('swingChartLegend');if(oldLegend)oldLegend.hidden=true;const legend=$('scalpingChartLegend');if(legend)legend.hidden=false;
+ const oldLegend=$('swingChartLegend');if(oldLegend)oldLegend.hidden=true;const legend=$('scalpingChartLegend');if(legend){legend.hidden=false;const label=legend.querySelector('b');if(label)label.textContent=intervalLabel;}
  const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Donchian High 55 / Low 20 · SMA200 · інтервал '+intervalLabel+' · серверні рівні';
  if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+intervalLabel+' …'}
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
@@ -2767,7 +2767,7 @@ async function loadSwingCandlestickChart(){
  const request=++state.chartRequest,coin=state.selected,interval=state.chartInterval||'1d',intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[interval]||String(interval)),msg=$('chartMessage');
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
  document.body.classList.add('swing-chart-mode');
- const legend=$('swingChartLegend');if(legend)legend.hidden=false;const scalpingLegend=$('scalpingChartLegend');if(scalpingLegend)scalpingLegend.hidden=true;
+ const legend=$('swingChartLegend');if(legend){legend.hidden=false;const label=legend.querySelector('b');if(label)label.textContent=intervalLabel;}const scalpingLegend=$('scalpingChartLegend');if(scalpingLegend)scalpingLegend.hidden=true;
  const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Donchian High 55 / Low 20 · SMA200 · інтервал '+intervalLabel;
  if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+intervalLabel+' …'}
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
