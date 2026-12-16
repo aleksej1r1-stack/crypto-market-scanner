@@ -11,14 +11,15 @@ class SwingModeContractTests(unittest.TestCase):
         self.assertIn('"states":swing_by_symbol', scanner)
         self.assertIn('from swing_donchian import calculate_swing_state', scanner)
 
-    def test_browser_reads_server_states_without_recalculating_donchian(self):
+    def test_browser_keeps_server_signal_states_and_only_calculates_display_lines(self):
         html = Path("index.html").read_text(encoding="utf-8")
         self.assertIn("state.swing=data.swing||null;", html)
         self.assertIn("const data=state.swing,states=data?.states||{};", html)
         self.assertNotIn("calculate_swing_state", html)
         self.assertIn("state.scalping=data.scalping||null;", html)
         self.assertIn("const data=state.swing,states=data?.states||{};", html)
-        self.assertIn("donchian55_high", html.lower())
+        self.assertIn("candles.slice(i-55,i)", html)
+        self.assertIn("candles.slice(i-20,i)", html)
         self.assertNotIn("calculate_scalping_state", html)
 
     def test_swing_mode_is_available_but_other_modes_are_planned(self):
@@ -41,9 +42,9 @@ class SwingModeContractTests(unittest.TestCase):
 
     def test_html_keeps_one_inline_script_and_one_empty_external_script(self):
         html = Path("index.html").read_text(encoding="utf-8")
-        scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", html, re.IGNORECASE)
-        inline = [(attrs, body) for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
-        external = [(attrs, body) for attrs, body in scripts if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", html, re.IGNORECASE)
+        inline = [(attrs, body) for attrs, body in scripts if not re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
+        external = [(attrs, body) for attrs, body in scripts if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
         self.assertEqual(len(inline), 1)
         self.assertEqual(len(external), 1)
         self.assertEqual(external[0][1].strip(), "")
