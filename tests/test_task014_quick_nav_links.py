@@ -33,12 +33,11 @@ class QuickNavigationTests(unittest.TestCase):
         for target, tab in expected.items():
             self.assertIn("'" + target + "':'" + tab + "'", self.dashboard)
 
-    def test_navigation_activates_tab_opens_section_and_scrolls(self):
-        self.assertIn("quick.addEventListener('click'", self.dashboard)
-        self.assertIn("event.preventDefault()", self.dashboard)
-        self.assertIn("activate(tabKey)", self.dashboard)
-        self.assertIn("target.open=true", self.dashboard)
-        self.assertIn("target.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'})", self.dashboard)
+    def test_removed_quick_navigation_handler_is_not_required_for_startup(self):
+        self.assertNotIn("quick.addEventListener('click'", self.dashboard)
+        self.assertIn("const initialTarget=location.hash.slice(1)", self.dashboard)
+        self.assertIn("activate(targetTabs[initialTarget])", self.dashboard)
+        self.assertIn("refresh();", self.dashboard)
 
     def test_missing_or_empty_targets_receive_an_honest_empty_state(self):
         self.assertIn("if(!target)target=makeFallbackTarget(id,label);", self.dashboard)
