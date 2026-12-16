@@ -2613,11 +2613,11 @@ function coinInfoValue(value,kind='text'){
 }
 function drawCoinScreenInfo(){
  const d=state.data[state.selected];
- const summary=$('coinPriceSummary'),infoGrid=$('coinInfoGrid'),content=$('coinDataContent');
+ const priceSummary=$('coinPriceSummary'),infoGrid=$('coinInfoGrid'),dataContent=$('coinDataContent');
  if(!d||d.error){
-  if(summary)summary.innerHTML='<div class="coin-price-stat"><span>Ціна</span><b>немає даних</b></div><div class="coin-price-stat"><span>24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Макс. 24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Мін. 24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Обсяг 24 год</span><b>немає даних</b></div>';
+  if(priceSummary)priceSummary.innerHTML='<div class="coin-price-stat"><span>Ціна</span><b>немає даних</b></div><div class="coin-price-stat"><span>24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Макс. 24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Мін. 24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Обсяг 24 год</span><b>немає даних</b></div>';
   if(infoGrid)infoGrid.innerHTML='<div class="coin-flow-empty">Для '+escapeHtml(state.selected)+' наразі немає доступних ринкових даних.</div>';
-  if(content)content.innerHTML='<div class="coin-flow-empty">Дані потоку для цієї монети недоступні. Джерело або розподіл за розміром угод ще не підключено.</div>';
+  if(dataContent)dataContent.innerHTML='<div class="coin-flow-empty">Дані потоку для цієї монети недоступні. Джерело або розподіл за розміром угод ще не підключено.</div>';
   return;
  }
  const meta=state.marketData?.[state.selected]||{};
