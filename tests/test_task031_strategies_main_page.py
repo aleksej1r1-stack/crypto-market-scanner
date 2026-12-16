@@ -55,8 +55,8 @@ class StrategiesMainPageTests(unittest.TestCase):
 
     def test_exactly_one_inline_script_and_empty_external_script_bodies(self):
         tags = re.findall(r"<script([^>]*)>(.*?)</script>", HTML, re.IGNORECASE | re.DOTALL)
-        inline = [(attrs, body) for attrs, body in tags if not re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
-        external = [(attrs, body) for attrs, body in tags if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
+        inline = [(attrs, body) for attrs, body in tags if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        external = [(attrs, body) for attrs, body in tags if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
         self.assertEqual(len(inline), 1)
         self.assertTrue(external)
         self.assertTrue(all(not body.strip() for _, body in external))
