@@ -8,16 +8,11 @@ class QuickNavigationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.dashboard = Path("index.html").read_text(encoding="utf-8")
 
-    def test_all_eight_quick_links_exist_in_the_expected_order(self):
-        expected = [
-            ("nav-market", "Ринок"),
-            ("nav-flow", "Потік покупок"), ("nav-whales", "Рух китів"),
-            ("nav-capital", "Потік капіталу"), ("nav-early", "Раннє виявлення"),
-            ("nav-history", "Історія сигналів"), ("nav-comment", "Коментар ринку"),
-            ("nav-news", "Криптоновини"),
-        ]
+    def test_bottom_quick_navigation_is_removed_per_task046(self):
         links = re.findall(r'<a href="#(nav-[^"]+)">([^<]+)</a>', self.dashboard)
-        self.assertEqual(links, expected)
+        self.assertEqual(links, [])
+        self.assertNotIn('class="quick-nav"', self.dashboard)
+        self.assertEqual(self.dashboard.count("['market','Ринок'"), 1)
 
     def test_all_five_tabs_are_defined(self):
         for key in ("strategies", "market", "chart", "whales", "news"):
