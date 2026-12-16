@@ -35,7 +35,7 @@ No strategy calculations, strategy thresholds, data collection logic, or deploym
 
 - PR branch: `fix/deploy-chart`
 - Fix commit: `06edaf393398a06d64a3bf806bb204438a67511e`
-- Successful Actions validation run: `49716342203` (Scanner tests, PR #95, conclusion `success`; job `153148874530`).
+- Successful Actions validation run (latest PR head): `49716389906` (Scanner tests, PR #95, conclusion `success`; job `153149036631`, head `9927a70b2514fb9f47f883d7bb1aa1955979f63e`). Earlier successful validation: `49716342203` (job `153148874530`).
 - Successful Pages deployment run: none yet. The deploy workflow only publishes from `main` / explicit dispatch; PR #95 is intentionally not merged, so a production deploy cannot be claimed or triggered from this branch.
 - Live-site freshness, chart rendering, MA20/50/100/200, Strategies menu, and absence of legacy visible labels must be rechecked after the owner merges the PR and the deployment completes.
 
