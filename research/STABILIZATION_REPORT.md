@@ -3,16 +3,17 @@
 Branch: `fix/stabilization-list`
 Base: `main`
 Pull request: [#101](https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/101) — open, not merged
-Implementation commit: `b239766b206f01cf0e8c804c2718aea41273f628`
-Earlier implementation commit: `c60c0b1fd505661886958cbea958a0574c423964`
+Final implementation commit: `687d2e3aa7038e51c364c428bcae82529393cac4`
+Indicator-control commit: `b239766b206f01cf0e8c804c2718aea41273f628`
+Initial stabilization commit: `c60c0b1fd505661886958cbea958a0574c423964`
 
 ## Owner checklist
 
 | # | Owner item | Result | Commit |
 |---|---|---|---|
-| 1 | Remove duplicate “Ринок” shortcut | SUCCESS — removed the quick-navigation shortcut from the Market tab; the Market section remains accessible from the tab/navigation structure. | `c60c0b1` |
+| 1 | Remove duplicate “Ринок” shortcut | SUCCESS — removed both the static quick-navigation block and its generated DOM insertion; the Market section remains accessible from the single Market tab. | `c60c0b1`, `687d2e3` |
 | 2 | Default all indicator lines off; each line has its own switch; candles and signal arrows remain independently controlled | IMPLEMENTED — default preferences moved to a fresh v2 key so stale v1 preferences cannot re-enable old overlays. Added separate switches for Donchian High/Low and Ichimoku Tenkan/Kijun/Span A/Span B and Supertrend; existing MA/EMA/Bollinger/VWAP/RSI/MACD/volume controls retained. Strategy signal arrows remain on their own switch. | `c60c0b1`, `b239766` |
-| 3 | Remove the bottom quick-navigation block | SUCCESS — removed its DOM creation and insertion. | `c60c0b1` |
+| 3 | Remove the bottom quick-navigation block | SUCCESS — removed the static block, its DOM creation and insertion. | `c60c0b1`, `687d2e3` |
 | 4 | Remove the “MEDIUM-TERM · ІНДИКАТОРИ ТА УМОВИ” comment below the chart | SUCCESS — removed the strategy guide block. | `c60c0b1` |
 | 5 | Remove the second similar comment block | SUCCESS — removed the shared strategy guide renderer/container, including the other strategy explanations. | `c60c0b1` |
 | 6 | Remove non-working indicator chips under Scalping | SUCCESS — removed the Scalping chart legend/chips. | `c60c0b1` |
