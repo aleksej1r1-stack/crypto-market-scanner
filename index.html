@@ -2574,11 +2574,11 @@ function drawRows(){
  $('rows').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)selectCoin(tr.dataset.s,true)};
 }
 function selectCoin(s,focusChart=false){
- setCoinScreenTab('price');
  if(!COINS.includes(s))return;
  if(state.activeStrategyId==='scalping'&&!['BTC','ETH','SOL'].includes(s)){if($('chartCoin'))$('chartCoin').value=state.selected;return;}
  playCoinClick();
  state.selected=s;
+ setCoinScreenTab('price');
  if($('chartCoin'))$('chartCoin').value=s;
  drawRows();drawDetails();drawChart();
  // М'яке світіння графіка при виборі монети, без стрибків і руху блоків.
@@ -2612,7 +2612,14 @@ function coinInfoValue(value,kind='text'){
  return String(value);
 }
 function drawCoinScreenInfo(){
- const d=state.data[state.selected];if(!d)return;
+ const d=state.data[state.selected];
+ const summary=$('coinPriceSummary'),grid=$('coinInfoGrid'),content=$('coinDataContent');
+ if(!d||d.error){
+  if(summary)summary.innerHTML='<div class="coin-price-stat"><span>Ціна</span><b>немає даних</b></div><div class="coin-price-stat"><span>24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Макс. 24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Мін. 24 год</span><b>немає даних</b></div><div class="coin-price-stat"><span>Обсяг 24 год</span><b>немає даних</b></div>';
+  if(grid)grid.innerHTML='<div class="coin-flow-empty">Для '+escapeHtml(state.selected)+' наразі немає доступних ринкових даних.</div>';
+  if(content)content.innerHTML='<div class="coin-flow-empty">Дані потоку для цієї монети недоступні. Джерело або розподіл за розміром угод ще не підключено.</div>';
+  return;
+ }
  const meta=state.marketData?.[state.selected]||{};
  const pick=(...keys)=>{for(const key of keys){const value=meta?.[key];if(value!=null&&value!=='')return value;}return null;};
  const info=[
