@@ -49,6 +49,7 @@ def calculate_swing_state(daily_candles, *, now_ms=None):
             sma200[index] = running / 200
 
     in_position = False
+    signal_history = []
     final_status = "NEUTRAL"
     final_entry_band = None
     final_exit_band = None
@@ -62,11 +63,13 @@ def calculate_swing_state(daily_candles, *, now_ms=None):
 
         if in_position:
             if exit_signal:
+                signal_history.append({"time": candle["close_time"], "price": candle["close"], "side": "EXIT"})
                 in_position = False
                 final_status = "EXIT" if index == len(candles) - 1 else "NEUTRAL"
             else:
                 final_status = "HOLD" if index == len(candles) - 1 else "NEUTRAL"
         elif entry:
+            signal_history.append({"time": candle["close_time"], "price": candle["close"], "side": "LONG"})
             in_position = True
             final_status = "LONG" if index == len(candles) - 1 else "NEUTRAL"
         else:
@@ -86,4 +89,5 @@ def calculate_swing_state(daily_candles, *, now_ms=None):
         "last_closed_at": candles[-1]["close_time"], "history_1d": len(candles),
         "sma200": final_sma, "donchian55_high": final_entry_band,
         "donchian20_low": final_exit_band,
+        "signal_history": signal_history,
     }
