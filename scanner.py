@@ -975,6 +975,8 @@ def calculate_strategy_a_for_asset(history, common_close_ms):
             "last_closed_at":None,"history_4h":0,"history_1d":0}
     result=calculate_strategy_a_state(
         history.get("four_hour"),history.get("daily"),now_ms=common_close_ms)
+    for event in result.get("signal_history", []):
+        event["time"] = datetime.fromtimestamp(event["time"]/1000,timezone.utc).isoformat()
     if result.get("last_closed_at")!=common_close_ms:
         result.update({"status":"NEUTRAL","available":False,
             "reason":"Немає закритої 4H-свічки для спільного часу розрахунку."})
@@ -993,6 +995,8 @@ def calculate_swing_for_asset(history, common_close_ms):
             "last_closed_at":None,"history_1d":0}
     daily=[row for row in history["daily"] if row["close_time"]<=common_close_ms]
     result=calculate_swing_state(daily,now_ms=common_close_ms)
+    for event in result.get("signal_history", []):
+        event["time"] = datetime.fromtimestamp(event["time"]/1000,timezone.utc).isoformat()
     if result.get("last_closed_at")!=common_close_ms:
         result.update({"status":"NEUTRAL","available":False,
             "reason":"Немає денної закритої свічки для спільного часу розрахунку."})
@@ -1048,6 +1052,8 @@ def calculate_scalping_for_asset(history, four_hour, common_close_ms, current_pr
     for key in ("last_closed_at","signal_time"):
         if result.get(key) is not None:
             result[key]=datetime.fromtimestamp(result[key]/1000,timezone.utc).isoformat()
+    for event in result.get("signal_history", []):
+        event["time"] = datetime.fromtimestamp(event["time"]/1000,timezone.utc).isoformat()
     return {"symbol":symbol,**result}
 
 

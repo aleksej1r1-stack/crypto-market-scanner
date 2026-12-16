@@ -68,6 +68,7 @@ def calculate_scalping_state(candles_30m, candles_4h, *, current_price=None,
     signal_price = signal_time = signal_type = None
     status, breakout, exit_level, latest_ma = "NEUTRAL", None, None, None
     chart_rows = []
+    signal_history = []
     for i, candle in enumerate(thirty):
         four_i = bisect.bisect_right(four_stamps, candle["close_time"]) - 1
         ma200 = four_sma[four_i] if four_i >= 0 else None
@@ -79,10 +80,12 @@ def calculate_scalping_state(candles_30m, candles_4h, *, current_price=None,
         if enter:
             in_position, entry_price, entry_time = True, candle["close"], candle["close_time"]
             signal_price, signal_time, signal_type = entry_price, entry_time, "LONG"
+            signal_history.append({"time": signal_time, "price": signal_price, "side": "LONG"})
             status = "LONG" if i == len(thirty) - 1 else "HOLD"
         elif leave:
             in_position = False
             signal_price, signal_time, signal_type = candle["close"], candle["close_time"], "EXIT"
+            signal_history.append({"time": signal_time, "price": signal_price, "side": "EXIT"})
             status, entry_price, entry_time = ("EXIT" if i == len(thirty) - 1 else "NEUTRAL"), None, None
         else:
             status = "HOLD" if in_position else "NEUTRAL"
@@ -112,6 +115,7 @@ def calculate_scalping_state(candles_30m, candles_4h, *, current_price=None,
         "last_closed_at": thirty[-1]["close_time"], "history_30m": len(thirty),
         "history_4h": len(four), "signal_price": signal_price,
         "signal_time": signal_time, "signal_type": signal_type,
+        "signal_history": signal_history,
         "current_price": _positive(current_price), "breakout_level": breakout,
         "exit_level": exit_level, "ma200_4h": latest_ma,
         "chart_candles": chart, "signal_marker": marker}

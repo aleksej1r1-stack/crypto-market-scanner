@@ -88,6 +88,7 @@ def calculate_strategy_a_state(four_hour_candles, daily_candles, *, now_ms=None)
     daily_sma200 = _sma_series(daily_closes, 200)
     daily_sma200_30d = [daily_sma200[i - 30] if i >= 30 else None for i in range(len(daily))]
     daily_index = -1
+    signal_history = []
     in_position = False
     final_status = "NEUTRAL"
 
@@ -126,11 +127,13 @@ def calculate_strategy_a_state(four_hour_candles, daily_candles, *, now_ms=None)
 
         if in_position:
             if exit_signal:
+                signal_history.append({"time": candle["close_time"], "price": candle["close"], "side": "EXIT"})
                 in_position = False
                 final_status = "EXIT" if index == len(four) - 1 else "NEUTRAL"
             else:
                 final_status = "HOLD" if index == len(four) - 1 else "NEUTRAL"
         elif entry:
+            signal_history.append({"time": candle["close_time"], "price": candle["close"], "side": "LONG"})
             in_position = True
             final_status = "LONG" if index == len(four) - 1 else "NEUTRAL"
         else:
@@ -148,4 +151,5 @@ def calculate_strategy_a_state(four_hour_candles, daily_candles, *, now_ms=None)
         "last_closed_at": four[-1]["close_time"],
         "history_4h": len(four),
         "history_1d": len(daily),
+        "signal_history": signal_history,
     }
