@@ -137,6 +137,28 @@ class DashboardContractTests(unittest.TestCase):
         self.assertEqual(len(external), 1)
         self.assertEqual(external[0][1].strip(), "")
 
+    def test_strategy_signal_arrows_are_display_only_and_toggleable(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        for strategy in ("classic_4h", "swing", "scalping"):
+            self.assertRegex(dashboard, strategy + r":\{[^}]*strategySignals:true")
+        self.assertIn('data-indicator="strategySignals" aria-pressed="true"', dashboard)
+        self.assertIn("function buildStrategySignalMarkers(coin,candles,interval)", dashboard)
+        self.assertIn("item.signal_history", dashboard)
+        self.assertIn("shape:'arrowUp'", dashboard)
+        self.assertIn("shape:'arrowDown'", dashboard)
+        self.assertIn("shape:'circle',text:'HOLD'", dashboard)
+        self.assertIn("applyChartMarkers()", dashboard)
+        self.assertIn("state.chartSignalMarkers=buildStrategySignalMarkers", dashboard)
+
+    def test_signal_history_is_exported_without_changing_strategy_state_rules(self):
+        strategy_a = Path("strategy_a.py").read_text(encoding="utf-8")
+        swing = Path("swing_donchian.py").read_text(encoding="utf-8")
+        scalping = Path("scalping_donchian.py").read_text(encoding="utf-8")
+        scanner = Path("scanner.py").read_text(encoding="utf-8")
+        for source in (strategy_a, swing, scalping):
+            self.assertIn('"signal_history": signal_history', source)
+        self.assertIn('event["time"] = datetime.fromtimestamp', scanner)
+
     def test_chart_mouse_wheel_zoom_is_enabled_without_wheel_scrolling(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
