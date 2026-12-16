@@ -25,6 +25,17 @@ class Task049BinanceCoinTabsTests(unittest.TestCase):
         self.assertIn("drawChart();", self.html)
         self.assertIn("focusSelectedCoinChart();", self.html)
 
+    def test_price_summary_uses_live_binance_24h_ticker_fields(self):
+        self.assertIn("if(t.h!=null)state.data[symbol].high24=Number(t.h);", self.html)
+        self.assertIn("if(t.l!=null)state.data[symbol].low24=Number(t.l);", self.html)
+        self.assertIn("state.data[symbol].marketVolume24=Number(t.q);", self.html)
+
+    def test_flow_view_uses_existing_binance_per_coin_fields(self):
+        self.assertIn("flow?.large_buy_quote", self.html)
+        self.assertIn("flow?.large_sell_quote", self.html)
+        self.assertIn("windows[key]", self.html)
+        self.assertIn("джерело не розділяє цей розмір", self.html)
+
     def test_missing_market_metrics_are_labelled_honestly(self):
         self.assertIn("немає даних", self.html)
         self.assertIn("Максимум за 24 години", self.html)
