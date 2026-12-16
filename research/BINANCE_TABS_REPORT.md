@@ -11,8 +11,10 @@ Implemented only step 1 from `tasks/TASK-049-binance-coin-tabs.md`:
 - Added the coin screen tabs **Ціна / Інформація / Дані**.
 - Selecting a coin from the existing coin cards/table opens the **Ціна** tab.
 - The existing chart, interval selector, indicator controls, signal arrows, chart selection and existing detail panel remain the price view.
-- The information view displays price, 24-hour change, volume and market cap when available. Rank, dominance, supply, ATH/ATL and 24-hour high/low are shown only when their source values exist; otherwise the UI says **«немає даних»**.
-- The data view uses only per-coin flow fields when the expected large/medium/small breakdown is present. If not, it clearly reports that the source or size breakdown is not connected. It does not substitute data from another coin or invent figures.
+- The price view displays current price, 24-hour change, high/low and quote volume from Binance's live 24-hour ticker when supplied.
+- The information view displays price, 24-hour change, volume and market cap when available. Rank, dominance, supply, ATH/ATL and other unavailable metrics are honestly marked **«немає даних»**.
+- The data view uses the existing per-coin Binance Spot flow fields: large trades (threshold $25,000), total aggTrades buy/sell flow, and taker buy/sell windows for 1h / 4h / 24h.
+- The current source does not split trades into medium and small categories; these are explicitly labelled as not separated by the source. No values are invented or copied from another coin.
 - Unavailable coin data receives an explicit empty state rather than leaving values from the previously selected coin.
 
 ## Protected behavior
@@ -33,12 +35,11 @@ Implemented only step 1 from `tasks/TASK-049-binance-coin-tabs.md`:
 
 ## Commits and GitHub Actions
 
-- Main UI implementation and unavailable-data handling: `af84aa10dccde39bca2d2b3f7cff0423c2b5273d`
-- Regression test commit: `51b3e23351410504b6a5f9de77375e191fce5fe6`
-- Final successful code commit tested by Actions: `af84aa10dccde39bca2d2b3f7cff0423c2b5273d`
-- GitHub Actions run: **49904675056** — **SUCCESS**
-- Run URL: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49904675056
-- Result: **272 tests passed**; dashboard JavaScript and Cloudflare Worker syntax validated; 131 DOM IDs validated.
+- Final code and regression-test commit: `a34243102f7f24cf191b09e5e50b4cc8b2dd06dd`
+- Report commit: recorded in GitHub as the commit that updates this file.
+- GitHub Actions run: **49905046841** — **SUCCESS**
+- Run URL: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49905046841
+- Result: **274 tests passed**; dashboard JavaScript and Cloudflare Worker syntax validated; 131 DOM IDs validated.
 
 ## Merge status
 
