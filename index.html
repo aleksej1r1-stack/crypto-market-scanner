@@ -1872,17 +1872,7 @@ body.swing-chart-mode #rsiPanel,body.swing-chart-mode #macdPanel{display:block!i
   'nav-whales':'whales','nav-capital':'whales','nav-early':'whales',
   'nav-history':'whales','nav-comment':'news','nav-news':'news'
  };
- quick.addEventListener('click',event=>{
-  const link=event.target.closest('a[href^="#nav-"]');if(!link||!quick.contains(link))return;
-  const targetId=link.getAttribute('href').slice(1),tabKey=targetTabs[targetId];if(!tabKey)return;
-  event.preventDefault();activate(tabKey);
-  const target=targetNodes[targetId];if(!target)return;
-  if(target.tagName==='DETAILS')target.open=true;
-  requestAnimationFrame(()=>{
-   const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   target.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
-  });
- });
+
  tabs.appendChild(tablist);panels.forEach(item=>tabs.appendChild(item.panel));
  const strategyPanel=panels.find(item=>item.key==='strategies')?.panel;if(strategyPanel&&nodes.chart)strategyPanel.appendChild(nodes.chart);
  const footer=document.createElement('section');footer.className='strong-system-footer';footer.appendChild(nodes.terminal);footer.appendChild(nodes.foot);footer.appendChild(nodes.health);
