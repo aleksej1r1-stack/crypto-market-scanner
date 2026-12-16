@@ -2339,7 +2339,7 @@ function renderCandidateBoard(){
    const grade=plan.grade||'red',color=grade==='green'?'var(--green)':grade==='yellow'?'var(--yellow)':'var(--red)';
    const details=(plan.breakdown||[]).map(x=>'<div class="signal-breakdown-row"><span>'+escapeHtml(x.label)+'</span><b class="'+(x.points===x.max?'green':x.points>0?'yellow':'red')+'">'+x.points+'/'+x.max+'</b></div>').join('');
    const riskLine='Вхід '+fmtPrice(plan.entry,sym)+' · SL '+fmtPrice(plan.stop,sym)+' · TP '+fmtPrice(plan.target,sym)+' · R/R '+fmt(plan.rr,2)+'R';
-   return '<div class="signal-item grade-'+grade+'"><div class="signal-main"><div class="signal-item-head"><b>'+sym+'/USDT</b><span class="signal-grade" style="color:'+color+';border-color:'+color+'">'+plan.score+'/100 · '+(grade==='green'?'СИЛЬНИЙ':grade==='yellow'?'СЕРЕДНІЙ':'СЛАБКИЙ')+'</span></div><small>'+plan.label+' · RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'×</small><small>'+escapeHtml(plan.reason)+'</small><div class="signal-breakdown">'+details+'</div><small>'+riskLine+'</small></div><div class="signal-price"><b class="'+(isShort?'red':'green')+'">'+fmtPrice(d.price,sym)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
+   return '<div class="signal-item grade-'+grade+'" data-coin="'+escapeHtml(sym)+'"><div class="signal-main"><div class="signal-item-head"><b>'+sym+'/USDT</b><span class="signal-grade" style="color:'+color+';border-color:'+color+'">'+plan.score+'/100 · '+(grade==='green'?'СИЛЬНИЙ':grade==='yellow'?'СЕРЕДНІЙ':'СЛАБКИЙ')+'</span></div><small>'+plan.label+' · RSI '+fmt(d.rsi,1)+' · обсяг '+fmt(d.volRatio,2)+'×</small><small>'+escapeHtml(plan.reason)+'</small><div class="signal-breakdown">'+details+'</div><small>'+riskLine+'</small></div><div class="signal-price"><b class="'+(isShort?'red':'green')+'">'+fmtPrice(d.price,sym)+'</b><small>'+signed(d.change24)+' · 24H</small></div></div>';
   }).join('');
  };
  const longs=makeRows('long'),shorts=makeRows('short');
@@ -2385,7 +2385,7 @@ function renderEarlyBoard(){
   const flowHtml=x.flow?'<div class="early-evidence"><b>Потік TOP-100:</b> '+(isShort?'продажі':'покупки')+' '+fmt(x.flow.share,1)+'% · '+x.flow.sample+' угод · великі купівлі '+moneyShort(x.flow.largeBuy)+' / продажі '+moneyShort(x.flow.largeSell)+' · зміна 24H '+signed(x.flow.change24)+'</div>':'';
   const flowOnly=x.techScore==null?'<div class="early-warning">Це сигнал потоку угод без підтвердження технічними показниками для цієї монети.</div>':'';
   const scoreParts=x.techScore!=null?'Технічна оцінка '+x.techScore+'/100'+(x.flowScore!=null?' · FLOW '+x.flowScore+'/100 · підсумок 70/30':''):'FLOW '+x.flowScore+'/100';
-  return '<div class="signal-item grade-'+grade+' early-card"><div class="signal-main"><div class="signal-item-head"><b>'+escapeHtml(x.sym)+'/USDT · '+x.side+'</b><span class="signal-grade" style="color:'+color+';border-color:'+color+'">'+x.score+'/100 · '+(grade==='green'?'СИЛЬНИЙ':grade==='yellow'?'СЕРЕДНІЙ':'СЛАБКИЙ')+'</span></div><small>'+escapeHtml(x.stage)+' · '+scoreParts+' · '+btcMode+'</small><div class="flow-bar"><span style="width:'+x.score+'%;background:'+color+'"></span></div><small>'+techMetrics+'</small>'+(breakdown?'<div class="signal-breakdown">'+breakdown+'</div>':'')+(missing?'<div class="early-warning">Не вистачає балів: '+escapeHtml(missing)+'.</div>':'')+flowHtml+flowOnly+(st.rr!=null?'<small>Орієнтовне співвідношення прибуток/ризик: '+fmt(st.rr,2)+'R · це не підтвердження входу.</small>':'')+'</div><div class="signal-price"><b class="'+(isShort?'red':'green')+'">'+(d.price!=null?fmtPrice(d.price,x.sym):'—')+'</b><small>'+(d.change24!=null?signed(d.change24)+' · 24H':'')+'</small></div></div>';
+  return '<div class="signal-item grade-'+grade+' early-card" data-coin="'+escapeHtml(x.sym)+'"><div class="signal-main"><div class="signal-item-head"><b>'+escapeHtml(x.sym)+'/USDT · '+x.side+'</b><span class="signal-grade" style="color:'+color+';border-color:'+color+'">'+x.score+'/100 · '+(grade==='green'?'СИЛЬНИЙ':grade==='yellow'?'СЕРЕДНІЙ':'СЛАБКИЙ')+'</span></div><small>'+escapeHtml(x.stage)+' · '+scoreParts+' · '+btcMode+'</small><div class="flow-bar"><span style="width:'+x.score+'%;background:'+color+'"></span></div><small>'+techMetrics+'</small>'+(breakdown?'<div class="signal-breakdown">'+breakdown+'</div>':'')+(missing?'<div class="early-warning">Не вистачає балів: '+escapeHtml(missing)+'.</div>':'')+flowHtml+flowOnly+(st.rr!=null?'<small>Орієнтовне співвідношення прибуток/ризик: '+fmt(st.rr,2)+'R · це не підтвердження входу.</small>':'')+'</div><div class="signal-price"><b class="'+(isShort?'red':'green')+'">'+(d.price!=null?fmtPrice(d.price,x.sym):'—')+'</b><small>'+(d.change24!=null?signed(d.change24)+' · 24H':'')+'</small></div></div>';
  }).join('');
  const summary='<div class="early-summary">'+btcMode+' · технічних кандидатів/зон: '+technicalCount+' · TOP-100 потік: '+flowCount+' · відсіяно як запізнілі: '+excludedLate+'. Показано до 15 найкращих унікальних монет/напрямків.</div>';
  el.innerHTML=items.length?summary+cards:'<div class="early-summary">'+btcMode+' · технічних кандидатів немає · TOP-100 потік '+flowCount+' · відсіяно запізнілих: '+excludedLate+'.</div><div class="signal-empty">Наразі немає сигналів, що проходять мінімальний поріг. Це краще, ніж показувати слабкі або запізнілі входи.</div>';
@@ -2467,7 +2467,7 @@ function renderSwingBoard(){
    const stamp=item.last_closed_at||data?.last_closed_at;
    const date=stamp?new Date(stamp):null;
    const time=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'час свічки н/д';
-   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>'+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+escapeHtml(item.reason||'')+' · '+time+'</div></article>';
+   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>'+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+escapeHtml(item.reason||'')+' · '+time+'</div></article>';
   }).join(''):'<div class="strategy-a-empty">Немає монет у цій групі</div>';
  }
  const stamp=data?.last_closed_at,date=stamp?new Date(stamp):null;
@@ -2495,7 +2495,7 @@ function renderScalpingBoard(){
    const time=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'н/д';
    const signalTime=item.signal_time?new Date(item.signal_time).toLocaleString('uk-UA'):'н/д';
    const signalLabel=status==='LONG'?'LONG close':status==='EXIT'?'EXIT close':'Ціна входу';
-   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-scalping-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>Поточна '+current+'</b><span>'+signalLabel+': '+signal+'</span></div><div class="strategy-a-reason">Пробій 55: '+breakout+' · Вихід 20: '+exit+'<br>Свічка: '+time+' · Сигнал: '+signalTime+'</div></article>';
+   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-scalping-coin="'+escapeHtml(symbol)+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>Поточна '+current+'</b><span>'+signalLabel+': '+signal+'</span></div><div class="strategy-a-reason">Пробій 55: '+breakout+' · Вихід 20: '+exit+'<br>Свічка: '+time+' · Сигнал: '+signalTime+'</div></article>';
   }).join(''):'<div class="strategy-a-empty">Немає монет у цій групі</div>';
  }
  const stamp=data?.last_closed_at,date=stamp?new Date(stamp):null;
@@ -2524,7 +2524,7 @@ function renderStrategyABoard(){
    const date=stamp?new Date(stamp):null;
    const time=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'час свічки н/д';
    const explanation=status==='LONG'?'Вхід за Medium-term · '+time:status==='HOLD'?'Позиція відкрита за Medium-term':'Вихід за Medium-term · '+time;
-   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>'+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+explanation+'</div></article>';
+   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>'+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+explanation+'</div></article>';
   }).join(''):'<div class="strategy-a-empty">Немає монет у цій групі</div>';
  });
  const stamp=data?.last_closed_at;
@@ -2568,9 +2568,9 @@ function drawRows(){
  }).join('')||'<tr><td colspan="12">Нічого не знайдено</td></tr>';
  // Вибір монети тільки через звичайний click. Не використовуємо touchend:
  // touchend спрацьовував і після прокручування, через що випадково вибиралась монета.
- $('rows').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)selectCoin(tr.dataset.s)};
+ $('rows').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)selectCoin(tr.dataset.s,true)};
 }
-function selectCoin(s){
+function selectCoin(s,focusChart=false){
  if(!COINS.includes(s))return;
  if(state.activeStrategyId==='scalping'&&!['BTC','ETH','SOL'].includes(s)){if($('chartCoin'))$('chartCoin').value=state.selected;return;}
  playCoinClick();
@@ -2584,7 +2584,17 @@ function selectCoin(s){
   void chartPanel.offsetWidth;
   chartPanel.classList.add('chart-focus-effect');
  }
- // Не прокручуємо сторінку після вибору монети: графік залишається на місці.
+ if(focusChart)focusSelectedCoinChart();
+}
+function focusSelectedCoinChart(){
+ const chartTab=document.querySelector('.strong-tab[id="strong-tab-chart"]');
+ if(chartTab&&chartTab.getAttribute('aria-selected')!=='true')chartTab.click();
+ const target=$('priceChart')?.closest('.layout.chart-layout > section')||$('chartTitle');
+ if(!target)return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
+ }));
 }
 function drawDetails(){
  const d=state.data[state.selected];
@@ -2946,6 +2956,12 @@ $('notifyBtn').addEventListener('click',async()=>{
  finally{notifyBusy=false;syncNotifyButton()}
 });
 syncNotifyButton();
+document.addEventListener('click',event=>{
+ const card=event.target.closest('[data-coin]');
+ if(!card)return;
+ const symbol=card.dataset.coin;
+ if(COINS.includes(symbol))selectCoin(symbol,true);
+});
 const indicatorMenuToggle=$('indicatorMenuToggle'),indicatorMenu=$('indicatorMenu');
 if(indicatorMenuToggle&&indicatorMenu)indicatorMenuToggle.addEventListener('click',()=>{indicatorMenu.hidden=!indicatorMenu.hidden;indicatorMenuToggle.setAttribute('aria-expanded',String(!indicatorMenu.hidden));playCoinClick()});
 document.querySelectorAll('[data-indicator]').forEach(el=>el.addEventListener('click',()=>{el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');playCoinClick();syncIndicatorVisibility(true)}));
