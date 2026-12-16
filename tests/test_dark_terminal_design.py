@@ -84,12 +84,13 @@ class DarkTerminalDesignContractTests(unittest.TestCase):
         self.assertIn("@media(max-width:1050px)", self.html)
         self.assertIn(".chart-layout{grid-template-columns:1fr!important}", self.html)
 
-    def test_quick_navigation_is_styled_and_omits_legacy_classic_signals(self):
-        self.assertIn('class="quick-nav"', self.html)
-        for target in ("#nav-market", "#nav-flow", "#nav-history"):
-            self.assertIn('href="' + target + '"', self.html)
+    def test_bottom_quick_navigation_is_absent_per_task046(self):
+        self.assertNotIn('class="quick-nav"', self.html)
+        self.assertNotIn('href="#nav-market"', self.html)
+        self.assertNotIn('href="#nav-flow"', self.html)
+        self.assertNotIn('href="#nav-history"', self.html)
         self.assertNotIn('href="#nav-signals"', self.html)
-        self.assertIn(".quick-nav a:hover", self.html)
+        self.assertEqual(self.html.count("['market','Ринок'"), 1)
 
 
 if __name__ == "__main__":
