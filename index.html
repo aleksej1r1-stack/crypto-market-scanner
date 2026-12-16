@@ -2587,7 +2587,7 @@ function selectCoin(s,focusChart=false){
  if(focusChart)focusSelectedCoinChart();
 }
 function focusSelectedCoinChart(){
- const chartTab=$('strong-tab-chart');
+ const chartTab=document.querySelector('.strong-tab[id="strong-tab-chart"]');
  if(chartTab&&chartTab.getAttribute('aria-selected')!=='true')chartTab.click();
  const target=$('priceChart')?.closest('.layout.chart-layout > section')||$('chartTitle');
  if(!target)return;
