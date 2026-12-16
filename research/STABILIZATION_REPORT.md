@@ -34,7 +34,7 @@ Initial stabilization commit: `c60c0b1fd505661886958cbea958a0574c423964`
 
 - Static source checks: SUCCESS — exactly one inline script; one empty external script tag; selectors, marker generation, and visible-range positioning calls remain; quick-nav builder, guide renderer, and Scalping legend are absent.
 - Overlay mapping check: SUCCESS — every chart overlay series is either covered by an existing indicator switch, one of the new individual switches, or intentionally hidden (Fib price lines).
-- GitHub Actions: NOT RUN / no run ID issued. The repository returned zero workflow runs for the implementation commit for both `push` and `pull_request` events, and the commit combined status returned no status checks. Therefore an Actions SUCCESS and run ID cannot honestly be reported yet.
+- GitHub Actions: NOT RUN / no run ID issued. The repository returned zero workflow runs for the final commit for both `push` and `pull_request` events, and the commit combined status returned no status checks. No browser/runtime or deployed-site interaction test was executed. Therefore an Actions SUCCESS and run ID cannot honestly be reported yet.
 
 ## CI run record
 
