@@ -31,6 +31,10 @@ class Task049BinanceCoinTabsTests(unittest.TestCase):
         self.assertIn("Історичний максимум", self.html)
         self.assertIn("джерело або розподіл за розміром угод ще не підключено", self.html)
 
+    def test_unavailable_coin_does_not_leave_previous_coin_values_visible(self):
+        self.assertIn("if(!d||d.error){", self.html)
+        self.assertIn("Для '+escapeHtml(state.selected)+' наразі немає доступних ринкових даних.", self.html)
+
     def test_task046_removals_and_protected_controls_remain(self):
         self.assertNotIn('class="quick-nav"', self.html)
         self.assertNotIn('href="#nav-market"', self.html)
