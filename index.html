@@ -1634,6 +1634,20 @@ body.swing-chart-mode #chartInterval{display:none!important}
 body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
 @media(max-width:600px){body.swing-chart-mode .chartbox{height:340px}.swing-chart-legend{gap:9px;font-size:9px}}
 
+/* TASK-039: strategy-specific indicator presentation only */
+#chartInterval,#chartMaPanel,.indicator-controls,#indicatorReadout,#candleInfo,#macdPanel,#adxPanel{display:none!important}
+.strategy-indicator-guide{margin:12px 0 2px;padding:13px 15px;border:1px solid rgba(121,173,255,.2);border-radius:12px;background:rgba(7,14,27,.72);color:#dce7fa}
+.strategy-indicator-guide h3{margin:0 0 8px;font-size:12px;letter-spacing:.45px;color:#a9c8ff}
+.strategy-indicator-guide p{margin:5px 0;color:#aebbd0;font-size:11px;line-height:1.6}
+.strategy-indicator-guide .guide-levels{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.strategy-indicator-guide .guide-levels span{padding:5px 8px;border:1px solid rgba(145,164,197,.2);border-radius:7px;font-size:10px;color:#dce7fa}
+.strategy-indicator-guide .guide-note{color:#ffd078}
+.strategy-indicator-guide[hidden]{display:none!important}
+body.strategy-medium-mode #rsiPanel{display:block!important}
+body.strategy-medium-mode #rsiPanel .rsi-caption{color:#aebbd0}
+body.strategy-medium-mode .chartbox{height:350px}
+@media(max-width:600px){.strategy-indicator-guide{padding:11px}.strategy-indicator-guide p{font-size:10px}}
+
 /* Keep the Lightweight Charts TradingView attribution visible and clickable, at a smaller size. */
 #priceChart a[href*="tradingview.com"],
 #rsiChart a[href*="tradingview.com"],
@@ -1656,20 +1670,7 @@ body.swing-chart-mode .charthead{border-bottom-color:rgba(173,184,199,.22)}
 .strategy-choice.planned{cursor:default;opacity:.62;border-style:dashed}
 .strategy-choice:disabled{cursor:not-allowed}
 @media(max-width:760px){.strategy-choice-grid{grid-template-columns:1fr}.strategy-choice{padding:13px}}
-.last-closed-candle{margin:7px 2px 10px;padding:8px 10px;border-left:2px solid var(--blue);border-radius:0 8px 8px 0;background:rgba(125,190,255,.06);color:var(--muted);font-size:11px;line-height:1.45;font-variant-numeric:tabular-nums}@media(max-width:600px){.last-closed-candle{font-size:10px;padding:7px 8px}}/* TASK-039: strategy-specific indicator presentation only */
-#chartInterval,#chartMaPanel,.indicator-controls,#indicatorReadout,#candleInfo,#macdPanel,#adxPanel{display:none!important}
-.strategy-indicator-guide{margin:12px 0 2px;padding:13px 15px;border:1px solid rgba(121,173,255,.2);border-radius:12px;background:rgba(7,14,27,.72);color:#dce7fa}
-.strategy-indicator-guide h3{margin:0 0 8px;font-size:12px;letter-spacing:.45px;color:#a9c8ff}
-.strategy-indicator-guide p{margin:5px 0;color:#aebbd0;font-size:11px;line-height:1.6}
-.strategy-indicator-guide .guide-levels{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
-.strategy-indicator-guide .guide-levels span{padding:5px 8px;border:1px solid rgba(145,164,197,.2);border-radius:7px;font-size:10px;color:#dce7fa}
-.strategy-indicator-guide .guide-note{color:#ffd078}
-.strategy-indicator-guide[hidden]{display:none!important}
-body.strategy-medium-mode #rsiPanel{display:block!important}
-body.strategy-medium-mode #rsiPanel .rsi-caption{color:#aebbd0}
-body.strategy-medium-mode .chartbox{height:350px}
-@media(max-width:600px){.strategy-indicator-guide{padding:11px}.strategy-indicator-guide p{font-size:10px}}
-</style></head>
+.last-closed-candle{margin:7px 2px 10px;padding:8px 10px;border-left:2px solid var(--blue);border-radius:0 8px 8px 0;background:rgba(125,190,255,.06);color:var(--muted);font-size:11px;line-height:1.45;font-variant-numeric:tabular-nums}@media(max-width:600px){.last-closed-candle{font-size:10px;padding:7px 8px}}</style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Професійний аналіз крипторинку</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
 <div id="dataHealth" class="data-health" aria-live="polite">Діагностика джерел очікує першого оновлення…</div>
@@ -2814,7 +2815,7 @@ async function loadSwingCandlestickChart(){
   const lastIndex=candles.length-1,visibleBars=Math.max(45,Math.min(90,Math.floor((el.clientWidth||600)/7))),half=visibleBars/2;
   pc.timeScale().setVisibleLogicalRange({from:Math.max(-1,lastIndex-half),to:lastIndex+half});
   if(msg)msg.style.display='none';
-  $('chartTitle').textContent='Графік '+coin+'/USDT · Swing · '+candles.length+' свічок';
+  $('chartTitle').textContent='Графік '+coin+'/USDT · 1D · Swing · '+candles.length+' свічок';
  }catch(error){
   if(request!==state.chartRequest)return;
   if(msg){msg.style.display='block';msg.textContent='Помилка денного графіка '+coin+': '+(error.message||'невідома помилка')+'.'}
