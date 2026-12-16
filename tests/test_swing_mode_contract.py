@@ -11,14 +11,15 @@ class SwingModeContractTests(unittest.TestCase):
         self.assertIn('"states":swing_by_symbol', scanner)
         self.assertIn('from swing_donchian import calculate_swing_state', scanner)
 
-    def test_browser_reads_server_states_without_recalculating_donchian(self):
+    def test_browser_keeps_server_signal_states_and_only_calculates_display_lines(self):
         html = Path("index.html").read_text(encoding="utf-8")
         self.assertIn("state.swing=data.swing||null;", html)
         self.assertIn("const data=state.swing,states=data?.states||{};", html)
         self.assertNotIn("calculate_swing_state", html)
         self.assertIn("state.scalping=data.scalping||null;", html)
         self.assertIn("const data=state.swing,states=data?.states||{};", html)
-        self.assertIn("donchian55_high", html.lower())
+        self.assertIn("candles.slice(i-55,i)", html)
+        self.assertIn("candles.slice(i-20,i)", html)
         self.assertNotIn("calculate_scalping_state", html)
 
     def test_swing_mode_is_available_but_other_modes_are_planned(self):
