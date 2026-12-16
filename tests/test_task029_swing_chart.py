@@ -33,16 +33,16 @@ class SwingChartContractTests(unittest.TestCase):
 
     def test_swing_hides_classic_controls_but_keeps_interval_selector_visible(self):
         self.assertNotIn("body.swing-chart-mode #chartInterval", HTML)
-        self.assertNotRegex(HTML, r"#chartInterval\\s*\\{[^}]*display\\s*:\\s*none")
+        self.assertNotRegex(HTML, r"#chartInterval\s*\{[^}]*display\s*:\s*none")
         self.assertIn("body.swing-chart-mode #rsiPanel", HTML)
         self.assertIn("body.swing-chart-mode .indicator-controls", HTML)
         self.assertIn("state.activeStrategyId==='swing'", HTML)
         self.assertIn("loadSwingCandlestickChart();return", HTML)
 
     def test_one_inline_script_and_one_empty_external_script(self):
-        scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", HTML, re.IGNORECASE)
-        inline = [(attrs, body) for attrs, body in scripts if not re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
-        external = [(attrs, body) for attrs, body in scripts if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
+        scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", HTML, re.IGNORECASE)
+        inline = [(attrs, body) for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        external = [(attrs, body) for attrs, body in scripts if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
         self.assertEqual(len(inline), 1)
         self.assertEqual(len(external), 1)
         self.assertEqual(external[0][1].strip(), "")
