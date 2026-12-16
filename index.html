@@ -2097,7 +2097,7 @@ function connectBinanceLive(){
   if(t.P!=null)state.data[symbol].change24=Number(t.P);
   if(t.h!=null)state.data[symbol].high24=Number(t.h);
   if(t.l!=null)state.data[symbol].low24=Number(t.l);
-  if(t.q!=null)state.data[symbol].volume24Quote=Number(t.q);
+  if(t.q!=null){state.data[symbol].volume24Quote=Number(t.q);state.data[symbol].marketVolume24=Number(t.q);}
   if(symbol===state.chartCoin)updateChartLivePrice(Number(t.c));
   state.liveDirty=true;
  }
