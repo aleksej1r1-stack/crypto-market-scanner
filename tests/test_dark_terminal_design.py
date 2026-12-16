@@ -40,9 +40,9 @@ class DarkTerminalDesignContractTests(unittest.TestCase):
             "fmtPrice(asset.price)",
             "signed(asset.change24)",
             "item.last_closed_at||data?.last_closed_at",
-            "Вхід за стратегією A",
-            "Позиція відкрита за правилами A",
-            "Вихід за правилами A",
+            "Вхід за Medium-term",
+            "Позиція відкрита за Medium-term",
+            "Вихід за Medium-term",
         ):
             self.assertIn(token, self.html)
 

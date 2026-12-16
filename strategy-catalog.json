@@ -4,7 +4,7 @@
   "strategies": [
     {
       "id": "classic_4h",
-      "name": "Середньострокова · 4H",
+      "name": "Medium-term",
       "status": "active",
       "enabled": true,
       "supported_timeframes": [
@@ -13,11 +13,11 @@
       "supported_market_modes": [
         "SPOT"
       ],
-      "description": "Стратегія A: серверні стани LONG/HOLD/EXIT за закритими 4H-свічками."
+      "description": "Серверні стани LONG/HOLD/EXIT за закритими свічками."
     },
     {
       "id": "swing",
-      "name": "Swing · Donchian 55/20",
+      "name": "Swing",
       "status": "active",
       "enabled": true,
       "description": "Денні серверні стани LONG/HOLD/EXIT за закритими свічками; Donchian 55/20 + SMA200.",
@@ -45,10 +45,10 @@
     },
     {
       "id": "scalping",
-      "name": "Scalping · Donchian 55/20",
+      "name": "Scalping",
       "status": "active",
       "enabled": true,
-      "description": "Експериментально: BTC/ETH/SOL · Donchian 55/20 + 4H MA200. Не пройшла правило відбору.",
+      "description": "Експериментально: BTC/ETH/SOL · Donchian 55/20 + MA200. Не пройшла правило відбору.",
       "supported_timeframes": [
         "30m"
       ],
