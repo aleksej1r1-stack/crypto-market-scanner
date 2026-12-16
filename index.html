@@ -2095,6 +2095,9 @@ function connectBinanceLive(){
   if(!state.data[symbol]||t.c==null)return;
   state.data[symbol].price=Number(t.c);
   if(t.P!=null)state.data[symbol].change24=Number(t.P);
+  if(t.h!=null)state.data[symbol].high24=Number(t.h);
+  if(t.l!=null)state.data[symbol].low24=Number(t.l);
+  if(t.q!=null)state.data[symbol].volume24Quote=Number(t.q);
   if(symbol===state.chartCoin)updateChartLivePrice(Number(t.c));
   state.liveDirty=true;
  }
@@ -2634,20 +2637,23 @@ function drawCoinScreenInfo(){
   ['Максимальна пропозиція',pick('max_supply')==null?null:coinInfoValue(pick('max_supply'),'supply')],
   ['Історичний максимум',pick('ath')==null?null:coinInfoValue(pick('ath'),'money')],
   ['Історичний мінімум',pick('atl')==null?null:coinInfoValue(pick('atl'),'money')],
-  ['Максимум за 24 години',null],['Мінімум за 24 години',null]
+  ['Максимум за 24 години',d.high24],['Мінімум за 24 години',d.low24]
  ];
  const grid=$('coinInfoGrid');if(grid)grid.innerHTML=info.map(([label,value])=>'<div class="coin-info-stat"><span>'+label+'</span><b>'+escapeHtml(value==null?'немає даних':String(value))+'</b></div>').join('');
- const flow=d.flow||d.periodFlow||null,period=d.periodFlow||flow?.period_flow||flow;
- const groups=[['Великі угоди','large'],['Середні угоди','medium'],['Малі угоди','small']];
- const aliases={large:['large','large_trades','large_quote','large_volume'],medium:['medium','medium_trades','medium_quote','medium_volume'],small:['small','small_trades','small_quote','small_volume']};
- const findGroup=key=>{for(const name of aliases[key]){const value=period?.[name];if(value!=null)return value;}return null;};
- const values=groups.map(([label,key])=>({label,value:findGroup(key)}));
+ const flow=d.flow||null,period=d.periodFlow||flow?.period_flow||null,windows=period?.windows||{};
+ const largeBuy=flow?.large_buy_quote,largeSell=flow?.large_sell_quote;
+ const hasLarge=largeBuy!=null||largeSell!=null,hasTickerFlow=flow?.buy_quote!=null||flow?.sell_quote!=null;
  const content=$('coinDataContent');if(content){
-  const available=values.some(item=>item.value!=null);
-  if(!flow||!available)content.innerHTML='<div class="coin-flow-empty">Потік великих / середніх / малих угод: джерело або розподіл за розміром угод ще не підключено. Числа не підставляються з інших монет чи джерел.</div>';
-  else content.innerHTML='<p class="coin-data-note">Показані лише значення, які надійшли для '+escapeHtml(state.selected)+'.</p><div class="coin-info-grid">'+values.map(item=>'<div class="coin-info-stat"><span>'+item.label+'</span><b>'+escapeHtml(item.value==null?'немає даних':typeof item.value==='object'?JSON.stringify(item.value):String(item.value))+'</b></div>').join('')+'</div>';
+  if(!flow||flow.error)content.innerHTML='<div class="coin-flow-empty">Джерело потоку угод для цієї монети недоступне'+(flow?.error?': '+escapeHtml(flow.error):'.')+' Числа не підставляються з інших монет чи джерел.</div>';
+  else{
+   const moneyValue=value=>value==null?'немає даних':'$'+moneyShort(value);
+   const rows=[['Великі угоди ≥ $25 000',hasLarge?(moneyValue(largeBuy)+' купівлі · '+moneyValue(largeSell)+' продажі'):'немає даних'],['Середні угоди','джерело не розділяє цей розмір'],['Малі угоди','джерело не розділяє цей розмір']];
+   const periods=['1h','4h','24h'].map(key=>{const item=windows[key];return item?'<div class="coin-info-stat"><span>Taker-потік · '+key+'</span><b>Купівлі '+moneyValue(item.buy_quote)+' · продажі '+moneyValue(item.sell_quote)+'</b></div>':''}).join('');
+   const summary=hasTickerFlow?'<p class="coin-data-note">Binance Spot aggTrades · вибірка '+escapeHtml(String(flow.sample_trades??'н/д'))+' угод. Купівлі '+moneyValue(flow.buy_quote)+' · продажі '+moneyValue(flow.sell_quote)+'.</p>':'';
+   content.innerHTML=summary+'<div class="coin-info-grid">'+rows.map(([label,value])=>'<div class="coin-info-stat"><span>'+label+'</span><b>'+escapeHtml(value)+'</b></div>').join('')+periods+'</div>';
+  }
  }
- const summary=$('coinPriceSummary');if(summary){const stats=[['Ціна',d.price==null?'немає даних':'$'+fmtPrice(d.price,state.selected)],['24 год',d.change24==null?'немає даних':coinInfoValue(d.change24,'percent')],['Макс. 24 год','немає даних'],['Мін. 24 год','немає даних'],['Обсяг 24 год',coinInfoValue(d.marketVolume24??d.volume24Quote,'money')]];summary.innerHTML=stats.map(([label,value])=>'<div class="coin-price-stat"><span>'+label+'</span><b>'+escapeHtml(String(value))+'</b></div>').join('');}
+ const summary=$('coinPriceSummary');if(summary){const stats=[['Ціна',d.price==null?'немає даних':'$'+fmtPrice(d.price,state.selected)],['24 год',d.change24==null?'немає даних':coinInfoValue(d.change24,'percent')],['Макс. 24 год',d.high24==null?'немає даних':'$'+fmtPrice(d.high24,state.selected)],['Мін. 24 год',d.low24==null?'немає даних':'$'+fmtPrice(d.low24,state.selected)],['Обсяг 24 год',coinInfoValue(d.marketVolume24??d.volume24Quote,'money')]];summary.innerHTML=stats.map(([label,value])=>'<div class="coin-price-stat"><span>'+label+'</span><b>'+escapeHtml(String(value))+'</b></div>').join('');}
 }
 function focusSelectedCoinChart(){
  const chartTab=document.querySelector('.strong-tab[id="strong-tab-chart"]');
