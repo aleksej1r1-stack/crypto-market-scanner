@@ -37,11 +37,14 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertIn("loadScalpingCandlestickChart();return", HTML)
         self.assertIn("nodes.signals.hidden=true", HTML)
 
-    def test_medium_term_chart_timeframe_selector_and_daily_swing_chart_remain(self):
+    def test_interval_selector_is_visible_and_applies_to_all_active_strategy_charts(self):
         self.assertIn('id="chartInterval"', HTML)
         self.assertIn("state.chartInterval", HTML)
-        self.assertIn("interval=1d&limit=500", HTML)
-        self.assertIn("state.chartLoadedInterval='1d'", HTML)
+        self.assertNotIn("body.swing-chart-mode #chartInterval", HTML)
+        self.assertIn("interval=encodeURIComponent(interval)", HTML)
+        self.assertIn("state.chartLoadedInterval=interval", HTML)
+        self.assertIn("intervalLabel", HTML)
+        self.assertIn("state.chartSeries.dailySma200", HTML)
 
     def test_catalog_names_match_the_user_facing_strategy_cards(self):
         strategies = {item["id"]: item for item in CATALOG["strategies"]}
@@ -52,8 +55,8 @@ class StrategiesMainPageTests(unittest.TestCase):
 
     def test_exactly_one_inline_script_and_empty_external_script_bodies(self):
         tags = re.findall(r"<script([^>]*)>(.*?)</script>", HTML, re.IGNORECASE | re.DOTALL)
-        inline = [(attrs, body) for attrs, body in tags if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
-        external = [(attrs, body) for attrs, body in tags if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
+        inline = [(attrs, body) for attrs, body in tags if not re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
+        external = [(attrs, body) for attrs, body in tags if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE)]
         self.assertEqual(len(inline), 1)
         self.assertTrue(external)
         self.assertTrue(all(not body.strip() for _, body in external))
