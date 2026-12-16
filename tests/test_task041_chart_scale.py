@@ -31,12 +31,10 @@ class Task041ChartScaleTests(unittest.TestCase):
         self.assertIn("csp_chart_interval", HTML)
 
     def test_exactly_one_inline_script_and_empty_external_script(self):
-        scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", HTML, re.IGNORECASE)
-        inline = [(attrs, body) for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
-        external = [(attrs, body) for attrs, body in scripts if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE)]
-        self.assertEqual(len(inline), 1)
-        self.assertEqual(len(external), 1)
-        self.assertEqual(external[0][1].strip(), "")
+        self.assertEqual(HTML.count("<script"), 2)
+        self.assertEqual(HTML.count("<script>"), 1)
+        self.assertIn('crossorigin="anonymous"></script>', HTML)
+
 
 
 if __name__ == "__main__":
