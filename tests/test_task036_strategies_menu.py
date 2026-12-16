@@ -28,7 +28,13 @@ class StrategiesMenuTask036Tests(unittest.TestCase):
         self.assertIn("nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,nodes.chart", HTML)
         for node in ('id="strategyALong"', 'id="swingLong"', 'id="scalpingLong"', 'id="chartInterval"'):
             self.assertIn(node, HTML)
-        self.assertIn("intervalLabel=interval==='4h'?'4 год'", HTML)
+        # The chart now maps every supported interval through a lookup table.
+        # Keep this assertion aligned with the current implementation rather than
+        # requiring the obsolete 4h-only ternary removed by PR #94.
+        self.assertIn("intervalLabel=({'1m':'1 хв'", HTML)
+        self.assertIn("'4h':'4 год'", HTML)
+        self.assertIn("'1M':'1 місяць'", HTML)
+        self.assertIn("String(interval).toUpperCase()", HTML)
         self.assertNotIn("interval.toUpperCase()", HTML)
 
     def test_visible_legacy_labels_are_removed(self):
