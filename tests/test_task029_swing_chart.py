@@ -26,7 +26,8 @@ class SwingChartContractTests(unittest.TestCase):
         self.assertIn("color:'#05070c'", HTML)
         self.assertIn("addLine(upper,'#32e0a1',2)", HTML)
         self.assertIn("addLine(lower,'#ff647f',2)", HTML)
-        self.assertIn("addLine(average,'#aab3c0',2)", HTML)
+        self.assertIn("state.chartSeries.swingSma200=smaLine", HTML)
+        self.assertIn("autoscaleInfoProvider:()=>null", HTML)
         style = HTML.split("</style>", 1)[0]
         self.assertIn('#priceChart a[href*="tradingview.com"]', style)
         self.assertIn("transform:scale(.6)", style)
