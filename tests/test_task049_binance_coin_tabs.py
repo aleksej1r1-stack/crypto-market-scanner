@@ -40,7 +40,8 @@ class Task049BinanceCoinTabsTests(unittest.TestCase):
         self.assertIn("немає даних", self.html)
         self.assertIn("Максимум за 24 години", self.html)
         self.assertIn("Історичний максимум", self.html)
-        self.assertIn("джерело або розподіл за розміром угод ще не підключено", self.html)
+        self.assertIn("джерело не розділяє цей розмір", self.html)
+        self.assertIn("Джерело потоку угод для цієї монети недоступне", self.html)
 
     def test_unavailable_coin_does_not_leave_previous_coin_values_visible(self):
         self.assertIn("if(!d||d.error){", self.html)
