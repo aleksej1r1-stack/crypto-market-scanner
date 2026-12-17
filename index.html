@@ -1988,6 +1988,7 @@ document.querySelectorAll('[data-strategy-select]').forEach(button=>button.addEv
 async function loadStrategyCatalog(){
  try{const response=await fetch(appAssetUrl('./strategy-catalog.json?t='+Date.now()),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);applyStrategyCatalog(await response.json());}
  catch(error){try{applyStrategyCatalog(fallbackStrategyCatalog);$('strategyStatus').textContent='Резервний каталог стратегій. Не вдалося завантажити strategy-catalog.json.';}catch(_){$('strategyStatus').textContent='Каталог стратегій тимчасово недоступний.';}console.warn('Strategy catalog unavailable',error);}
+ drawChart();
 }
 
 let soundEnabled=true;
@@ -2878,6 +2879,12 @@ function applyChartMarkers(){
  const showSignals=toggle?toggle.getAttribute('aria-pressed')==='true':true;
  state.candleSeries.setMarkers(showSignals?(state.chartSignalMarkers||[]):[]);
 }
+function rebuildActiveChartMarkers(){
+ if(!state.candleSeries||!Array.isArray(state.chartCandles)||!state.chartCandles.length||state.chartCoin!==state.selected)return 0;
+ state.chartSignalMarkers=buildStrategySignalMarkers(state.selected,state.chartCandles,state.chartLoadedInterval||state.chartInterval);
+ applyChartMarkers();
+ return state.chartSignalMarkers.length;
+}
 function syncIndicatorVisibility(persist=true){
  const enabled={};document.querySelectorAll('[data-indicator]').forEach(el=>enabled[el.dataset.indicator]=el.getAttribute('aria-pressed')==='true');
  const show=(key,on)=>{const series=state.chartSeries[key];if(series)series.applyOptions({visible:!!on})};
@@ -3089,8 +3096,7 @@ function updateChartSeriesForHistory(){
  const dx=adxValues(candles);set('adx',dx.adx);set('diPlus',dx.plus);set('diMinus',dx.minus);
  const volume=state.volumeSeries;
  if(volume)volume.setData(raw.map((k,i)=>({time:times[i],value:volumes[i],color:+k[4]>=+k[1]?'rgba(53,212,154,.48)':'rgba(255,100,124,.48)'})));
- state.chartSignalMarkers=buildStrategySignalMarkers(state.selected,candles,state.chartLoadedInterval||state.chartInterval);
- applyChartMarkers();
+ rebuildActiveChartMarkers();
 }
 async function loadOlderChartHistory(chart,coin,interval,request){
  if(state.chartHistoryLoading||state.chartHistoryExhausted||state.chartHistoryRequest!==request||request!==state.chartRequest)return;
@@ -3208,7 +3214,7 @@ async function refresh(options=false){
   state.analysisUpdated=data.generatedAt||Date.now();updateAnalysisFreshness(data.generatedAt);
   $('chartCoin').innerHTML=COINS.map(s=>'<option value="'+s+'">'+s+'/USD</option>').join('');$('chartCoin').value=state.selected;
   $('error').style.display='none';render();
-  if(state.candleSeries&&state.chartCandles?.length&&state.chartCoin===state.selected&&state.chartLoadedInterval===state.chartInterval){state.chartSignalMarkers=buildStrategySignalMarkers(state.selected,state.chartCandles,state.chartLoadedInterval);applyChartMarkers();}
+  rebuildActiveChartMarkers();
  }catch(e){
   if(!quiet){$('error').style.display='block';$('error').textContent='Не вдалося завантажити звіт: '+e.message+'. Перевір, чи завершився запуск GitHub Actions.';}
   $('status').textContent='● Помилка оновлення · '+e.message;$('status').className='status red';

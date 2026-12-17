@@ -77,9 +77,10 @@ class Task062FastChartArrowsTests(unittest.TestCase):
     def test_strategy_markers_are_rebuilt_after_scanner_data_arrives(self):
         body = function_body(HTML, "refresh", "updateAnalysisFreshness", True)
         assign = body.index("state.strategyA=data.strategyA||null")
-        rebuild = body.index("state.chartSignalMarkers=buildStrategySignalMarkers")
+        rebuild = body.index("rebuildActiveChartMarkers()")
         self.assertLess(assign, rebuild)
-        self.assertIn("applyChartMarkers()", body)
+        helper = function_body(HTML, "rebuildActiveChartMarkers", "syncIndicatorVisibility")
+        self.assertIn("applyChartMarkers()", helper)
         marker = function_body(HTML, "buildStrategySignalMarkers", "applyChartMarkers")
         self.assertEqual(marker.count("addMarker('HOLD'"), 1)
         self.assertIn("Array.isArray(item.signal_history)", marker)
