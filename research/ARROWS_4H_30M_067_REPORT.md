@@ -3,7 +3,7 @@
 Date: 2026-12-17  
 Base: `main`  
 Branch: `fix/arrows-4h-30m-067`  
-PR: pending creation; do not merge.
+PR: #122 (open, not merged); do not merge.
 
 ## Scope
 - Medium-term: show LONG / EXIT / HOLD signals on native 4h only.
@@ -51,4 +51,8 @@ A real headless Chromium phone-size run was attempted at 390×844 against both a
 - No workflow files changed.
 
 ## CI
-Pending GitHub Actions on the PR head. Record the successful run ID and tested commit after completion.
+- GitHub Actions **Scanner tests SUCCESS**, run **50164733141** (#457).
+- **378 tests passed**.
+- Dashboard JavaScript, Cloudflare Worker, 132 DOM IDs and workflow YAML validation passed.
+- Tested head commit: `a40747f1f27488c3b677375966a2c0dee92adf87`.
+- PR #122 remains open and unmerged.
