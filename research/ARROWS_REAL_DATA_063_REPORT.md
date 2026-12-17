@@ -3,7 +3,7 @@
 Date: 2026-12-17  
 Base main: 897b066b1d60bbdc396efdfec5391a49c8da868a  
 Branch: fix/arrows-real-data-063  
-PR: pending creation; branch is not merged.
+PR: #118 (open, not merged).
 
 ## Real data inspected
 
@@ -68,6 +68,12 @@ This explains why a successful data refresh and successful deployment did not gu
 - Dashboard JavaScript and Cloudflare Worker syntax checks passed.
 - Dashboard has exactly **one inline script** and all **128** $() DOM references resolve to existing IDs.
 - No workflow files changed. No strategy calculation modules changed: scanner.py, strategy_a.py, swing_donchian.py, and scalping_donchian.py remain untouched.
+
+## GitHub Actions
+
+- PR #118 head commit tested: d1521f65d9559ae09abb779feaf41ff36a43d094.
+- Scanner tests: **SUCCESS**, GitHub Actions run ID **50148235919**.
+- Run URL: https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/50148235919
 
 ## Verification limits
 
