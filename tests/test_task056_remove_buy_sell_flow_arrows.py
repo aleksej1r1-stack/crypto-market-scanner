@@ -15,7 +15,7 @@ class Task056FlowArrowsAndChartWidthTests(unittest.TestCase):
         self.assertNotIn("SELL '+Math.round", HTML)
 
     def test_only_strategy_signal_markers_are_applied(self):
-        self.assertIn("state.candleSeries.setMarkers(showSignals?(state.chartSignalMarkers||[]):[])", HTML)
+        self.assertIn("state.candleSeries.setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[])", HTML)
         self.assertIn("LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'}", HTML)
         self.assertIn("EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'}", HTML)
         self.assertIn("HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}", HTML)
