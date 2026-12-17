@@ -28,9 +28,9 @@ class RemoveDuplicateStrategyACountersTests(unittest.TestCase):
         self.assertIn('id="strategyAHold"', HTML)
         self.assertIn('id="strategyAExit"', HTML)
 
-    def test_verified_statistics_block_is_preserved(self):
-        self.assertIn('<div class="strategy-a-honesty">', HTML)
-        self.assertIn("ПЕРЕВІРЕНА СТАТИСТИКА", HTML)
+    def test_verified_statistics_block_is_removed(self):
+        self.assertNotIn('<div class="strategy-a-honesty">', HTML)
+        self.assertNotIn("ПЕРЕВІРЕНА СТАТИСТИКА", HTML)
 
     def test_existing_server_state_count_is_rendered_in_group_heading(self):
         self.assertIn("item&&item.available===true&&item.status===status", HTML)

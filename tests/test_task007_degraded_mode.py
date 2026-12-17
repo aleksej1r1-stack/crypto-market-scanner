@@ -21,7 +21,7 @@ class DegradedModeAndHistoryDisclosureTests(unittest.TestCase):
 
     def test_win_rate_is_explicitly_a_local_experiment(self):
         self.assertIn("Локальна успішність (експеримент)", self.html)
-        self.assertIn("Це локальний експеримент браузера, не статистика стратегії", self.html)
+        self.assertNotIn("Це локальний експеримент браузера, не статистика стратегії", self.html)
 
 
 if __name__ == "__main__":

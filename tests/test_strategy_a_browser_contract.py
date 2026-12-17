@@ -26,10 +26,10 @@ class StrategyABrowserContractTests(unittest.TestCase):
         ):
             self.assertIn(token, html)
 
-    def test_required_non_advisory_disclaimer_is_visible(self):
+    def test_non_advisory_disclaimer_block_is_removed(self):
         html = Path("index.html").read_text(encoding="utf-8")
-        self.assertIn("не інвестиційна порада", html)
-        self.assertIn("Рішення залишається за користувачем", html)
+        self.assertNotIn("не інвестиційна порада", html)
+        self.assertNotIn("Рішення залишається за користувачем", html)
 
 
 if __name__ == "__main__":

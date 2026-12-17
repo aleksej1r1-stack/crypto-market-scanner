@@ -57,12 +57,12 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))", dashboard)
         self.assertIn("['adx','diPlus','diMinus'].forEach(k=>show(k,enabled.adx))", dashboard)
 
-    def test_chart_panels_share_time_range_and_center_latest_candle(self):
+    def test_chart_panels_share_time_range_and_right_align_latest_candle(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
         self.assertIn("syncChartTimeScales([pc,rc,mc,ac])", dashboard)
         self.assertIn("target.timeScale().setVisibleLogicalRange(range)", dashboard)
-        self.assertIn("chart.timeScale().setVisibleLogicalRange({from:Math.max(-1,lastIndex-half),to:lastIndex+half})", dashboard)
+        self.assertIn("chart.timeScale().setVisibleLogicalRange({from:Math.max(0,lastIndex-visibleBars+1),to:lastIndex})", dashboard)
 
     def test_live_candle_updates_price_volume_and_indicators(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
@@ -74,7 +74,7 @@ class DashboardContractTests(unittest.TestCase):
     def test_chart_resize_tracks_responsive_height_as_well_as_width(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
-        self.assertIn("height=el?.clientHeight||0", dashboard)
+        self.assertIn("height=Math.floor(el?.getBoundingClientRect().height||el?.clientHeight||0)", dashboard)
         self.assertIn("size=width+'x'+height", dashboard)
         self.assertIn("chart.applyOptions({width,height})", dashboard)
 
@@ -112,15 +112,16 @@ class DashboardContractTests(unittest.TestCase):
         subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
 
 
-    def test_data_health_is_a_small_footer_line_below_the_disclaimer(self):
+    def test_data_health_remains_in_footer_without_disclaimer(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         footer_start = dashboard.index(
             "const footer=document.createElement('section');footer.className='strong-system-footer'"
         )
         footer_end = dashboard.index("main.insertBefore(hero", footer_start)
         footer = dashboard[footer_start:footer_end]
-        self.assertLess(footer.index("footer.appendChild(nodes.foot)"),
+        self.assertLess(footer.index("footer.appendChild(nodes.terminal)"),
                         footer.index("footer.appendChild(nodes.health)"))
+        self.assertNotIn("footer.appendChild(nodes.foot)", footer)
         self.assertIn(
             ".strong-system-footer .data-health{display:block;font-size:9px;",
             dashboard,

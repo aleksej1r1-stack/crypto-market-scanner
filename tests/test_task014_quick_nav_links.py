@@ -28,7 +28,7 @@ class QuickNavigationTests(unittest.TestCase):
             "nav-market": "market",
             "nav-flow": "whales", "nav-whales": "whales",
             "nav-capital": "whales", "nav-early": "whales",
-            "nav-history": "whales", "nav-comment": "news", "nav-news": "news",
+            "nav-history": "whales", "nav-news": "news",
         }
         for target, tab in expected.items():
             self.assertIn("'" + target + "':'" + tab + "'", self.dashboard)

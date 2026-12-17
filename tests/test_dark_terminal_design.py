@@ -59,10 +59,10 @@ class DarkTerminalDesignContractTests(unittest.TestCase):
         self.assertIn(".strategy-a-empty{display:block", self.html)
         self.assertIn("overflow-wrap:anywhere", self.html)
 
-    def test_last_closed_candle_and_non_advisory_disclaimer_remain_visible(self):
+    def test_last_closed_candle_remains_and_disclaimer_is_removed(self):
         self.assertIn('id="strategyAUpdated"', self.html)
-        self.assertIn("не інвестиційна порада", self.html)
-        self.assertIn("Рішення залишається за користувачем", self.html)
+        self.assertNotIn("не інвестиційна порада", self.html)
+        self.assertNotIn("Рішення залишається за користувачем", self.html)
 
     def test_strategy_group_headings_have_live_counts_and_transparent_stats(self):
         for token in (
@@ -71,11 +71,11 @@ class DarkTerminalDesignContractTests(unittest.TestCase):
             'id="strategyACountExit"',
             "const count=Object.values(data?.states||{}).filter",
             "counter.textContent='· '+String(count)",
-            "ПЕРЕВІРЕНА СТАТИСТИКА",
-            "без повного перевіреного журналу угод",
         ):
             self.assertIn(token, self.html)
         self.assertNotIn('class="strategy-a-summary"', self.html)
+        self.assertNotIn('class="strategy-a-honesty"', self.html)
+        self.assertNotIn("ПЕРЕВІРЕНА СТАТИСТИКА", self.html)
 
     def test_desktop_has_three_signal_columns_and_two_column_chart_detail(self):
         self.assertIn(".strategy-a-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))", self.html)
