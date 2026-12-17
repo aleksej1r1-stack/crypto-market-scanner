@@ -50,6 +50,8 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
         draw = js_function(HTML, "drawChart")
         self.assertNotIn("MA20 / MA50", draw)
         self.assertIn("Medium-term · daily SMA200 · RSI14", draw)
+        self.assertNotIn("MA20 / MA50", HTML)
+        self.assertNotIn("btcMa", HTML)
 
     def test_strategy_arrows_are_larger_and_have_phone_readable_labels(self):
         builder = js_function(HTML, "buildStrategySignalMarkers")
