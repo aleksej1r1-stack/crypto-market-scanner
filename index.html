@@ -2757,6 +2757,7 @@ function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360){
  const width=Math.max(1,Math.floor(el.getBoundingClientRect().width||el.clientWidth||600)),totalBars=Math.max(minBars,Math.min(maxBars,Math.floor(width/4.5))),rightBars=Math.max(12,Math.round(totalBars*.38)),candleBars=Math.max(1,totalBars-rightBars),lastIndex=candles.length-1;
  chart.timeScale().applyOptions({rightOffset:0,minBarSpacing:2,maxBarSpacing:8,lockVisibleTimeRangeOnResize:true});
  chart.timeScale().setVisibleLogicalRange({from:Math.max(0,lastIndex-candleBars+1),to:lastIndex+rightBars});
+ syncChartSignalHint();
 }
 function fitPriceChart(chart,el,candles,minBars=48,maxBars=360){
  if(!chart||!el||!candles?.length)return;
@@ -2866,7 +2867,7 @@ function buildStrategySignalMarkers(coin,candles,interval){
   const price=Number(priceValue)>0?Number(priceValue):Number(candle.close);
   if(!Number.isFinite(price)||price<=0)return;
   const key=side+':'+time;if(seen.has(key))return;seen.add(key);
-  markers.push({time,...markerStyles[side],size:2.2,text:compactLabels?side:side+' · '+fmtPrice(price,coin)});
+  markers.push({time,...markerStyles[side],size:2.2,...(compactLabels?{text:side}:{text:side+' · '+fmtPrice(price,coin)})});
  };
  const eventRows=Array.isArray(item.signal_history)?item.signal_history:[];
  const normalizedEvents=eventRows.map(event=>{
