@@ -26,7 +26,9 @@
 4. Flow-card explanatory reason paragraphs; numeric component labels and scores remain.
 5. Fear & Greed and technical-indicator explanatory captions; gauges and indicator values remain.
 6. Per-coin data-source explanatory paragraph.
-7. Long empty-state explanations in coin information, coin data, whale activity, and signal history; concise states remain.
+7. Long empty-state explanations in coin information, coin data, whale activity, and periodic whale data; concise states remain.
+8. LONG/SHORT candidate reason paragraphs and per-coin entry-plan explanations; numeric score components and entry / SL / TP / R/R values remain.
+9. Early-signal R/R disclaimer and candle-help paragraph; concise R/R value and the short “Натисни на свічку” prompt remain.
 
 ### Deliberately retained
 - Short headings, labels, values, timestamps, LONG / HOLD / EXIT, score and metric rows.
@@ -42,11 +44,11 @@
 3. **RSI scale and thresholds:** RSI series now constrain the displayed range to 0–100 and use 30 / 50 / 70 reference levels in both strategy indicator panels and the main chart.
 4. **Price label spacing:** the price hero now lays out symbol, price, and 24-hour change vertically with explicit spacing.
 5. **Empty strip under tabs:** an empty price-summary container is hidden until it has content.
-6. **TOP-100 0/0 timeout:** source health now displays the timeout/unavailable state without a misleading `0/0` count when the expected count is zero.
+6. **TOP-100 0/0 timeout:** source health now displays the timeout/unavailable state without a misleading `0/0` count when the expected count is zero. The old duplicated health renderer was removed so it cannot overwrite this state.
 
 ## Verification added
 
-- Regression test checks the removed visible block classes and IDs, the retained ⓘ controls, protected tabs/strategies, the single inline script, REST ticker field mapping, RSI bounds, and right-edge candle range.
+- Regression test checks the removed visible block classes and IDs, the retained ⓘ controls, protected tabs/strategies, the single inline script, REST ticker field mapping, RSI bounds, right-edge candle range, and removed reason/disclaimer text.
 - The existing `Scanner tests` workflow is configured to run on pull requests that change `index.html` or `tests/**`.
 - Workflow files were not modified.
 - GitHub Actions result is recorded after the PR run completes.
