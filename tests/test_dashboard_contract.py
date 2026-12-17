@@ -57,12 +57,13 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))", dashboard)
         self.assertIn("['adx','diPlus','diMinus'].forEach(k=>show(k,enabled.adx))", dashboard)
 
-    def test_chart_panels_share_time_range_and_right_align_latest_candle(self):
+    def test_chart_panels_share_time_range_and_keep_binance_right_space(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
         self.assertIn("syncChartTimeScales([pc,rc,mc,ac])", dashboard)
         self.assertIn("target.timeScale().setVisibleLogicalRange(range)", dashboard)
-        self.assertIn("chart.timeScale().setVisibleLogicalRange({from:Math.max(0,lastIndex-visibleBars+1),to:lastIndex})", dashboard)
+        self.assertIn("setBinanceCandleRange(chart,el,candles,36,110)", dashboard)
+        self.assertIn("to:lastIndex+rightBars", dashboard)
 
     def test_live_candle_updates_price_volume_and_indicators(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")

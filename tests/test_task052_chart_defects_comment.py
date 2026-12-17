@@ -77,11 +77,12 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
         self.assertIn("title:'70'", self.html)
         self.assertIn("title:'30'", self.html)
 
-    def test_latest_candle_uses_full_chart_width(self):
+    def test_latest_candle_leaves_binance_right_price_space(self):
         self.assertGreaterEqual(
-            self.html.count("setVisibleLogicalRange({from:Math.max(0,lastIndex-visibleBars+1),to:lastIndex})"),
+            self.html.count("setBinanceCandleRange(chart,el,candles"),
             3,
         )
+        self.assertIn("to:lastIndex+rightBars", self.html)
         self.assertNotIn("setVisibleLogicalRange({from:Math.max(-1,lastIndex-half),to:lastIndex+half})", self.html)
         self.assertIn("width:100%!important", self.html)
         self.assertIn(".coin-price-summary:empty{display:none!important}", self.html)
