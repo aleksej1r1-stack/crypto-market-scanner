@@ -54,8 +54,8 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
     def test_strategy_arrows_are_larger_and_have_phone_readable_labels(self):
         builder = js_function(HTML, "buildStrategySignalMarkers")
         self.assertIn("size:2.2", builder)
-        self.assertIn("compactLabels?side", builder)
-        self.assertIn("side+' · '+fmtPrice(price,coin)", builder)
+        self.assertIn("compactLabels?{text:side}", builder)
+        self.assertIn("text:side+' · '+fmtPrice(price,coin)", builder)
 
     def test_mobile_hint_uses_real_marker_and_jumps_to_its_candle(self):
         hint = js_function(HTML, "syncChartSignalHint")
