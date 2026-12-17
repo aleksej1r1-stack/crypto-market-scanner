@@ -41,7 +41,7 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertIn('id="chartInterval"', HTML)
         self.assertIn("state.chartInterval", HTML)
         self.assertNotIn("body.swing-chart-mode #chartInterval", HTML)
-        self.assertIn("encodeURIComponent(interval)", HTML)
+        self.assertIn("new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(cursor),endTime:String(endMs)})", HTML)
         self.assertIn("state.chartLoadedInterval=interval", HTML)
         self.assertIn("intervalLabel", HTML)
         self.assertIn("state.chartSeries.dailySma200", HTML)
