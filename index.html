@@ -2117,7 +2117,7 @@ function connectBinanceLive(){
  ];
  let hostIndex=0,restBusy=false,restTimer=null,retryTimer=null,wsRetryTimer=null;
  function applyTicker(t){
-  const symbol=(t.s||'').replace(/USDT$/,'');
+  const symbol=(t.s??t.symbol??'').replace(/USDT$/,'');
   if(!state.data[symbol])return;const price=t.c??t.lastPrice;if(price==null)return;
   state.data[symbol].price=Number(price);
   const change=t.P??t.priceChangePercent,high=t.h??t.highPrice,low=t.l??t.lowPrice,quote=t.q??t.quoteVolume;
