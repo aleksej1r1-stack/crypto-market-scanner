@@ -39,8 +39,8 @@ PR: [#115](https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/115) â
 
 - Added `tests/test_task060_history_3_years.py` for three-year lookback, paginated fetch, closed-candle filtering, actual range metadata, all interval support, removed MA readout, candle scale room, chart step 1 preservation, and one inline script.
 - Updated four older UI assertions to check the new URLSearchParams-based pagination and vertical scale margins.
-- Final verified run: **Scanner tests SUCCESS**, run **#409**, ID `50135010600`.
-- Tested head commit: `958669985950c44d6b9a29db902b8515282bbf8e`.
+- Final verified run: **Scanner tests SUCCESS**, run **#412**, ID `50135212994` (run #411 also passed).
+- Tested head commit: `1b506ca60a7c88b091f192726956144dbf151cd5`.
 - **330 tests passed**.
 - Dashboard JavaScript syntax, Cloudflare Worker syntax, 128 DOM IDs, and workflow YAML validation passed.
 
