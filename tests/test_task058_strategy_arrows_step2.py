@@ -18,7 +18,9 @@ class Task058StrategyArrowsStepTwoTests(unittest.TestCase):
         self.assertIn("LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'}", HTML)
         self.assertIn("EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'}", HTML)
         self.assertIn("HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}", HTML)
-        self.assertIn("text:side+' · '+fmtPrice(price,coin)", HTML)
+        self.assertIn("size:1", HTML)
+        self.assertIn("function showChartSignalDetails(time)", HTML)
+        self.assertNotIn("text:side+' · '+fmtPrice(price,coin)", HTML)
         self.assertIn("addMarker('HOLD'", HTML)
 
     def test_every_available_historical_event_is_mapped_to_its_actual_chart_candle(self):
