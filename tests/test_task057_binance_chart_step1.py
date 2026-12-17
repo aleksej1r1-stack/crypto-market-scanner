@@ -40,8 +40,8 @@ class Task057BinanceChartStepOneTests(unittest.TestCase):
         self.assertIn("syncIndicatorVisibility(false)", HTML)
 
     def test_one_inline_script_and_supported_intervals_remain(self):
-        scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", HTML, re.I)
-        inline = [body for attrs, body in scripts if not re.search(r"\\bsrc\\s*=", attrs)]
+        script_tags = re.findall(r'<script[^>]*>', HTML, re.I)
+        inline = [tag for tag in script_tags if not re.search('src=', tag, re.I)]
         self.assertEqual(len(inline), 1)
         for interval in ("5m", "15m", "30m", "1h", "2h", "4h", "1d", "1w"):
             self.assertIn(f'data-chart-interval="{interval}"', HTML)
