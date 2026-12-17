@@ -18,7 +18,7 @@ def function_body(source, name, next_name=None, asynchronous=False):
         if quote:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == quote:
                 quote = None
