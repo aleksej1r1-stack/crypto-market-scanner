@@ -14,3 +14,13 @@ Strategies меню, вкладки, без коментарів, індикат
 
 ## Перевірка
 Actions SUCCESS run id, гілка `fix/arrows-timeframe-066`, PR не зливати самому, звіт `research/ARROWS_TIMEFRAME_066_REPORT.md` з причинами і перевіркою 2h/4h.
+
+## Виконання — 2026-12-17
+- Гілка: `fix/arrows-timeframe-066`
+- PR: #121, open / not merged.
+- Точна відповідність: Medium-term 4h; Swing 1d; Scalping 30m.
+- 2h та інші невідповідні інтервали: маркери очищуються і не застосовуються.
+- Real-fixture regression: 30 Medium-term markers на 4h, 30 Swing markers на 1d, 6 Scalping markers на 30m; 0 на протестованих нецільових інтервалах, включно з 2h.
+- GitHub Actions Scanner tests: SUCCESS, 372 tests, run ID 50161691278.
+- Перевірений кодовий коміт: `03e25ae5b8695089b4e0454af2a5634edb2f5bbe`.
+- Браузерне відображення canvas і фізичний Android тест не виконані; автоматична перевірка підтверджує код/реальні fixture-події, а не візуальний рендер.
