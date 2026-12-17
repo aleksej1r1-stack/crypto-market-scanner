@@ -6,11 +6,32 @@ import unittest
 HTML = Path("index.html").read_text(encoding="utf-8")
 
 
-def function_body(source, name, next_name, asynchronous=False):
+def function_body(source, name, next_name=None, asynchronous=False):
     prefix = "async function " if asynchronous else "function "
     start = source.index(f"{prefix}{name}(")
-    end = source.index(f"function {next_name}(", start)
-    return source[start:end]
+    opening = source.index("{", start)
+    depth = 0
+    quote = None
+    escaped = False
+    for index in range(opening, len(source)):
+        char = source[index]
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            continue
+        if char in ("'", '"', "`"):
+            quote = char
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:index + 1]
+    raise AssertionError(f"Unclosed JavaScript function: {name}")
 
 
 class Task062FastChartArrowsTests(unittest.TestCase):
