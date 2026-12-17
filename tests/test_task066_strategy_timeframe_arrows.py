@@ -45,7 +45,7 @@ class Task066StrategyTimeframeArrowTests(unittest.TestCase):
         self.assertIn("classic_4h:'4h'", HTML)
         self.assertIn("swing:'1d'", HTML)
         self.assertIn("scalping:'30m'", HTML)
-        self.assertIn("STRATEGY_SIGNAL_INTERVALS[strategyId]===interval", matcher)
+        self.assertIn("strategyIntervals[strategyId]===interval", matcher)
 
     def test_real_signals_show_on_native_timeframe_and_never_on_2h(self):
         builder = js_function(HTML, "buildStrategySignalMarkers")
