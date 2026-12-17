@@ -35,21 +35,21 @@ class Task062FastChartArrowsTests(unittest.TestCase):
         self.assertIn("64000*intervalMs", HTML)
 
     def test_old_history_loads_only_when_user_scrolls_near_the_left_edge(self):
-        body = function_body(HTML, "attachChartHistoryLoader", "function buildStrategySignalMarkers")
+        body = function_body(HTML, "attachChartHistoryLoader", "buildStrategySignalMarkers")
         self.assertIn("subscribeVisibleLogicalRangeChange", body)
         self.assertIn("range.from<=45", body)
         self.assertIn("loadOlderChartHistory(chart,coin,interval,request)", body)
         self.assertEqual(HTML.count("attachChartHistoryLoader(pc,coin,interval,request)"), 3)
 
     def test_prepend_preserves_viewport_and_updates_candles_indicators_and_arrows(self):
-        body = function_body(HTML, "loadOlderChartHistory", "function attachChartHistoryLoader", True)
+        body = function_body(HTML, "loadOlderChartHistory", "attachChartHistoryLoader", True)
         self.assertIn("new Map()", body)
         self.assertIn("state.candleSeries?.setData(state.chartCandles)", body)
         self.assertIn("visible.from+added", body)
         self.assertIn("visible.to+added", body)
         self.assertIn("updateChartSeriesForHistory()", body)
         self.assertIn("state.chartSignalMarkers=buildStrategySignalMarkers", HTML)
-        update = function_body(HTML, "updateChartSeriesForHistory", "async function loadOlderChartHistory")
+        update = function_body(HTML, "updateChartSeriesForHistory", "loadOlderChartHistory")
         for key in ("swingDonchianHigh", "scalpingDonchianHigh", "ma20", "rsi", "macdHist", "adx"):
             self.assertIn(key, update)
 
@@ -64,7 +64,7 @@ class Task062FastChartArrowsTests(unittest.TestCase):
         self.assertIn("Array.isArray(item.signal_history)", marker)
 
     def test_live_updates_do_not_discard_previously_loaded_history(self):
-        body = function_body(HTML, "connectChartKline", "updateAnalysisFreshness")
+        body = function_body(HTML, "connectChartKline", "refreshLiveChartIndicators")
         self.assertNotIn("raw.shift()", body)
         self.assertNotIn("candles.shift()", body)
         self.assertNotIn("raw.length>500", body)
@@ -82,8 +82,8 @@ class Task062FastChartArrowsTests(unittest.TestCase):
         medium = function_body(HTML, "loadCandlestickChart", "updateAnalysisFreshness", True)
         self.assertIn("fetchBinanceChartHistory(coin,interval,request)", medium)
         self.assertIn("attachChartHistoryLoader(pc,coin,interval,request)", medium)
-        tags = re.findall(r'<script\\b([^>]*)>', HTML, re.I)
-        self.assertEqual(sum(not re.search(r'\\bsrc=', tag, re.I) for tag in tags), 1)
+        tags = re.findall(r'<script\b([^>]*)>', HTML, re.I)
+        self.assertEqual(sum(not re.search(r'\bsrc=', tag, re.I) for tag in tags), 1)
         self.assertIn("strategy_a_common_close_ms", Path("scanner.py").read_text(encoding="utf-8"))
         self.assertIn("calculate_strategy_a_state", Path("strategy_a.py").read_text(encoding="utf-8"))
         self.assertIn("calculate_swing_state", Path("swing_donchian.py").read_text(encoding="utf-8"))
