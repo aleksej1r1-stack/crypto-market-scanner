@@ -129,6 +129,13 @@ for(const [key,[id,seconds]] of Object.entries(configs)){
         tags = re.findall(r'<script\b([^>]*)>', HTML, re.I)
         self.assertEqual(sum(not re.search(r'\bsrc=', tag, re.I) for tag in tags), 1)
 
+    def test_report_records_verified_pull_request_and_actions_success(self):
+        report = (ROOT / "research/ARROWS_REAL_DATA_063_REPORT.md").read_text(encoding="utf-8")
+        self.assertIn("PR: #118 (open, not merged)", report)
+        self.assertIn("d1521f65d9559ae09abb779feaf41ff36a43d094", report)
+        self.assertIn("SUCCESS", report)
+        self.assertIn("50148235919", report)
+
 
 if __name__ == "__main__":
     unittest.main()
