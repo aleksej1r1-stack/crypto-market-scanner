@@ -26,7 +26,8 @@
 ## Перевірки
 
 - Додано `tests/test_task058_strategy_arrows_step2.py`: перевірка джерела обраної стратегії, типів/цін стрілок, історичних подій, прив'язки до фактичного часу свічок, усіх трьох режимів і збереження кроку 1.
-- GitHub Actions: очікує PR запуск; run id буде внесено після завершення.
+- GitHub Actions `Scanner tests`: **SUCCESS**, run #399, run id `50127590903` (PR event). Перевірений кодовий commit: `165f2120d0d080cdf5f671c8a8e3852fb0b7add8`.
+- У CI пройшли 313 тестів; dashboard JavaScript і Cloudflare Worker пройшли `node --check`; перевірено 132 DOM ID та YAML усіх workflow.
 - Ручна перевірка на телефоні після деплою ще не виконана.
 
 ## Файли
