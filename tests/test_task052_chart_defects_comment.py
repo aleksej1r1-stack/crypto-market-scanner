@@ -58,6 +58,7 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
 
     def test_binance_rest_and_websocket_ticker_shapes_are_supported(self):
         for token in (
+            "t.s??t.symbol",
             "t.c??t.lastPrice",
             "t.P??t.priceChangePercent",
             "t.h??t.highPrice",
@@ -82,9 +83,9 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
         self.assertIn(".coin-price-summary:empty{display:none!important}", self.html)
 
     def test_exactly_one_inline_script_and_external_chart_library_remain(self):
-        scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", self.html, re.I)
-        inline = [body for attrs, body in scripts if not re.search(r"\\bsrc\\s*=", attrs)]
-        external = [attrs for attrs, body in scripts if re.search(r"\\bsrc\\s*=", attrs)]
+        scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", self.html, re.I)
+        inline = [body for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs)]
+        external = [attrs for attrs, body in scripts if re.search(r"\bsrc\s*=", attrs)]
         self.assertEqual(len(inline), 1)
         self.assertTrue(inline[0].strip())
         self.assertTrue(external)
