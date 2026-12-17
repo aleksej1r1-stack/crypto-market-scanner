@@ -2855,7 +2855,7 @@ function applyIndicatorPreferences(){
 }
 function buildStrategySignalMarkers(coin,candles,interval){
  const source=state.activeStrategyId==='classic_4h'?state.strategyA:state.activeStrategyId==='swing'?state.swing:state.activeStrategyId==='scalping'?state.scalping:null;
- const item=source?.states?.[coin];state.chartSignalDetails=[];
+ const item=source?.states?.[coin];state.chartSignalDetails=[];const detailPanel=$('chartSignalDetails');if(detailPanel)detailPanel.hidden=true;
  if(!item||!Array.isArray(candles)||!candles.length)return [];
  const candleByTime=new Map(candles.map(c=>[c.time,c])),markers=[],seen=new Set(),details=[];
  const markerStyles={LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'},EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'},HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}};
@@ -2916,7 +2916,7 @@ function syncChartSignalHint(){
  if(index<0){hint.hidden=true;return}
  const range=chart.timeScale().getVisibleLogicalRange();
  if(range&&index>=range.from&&index<=range.to){hint.hidden=true;return}
- const side=marker.text||'СИГНАЛ',date=new Date(marker.time*1000).toLocaleDateString('uk-UA',{day:'2-digit',month:'short'});
+ const markerDetails=(state.chartSignalDetails||[]).filter(signal=>signal.time===marker.time),side=markerDetails.find(signal=>signal.side==='LONG'&&marker.position==='belowBar')?.side||markerDetails.find(signal=>signal.side==='HOLD')?.side||markerDetails.find(signal=>signal.side==='EXIT')?.side||'СИГНАЛ',date=new Date(marker.time*1000).toLocaleDateString('uk-UA',{day:'2-digit',month:'short'});
  icon.textContent=marker.position==='belowBar'?'↑':'↓';
  icon.dataset.side=side;
  label.textContent=state.selected+' · '+side+' · '+date;
