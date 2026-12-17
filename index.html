@@ -3031,11 +3031,15 @@ function chartSma200Subtitle(range,coin){
 }
 
 const CHART_HISTORY_DAYS=1096;
-const CHART_HISTORY_INTERVAL_MS={'30m':30*60*1000,'4h':4*60*60*1000,'1d':24*60*60*1000};
+const CHART_HISTORY_INTERVAL_MS={'1m':60*1000,'3m':3*60*1000,'5m':5*60*1000,'15m':15*60*1000,'30m':30*60*1000,'1h':60*60*1000,'2h':2*60*60*1000,'4h':4*60*60*1000,'6h':6*60*60*1000,'8h':8*60*60*1000,'12h':12*60*60*1000,'1d':24*60*60*1000,'3d':3*24*60*60*1000,'1w':7*24*60*60*1000,'1M':30*24*60*60*1000};
+function nextBinanceChartCursor(openTime,interval,intervalMs){
+ if(interval!=='1M')return openTime+intervalMs;
+ const date=new Date(openTime);date.setUTCMonth(date.getUTCMonth()+1);return date.getTime();
+}
 async function fetchBinanceChartHistory(coin,interval,request){
  const intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
  if(!intervalMs)throw Error('Непідтримуваний інтервал історії: '+interval);
- const endMs=Date.now(),startMs=endMs-CHART_HISTORY_DAYS*24*60*60*1000;
+ const endMs=Date.now(),historyDays=Math.min(CHART_HISTORY_DAYS,Math.floor(64000*intervalMs/(24*60*60*1000))),startMs=endMs-historyDays*24*60*60*1000;
  let cursor=startMs,rows=[],page=0;
  while(cursor<=endMs){
   const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(cursor),endTime:String(endMs)});
@@ -3046,7 +3050,7 @@ async function fetchBinanceChartHistory(coin,interval,request){
   if(!Array.isArray(batch))throw Error('Binance повернув некоректну історію');
   if(!batch.length)break;
   rows.push(...batch.filter(row=>Array.isArray(row)&&Number(row[6])<=endMs));
-  const lastOpen=Number(batch[batch.length-1]?.[0]),nextCursor=lastOpen+intervalMs;
+  const lastOpen=Number(batch[batch.length-1]?.[0]),nextCursor=nextBinanceChartCursor(lastOpen,interval,intervalMs);
   if(!Number.isFinite(lastOpen)||nextCursor<=cursor)throw Error('Binance pagination did not advance');
   if(batch.length<1000||Number(batch[batch.length-1]?.[6])>=endMs)break;
   cursor=nextCursor;
@@ -3098,9 +3102,7 @@ async function loadSwingCandlestickChart(){
  if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+intervalLabel+' …'}
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
  try{
-  const url='https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(coin+'USDT')+'&interval='+encodeURIComponent(interval)+'&limit=500';
-  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Binance HTTP '+response.status);
-  const raw=await response.json();if(!Array.isArray(raw)||!raw.length)throw Error('Не вдалося отримати свічки');if(request!==state.chartRequest)return;
+  const raw=await fetchBinanceChartHistory(coin,interval,request);if(request!==state.chartRequest||!raw)return;
   const candles=raw.map(k=>({time:Math.floor(Number(k[0])/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]})),volumes=raw.map(k=>+k[5]),times=candles.map(c=>c.time),closes=candles.map(c=>c.close);
   const upper=candles.map((c,i)=>i<55?null:Math.max(...candles.slice(i-55,i).map(x=>x.high))),lower=candles.map((c,i)=>i<20?null:Math.min(...candles.slice(i-20,i).map(x=>x.low))),average=sma(closes,200);
   for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
