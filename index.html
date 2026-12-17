@@ -3048,10 +3048,11 @@ async function fetchOlderBinanceChartHistory(coin,interval,beforeOpenMs,historyS
 }
 function appendChartHistoryRange(candles){
  const subtitle=$('chartSubtitle');if(!subtitle||!candles?.length)return;
- if(!subtitle.dataset.historyBase)subtitle.dataset.historyBase=subtitle.textContent.split(' · History ')[0];
+ const base=subtitle.textContent.split(' · History ')[0];
  const first=new Date(candles[0].time*1000).toISOString().slice(0,10);
  const last=new Date(candles[candles.length-1].time*1000).toISOString().slice(0,10);
- subtitle.textContent=subtitle.dataset.historyBase+' · History '+first+' → '+last+' · '+candles.length.toLocaleString('en-US')+' candles';
+ subtitle.dataset.historyBase=base;
+ subtitle.textContent=base+' · History '+first+' → '+last+' · '+candles.length.toLocaleString('en-US')+' candles';
 }
 function chartSeriesLineData(times,values){
  return times.map((time,index)=>values[index]==null||!Number.isFinite(values[index])?null:{time,value:values[index]}).filter(Boolean);
