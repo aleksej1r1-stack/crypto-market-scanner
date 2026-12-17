@@ -19,8 +19,8 @@
 
 ## Перевірки
 - Додано `tests/test_task056_remove_buy_sell_flow_arrows.py`.
-- GitHub Actions `Scanner tests`: **SUCCESS**, run #384, run id `50121946065`.
-- Перевірений кодовий commit: `fb114efb28af825d5409d54b408bdbc74b867da6`.
+- GitHub Actions `Scanner tests`: **SUCCESS**, run #389, run id `50122186053`.
+- Перевірений кодовий commit: `20b5bc5f72d1af57ef40a1993ba26be4f6bf2ea4`.
 - Job `test`: 300 tests passed; dashboard JavaScript та Cloudflare Worker пройшли `node --check`; перевірено 132 DOM ID і YAML усіх workflow.
 - Workflow-файли не змінювалися.
 
