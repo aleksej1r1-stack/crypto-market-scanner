@@ -62,7 +62,7 @@ class DashboardContractTests(unittest.TestCase):
 
         self.assertIn("syncChartTimeScales([pc,rc,mc,ac])", dashboard)
         self.assertIn("target.timeScale().setVisibleLogicalRange(range)", dashboard)
-        self.assertIn("setBinanceCandleRange(chart,el,candles,36,110)", dashboard)
+        self.assertIn("setBinanceCandleRange(chart,el,candles,48,360)", dashboard)
         self.assertIn("to:lastIndex+rightBars", dashboard)
 
     def test_live_candle_updates_price_volume_and_indicators(self):

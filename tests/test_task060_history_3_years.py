@@ -86,10 +86,10 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
     def test_candles_have_extra_vertical_room_and_task057_layout_is_preserved(self):
         html = Path("index.html").read_text(encoding="utf-8")
         self.assertIn("autoScale:true,scaleMargins:{top:.14,bottom:.20}", html)
-        self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=36,maxBars=110)", html)
+        self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", html)
         self.assertIn("rightBars=Math.max(12,Math.round(totalBars*.38))", html)
         self.assertIn("to:lastIndex+rightBars", html)
-        self.assertIn("rightOffset:0,minBarSpacing:2", html)
+        self.assertIn("rightOffset:0,minBarSpacing:2,maxBarSpacing:8", html)
 
     def test_one_inline_script_and_strategy_calculation_functions_are_unchanged(self):
         html = Path("index.html").read_text(encoding="utf-8")
