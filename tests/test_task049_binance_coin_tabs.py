@@ -26,9 +26,12 @@ class Task049BinanceCoinTabsTests(unittest.TestCase):
         self.assertIn("focusSelectedCoinChart();", self.html)
 
     def test_price_summary_uses_live_binance_24h_ticker_fields(self):
-        self.assertIn("if(t.h!=null)state.data[symbol].high24=Number(t.h);", self.html)
-        self.assertIn("if(t.l!=null)state.data[symbol].low24=Number(t.l);", self.html)
-        self.assertIn("state.data[symbol].marketVolume24=Number(t.q);", self.html)
+        self.assertIn("t.s??t.symbol", self.html)
+        self.assertIn("t.h??t.highPrice", self.html)
+        self.assertIn("t.l??t.lowPrice", self.html)
+        self.assertIn("if(high!=null)state.data[symbol].high24=Number(high);", self.html)
+        self.assertIn("if(low!=null)state.data[symbol].low24=Number(low);", self.html)
+        self.assertIn("state.data[symbol].marketVolume24=Number(quote);", self.html)
 
     def test_flow_view_uses_existing_binance_per_coin_fields(self):
         self.assertIn("flow?.large_buy_quote", self.html)
@@ -41,11 +44,12 @@ class Task049BinanceCoinTabsTests(unittest.TestCase):
         self.assertIn("Максимум за 24 години", self.html)
         self.assertIn("Історичний максимум", self.html)
         self.assertIn("джерело не розділяє цей розмір", self.html)
-        self.assertIn("Джерело потоку угод для цієї монети недоступне", self.html)
+        self.assertIn("Немає даних", self.html)
 
     def test_unavailable_coin_does_not_leave_previous_coin_values_visible(self):
         self.assertIn("if(!d||d.error){", self.html)
-        self.assertIn("Для '+escapeHtml(state.selected)+' наразі немає доступних ринкових даних.", self.html)
+        self.assertIn("if(infoGrid)infoGrid.innerHTML='<div class=\"coin-flow-empty\">Немає даних</div>';", self.html)
+        self.assertIn("if(dataContent)dataContent.innerHTML='<div class=\"coin-flow-empty\">Немає даних</div>';", self.html)
 
     def test_task046_removals_and_protected_controls_remain(self):
         self.assertNotIn('class="quick-nav"', self.html)
