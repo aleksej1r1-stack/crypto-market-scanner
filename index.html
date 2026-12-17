@@ -2576,10 +2576,10 @@ document.querySelectorAll('[data-strategy-a-info]').forEach(button=>button.addEv
 function renderDataHealth(){
  const el=$('dataHealth');if(!el)return;
  const blocks=state.health?.blocks||{};
- const labels=[['spot','Spot'],['futures','Futures'],['top100','TOP-100'],['cmc','CMC']];
+ const labels=[['spot','Spot'],['futures','Futures'],['top100','TOP-100'],['cmc','CMC'],['ai_news','AI/news']];
  const statusLabel={healthy:'OK',partial:'частково',unavailable:'недоступно',error:'помилка',timeout:'тайм-аут',unknown:'невідомо'};
  el.textContent=labels.map(([key,label])=>{
-  const b=blocks[key];if(!b)return label+': очікування';
+  const b=key==='ai_news'?(state.aiNewsHealth||blocks[key]):blocks[key];if(!b)return label+': очікування';
   const stateText=statusLabel[b.status]||'невідомо';
   const available=Number(b.available),expected=Number(b.expected);
   return label+': '+stateText+(Number.isFinite(available)&&Number.isFinite(expected)&&expected>0?' ('+available+'/'+expected+')':'');
