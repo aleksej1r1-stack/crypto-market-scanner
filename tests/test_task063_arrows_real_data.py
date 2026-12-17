@@ -122,7 +122,7 @@ for(const [key,[id,interval,seconds]] of Object.entries(configs)){
         marker = js_function(HTML, "buildStrategySignalMarkers")
         self.assertEqual(marker.count("addMarker('HOLD'"), 1)
         apply = js_function(HTML, "applyChartMarkers")
-        self.assertIn("setMarkers(showSignals?(state.chartSignalMarkers||[]):[])", apply)
+        self.assertIn("setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[])", apply)
         self.assertIn("strategySignals", apply)
 
     def test_three_chart_modes_and_single_inline_script_are_preserved(self):
