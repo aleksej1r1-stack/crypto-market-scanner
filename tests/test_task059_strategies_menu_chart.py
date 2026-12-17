@@ -10,9 +10,9 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
     def test_strategies_tab_and_four_menu_choices_are_english_and_timeframed(self):
         self.assertIn("['strategies','Strategies','Strategies'", HTML)
         self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
-        self.assertIn('<strong>Medium-term · 4h</strong>', HTML)
-        self.assertIn('<strong>Swing · 1d</strong>', HTML)
-        self.assertIn('<strong>Scalping · 30m</strong>', HTML)
+        self.assertIn('<strong>Medium-term</strong>', HTML)
+        self.assertIn('<strong>Swing</strong>', HTML)
+        self.assertIn('<strong>Scalping</strong>', HTML)
         self.assertIn('<strong>Intraday</strong><span>Готується</span>', HTML)
         self.assertIn('class="strategy-choice planned"', HTML)
         self.assertIn("strategyMenuReveal", HTML)
