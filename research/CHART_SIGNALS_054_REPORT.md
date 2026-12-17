@@ -23,7 +23,8 @@
 - Статична перевірка підтвердила один inline script.
 - Перший GitHub Actions запуск `50029895389` виявив несумісність із чинним контрактним тестом `test_strategy_signal_arrows_are_display_only_and_toggleable`: тест очікує окремий текст `HOLD`.
 - Виправлено сумісність: HOLD лишився окремим жовтим круглим маркером, а ціна входу показується додатковою жовтою міткою всередині свічки.
-- Повторний GitHub Actions запуск очікується після оновлення PR.
+- Повторний реальний GitHub Actions `Scanner tests` завершився `SUCCESS`: run id `50030032298` (run #373).
+- Успішний job `test`: компіляція Python, 288 unit tests, перевірка DOM ID, синтаксис dashboard JavaScript і Cloudflare Worker, YAML workflows.
 
 ## Файли
 - index.html
