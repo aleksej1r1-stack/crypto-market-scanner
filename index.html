@@ -2999,9 +2999,7 @@ function clearChartForPendingLoad(){
  state.chartCoin=null;state.chartLoadedInterval=null;state.chartRaw=[];state.chartCandles=[];state.candleMeta.clear();state.chartSeries={};state.chartBaseMarkers=[];state.chartSignalMarkers=[];state.candleSeries=null;state.volumeSeries=null;state.selectedCandleTime=null;
  const info=$('candleInfo');if(info)info.innerHTML='<b>Очікування свічок обраної монети</b>';
  const closed=$('lastClosedCandle');if(closed)closed.textContent='Остання закрита свічка: очікування даних';
- const ma=$('chartMaValues');if(ma)ma.innerHTML='<span>MA20: —</span><span>MA50: —</span><span>MA100: —</span><span>MA200: —</span>';
- const cross=$('chartMaCross');if(cross)cross.textContent='Перетини: очікування даних…';
- const context=$('chartMaContext');if(context)context.textContent='очікування даних';
+
 }
 function drawChart(){
  clearChartForPendingLoad();
