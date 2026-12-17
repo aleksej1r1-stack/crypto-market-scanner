@@ -19,7 +19,9 @@ class Task056FlowArrowsAndChartWidthTests(unittest.TestCase):
         self.assertIn("LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'}", HTML)
         self.assertIn("EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'}", HTML)
         self.assertIn("HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}", HTML)
-        self.assertIn("text:side+' · '+fmtPrice(price,coin)", HTML)
+        self.assertIn("size:1", HTML)
+        self.assertIn("function showChartSignalDetails(time)", HTML)
+        self.assertNotIn("text:side+' · '+fmtPrice(price,coin)", HTML)
         self.assertIn("addMarker('HOLD'", HTML)
 
     def test_strategy_markers_use_price_and_deduplicate_per_candle(self):
