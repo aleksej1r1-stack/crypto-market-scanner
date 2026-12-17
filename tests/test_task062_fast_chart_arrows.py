@@ -1,0 +1,94 @@
+from pathlib import Path
+import re
+import unittest
+
+
+HTML = Path("index.html").read_text(encoding="utf-8")
+
+
+def function_body(source, name, next_name, asynchronous=False):
+    prefix = "async function " if asynchronous else "function "
+    start = source.index(f"{prefix}{name}(")
+    end = source.index(f"function {next_name}(", start)
+    return source[start:end]
+
+
+class Task062FastChartArrowsTests(unittest.TestCase):
+    def test_initial_request_loads_one_recent_page_not_three_years(self):
+        body = function_body(HTML, "fetchBinanceChartHistory", "fetchOlderBinanceChartHistory", True)
+        self.assertIn("limit:'1000'", body)
+        self.assertIn("startTime:String(startMs)", body)
+        self.assertIn("endTime:String(endMs)", body)
+        self.assertIn("endMs-1000*intervalMs", body)
+        self.assertNotIn("while(cursor", body)
+        self.assertNotIn("page>=64", body)
+        self.assertIn("state.chartHistoryStartMs=historyStartMs", body)
+
+    def test_three_year_history_is_fetched_in_bounded_older_chunks(self):
+        body = function_body(HTML, "fetchOlderBinanceChartHistory", "appendChartHistoryRange", True)
+        self.assertIn("limit:'1000'", body)
+        self.assertIn("endTime:String(endMs)", body)
+        self.assertIn("beforeOpenMs-1", body)
+        self.assertIn("Number(row[0])<beforeOpenMs", body)
+        self.assertIn("Number(row[0])>=historyStartMs", body)
+        self.assertIn("CHART_HISTORY_DAYS=1096", HTML)
+        self.assertIn("64000*intervalMs", HTML)
+
+    def test_old_history_loads_only_when_user_scrolls_near_the_left_edge(self):
+        body = function_body(HTML, "attachChartHistoryLoader", "function buildStrategySignalMarkers")
+        self.assertIn("subscribeVisibleLogicalRangeChange", body)
+        self.assertIn("range.from<=45", body)
+        self.assertIn("loadOlderChartHistory(chart,coin,interval,request)", body)
+        self.assertEqual(HTML.count("attachChartHistoryLoader(pc,coin,interval,request)"), 3)
+
+    def test_prepend_preserves_viewport_and_updates_candles_indicators_and_arrows(self):
+        body = function_body(HTML, "loadOlderChartHistory", "function attachChartHistoryLoader", True)
+        self.assertIn("new Map()", body)
+        self.assertIn("state.candleSeries?.setData(state.chartCandles)", body)
+        self.assertIn("visible.from+added", body)
+        self.assertIn("visible.to+added", body)
+        self.assertIn("updateChartSeriesForHistory()", body)
+        self.assertIn("state.chartSignalMarkers=buildStrategySignalMarkers", HTML)
+        update = function_body(HTML, "updateChartSeriesForHistory", "async function loadOlderChartHistory")
+        for key in ("swingDonchianHigh", "scalpingDonchianHigh", "ma20", "rsi", "macdHist", "adx"):
+            self.assertIn(key, update)
+
+    def test_strategy_markers_are_rebuilt_after_scanner_data_arrives(self):
+        body = function_body(HTML, "refresh", "updateAnalysisFreshness", True)
+        assign = body.index("state.strategyA=data.strategyA||null")
+        rebuild = body.index("state.chartSignalMarkers=buildStrategySignalMarkers")
+        self.assertLess(assign, rebuild)
+        self.assertIn("applyChartMarkers()", body)
+        marker = function_body(HTML, "buildStrategySignalMarkers", "applyChartMarkers")
+        self.assertEqual(marker.count("addMarker('HOLD'"), 1)
+        self.assertIn("Array.isArray(item.signal_history)", marker)
+
+    def test_live_updates_do_not_discard_previously_loaded_history(self):
+        body = function_body(HTML, "connectChartKline", "updateAnalysisFreshness")
+        self.assertNotIn("raw.shift()", body)
+        self.assertNotIn("candles.shift()", body)
+        self.assertNotIn("raw.length>500", body)
+        self.assertIn("state.candleSeries?.update(candle)", body)
+        self.assertIn("refreshLiveChartIndicators(time)", body)
+
+    def test_three_chart_modes_keep_strategy_rules_and_single_inline_script(self):
+        for name, end in (
+            ("loadScalpingCandlestickChart", "loadSwingCandlestickChart"),
+            ("loadSwingCandlestickChart", "loadCandlestickChart"),
+        ):
+            body = function_body(HTML, name, end, True)
+            self.assertIn("fetchBinanceChartHistory(coin,interval,request)", body)
+            self.assertIn("attachChartHistoryLoader(pc,coin,interval,request)", body)
+        medium = function_body(HTML, "loadCandlestickChart", "updateAnalysisFreshness", True)
+        self.assertIn("fetchBinanceChartHistory(coin,interval,request)", medium)
+        self.assertIn("attachChartHistoryLoader(pc,coin,interval,request)", medium)
+        tags = re.findall(r'<script\\b([^>]*)>', HTML, re.I)
+        self.assertEqual(sum(not re.search(r'\\bsrc=', tag, re.I) for tag in tags), 1)
+        self.assertIn("strategy_a_common_close_ms", Path("scanner.py").read_text(encoding="utf-8"))
+        self.assertIn("calculate_strategy_a_state", Path("strategy_a.py").read_text(encoding="utf-8"))
+        self.assertIn("calculate_swing_state", Path("swing_donchian.py").read_text(encoding="utf-8"))
+        self.assertIn("calculate_scalping_state", Path("scalping_donchian.py").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
