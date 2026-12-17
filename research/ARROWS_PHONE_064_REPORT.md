@@ -28,7 +28,7 @@ The MA20/MA50 text was a literal part of the Medium-term chart subtitle.
 
 ## Validation
 
-- The PR Actions run and final commit/run identifiers will be recorded after the CI run.
+- Final code commit tested: `c1e09b763b1879d9d8e364edf6ae9855bcc9a918`.
 - Exactly one inline script is preserved.
 - The chart signal hint is rendered only at phone widths (max-width 600px); the desktop layout is unchanged.
 - The latest-signal navigation uses the timestamp of an existing marker and the chart's actual candle array.
