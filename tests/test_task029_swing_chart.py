@@ -12,7 +12,7 @@ class SwingChartContractTests(unittest.TestCase):
         self.assertIn("encodeURIComponent(interval)", HTML)
         self.assertIn("coin=state.selected", HTML)
         self.assertIn("state.chartLoadedInterval=interval", HTML)
-        self.assertIn("Swing · '+intervalLabel", HTML)
+        self.assertIn("Swing · '+interval", HTML)
 
     def test_donchian_lines_are_display_only_and_exclude_current_bar(self):
         self.assertIn("candles.slice(i-55,i)", HTML)
