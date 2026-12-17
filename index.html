@@ -2743,7 +2743,7 @@ function orderFlowMarkers(raw){
  const typical=candidates.length?candidates.reduce((s,x)=>s+x.quote,0)/candidates.length:0;
  return candidates.filter(x=>x.quote>=typical*.8&&(x.share>=.62||x.share<=.38)).map(x=>x.share>=.62?{time:x.time,position:'belowBar',color:'#35d49a',shape:'arrowUp',text:'BUY '+Math.round(x.share*100)+'%'}:{time:x.time,position:'aboveBar',color:'#ff647c',shape:'arrowDown',text:'SELL '+Math.round((1-x.share)*100)+'%'});
 }
-function updateOrderFlowMarkers(){if(state.candleSeries&&state.chartRaw.length)state.candleSeries.setMarkers(orderFlowMarkers(state.chartRaw));}
+function updateOrderFlowMarkers(){if(!state.candleSeries||!state.chartRaw.length)return;state.chartBaseMarkers=orderFlowMarkers(state.chartRaw);applyChartMarkers();}
 function refreshLiveChartIndicators(time){
  const candles=state.chartCandles,raw=state.chartRaw;if(!candles.length||!raw.length)return;
  const closes=candles.map(x=>x.close),volumes=raw.map(k=>Number(k[5])||0),last=(a)=>a.length?a[a.length-1]:null;
@@ -2815,17 +2815,20 @@ function buildStrategySignalMarkers(coin,candles,interval){
  const source=state.activeStrategyId==='classic_4h'?state.strategyA:state.activeStrategyId==='swing'?state.swing:state.activeStrategyId==='scalping'?state.scalping:null;
  const item=source?.states?.[coin];if(!item||!Array.isArray(candles)||!candles.length)return [];
  const step=({'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'8h':28800,'12h':43200,'1d':86400,'3d':259200,'1w':604800,'1M':2592000}[interval]||14400);
- const available=new Set(candles.map(c=>c.time)),markers=[];
+ const available=new Set(candles.map(c=>c.time)),markers=[],seen=new Set();
  const seconds=value=>{if(typeof value==='number')return value>1e12?Math.floor(value/1000):Math.floor(value);const stamp=Date.parse(value);return Number.isFinite(stamp)?Math.floor(stamp/1000):null};
- for(const event of Array.isArray(item.signal_history)?item.signal_history:[]){
-  const stamp=seconds(event?.time),price=Number(event?.price),side=event?.side;
+ const eventRows=Array.isArray(item.signal_history)?item.signal_history:[];
+ for(const event of eventRows){
+  const stamp=seconds(event?.time??event?.timestamp??event?.signal_time),price=Number(event?.price??event?.signal_price??event?.entry_price??event?.exit_price),side=String(event?.side||event?.status||'').toUpperCase();
   if(stamp==null||!Number.isFinite(price)||price<=0||!['LONG','EXIT'].includes(side))continue;
-  const time=Math.floor(stamp/step)*step;if(!available.has(time))continue;
-  markers.push({time,position:side==='LONG'?'belowBar':'aboveBar',color:side==='LONG'?'#35d49a':'#ff647c',shape:side==='LONG'?'arrowUp':'arrowDown',text:side+' '+fmtPrice(price,coin)});
+  const time=Math.floor(stamp/step)*step,key=side+':'+time;if(!available.has(time)||seen.has(key))continue;
+  seen.add(key);
+  markers.push({time,position:side==='LONG'?'belowBar':'aboveBar',color:side==='LONG'?'#35d49a':'#ff647c',shape:side==='LONG'?'arrowUp':'arrowDown',text:side+' · '+fmtPrice(price,coin)});
  }
  if(item.status==='HOLD'){
-  const stamp=seconds(item.last_closed_at||source?.last_closed_at);
-  if(stamp!=null){const time=Math.floor(stamp/step)*step;if(available.has(time))markers.push({time,position:'aboveBar',color:'#f6c65b',shape:'circle',text:'HOLD'});}
+  const stamp=seconds(item.last_closed_at||source?.last_closed_at),lastLong=[...eventRows].reverse().find(event=>String(event?.side||'').toUpperCase()==='LONG');
+  const entry=Number(item.entry_price??item.entry??item.signal_price??lastLong?.price??lastLong?.entry_price);
+  if(stamp!=null){const time=Math.floor(stamp/step)*step;if(available.has(time)){markers.push({time,position:'aboveBar',color:'#f6c65b',shape:'circle',text:'HOLD'});if(Number.isFinite(entry)&&entry>0)markers.push({time,position:'inBar',color:'#f6c65b',shape:'square',text:'Вхід '+fmtPrice(entry,coin)});}}
  }
  return markers.sort((a,b)=>a.time-b.time);
 }
