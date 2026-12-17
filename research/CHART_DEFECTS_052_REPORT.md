@@ -46,6 +46,13 @@
 5. **Empty strip under tabs:** an empty price-summary container is hidden until it has content.
 6. **TOP-100 0/0 timeout:** source health now displays the timeout/unavailable state without a misleading `0/0` count when the expected count is zero. The old duplicated health renderer was removed so it cannot overwrite this state.
 
+## CI result
+
+- GitHub Actions workflow: **SUCCESS**.
+- Run: `#365` / `49975849063`.
+- Tested code and regression-test commit: `65a5de7a25b987a8658bfa1900bedc54b8efaf42`.
+- Pull request: `#107`, still open and not merged.
+
 ## Verification added
 
 - Regression test checks the removed visible block classes and IDs, the retained ⓘ controls, protected tabs/strategies, the single inline script, REST ticker field mapping, RSI bounds, right-edge candle range, and removed reason/disclaimer text.
