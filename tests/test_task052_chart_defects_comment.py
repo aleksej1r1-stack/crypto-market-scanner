@@ -28,6 +28,9 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
             "Ще формується · не показуємо відсоток успішності",
             "Режим ринку — фільтр ризику, а не самостійний торговий сигнал",
             "Коментар ринку",
+            "Орієнтовне співвідношення прибуток/ризик",
+            "Перевіримо наступне погодинне оновлення",
+            "Тут з’являться OHLC",
         ):
             self.assertNotIn(phrase, self.html)
 
@@ -55,6 +58,7 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
         ):
             self.assertIn(token, self.html)
         self.assertIn("Готується", self.html)
+        self.assertNotIn("escapeHtml(plan.reason)", self.html)
 
     def test_binance_rest_and_websocket_ticker_shapes_are_supported(self):
         for token in (
