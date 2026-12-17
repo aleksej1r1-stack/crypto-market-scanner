@@ -107,10 +107,10 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
 
     def test_phone_chart_layout_refreshes_the_latest_signal_jump_hint(self):
         medium_start = HTML.index("async function loadCandlestickChart()")
-        medium_end = HTML.index("\\nfunction updateAnalysisFreshness", medium_start)
+        medium_end = HTML.index("\nfunction updateAnalysisFreshness", medium_start)
         medium = HTML[medium_start:medium_end]
         scalp_start = HTML.index("async function loadScalpingCandlestickChart()")
-        scalp_end = HTML.index("\\nasync function loadSwingCandlestickChart()", scalp_start)
+        scalp_end = HTML.index("\nasync function loadSwingCandlestickChart()", scalp_start)
         scalping = HTML[scalp_start:scalp_end]
         self.assertIn("syncChartSignalHint()", medium)
         self.assertIn("fitPriceChart(pc,el,candles,50,360);syncChartSignalHint()", scalping)
@@ -126,8 +126,8 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
         self.assertIn("if(!timeframeMatches){state.chartSignalMarkers=[];state.chartSignalDetails=[];}", apply)
 
     def test_one_inline_script_and_no_strategy_engine_or_workflow_changes(self):
-        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
+        self.assertEqual(sum(not re.search(r"\bsrc=", tag, re.I) for tag in tags), 1)
         self.assertIn("state.strategyA=data.strategyA||null", HTML)
         self.assertIn("state.swing=data.swing||null", HTML)
         self.assertIn("state.scalping=data.scalping||null", HTML)
