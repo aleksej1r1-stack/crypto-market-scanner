@@ -1658,6 +1658,33 @@ body.swing-chart-mode .indicator-controls{display:flex!important}
 body.swing-chart-mode #rsiPanel,body.swing-chart-mode #macdPanel{display:block!important}
 @media(max-width:600px){.indicator-controls{flex-direction:column}.indicator-menu-toggle{width:100%}.indicator-toggles:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.indicator-btn{white-space:normal}}
  
+/* TASK-050: Binance-like coin chart presentation. */
+.coin-price-summary{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.72fr));gap:8px;align-items:stretch}
+.coin-price-stat:first-child{background:#0a111b;border-color:#26364b}
+.coin-price-stat:first-child b{font-size:clamp(23px,4vw,32px);letter-spacing:-.7px}
+.price-hero strong{display:block;margin-top:6px;font-size:12px}
+.binance-intervals{display:flex;gap:6px;overflow-x:auto;padding:3px 0 9px;margin:2px 0 6px;scrollbar-width:none}
+.binance-intervals::-webkit-scrollbar,.binance-indicators::-webkit-scrollbar{display:none}
+.binance-intervals button,.binance-indicators button{flex:1 0 auto;min-width:52px;padding:9px 10px;border:1px solid #202b3b;border-radius:8px;background:#0b111a;color:#9aa8bb;font:700 11px inherit;cursor:pointer}
+.binance-intervals button[aria-pressed="true"],.binance-indicators button[aria-pressed="true"]{color:#eaf1fb;background:#1a293b;border-color:#637b9b}
+#chartMaPanel{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:6px 2px;background:transparent;border:0}
+#chartMaPanel .chart-ma-title,#chartMaPanel #chartMaCross{display:none!important}
+#chartMaValues{display:flex;gap:11px;flex-wrap:wrap}
+#chartMaValues span{font-size:10px;font-weight:750;color:#aab8ca}
+#chartMaValues span:nth-child(1){color:#70a7ff}#chartMaValues span:nth-child(2){color:#f6c65b}#chartMaValues span:nth-child(3){color:#b18cff}#chartMaValues span:nth-child(4){color:#d6a5ff}
+#candleInfo{display:block!important;margin-top:8px;padding:10px;border:1px solid #1b2737;border-radius:9px;background:#080e16}
+.candle-info-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:11px}
+.candle-info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.candle-info-grid>div{min-width:0}.candle-info-grid span{display:block;color:#8794a8;font-size:9px}.candle-info-grid b{display:block;margin-top:3px;font-size:11px;overflow-wrap:anywhere}
+.binance-indicators{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;margin-top:5px;border-top:1px solid #1b2737;scrollbar-width:none}
+.binance-indicators button{min-width:58px;padding:8px 10px}
+#extraIndicatorPanel[hidden],#rsiPanel[hidden],#macdPanel[hidden],#chartMaPanel[hidden],#candleInfo[hidden],#binanceIntervals[hidden],#binanceIndicators[hidden]{display:none!important}
+#extraIndicatorPanel:not([hidden]){display:block!important}
+#chartInterval{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.chart-controls{display:none!important}
+body.swing-chart-mode #chartMaPanel{display:flex!important}body.swing-chart-mode #candleInfo{display:block!important}
+@media(max-width:600px){.coin-price-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.coin-price-stat:first-child{grid-column:1/-1}.coin-price-stat:first-child b{font-size:28px}.binance-intervals button{padding:9px 8px;min-width:48px}.candle-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#chartMaValues{gap:7px}#chartMaValues span{font-size:9px}}
+
 /* Keep the Lightweight Charts TradingView attribution visible and clickable, at a smaller size. */
 #priceChart a[href*="tradingview.com"],
 #rsiChart a[href*="tradingview.com"],
@@ -1694,32 +1721,6 @@ body.swing-chart-mode #rsiPanel,body.swing-chart-mode #macdPanel{display:block!i
 .coin-data-note{margin:4px 0 10px;color:var(--muted);font-size:12px;line-height:1.55}
 .coin-flow-empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.55}
 @media(max-width:600px){.coin-price-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.coin-screen-tab{padding:10px 3px;font-size:11px}.coin-info-grid{gap:6px}.coin-price-stat,.coin-info-stat{padding:9px}}
-/* TASK-050: Binance-like coin chart presentation. */
-.coin-price-summary{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.72fr));gap:8px;align-items:stretch}
-.coin-price-stat:first-child{background:#0a111b;border-color:#26364b}
-.coin-price-stat:first-child b{font-size:clamp(23px,4vw,32px);letter-spacing:-.7px}
-.price-hero strong{display:block;margin-top:6px;font-size:12px}
-.binance-intervals{display:flex;gap:6px;overflow-x:auto;padding:3px 0 9px;margin:2px 0 6px;scrollbar-width:none}
-.binance-intervals::-webkit-scrollbar,.binance-indicators::-webkit-scrollbar{display:none}
-.binance-intervals button,.binance-indicators button{flex:1 0 auto;min-width:52px;padding:9px 10px;border:1px solid #202b3b;border-radius:8px;background:#0b111a;color:#9aa8bb;font:700 11px inherit;cursor:pointer}
-.binance-intervals button[aria-pressed="true"],.binance-indicators button[aria-pressed="true"]{color:#eaf1fb;background:#1a293b;border-color:#637b9b}
-#chartMaPanel{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:6px 2px;background:transparent;border:0}
-#chartMaPanel .chart-ma-title,#chartMaPanel #chartMaCross{display:none!important}
-#chartMaValues{display:flex;gap:11px;flex-wrap:wrap}
-#chartMaValues span{font-size:10px;font-weight:750;color:#aab8ca}
-#chartMaValues span:nth-child(1){color:#70a7ff}#chartMaValues span:nth-child(2){color:#f6c65b}#chartMaValues span:nth-child(3){color:#b18cff}#chartMaValues span:nth-child(4){color:#d6a5ff}
-#candleInfo{display:block!important;margin-top:8px;padding:10px;border:1px solid #1b2737;border-radius:9px;background:#080e16}
-.candle-info-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:11px}
-.candle-info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.candle-info-grid>div{min-width:0}.candle-info-grid span{display:block;color:#8794a8;font-size:9px}.candle-info-grid b{display:block;margin-top:3px;font-size:11px;overflow-wrap:anywhere}
-.binance-indicators{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;margin-top:5px;border-top:1px solid #1b2737;scrollbar-width:none}
-.binance-indicators button{min-width:58px;padding:8px 10px}
-#extraIndicatorPanel[hidden],#rsiPanel[hidden],#macdPanel[hidden],#chartMaPanel[hidden],#candleInfo[hidden],#binanceIntervals[hidden],#binanceIndicators[hidden]{display:none!important}
-#extraIndicatorPanel:not([hidden]){display:block!important}
-#chartInterval{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
-.chart-controls{display:none!important}
-body.swing-chart-mode #chartMaPanel{display:flex!important}body.swing-chart-mode #candleInfo{display:block!important}
-@media(max-width:600px){.coin-price-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.coin-price-stat:first-child{grid-column:1/-1}.coin-price-stat:first-child b{font-size:28px}.binance-intervals button{padding:9px 8px;min-width:48px}.candle-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#chartMaValues{gap:7px}#chartMaValues span{font-size:9px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Професійний аналіз крипторинку</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
@@ -2679,7 +2680,7 @@ function drawCoinScreenInfo(){
    content.innerHTML=summary+'<div class="coin-info-grid">'+rows.map(([label,value])=>'<div class="coin-info-stat"><span>'+label+'</span><b>'+escapeHtml(value)+'</b></div>').join('')+periods+'</div>';
   }
  }
- const summary=$('coinPriceSummary');if(summary){const change=d.change24,changeClass=change==null?'muted':change>=0?'green':'red',changeText=change==null?'немає даних':coinInfoValue(change,'percent');const stats=[['Макс. 24 год',d.high24==null?'немає даних':'$'+fmtPrice(d.high24,state.selected)],['Мін. 24 год',d.low24==null?'немає даних':'$'+fmtPrice(d.low24,state.selected)],['Обсяг 24 год',coinInfoValue(d.marketVolume24??d.volume24Quote,'money')]];summary.innerHTML='<div class="coin-price-stat price-hero"><span>'+escapeHtml(state.selected)+'/USDT</span><b>'+(d.price==null?'немає даних':'$'+fmtPrice(d.price,state.selected))+'</b><strong class="'+changeClass+'">'+escapeHtml(changeText)+' за 24 год</strong></div>'+stats.map(([label,value])=>'<div class="coin-price-stat"><span>'+label+'</span><b>'+escapeHtml(String(value))+'</b></div>').join('');}
+ const summary=$('coinPriceSummary');if(summary){const change=d.change24,changeClass=change==null?'muted':change>=0?'green':'red',changeText=change==null?'немає даних':coinInfoValue(change,'percent');const stats=[['Макс. 24 год',d.high24==null?'немає даних':'$'+fmtPrice(d.high24,state.selected)],['Мін. 24 год',d.low24==null?'немає даних':'$'+fmtPrice(d.low24,state.selected)],['Обсяг 24 год',coinInfoValue(d.marketVolume24??d.volume24Quote,'money')]];summary.innerHTML='<div class="price-hero coin-price-stat"><span>'+escapeHtml(state.selected)+'/USDT</span><b>'+(d.price==null?'немає даних':'$'+fmtPrice(d.price,state.selected))+'</b><strong class="'+changeClass+'">'+escapeHtml(changeText)+' за 24 год</strong></div>'+stats.map(([label,value])=>'<div class="coin-price-stat"><span>'+label+'</span><b>'+escapeHtml(String(value))+'</b></div>').join('');}
 }
 function focusSelectedCoinChart(){
  const chartTab=document.querySelector('.strong-tab[id="strong-tab-chart"]');
@@ -2839,7 +2840,8 @@ function syncIndicatorVisibility(persist=true){
  ['bbUpper','bbMid','bbLower'].forEach(k=>show(k,enabled.bollinger));
  show('rsi',enabled.rsi);['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd));
  enabled.adx=false;
- $('rsiPanel').hidden=!(enabled.rsi&&state.activeLowerIndicator==='rsi');$('macdPanel').hidden=!(enabled.macd&&state.activeLowerIndicator==='macd');$('extraIndicatorPanel').hidden=!['kdj','obv','stochrsi','cci'].includes(state.activeLowerIndicator);$('adxPanel').hidden=!enabled.adx;
+ $('rsiPanel').hidden=!enabled.rsi;$('macdPanel').hidden=!enabled.macd;$('adxPanel').hidden=!enabled.adx;
+ $('rsiPanel').hidden=$('rsiPanel').hidden||state.activeLowerIndicator!=='rsi';$('macdPanel').hidden=$('macdPanel').hidden||state.activeLowerIndicator!=='macd';$('extraIndicatorPanel').hidden=!['kdj','obv','stochrsi','cci'].includes(state.activeLowerIndicator);
  document.querySelectorAll('[data-chart-panel]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.chartPanel===state.activeLowerIndicator)));
  ['adx','diPlus','diMinus'].forEach(k=>show(k,enabled.adx));
  if(state.priceChart)state.priceChart.priceScale('right').applyOptions({mode:enabled.logScale?1:0});
@@ -2906,12 +2908,13 @@ function renderExtraChart(type){
  else if(type==='stochrsi'){const r=rsiValues(closes),out=r.map((v,i)=>{if(v==null||i<13)return NaN;const w=r.slice(i-13,i+1).filter(Number.isFinite);if(!w.length)return NaN;const lo=Math.min(...w),hi=Math.max(...w);return hi===lo?50:(v-lo)/(hi-lo)*100;});add(out,'#70a7ff');}
  else if(type==='cci'){const tp=candles.map(c=>(c.high+c.low+c.close)/3),out=tp.map((v,i)=>{if(i<19)return NaN;const w=tp.slice(i-19,i+1),avg=w.reduce((a,b)=>a+b,0)/20,dev=w.reduce((a,b)=>a+Math.abs(b-avg),0)/20;return dev?(v-avg)/(.015*dev):0;});add(out,'#f6c65b');}
  chart.timeScale().fitContent();const width=el.clientWidth||600,visible=Math.max(36,Math.min(110,Math.floor(width/7))),last=times.length-1;chart.timeScale().setVisibleLogicalRange({from:Math.max(-1,last-visible/2),to:last+visible/2});
+ requestAnimationFrame(()=>{const w=el.clientWidth||600,h=el.clientHeight||120;chart.applyOptions({width:w,height:h});});
  caption.textContent=({kdj:'KDJ (9, 3, 3) · K / D / J',obv:'OBV · баланс обсягу',stochrsi:'StochRSI (14) · шкала 0–100',cci:'CCI (20) · товарний індекс'})[type]||type.toUpperCase();
 }
 function selectChartPanel(type){
  if(!['macd','rsi','kdj','obv','stochrsi','cci'].includes(type))return;
  state.activeLowerIndicator=type;
- if(['kdj','obv','stochrsi','cci'].includes(type))renderExtraChart(type);
+ if(['kdj','obv','stochrsi','cci'].includes(type)){const panel=$('extraIndicatorPanel');if(panel)panel.hidden=false;renderExtraChart(type);}
  const all=readIndicatorPreferences(),current=all[state.activeStrategyId]||{};
  if(type==='macd')current.macd=true;if(type==='rsi')current.rsi=true;
  all[state.activeStrategyId]=current;try{localStorage.setItem('csp_chart_indicators_v2',JSON.stringify(all))}catch(_){}
@@ -3105,9 +3108,9 @@ $('soundToggle').addEventListener('click',()=>{
  syncSoundToggle();
 });
 syncSoundToggle();
-syncBinanceIntervalButtons();
 loadBinancePricePrecision();
 loadStrategyCatalog();
+syncBinanceIntervalButtons();
 $('search').addEventListener('input',drawRows);$('filter').addEventListener('change',drawRows);$('chartCoin').addEventListener('change',e=>selectCoin(e.target.value));$('chartInterval').value=state.chartInterval;$('chartInterval').addEventListener('change',e=>{state.chartInterval=e.target.value;try{localStorage.setItem('csp_chart_interval',state.chartInterval)}catch(_){}syncBinanceIntervalButtons();drawChart()});
 function syncBinanceIntervalButtons(){document.querySelectorAll('[data-chart-interval]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.chartInterval===state.chartInterval)));}
 document.querySelectorAll('[data-chart-interval]').forEach(button=>button.addEventListener('click',()=>{const value=button.dataset.chartInterval;if(!value)return;state.chartInterval=value;$('chartInterval').value=value;try{localStorage.setItem('csp_chart_interval',value)}catch(_){}syncBinanceIntervalButtons();drawChart()}));
