@@ -1658,6 +1658,7 @@ body.swing-chart-mode .indicator-controls{display:flex!important}
 body.swing-chart-mode #rsiPanel,body.swing-chart-mode #macdPanel{display:block!important}
 @media(max-width:600px){.indicator-controls{flex-direction:column}.indicator-menu-toggle{width:100%}.indicator-toggles:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.indicator-btn{white-space:normal}}
  
+.price-hero{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0a111b}
 /* TASK-050: Binance-like coin chart presentation. */
 .coin-price-summary{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.72fr));gap:8px;align-items:stretch}
 .coin-price-stat:first-child{background:#0a111b;border-color:#26364b}
@@ -2680,7 +2681,7 @@ function drawCoinScreenInfo(){
    content.innerHTML=summary+'<div class="coin-info-grid">'+rows.map(([label,value])=>'<div class="coin-info-stat"><span>'+label+'</span><b>'+escapeHtml(value)+'</b></div>').join('')+periods+'</div>';
   }
  }
- const summary=$('coinPriceSummary');if(summary){const change=d.change24,changeClass=change==null?'muted':change>=0?'green':'red',changeText=change==null?'немає даних':coinInfoValue(change,'percent');const stats=[['Макс. 24 год',d.high24==null?'немає даних':'$'+fmtPrice(d.high24,state.selected)],['Мін. 24 год',d.low24==null?'немає даних':'$'+fmtPrice(d.low24,state.selected)],['Обсяг 24 год',coinInfoValue(d.marketVolume24??d.volume24Quote,'money')]];summary.innerHTML='<div class="price-hero coin-price-stat"><span>'+escapeHtml(state.selected)+'/USDT</span><b>'+(d.price==null?'немає даних':'$'+fmtPrice(d.price,state.selected))+'</b><strong class="'+changeClass+'">'+escapeHtml(changeText)+' за 24 год</strong></div>'+stats.map(([label,value])=>'<div class="coin-price-stat"><span>'+label+'</span><b>'+escapeHtml(String(value))+'</b></div>').join('');}
+ const summary=$('coinPriceSummary');if(summary){const change=d.change24,changeClass=change==null?'muted':change>=0?'green':'red',changeText=change==null?'немає даних':coinInfoValue(change,'percent');const stats=[['Макс. 24 год',d.high24==null?'немає даних':'$'+fmtPrice(d.high24,state.selected)],['Мін. 24 год',d.low24==null?'немає даних':'$'+fmtPrice(d.low24,state.selected)],['Обсяг 24 год',coinInfoValue(d.marketVolume24??d.volume24Quote,'money')]];summary.innerHTML='<div class="price-hero"><span>'+escapeHtml(state.selected)+'/USDT</span><b>'+(d.price==null?'немає даних':'$'+fmtPrice(d.price,state.selected))+'</b><strong class="'+changeClass+'">'+escapeHtml(changeText)+' за 24 год</strong></div>'+stats.map(([label,value])=>'<div class="coin-price-stat"><span>'+label+'</span><b>'+escapeHtml(String(value))+'</b></div>').join('');}
 }
 function focusSelectedCoinChart(){
  const chartTab=document.querySelector('.strong-tab[id="strong-tab-chart"]');
