@@ -1826,6 +1826,7 @@ body.swing-chart-mode #chartMaPanel{display:flex!important}body.swing-chart-mode
 <script>
 /* TASK-011: reorganize existing dashboard nodes without changing data or signal logic */
 /* TASK-014: activate the owning tab before following a quick-navigation target */
+try{
 (function initStrongRedesign(){
  const $id=id=>document.getElementById(id);
  const main=document.querySelector('main.wrap');
@@ -1930,6 +1931,7 @@ body.swing-chart-mode #chartMaPanel{display:flex!important}body.swing-chart-mode
   requestAnimationFrame(()=>targetNodes[initialTarget]?.scrollIntoView({behavior:'auto',block:'start'}));
  }
 })();
+}catch(error){console.error('Dashboard layout initialization failed; continuing scanner startup',error)}
 
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
@@ -1971,7 +1973,7 @@ document.querySelectorAll('[data-strategy-select]').forEach(button=>button.addEv
  render();drawChart();
 }));
 async function loadStrategyCatalog(){
- try{const response=await fetch('./strategy-catalog.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);applyStrategyCatalog(await response.json());}
+ try{const response=await fetch(appAssetUrl('./strategy-catalog.json?t='+Date.now()),{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);applyStrategyCatalog(await response.json());}
  catch(error){try{applyStrategyCatalog(fallbackStrategyCatalog);$('strategyStatus').textContent='Резервний каталог стратегій. Не вдалося завантажити strategy-catalog.json.';}catch(_){$('strategyStatus').textContent='Каталог стратегій тимчасово недоступний.';}console.warn('Strategy catalog unavailable',error);}
 }
 
@@ -2182,7 +2184,9 @@ function connectBinanceLive(){
  
 }
 
-async function get(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+function appBaseUrl(){const path=location.pathname.replace(/\/index\.html$/i,'');return new URL(path.endsWith('/')?path:path+'/',location.origin)}
+function appAssetUrl(path){return new URL(path,appBaseUrl()).href}
+async function get(url){const target=/^https?:\/\//i.test(String(url))?String(url):appAssetUrl(url);const r=await fetch(target,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status+' · '+target);return r.json()}
 async function pool(items,limit,fn){let i=0;const workers=Array.from({length:limit},async()=>{while(i<items.length){const item=items[i++];try{await fn(item)}catch(e){state.data[item]={symbol:item,error:e.message}}}});await Promise.all(workers)}
 function loadCMCAsset(a){const s=a.spot||{},closes=Array.isArray(s.closes)?s.closes.map(Number):[],fu=a.futures||{};const last=s.close==null?(closes.at(-1)??null):Number(s.close);const series=p=>closes.map((_,i)=>i>=p-1?avg(closes.slice(i-p+1,i+1)):null);state.data[a.symbol]={symbol:a.symbol,price:last,close:last,signalPrice:s.signal_close==null?(closes.at(-1)??last):Number(s.signal_close),signalCandleClose:s.candle_close||null,atr14:s.atr14==null?null:Number(s.atr14),change24:s.change24==null?null:Number(s.change24),ma20:s.ma20,ma50:s.ma50,ma100:s.ma100,ma200:s.ma200,rsi:s.rsi,volume:s.volume,volume24Quote:s.quote_volume24??s.volume??null,marketCap:null,marketVolume24:s.quote_volume24??s.volume??null,volRatio:s.vol_ratio??null,support:s.support??null,resistance:s.resistance??null,change20:s.change20,relativeBtc:s.relative_btc_20??null,closes,ma20series:series(20),ma50series:series(50),ma200series:series(200),funding:fu.funding??null,fundingStatus:fu.funding_status||"unknown",fundingSource:fu.funding_source||null,fundingTime:fu.funding_time==null?null:Number(fu.funding_time),nextFundingTime:fu.next_funding_time==null?null:Number(fu.next_funding_time),fundingIntervalHours:fu.funding_interval_hours??null,fundingError:fu.funding_error||null,oi:fu.oi??null,oiUnit:fu.oi_unit||"base_coin",oiUsdApprox:fu.oi_usd_approx??null,oiUsdMethod:fu.oi_usd_method||null,oiSource:fu.oi_source||null,oiError:fu.oi_error||null,flow:a.flow||null,periodFlow:a.flow?.period_flow||null,oiChange:fu.oi_change||{},oiChangeSource:fu.oi_change?.source||null,oiChangeError:fu.oi_change?.error||null,provider:s.provider||'Binance Spot',classicLongScore:s.classic_long_score==null?null:Number(s.classic_long_score),classicShortScore:s.classic_short_score==null?null:Number(s.classic_short_score),historyPoints:s.history_points||closes.length,error:last==null?(a.errors?.[0]||'Binance не повернув ціну'):null}}
 function applyCoinMarketData(){
