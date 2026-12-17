@@ -70,7 +70,7 @@ class Task065CompactSignalMarkerTests(unittest.TestCase):
     def test_signal_visibility_toggle_and_latest_signal_hint_remain(self):
         apply = js_function(HTML, "applyChartMarkers")
         hint = js_function(HTML, "syncChartSignalHint")
-        self.assertIn("setMarkers(showSignals?", apply)
+        self.assertIn("setMarkers(showSignals&&timeframeMatches?", apply)
         self.assertIn("syncChartSignalHint()", apply)
         self.assertIn("getVisibleLogicalRange()", hint)
         self.assertIn('id="chartSignalHint"', HTML)
