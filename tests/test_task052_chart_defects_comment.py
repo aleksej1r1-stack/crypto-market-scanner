@@ -86,6 +86,12 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
         self.assertIn("width:100%!important", self.html)
         self.assertIn(".coin-price-summary:empty{display:none!important}", self.html)
 
+    def test_ai_news_health_is_preserved_and_top100_timeout_avoids_zero_over_zero(self):
+        self.assertIn("['ai_news','AI/news']", self.html)
+        self.assertIn("state.aiNewsHealth||blocks[key]", self.html)
+        self.assertIn("timeout:'тайм-аут'", self.html)
+        self.assertIn("expected>0", self.html)
+
     def test_exactly_one_inline_script_and_external_chart_library_remain(self):
         scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", self.html, re.I)
         inline = [body for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs)]
