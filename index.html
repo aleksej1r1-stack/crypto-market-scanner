@@ -2828,7 +2828,7 @@ function buildStrategySignalMarkers(coin,candles,interval){
  if(item.status==='HOLD'){
   const stamp=seconds(item.last_closed_at||source?.last_closed_at),lastLong=[...eventRows].reverse().find(event=>String(event?.side||'').toUpperCase()==='LONG');
   const entry=Number(item.entry_price??item.entry??item.signal_price??lastLong?.price??lastLong?.entry_price);
-  if(stamp!=null){const time=Math.floor(stamp/step)*step;if(available.has(time)){const label=Number.isFinite(entry)&&entry>0?'HOLD · '+fmtPrice(entry,coin):'HOLD';markers.push({time,position:'aboveBar',color:'#f6c65b',shape:'circle',text:label});}}
+  if(stamp!=null){const time=Math.floor(stamp/step)*step;if(available.has(time)){markers.push({time,position:'aboveBar',color:'#f6c65b',shape:'circle',text:'HOLD'});if(Number.isFinite(entry)&&entry>0)markers.push({time,position:'inBar',color:'#f6c65b',shape:'square',text:'Вхід '+fmtPrice(entry,coin)});}}
  }
  return markers.sort((a,b)=>a.time-b.time);
 }
