@@ -2870,7 +2870,7 @@ function buildStrategySignalMarkers(coin,candles,interval){
   addMarker('HOLD',item.last_closed_at||source?.last_closed_at||candles[candles.length-1].time,
    item.entry_price??item.entry??item.signal_price??lastLong?.price??lastLong?.entry_price);
  }
- return markers.sort((a,b)=>a.time-b.time||(a.position==='belowBar'?-1:1));
+ return markers.sort((a,b)=>a.time-b.time||(a.position===b.position?0:a.position==='belowBar'?-1:1));
 }
 function applyChartMarkers(){
  if(!state.candleSeries)return;
