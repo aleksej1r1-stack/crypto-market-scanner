@@ -20,9 +20,9 @@ class RemoveStrategyAHeadingTests(unittest.TestCase):
         self.assertNotIn("strategy-a-summary", HTML)
         self.assertNotIn("strategyASummary", HTML)
 
-    def test_verified_statistics_and_closed_candle_timestamp_remain(self):
-        self.assertIn('<div class="strategy-a-honesty">', HTML)
-        self.assertIn("ПЕРЕВІРЕНА СТАТИСТИКА", HTML)
+    def test_verified_statistics_removed_and_closed_candle_timestamp_remains(self):
+        self.assertNotIn('<div class="strategy-a-honesty">', HTML)
+        self.assertNotIn("ПЕРЕВІРЕНА СТАТИСТИКА", HTML)
         self.assertIn('id="strategyAUpdated"', HTML)
         self.assertIn("Останнє закриття, за яким розраховано стани", HTML)
 
