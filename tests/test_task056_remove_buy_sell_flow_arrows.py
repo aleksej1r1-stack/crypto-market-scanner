@@ -29,9 +29,9 @@ class Task056FlowArrowsAndChartWidthTests(unittest.TestCase):
     def test_full_width_responsive_chart_and_shared_autoscale(self):
         self.assertIn(".chart-layout{grid-template-columns:minmax(0,1fr)!important}", HTML)
         self.assertIn(".chart-primary,.chart-primary .chartbox,.chart-primary .price-chart{width:100%;min-width:0;max-width:100%}", HTML)
-        self.assertIn("chart.timeScale().setVisibleLogicalRange({from:Math.max(0,lastIndex-visibleBars+1),to:lastIndex})", HTML)
+        self.assertIn("chart.timeScale().setVisibleLogicalRange({from:Math.max(0,lastIndex-candleBars+1),to:lastIndex+rightBars})", HTML)
         self.assertIn("rightPriceScale:{visible:true,autoScale:true,scaleMargins:{top:.08,bottom:.12}}", HTML)
-        self.assertIn("timeScale:{rightOffset:8,minBarSpacing:2,lockVisibleTimeRangeOnResize:true}", HTML)
+        self.assertIn("timeScale().applyOptions({rightOffset:0,minBarSpacing:2,lockVisibleTimeRangeOnResize:true})", HTML)
 
     def test_all_requested_intervals_are_still_available(self):
         for interval in ("5m", "15m", "30m", "1h", "2h", "4h", "1d", "1w"):
