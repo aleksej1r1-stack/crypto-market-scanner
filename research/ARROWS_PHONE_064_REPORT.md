@@ -3,7 +3,7 @@
 Date: 2026-12-17  
 Base main: c1155a8ec7f6fb731361baa40fcb7d4e4ecde266  
 Branch: fix/arrows-phone-064  
-PR: pending creation; not merged.
+PR: #119 (open, not merged).
 
 ## Findings from the deployed Pages artifact
 
