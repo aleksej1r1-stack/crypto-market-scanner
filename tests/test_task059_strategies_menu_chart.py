@@ -51,7 +51,7 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
         self.assertIn("state.activeStrategyId==='classic_4h'?state.strategyA:state.activeStrategyId==='swing'?state.swing:state.activeStrategyId==='scalping'?state.scalping:null", HTML)
         self.assertIn("const item=source?.states?.[coin]", HTML)
         self.assertEqual(HTML.count("state.chartSignalMarkers=buildStrategySignalMarkers(coin,candles,interval)"), 3)
-        self.assertIn("state.candleSeries.setMarkers(showSignals?(state.chartSignalMarkers||[]):[])", HTML)
+        self.assertIn("state.candleSeries.setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[])", HTML)
         self.assertIn("showSignals=toggle?toggle.getAttribute('aria-pressed')==='true':true", HTML)
 
     def test_binance_chart_step_one_layout_is_preserved(self):

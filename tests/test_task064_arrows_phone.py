@@ -77,7 +77,7 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
         hint = js_function(HTML, "syncChartSignalHint")
         apply = js_function(HTML, "applyChartMarkers")
         self.assertIn("toggle.getAttribute('aria-pressed')!=='true'", hint)
-        self.assertIn("setMarkers(showSignals?", apply)
+        self.assertIn("setMarkers(showSignals&&timeframeMatches?", apply)
 
     def test_jump_button_is_wired_and_only_one_inline_script_remains(self):
         self.assertIn("$('chartSignalJump').addEventListener('click',jumpToLatestChartSignal)", HTML)
