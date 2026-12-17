@@ -14,10 +14,13 @@ class Task050BinanceChartTests(unittest.TestCase):
                       'data-chart-interval="1d"', 'data-chart-interval="1w"'):
             self.assertIn(token, self.html)
 
-    def test_ma_and_candle_readout_are_visible_components(self):
-        for token in ('id="chartMaValues"', 'id="candleInfo"',
-                      'MA20', 'MA50', 'MA100', 'MA200'):
-            self.assertIn(token, self.html)
+    def test_chart_ma_readout_is_removed_but_candle_details_remain(self):
+        self.assertNotIn('id="chartMaPanel"', self.html)
+        self.assertNotIn('id="chartMaValues"', self.html)
+        self.assertNotIn('id="chartMaCross"', self.html)
+        self.assertIn('id="candleInfo"', self.html)
+        for period in (20, 50, 100, 200):
+            self.assertIn(f'data-indicator="ma{period}"', self.html)
 
     def test_six_lower_indicator_panels_are_selectable(self):
         for token in ('data-chart-panel="macd"', 'data-chart-panel="rsi"',

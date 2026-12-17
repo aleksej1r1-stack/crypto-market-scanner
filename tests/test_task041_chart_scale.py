@@ -27,7 +27,7 @@ class Task041ChartScaleTests(unittest.TestCase):
         self.assertIn("state.chartInterval||'4h'", HTML)
         for interval in ("'1h'", "'4h'", "'12h'", "'1d'"):
             self.assertIn(interval, HTML)
-        self.assertIn("encodeURIComponent(interval)", HTML)
+        self.assertIn("new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(cursor),endTime:String(endMs)})", HTML)
         self.assertIn("csp_chart_interval", HTML)
 
     def test_exactly_one_inline_script_and_empty_external_script(self):
