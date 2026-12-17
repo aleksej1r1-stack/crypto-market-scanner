@@ -69,7 +69,7 @@ for(const [key,[id,interval,seconds,expected]] of Object.entries(configs)){
   for(const otherInterval of ['1m','15m','1h','2h','4h','6h','1d','1w'])if(otherInterval!==interval&&build(symbol,candles,otherInterval).length!==0)throw Error(key+'/'+symbol+' leaked arrows to '+otherInterval);
  }
  if(total!==expected)throw Error(key+': expected '+expected+' native markers, got '+total);
- console.log(key+': native '+interval+'='+total+', 2h=0');
+ console.log(key+': native '+interval+'='+total+', non-native intervals=0');
 }'''
         result = subprocess.run(
             ["node", "-e", script,
