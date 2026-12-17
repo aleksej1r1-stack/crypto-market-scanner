@@ -68,15 +68,15 @@ const compressed=Buffer.from(fs.readFileSync(process.argv[1],'utf8'),'base64');
 const fixture=JSON.parse(require('zlib').gunzipSync(compressed).toString('utf8'));
 const buildSource=fs.readFileSync(0,'utf8');
 const builder=new Function('state','fmtPrice','return ('+buildSource+')');
-const configs={strategyA:['classic_4h',14400],swing:['swing',86400],scalping:['scalping',1800]};
-for(const [key,[id,seconds]] of Object.entries(configs)){
+const configs={strategyA:['classic_4h','4h',14400],swing:['swing','1d',86400],scalping:['scalping','30m',1800]};
+for(const [key,[id,interval,seconds]] of Object.entries(configs)){
  const states=fixture.strategies[key].states;
  const state={activeStrategyId:id,strategyA:fixture.strategies.strategyA,swing:fixture.strategies.swing,scalping:fixture.strategies.scalping};
  let count=0;
  for(const [symbol,item] of Object.entries(states)){
   const opens=[...new Set(item.signal_history.map(e=>Math.floor(Date.parse(e.time)/1000/seconds)*seconds))].sort((a,b)=>a-b);
   const candles=opens.map(time=>({time,close:1}));
-  const markers=builder(state,()=> 'price')(symbol,candles,id);
+  const markers=builder(state,()=> 'price')(symbol,candles,interval);
   if(markers.length!==item.signal_history.length)throw Error(key+'/'+symbol+': expected '+item.signal_history.length+' markers, got '+markers.length);
   count+=markers.length;
  }
