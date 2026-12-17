@@ -147,7 +147,8 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("item.signal_history", dashboard)
         self.assertIn("shape:'arrowUp'", dashboard)
         self.assertIn("shape:'arrowDown'", dashboard)
-        self.assertIn("shape:'circle',text:'HOLD'", dashboard)
+        self.assertIn("HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}", dashboard)
+        self.assertIn("side+' · '+fmtPrice(price,coin)", dashboard)
         self.assertIn("applyChartMarkers()", dashboard)
         self.assertIn("state.chartSignalMarkers=buildStrategySignalMarkers", dashboard)
 
