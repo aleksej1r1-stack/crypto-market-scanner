@@ -53,11 +53,12 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
         self.assertNotIn("MA20 / MA50", HTML)
         self.assertNotIn("btcMa", HTML)
 
-    def test_strategy_arrows_are_larger_and_have_phone_readable_labels(self):
+    def test_strategy_arrows_are_compact_and_labels_are_shown_on_selection(self):
         builder = js_function(HTML, "buildStrategySignalMarkers")
-        self.assertIn("size:2.2", builder)
-        self.assertIn("compactLabels?{text:side}", builder)
-        self.assertIn("text:side+' · '+fmtPrice(price,coin)", builder)
+        self.assertIn("size:1", builder)
+        self.assertNotIn("text:", builder)
+        self.assertNotIn("compactLabels", builder)
+        self.assertIn("function showChartSignalDetails(time)", HTML)
 
     def test_mobile_hint_uses_real_marker_and_jumps_to_its_candle(self):
         hint = js_function(HTML, "syncChartSignalHint")

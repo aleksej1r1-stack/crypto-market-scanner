@@ -42,7 +42,9 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
         self.assertNotIn("if(positionOpen&&!changedOnCandle", HTML)
         self.assertIn("if(String(item.status||'').toUpperCase()==='HOLD')", HTML)
         self.assertEqual(HTML[HTML.index("function buildStrategySignalMarkers"):HTML.index("function applyChartMarkers")].count("addMarker('HOLD'"), 1)
-        self.assertIn("text:side+' · '+fmtPrice(price,coin)", HTML)
+        self.assertIn("size:1", HTML)
+        self.assertIn("function showChartSignalDetails(time)", HTML)
+        self.assertNotIn("text:side+' · '+fmtPrice(price,coin)", HTML)
         self.assertIn("return markers.sort((a,b)=>a.time-b.time||(a.position===b.position?0:a.position==='belowBar'?-1:1))", HTML)
 
     def test_selected_strategy_remains_the_only_history_source(self):
