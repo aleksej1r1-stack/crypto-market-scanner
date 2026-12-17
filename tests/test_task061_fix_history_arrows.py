@@ -29,7 +29,7 @@ class Task061HistoryArrowsTests(unittest.TestCase):
         self.assertIn("for(const event of normalizedEvents)addMarker(event.side,event.stamp,event.price)", body)
 
     def test_older_binance_pages_are_bounded_and_do_not_overlap(self):
-        body = function_body(HTML, "fetchOlderBinanceChartHistory", "function appendChartHistoryRange")
+        body = function_body(HTML, "fetchOlderBinanceChartHistory", "appendChartHistoryRange")
         self.assertIn("limit:'1000'", body)
         self.assertIn("endTime:String(endMs)", body)
         self.assertIn("Number(row[0])<beforeOpenMs", body)
