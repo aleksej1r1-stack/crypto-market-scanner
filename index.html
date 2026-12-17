@@ -1729,6 +1729,11 @@ body.swing-chart-mode #chartMaPanel{display:flex!important}body.swing-chart-mode
 .coin-data-note{margin:4px 0 10px;color:var(--muted);font-size:12px;line-height:1.55}
 .coin-flow-empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.55}
 @media(max-width:600px){.coin-price-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.coin-screen-tab{padding:10px 3px;font-size:11px}.coin-info-grid{gap:6px}.coin-price-stat,.coin-info-stat{padding:9px}}
+
+/* TASK-059: reveal strategy choices smoothly without changing the dashboard tab layout. */
+.strategy-choice-panel:not([hidden]){animation:strategyMenuReveal .26s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center}
+@keyframes strategyMenuReveal{from{opacity:0;transform:translateY(-9px) scaleY(.97)}to{opacity:1;transform:translateY(0) scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.strategy-choice-panel:not([hidden]){animation:none}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Професійний аналіз крипторинку</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
@@ -1800,10 +1805,10 @@ body.swing-chart-mode #chartMaPanel{display:flex!important}body.swing-chart-mode
 <section class="panel strategy-switcher" aria-label="Strategies">
 <div id="strategyChoicePanel" class="strategy-choice-panel" hidden>
 <div class="strategy-choice-grid">
- <button type="button" class="strategy-choice active" data-strategy-select="classic_4h" aria-pressed="true"><span class="strategy-choice-meta">MEDIUM-TERM</span><strong>Medium-term</strong><span>LONG / HOLD / EXIT · підтвердження за закритими свічками</span></button>
- <button type="button" class="strategy-choice" data-strategy-select="swing" aria-pressed="false"><span class="strategy-choice-meta">SWING · 1D</span><strong>Swing</strong><span>Денні сигнали · Donchian 55/20 + SMA200</span></button>
- <button type="button" class="strategy-choice" data-strategy-select="scalping" aria-pressed="false"><span class="strategy-choice-meta">30M · SPOT</span><strong>Scalping</strong><span>Експериментальний режим · BTC / ETH / SOL</span></button>
- <button type="button" class="strategy-choice planned" data-strategy-select="intraday" aria-disabled="true" disabled><span class="strategy-choice-meta">15M / 1H</span><strong>Intraday</strong><span>Готується</span></button>
+ <button type="button" class="strategy-choice active" data-strategy-select="classic_4h" aria-pressed="true"><span class="strategy-choice-meta">4H · MEDIUM-TERM</span><strong>Medium-term · 4h</strong><span>Closed-candle signals</span></button>
+ <button type="button" class="strategy-choice" data-strategy-select="swing" aria-pressed="false"><span class="strategy-choice-meta">1D · SWING</span><strong>Swing · 1d</strong><span>Daily signals · Donchian 55/20 + SMA200</span></button>
+ <button type="button" class="strategy-choice" data-strategy-select="scalping" aria-pressed="false"><span class="strategy-choice-meta">30M · SCALPING</span><strong>Scalping · 30m</strong><span>30-minute signals · BTC / ETH / SOL</span></button>
+ <button type="button" class="strategy-choice planned" data-strategy-select="intraday" aria-disabled="true" disabled><span class="strategy-choice-meta">15M / 1H · PLANNED</span><strong>Intraday</strong><span>Готується</span></button>
 </div>
 <div id="strategyStatus" class="strategy-status">Обрано: Medium-term.</div>
 </section>
@@ -1945,13 +1950,22 @@ const state={coinScreenTab:'price',data:{},strategyA:null,swing:null,scalping:nu
 const $=id=>document.getElementById(id);
 
 const fallbackStrategyCatalog={"schema_version":1,"default_strategy_id":"classic_4h","strategies":[{"id":"classic_4h","name":"Medium-term","status":"active","enabled":true,"supported_timeframes":["4h"],"supported_market_modes":["SPOT"],"description":"Серверні стани LONG/HOLD/EXIT за закритими свічками."},{"id":"swing","name":"Swing · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["1d"],"supported_market_modes":["SPOT"],"description":"Денні серверні стани LONG/HOLD/EXIT за закритими свічками; Donchian 55/20 + SMA200."},{"id":"intraday","name":"Intraday","status":"planned","enabled":false,"planned_timeframes":["15m","1h"],"planned_market_modes":["SPOT","FUTURES"],"description":"Готується."},{"id":"scalping","name":"Scalping · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["30m"],"supported_market_modes":["SPOT"],"description":"Експериментально: BTC/ETH/SOL · Donchian 55/20 + MA200. Не пройшла правило відбору."}]}
+function setStrategyChartInterval(strategyId){
+ const interval=({classic_4h:'4h',swing:'1d',scalping:'30m'})[strategyId];
+ if(!interval)return false;
+ state.chartInterval=interval;
+ const control=$('chartInterval');if(control)control.value=interval;
+ try{localStorage.setItem('csp_chart_interval',interval)}catch(_){}
+ syncBinanceIntervalButtons();
+ return true;
+}
 function applyStrategyCatalog(catalog){
  const status=$('strategyStatus');
  if(!status)return;
  const strategies=Array.isArray(catalog?.strategies)?catalog.strategies:[];
  const active=strategies.find(item=>item.id===catalog.default_strategy_id&&item.status==='active'&&item.enabled===true);
  if(!active)throw Error('У каталозі немає активної базової стратегії');
- state.strategyCatalog=catalog;state.activeStrategyId=active.id;
+ state.strategyCatalog=catalog;state.activeStrategyId=active.id;setStrategyChartInterval(active.id);
  applyIndicatorPreferences();
  const updateStatus=item=>{status.textContent='Обрано: '+String(item.name||'');};
  updateStatus(active);
@@ -1967,7 +1981,7 @@ document.querySelectorAll('[data-strategy-select]').forEach(button=>button.addEv
  const strategies=state.strategyCatalog?.strategies||[];
  const selected=strategies.find(item=>item.id===button.dataset.strategySelect);
  if(!selected||selected.status!=='active'||selected.enabled!==true)return;
- state.activeStrategyId=selected.id;
+ state.activeStrategyId=selected.id;setStrategyChartInterval(selected.id);
  applyIndicatorPreferences();
  const strategyMenu=$('strategyChoicePanel');if(strategyMenu)strategyMenu.hidden=true;const strategyTab=document.querySelector('[aria-controls="strategyChoicePanel"]');if(strategyTab)strategyTab.setAttribute('aria-expanded','false');
  const status=$('strategyStatus');if(status)status.textContent='Обрано: '+String(selected.name||'');
@@ -2839,11 +2853,11 @@ function applyIndicatorPreferences(){
 function buildStrategySignalMarkers(coin,candles,interval){
  const source=state.activeStrategyId==='classic_4h'?state.strategyA:state.activeStrategyId==='swing'?state.swing:state.activeStrategyId==='scalping'?state.scalping:null;
  const item=source?.states?.[coin];if(!item||!Array.isArray(candles)||!candles.length)return [];
- const candleByTime=new Map(candles.map(c=>[c.time,c])),markers=[],seen=new Set();
+ const candleByTime=new Map(candles.map(c=>[c.time,c])),candleIndexByTime=new Map(candles.map((c,i)=>[c.time,i])),markers=[],seen=new Set();
  const markerStyles={LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'},EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'},HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}};
  const seconds=value=>{
   if(value==null||value==='')return null;
-  if(typeof value==='number'||/^\d+(?:\.\d+)?$/.test(String(value))){const number=Number(value);return Number.isFinite(number)?Math.floor(number>1e12?number/1000:number):null}
+  if(typeof value==='number'||/^[0-9]+(?:[.][0-9]+)?$/.test(String(value))){const number=Number(value);return Number.isFinite(number)?Math.floor(number>1e12?number/1000:number):null}
   const stamp=Date.parse(value);return Number.isFinite(stamp)?Math.floor(stamp/1000):null;
  };
  const candleTimeAt=stamp=>{
@@ -2861,11 +2875,31 @@ function buildStrategySignalMarkers(coin,candles,interval){
   markers.push({time,...markerStyles[side],text:side+' · '+fmtPrice(price,coin)});
  };
  const eventRows=Array.isArray(item.signal_history)?item.signal_history:[];
- for(const event of eventRows){
+ const normalizedEvents=eventRows.map(event=>{
   const side=String(event?.side||event?.status||'').toUpperCase();
-  addMarker(side,event?.time??event?.timestamp??event?.signal_time,event?.price??event?.signal_price??event?.entry_price??event?.exit_price);
+  const stamp=seconds(event?.time??event?.timestamp??event?.signal_time);
+  if(!['LONG','EXIT'].includes(side)||stamp==null)return null;
+  const candleTime=candleTimeAt(stamp);
+  const index=candleTime==null?(stamp<candles[0].time?-1:null):candleIndexByTime.get(candleTime);
+  return index==null?null:{side,stamp,index,price:event?.price??event?.signal_price??event?.entry_price??event?.exit_price};
+ }).filter(Boolean).sort((a,b)=>a.stamp-b.stamp);
+ for(const event of normalizedEvents)addMarker(event.side,event.stamp,event.price);
+ let positionOpen=false,entryPrice=null,eventCursor=0;
+ while(eventCursor<normalizedEvents.length&&normalizedEvents[eventCursor].index<0){
+  const event=normalizedEvents[eventCursor++];
+  if(event.side==='LONG'){positionOpen=true;entryPrice=event.price}
+  else{positionOpen=false;entryPrice=null}
  }
- if(String(item.status||'').toUpperCase()==='HOLD'){
+ for(let candleIndex=0;candleIndex<candles.length;candleIndex++){
+  let changedOnCandle=false;
+  while(eventCursor<normalizedEvents.length&&normalizedEvents[eventCursor].index===candleIndex){
+   const event=normalizedEvents[eventCursor++];changedOnCandle=true;
+   if(event.side==='LONG'){positionOpen=true;entryPrice=event.price}
+   else{positionOpen=false;entryPrice=null}
+  }
+  if(positionOpen&&!changedOnCandle)addMarker('HOLD',candles[candleIndex].time,entryPrice);
+ }
+ if(String(item.status||'').toUpperCase()==='HOLD'&&!positionOpen){
   const lastLong=[...eventRows].reverse().find(event=>String(event?.side||event?.status||'').toUpperCase()==='LONG');
   addMarker('HOLD',item.last_closed_at||source?.last_closed_at||candles[candles.length-1].time,
    item.entry_price??item.entry??item.signal_price??lastLong?.price??lastLong?.entry_price);
@@ -2996,7 +3030,7 @@ function drawChart(){
  document.body.classList.remove('swing-chart-mode');
  const legend=$('swingChartLegend');if(legend)legend.hidden=true;
  
- const intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[state.chartInterval]||'4 год');const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Medium-term · MA20 / MA50 · денна SMA200 · RSI14 · '+intervalLabel;
+ const intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[state.chartInterval]||'4 год');const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Medium-term · MA20 / MA50 · daily SMA200 · RSI14 · interval '+state.chartInterval;
  loadCandlestickChart();
 }
 
@@ -3013,7 +3047,7 @@ async function loadScalpingCandlestickChart(){
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
  document.body.classList.add('swing-chart-mode');
  const oldLegend=$('swingChartLegend');if(oldLegend)oldLegend.hidden=true;
- const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Donchian High 55 / Low 20 · SMA200 · інтервал '+intervalLabel+' · серверні рівні';
+ const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Donchian High 55 / Low 20 · SMA200 · interval '+interval+' · server levels';
  if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+intervalLabel+' …'}
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
  try{
@@ -3030,7 +3064,7 @@ async function loadScalpingCandlestickChart(){
   const addLine=(values,color,width=2)=>{const line=pc.addLineSeries({color,lineWidth:width,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});line.setData(times.map((time,i)=>values[i]==null||!Number.isFinite(values[i])?null:{time,value:values[i]}).filter(Boolean));return line};
   state.chartSeries.scalpingDonchianHigh=addLine(upper,'#32e0a1',2);state.chartSeries.scalpingDonchianLow=addLine(lower,'#ff647f',2);const smaVisibleBars=Math.max(50,Math.min(110,Math.floor((el.clientWidth||600)/7))),smaRange=chartSma200Range(candles,smaVisibleBars,average.at(-1)),smaLine=pc.addLineSeries({color:'#aab3c0',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});smaLine.setData(times.map((time,i)=>average[i]==null||average[i]<smaRange.low||average[i]>smaRange.high?null:{time,value:average[i]}).filter(Boolean));state.chartSeries.scalpingSma200=smaLine;chartSma200Subtitle(smaRange,coin);addCommonChartOverlays(pc,candles,volumes,times);addStrategyIndicatorPanels(candles,times);syncIndicatorVisibility(false);
   state.chartCoin=coin;state.chartLoadedInterval=interval;observeChartPanels();resizeChartPanels();fitPriceChart(pc,el,candles,50,110);
-  if(msg)msg.style.display='none';$('chartTitle').textContent='Графік '+coin+'/USDT · Scalping · '+intervalLabel+' · '+candles.length+' свічок';
+  if(msg)msg.style.display='none';$('chartTitle').textContent=coin+'/USDT · Scalping · '+interval+' · '+candles.length+' candles';
  }catch(error){if(request!==state.chartRequest)return;if(msg){msg.style.display='block';msg.textContent='Помилка графіка Scalping '+coin+' · '+intervalLabel+': '+(error.message||'невідома помилка')+'.'}if(state.priceChart){state.priceChart.remove();state.priceChart=null}}
 }
 
@@ -3038,7 +3072,7 @@ async function loadSwingCandlestickChart(){
  const request=++state.chartRequest,coin=state.selected,interval=state.chartInterval||'1d',intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[interval]||String(interval)),msg=$('chartMessage');
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
  document.body.classList.add('swing-chart-mode');
- const legend=$('swingChartLegend');if(legend){legend.hidden=false;const label=legend.querySelector('b');if(label)label.textContent=intervalLabel;} const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Donchian High 55 / Low 20 · SMA200 · інтервал '+intervalLabel;
+ const legend=$('swingChartLegend');if(legend){legend.hidden=false;const label=legend.querySelector('b');if(label)label.textContent=interval;} const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Donchian High 55 / Low 20 · SMA200 · interval '+interval;
  if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+intervalLabel+' …'}
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
  try{
@@ -3056,7 +3090,7 @@ async function loadSwingCandlestickChart(){
   state.chartSeries.swingDonchianHigh=addLine(upper,'#32e0a1',2);state.chartSeries.swingDonchianLow=addLine(lower,'#ff647f',2);const smaVisibleBars=Math.max(45,Math.min(90,Math.floor((el.clientWidth||600)/7))),smaRange=chartSma200Range(candles,smaVisibleBars,average.at(-1)),smaLine=pc.addLineSeries({color:'#aab3c0',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});smaLine.setData(times.map((time,i)=>average[i]==null||average[i]<smaRange.low||average[i]>smaRange.high?null:{time,value:average[i]}).filter(Boolean));state.chartSeries.swingSma200=smaLine;chartSma200Subtitle(smaRange,coin);addCommonChartOverlays(pc,candles,volumes,times);addStrategyIndicatorPanels(candles,times);syncIndicatorVisibility(false);
   state.chartBaseMarkers=[];state.chartSignalMarkers=buildStrategySignalMarkers(coin,candles,interval);applyChartMarkers();
   state.chartCoin=coin;state.chartLoadedInterval=interval;observeChartPanels();resizeChartPanels();fitPriceChart(pc,el,candles,45,90);
-  if(msg)msg.style.display='none';$('chartTitle').textContent='Графік '+coin+'/USDT · Swing · '+intervalLabel+' · '+candles.length+' свічок';
+  if(msg)msg.style.display='none';$('chartTitle').textContent=coin+'/USDT · Swing · '+interval+' · '+candles.length+' candles';
  }catch(error){if(request!==state.chartRequest)return;if(msg){msg.style.display='block';msg.textContent='Помилка графіка Swing '+coin+' · '+intervalLabel+': '+(error.message||'невідома помилка')+'.'}if(state.priceChart){state.priceChart.remove();state.priceChart=null}}
 }
 
@@ -3074,7 +3108,7 @@ const ichi=ichimokuValues(candles);state.chartSeries.ichiTenkan=lineSet(pc,ichi.
 const rv=rsiValues(closes);rc.applyOptions({rightPriceScale:{visible:true,autoScale:true,borderVisible:true,ticksVisible:true,scaleMargins:{top:.02,bottom:.02}}});const rs=rc.addLineSeries({color:'#70a7ff',lineWidth:2,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:true,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});rs.setData(times.map((t,i)=>rv[i]==null?null:{time:t,value:rv[i]}).filter(Boolean));state.chartSeries.rsi=rs;rs.createPriceLine({price:70,color:'rgba(255,100,124,.9)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'70'});rs.createPriceLine({price:50,color:'rgba(145,160,184,.55)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'50'});rs.createPriceLine({price:30,color:'rgba(53,212,154,.9)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'30'});
 const e12=ema(closes,12),e26=ema(closes,26),macd=e12.map((v,i)=>v==null||e26[i]==null?null:v-e26[i]),validMacd=macd.filter(v=>v!=null),sigCompact=ema(validMacd,9),signal=Array(macd.length).fill(null);let z=0;for(let i=0;i<macd.length;i++)if(macd[i]!=null)signal[i]=sigCompact[z++];const hist=macd.map((v,i)=>v==null||signal[i]==null?null:v-signal[i]);const hs=mc.addHistogramSeries({priceLineVisible:false,lastValueVisible:false});hs.setData(times.map((t,i)=>hist[i]==null?null:{time:t,value:hist[i],color:hist[i]>=0?'rgba(53,212,154,.75)':'rgba(255,100,124,.75)'}).filter(Boolean));state.chartSeries.macdHist=hs;state.chartSeries.macdLine=lineSet(mc,macd,'#70a7ff',2);state.chartSeries.macdSignal=lineSet(mc,signal,'#f6c65b',1.5);mc.addLineSeries({color:'rgba(145,160,184,.45)',lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false}).setData(times.map(t=>({time:t,value:0})));
 const dx=adxValues(candles);state.chartSeries.adx=lineSet(ac,dx.adx,'#f6c65b',2);state.chartSeries.diPlus=lineSet(ac,dx.plus,'#35d49a',1.5);state.chartSeries.diMinus=lineSet(ac,dx.minus,'#ff647c',1.5);const adxLevels=ac.addLineSeries({color:'rgba(145,160,184,.45)',lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});adxLevels.setData(times.map(t=>({time:t,value:25})));[20,40].forEach(level=>adxLevels.createPriceLine({price:level,color:'rgba(145,160,184,.32)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:String(level)}));
-const atr=atrValues(candles),last=(a)=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null},fmtVal=v=>v==null?'н/д':fmt(v,6),lastBB=[last(bb.upper),last(bb.mid),last(bb.lower)],lastVW=last(vw);state.chartCoin=coin;state.chartLoadedInterval=interval;showCandleInfo(state.candleMeta.get(times[times.length-1]));pc.subscribeClick(param=>{if(!param||!param.time)return;const candle=state.candleMeta.get(param.time);if(candle){state.selectedCandleTime=Number(param.time);showCandleInfo(candle)}});$('indicatorReadout').textContent='ATR(14): '+fmtVal(last(atr))+' ('+(last(atr)&&closes.length?(last(atr)/closes.at(-1)*100).toFixed(2)+'%':'н/д')+') · Bollinger U/M/L: '+lastBB.map(fmtVal).join(' / ')+' · VWAP20: '+fmtVal(lastVW);syncIndicatorVisibility();if(['kdj','obv','stochrsi','cci'].includes(state.activeLowerIndicator))renderExtraChart(state.activeLowerIndicator);const positionLatestCandleCenter=()=>{if(request!==state.chartRequest)return;const pairs=[['priceChart',pc],['rsiChart',rc],['macdChart',mc],['adxChart',ac]];for(const[id,chart]of pairs){const el=$(id);if(!el||!chart)continue;const w=el.clientWidth;if(w<=0)continue;setBinanceCandleRange(chart,el,candles,36,110);}};requestAnimationFrame(()=>{resizeChartPanels();positionLatestCandleCenter()});connectChartKline(coin,interval,request);if(msg)msg.style.display='none';$('chartTitle').textContent='Графік '+coin+'/USDT · Medium-term · '+intervalLabel+' · '+candles.length+' свічок';}
+const atr=atrValues(candles),last=(a)=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null},fmtVal=v=>v==null?'н/д':fmt(v,6),lastBB=[last(bb.upper),last(bb.mid),last(bb.lower)],lastVW=last(vw);state.chartCoin=coin;state.chartLoadedInterval=interval;showCandleInfo(state.candleMeta.get(times[times.length-1]));pc.subscribeClick(param=>{if(!param||!param.time)return;const candle=state.candleMeta.get(param.time);if(candle){state.selectedCandleTime=Number(param.time);showCandleInfo(candle)}});$('indicatorReadout').textContent='ATR(14): '+fmtVal(last(atr))+' ('+(last(atr)&&closes.length?(last(atr)/closes.at(-1)*100).toFixed(2)+'%':'н/д')+') · Bollinger U/M/L: '+lastBB.map(fmtVal).join(' / ')+' · VWAP20: '+fmtVal(lastVW);syncIndicatorVisibility();if(['kdj','obv','stochrsi','cci'].includes(state.activeLowerIndicator))renderExtraChart(state.activeLowerIndicator);const positionLatestCandleCenter=()=>{if(request!==state.chartRequest)return;const pairs=[['priceChart',pc],['rsiChart',rc],['macdChart',mc],['adxChart',ac]];for(const[id,chart]of pairs){const el=$(id);if(!el||!chart)continue;const w=el.clientWidth;if(w<=0)continue;setBinanceCandleRange(chart,el,candles,36,110);}};requestAnimationFrame(()=>{resizeChartPanels();positionLatestCandleCenter()});connectChartKline(coin,interval,request);if(msg)msg.style.display='none';$('chartTitle').textContent=coin+'/USDT · Medium-term · '+interval+' · '+candles.length+' candles';}
 catch(e){if(request!==state.chartRequest)return;if(msg){msg.style.display='block';msg.textContent='Помилка графіка '+coin+' '+intervalLabel+': '+e.message+'. Можливо, для монети немає Spot-пари USDT.'}for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}}}
 function updateAnalysisFreshness(stamp){const el=$('status');if(!el)return;const date=new Date(stamp);if(!stamp||!Number.isFinite(date.getTime())){el.textContent='● Час аналітичних даних невідомий';el.className='status yellow';return}const ageMinutes=Math.max(0,(Date.now()-date.getTime())/60000),label=date.toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit'});if(ageMinutes>90){el.textContent='● Дані застаріли · '+label;el.className='status red'}else if(ageMinutes>45){el.textContent='● Затримка · '+label;el.className='status yellow'}else{el.textContent='● Оновлено · '+label;el.className='status'}}
 async function refresh(options=false){
