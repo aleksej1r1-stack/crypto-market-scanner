@@ -27,3 +27,10 @@
 
 ## Захищена поведінка
 Стратегічні правила й розрахунки; серверні сигнали; вибір стратегії та її інтервал; три роки історії та lazy loading; маркери тільки обраної стратегії; HOLD semantics; свічки, масштаб, панорамування, coin/candle tap, індикатори, вкладки, мобільна таблиця, TradingView attribution; Cloudflare Worker і всі workflow.
+
+## Поточний статус — 2026-12-17
+- Реалізація та regression tests додані в PR #120.
+- Scanner tests: SUCCESS, 367 tests, run ID 50158135605.
+- CI-tested code commit: 89b829dae71ccd1c4e9d0ca31da2a070aff77cb5.
+- Browser canvas / фізичний Android тест ще не виконаний; це прямо зазначено у звіті.
+- PR не злитий.
