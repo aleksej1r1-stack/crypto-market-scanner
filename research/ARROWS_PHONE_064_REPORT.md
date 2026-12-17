@@ -20,7 +20,7 @@ The MA20/MA50 text was a literal part of the Medium-term chart subtitle.
 ## Changes
 
 - Medium-term now initializes its chart interval to 4h rather than restoring a stale saved interval. Selecting a strategy continues to apply its required interval: Medium-term 4h, Swing 1d, Scalping 30m. Manual interval selection remains available during the session.
-- Removed the MA20 / MA50 wording from the chart subtitle; indicator controls and calculations remain unchanged.
+- Removed the MA20 / MA50 wording from the chart subtitle and removed the separate `btcMa` MA20/MA50 text block from the market header above the chart, including its obsolete DOM writes. Indicator controls and calculations remain unchanged.
 - Increased the visual size of LONG/EXIT/HOLD chart markers and shortened their labels to the side only, improving legibility on narrow screens.
 - Added a mobile-only, in-chart latest-signal hint when the newest real signal marker is outside the visible viewport. It displays the actual symbol, side, date, and direction arrow. Its action jumps the existing chart to the exact candle/time of that real marker; it does not invent or move a signal.
 - The existing strategySignals toggle still controls both chart markers and the mobile hint.
