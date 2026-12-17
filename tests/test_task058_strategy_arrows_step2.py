@@ -27,7 +27,7 @@ class Task058StrategyArrowsStepTwoTests(unittest.TestCase):
         self.assertIn("const candleTimeAt=stamp=>", HTML)
         self.assertIn("if(candles[middle].time<=stamp)low=middle+1;else high=middle", HTML)
         self.assertNotIn("Math.floor(stamp/step)*step", HTML)
-        self.assertIn("return markers.sort((a,b)=>a.time-b.time)", HTML)
+        self.assertIn("return markers.sort((a,b)=>a.time-b.time||(a.position===b.position?0:a.position==='belowBar'?-1:1))", HTML)
 
     def test_all_three_active_chart_modes_render_the_selected_strategy_history(self):
         self.assertEqual(HTML.count("state.chartSignalMarkers=buildStrategySignalMarkers(coin,candles,interval)"), 3)
@@ -44,7 +44,7 @@ class Task058StrategyArrowsStepTwoTests(unittest.TestCase):
         self.assertIn('"states":scalping_by_symbol', SCANNER)
 
     def test_binance_step_one_layout_is_preserved(self):
-        self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=36,maxBars=110)", HTML)
+        self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", HTML)
         self.assertIn("to:lastIndex+rightBars", HTML)
         self.assertIn("rightOffset:0,minBarSpacing:2", HTML)
         self.assertIn("const aligned=(vals)=>vals.map((value,i)=>value==null?null:{time:times[i],value})", HTML)
