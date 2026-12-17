@@ -38,10 +38,12 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
         self.assertIn("EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'}", HTML)
         self.assertIn("HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}", HTML)
         self.assertIn("const normalizedEvents=eventRows.map(event=>", HTML)
-        self.assertIn("let positionOpen=false,entryPrice=null,eventCursor=0", HTML)
-        self.assertIn("if(positionOpen&&!changedOnCandle)addMarker('HOLD',candles[candleIndex].time,entryPrice)", HTML)
+        self.assertNotIn("let positionOpen=false,entryPrice=null,eventCursor=0", HTML)
+        self.assertNotIn("if(positionOpen&&!changedOnCandle", HTML)
+        self.assertIn("if(String(item.status||'').toUpperCase()==='HOLD')", HTML)
+        self.assertEqual(HTML[HTML.index("function buildStrategySignalMarkers"):HTML.index("function applyChartMarkers")].count("addMarker('HOLD'"), 1)
         self.assertIn("text:side+' · '+fmtPrice(price,coin)", HTML)
-        self.assertIn("return markers.sort((a,b)=>a.time-b.time)", HTML)
+        self.assertIn("return markers.sort((a,b)=>a.time-b.time||(a.position===b.position?0:a.position==='belowBar'?-1:1))", HTML)
 
     def test_selected_strategy_remains_the_only_history_source(self):
         self.assertIn("state.activeStrategyId==='classic_4h'?state.strategyA:state.activeStrategyId==='swing'?state.swing:state.activeStrategyId==='scalping'?state.scalping:null", HTML)
@@ -51,7 +53,7 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
         self.assertIn("showSignals=toggle?toggle.getAttribute('aria-pressed')==='true':true", HTML)
 
     def test_binance_chart_step_one_layout_is_preserved(self):
-        self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=36,maxBars=110)", HTML)
+        self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", HTML)
         self.assertIn("rightBars=Math.max(12,Math.round(totalBars*.38))", HTML)
         self.assertIn("to:lastIndex+rightBars", HTML)
         self.assertIn("rightOffset:0,minBarSpacing:2", HTML)
