@@ -16,11 +16,11 @@ class Task056FlowArrowsAndChartWidthTests(unittest.TestCase):
 
     def test_only_strategy_signal_markers_are_applied(self):
         self.assertIn("state.candleSeries.setMarkers(showSignals?(state.chartSignalMarkers||[]):[])", HTML)
-        self.assertIn("const isLong=side==='LONG',isHold=side==='HOLD'", HTML)
-        self.assertIn("shape:isLong?'arrowUp':'arrowDown'", HTML)
+        self.assertIn("LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'}", HTML)
+        self.assertIn("EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'}", HTML)
+        self.assertIn("HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}", HTML)
         self.assertIn("text:side+' · '+fmtPrice(price,coin)", HTML)
         self.assertIn("addMarker('HOLD'", HTML)
-        self.assertIn("color:isLong?'#35d49a':isHold?'#f6c65b':'#ff647c'", HTML)
 
     def test_strategy_markers_use_price_and_deduplicate_per_candle(self):
         self.assertIn("const price=Number(priceValue)>0?Number(priceValue):Number(candle.close)", HTML)
@@ -30,7 +30,8 @@ class Task056FlowArrowsAndChartWidthTests(unittest.TestCase):
         self.assertIn(".chart-layout{grid-template-columns:minmax(0,1fr)!important}", HTML)
         self.assertIn(".chart-primary,.chart-primary .chartbox,.chart-primary .price-chart{width:100%;min-width:0;max-width:100%}", HTML)
         self.assertIn("chart.timeScale().setVisibleLogicalRange({from:Math.max(0,lastIndex-visibleBars+1),to:lastIndex})", HTML)
-        self.assertIn("rightPriceScale:{visible:true,autoScale:true,scaleMargins:{top:.08,bottom:.16}}", HTML)
+        self.assertIn("rightPriceScale:{visible:true,autoScale:true,scaleMargins:{top:.08,bottom:.12}}", HTML)
+        self.assertIn("timeScale:{rightOffset:8,minBarSpacing:2,lockVisibleTimeRangeOnResize:true}", HTML)
 
     def test_all_requested_intervals_are_still_available(self):
         for interval in ("5m", "15m", "30m", "1h", "2h", "4h", "1d", "1w"):
