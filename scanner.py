@@ -1007,7 +1007,10 @@ def calculate_swing_for_asset(history, common_close_ms):
 
 
 
-def fetch_scalping_history(symbol, lookback_days=90):
+SCALPING_LOOKBACK_DAYS=3*365+1
+
+
+def fetch_scalping_history(symbol, lookback_days=SCALPING_LOOKBACK_DAYS):
     """Fetch complete, closed 30m OHLCV bars for BTC/ETH/SOL."""
     now_ms=int(time.time()*1000)
     start_ms=now_ms-lookback_days*24*60*60*1000
@@ -1054,6 +1057,11 @@ def calculate_scalping_for_asset(history, four_hour, common_close_ms, current_pr
             result[key]=datetime.fromtimestamp(result[key]/1000,timezone.utc).isoformat()
     for event in result.get("signal_history", []):
         event["time"] = datetime.fromtimestamp(event["time"]/1000,timezone.utc).isoformat()
+    if candles:
+        result["history_30m_start_at"]=datetime.fromtimestamp(
+            candles[0]["open_time"]/1000,timezone.utc).isoformat()
+        result["history_30m_end_at"]=datetime.fromtimestamp(
+            candles[-1]["close_time"]/1000,timezone.utc).isoformat()
     return {"symbol":symbol,**result}
 
 
@@ -1208,7 +1216,7 @@ def main():
                 "disclaimer":"Історичні результати не гарантують майбутньої дохідності."}},
         "scalping":{"calculated_at":datetime.now(timezone.utc).isoformat(),
             "provider":"Binance Spot","timeframe":"30m","last_closed_at":scalping_common_close,
-            "universe":list(SCALPING_SYMBOLS),"lookback_days":90,
+            "universe":list(SCALPING_SYMBOLS),"lookback_days":SCALPING_LOOKBACK_DAYS,
             "strategy":"Donchian 55/20 + 4h SMA200","experimental":True,
             "states":scalping_by_symbol}}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
