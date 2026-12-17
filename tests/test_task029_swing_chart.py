@@ -9,7 +9,7 @@ HTML = Path("index.html").read_text(encoding="utf-8")
 class SwingChartContractTests(unittest.TestCase):
     def test_swing_chart_uses_selected_interval_and_selected_coin(self):
         self.assertIn("loadSwingCandlestickChart()", HTML)
-        self.assertIn("new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(cursor),endTime:String(endMs)})", HTML)
+        self.assertIn("new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)})", HTML)
         self.assertIn("coin=state.selected", HTML)
         self.assertIn("state.chartLoadedInterval=interval", HTML)
         self.assertIn("Swing · '+interval", HTML)
