@@ -20,4 +20,4 @@
 
 ## Перевірки
 - Статичні перевірки структури: рівно 1 inline script; блок «BTC · КОНТЕКСТ РИНКУ» видалений; видима мітка інтервалу 4h локалізована.
-- GitHub Actions: результат буде додано після фактичного запуску workflow на PR.
+- GitHub Actions `Scanner tests`: **SUCCESS**. Run ID: `49999093692` — https://github.com/aleksej1r1-stack/crypto-market-scanner/actions/runs/49999093692. Успішно завершені кроки: Python compile + unittest, перевірка DOM ID, `node --check` для inline JavaScript та Cloudflare Worker, перевірка YAML workflow.
