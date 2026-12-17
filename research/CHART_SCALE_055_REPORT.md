@@ -19,8 +19,11 @@
 - PR не зливається в main автоматично.
 
 ## Перевірки
-- Статичні перевірки TASK-055 додані до `tests/test_task055_chart_scale_intervals.py`.
-- GitHub Actions: очікує виконання після створення PR.
+- GitHub Actions `Scanner tests`: **SUCCESS**, run #380, run id `50118533683`.
+- Успішний job `test`: 294 unit tests passed; dashboard JavaScript та Cloudflare Worker пройшли `node --check`; перевірено 132 DOM ID і YAML усіх workflow.
+- Перевірений кодовий commit: `5a4afde6180002ad173c89662fce5c69ae745655`.
+- Додатковий паралельний запуск #379 також завершився SUCCESS (run id `50118516629`).
+- Попередні невдалі перевірки виявили лише конфлікти з чинними контрактами масштабу/TradingView; виправлено без зміни захищеної поведінки. Фінальні запуски пройшли успішно.
 
 ## Файли
 - `index.html`
