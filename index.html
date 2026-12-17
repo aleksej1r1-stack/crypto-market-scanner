@@ -2854,9 +2854,15 @@ function applyIndicatorPreferences(){
  document.querySelectorAll('[data-indicator]').forEach(el=>el.setAttribute('aria-pressed',String(typeof saved[el.dataset.indicator]==='boolean'?saved[el.dataset.indicator]:!!defaults[el.dataset.indicator])));
  syncIndicatorVisibility(false);
 }
+const STRATEGY_SIGNAL_INTERVALS={classic_4h:'4h',swing:'1d',scalping:'30m'};
+function strategySignalTimeframeMatches(strategyId,interval){
+ return STRATEGY_SIGNAL_INTERVALS[strategyId]===interval;
+}
 function buildStrategySignalMarkers(coin,candles,interval){
+ state.chartSignalDetails=[];
+ if(!strategySignalTimeframeMatches(state.activeStrategyId,interval))return [];
  const source=state.activeStrategyId==='classic_4h'?state.strategyA:state.activeStrategyId==='swing'?state.swing:state.activeStrategyId==='scalping'?state.scalping:null;
- const item=source?.states?.[coin];state.chartSignalDetails=[];
+ const item=source?.states?.[coin];
  if(!item||!Array.isArray(candles)||!candles.length)return [];
  const candleByTime=new Map(candles.map(c=>[c.time,c])),markers=[],seen=new Set(),details=[];
  const markerStyles={LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'},EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'},HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}};
@@ -2936,7 +2942,10 @@ function applyChartMarkers(){
  if(!state.candleSeries)return;
  const toggle=document.querySelector('[data-indicator="strategySignals"]');
  const showSignals=toggle?toggle.getAttribute('aria-pressed')==='true':true;
- state.candleSeries.setMarkers(showSignals?(state.chartSignalMarkers||[]):[]);
+ const interval=state.chartLoadedInterval||state.chartInterval;
+ const timeframeMatches=strategySignalTimeframeMatches(state.activeStrategyId,interval);
+ if(!timeframeMatches){state.chartSignalMarkers=[];state.chartSignalDetails=[];}
+ state.candleSeries.setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[]);
  syncChartSignalHint();
 }
 function rebuildActiveChartMarkers(){
