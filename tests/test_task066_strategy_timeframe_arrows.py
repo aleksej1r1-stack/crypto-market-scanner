@@ -66,7 +66,7 @@ for(const [key,[id,interval,seconds,expected]] of Object.entries(configs)){
   const opens=[...new Set(item.signal_history.map(e=>Math.floor(Date.parse(e.time)/1000/seconds)*seconds))].sort((a,b)=>a-b);
   const candles=opens.map(time=>({time,close:1}));
   total+=build(symbol,candles,interval).length;
-  if(build(symbol,candles,'2h').length!==0)throw Error(key+'/'+symbol+' leaked arrows to 2h');
+  for(const otherInterval of ['1m','15m','1h','2h','4h','6h','1d','1w'])if(otherInterval!==interval&&build(symbol,candles,otherInterval).length!==0)throw Error(key+'/'+symbol+' leaked arrows to '+otherInterval);
  }
  if(total!==expected)throw Error(key+': expected '+expected+' native markers, got '+total);
  console.log(key+': native '+interval+'='+total+', 2h=0');
@@ -79,9 +79,9 @@ for(const [key,[id,interval,seconds,expected]] of Object.entries(configs)){
             capture_output=True,
             check=True,
         )
-        self.assertIn("strategyA: native 4h=30, 2h=0", result.stdout)
-        self.assertIn("swing: native 1d=30, 2h=0", result.stdout)
-        self.assertIn("scalping: native 30m=6, 2h=0", result.stdout)
+        self.assertIn("strategyA: native 4h=30, non-native intervals=0", result.stdout)
+        self.assertIn("swing: native 1d=30, non-native intervals=0", result.stdout)
+        self.assertIn("scalping: native 30m=6, non-native intervals=0", result.stdout)
 
     def test_marker_application_also_blocks_stale_or_cached_wrong_interval_markers(self):
         apply = js_function(HTML, "applyChartMarkers")
