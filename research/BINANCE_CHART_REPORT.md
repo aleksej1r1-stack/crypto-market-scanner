@@ -14,5 +14,7 @@
 
 ## Validation
 
-- Automated GitHub Actions validation is tracked on the PR.
+- GitHub Actions: **SUCCESS** — run ID `49967558095` (Scanner tests, PR event).
+- Tested commit: `ba342324a8d9097c5e44c9042f89649570e5d9d1`.
+- The workflow completed all validation steps, including Python compilation, 280 unit tests, dashboard JavaScript syntax/DOM-ID checks, and workflow YAML validation.
 - Live browser/mobile verification is not claimed from this environment.
