@@ -30,5 +30,5 @@ Actions SUCCESS run id, гілка `fix/arrows-4h-30m-067`, PR не зливат
 - GitHub Actions Scanner tests: **SUCCESS**, run ID `50164733141` (#457).
 - `378 tests passed`; JS, Cloudflare Worker, 132 DOM IDs and workflow YAML validations passed.
 - CI-tested code commit: `a40747f1f27488c3b677375966a2c0dee92adf87`.
-- Останній commit із звітом: pending після запису цього статусу.
+- Останній commit гілки з кодом і звітом: `37cf1610ffff4fa838fefa2677d4cdfb174d5ac4`.
 - Реальний Chromium / Android візуальний тест: не пройшов через обмеження середовища `ERR_BLOCKED_BY_ADMINISTRATOR`; це не видається за успішну browser-перевірку.
