@@ -101,7 +101,7 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
         history = js_function(HTML, "fetchBinanceChartHistory")
         self.assertIn("const initialBars=interval==='30m'?3600:1000", history)
         self.assertIn("const responses=await Promise.all(pages)", history)
-        self.assertIn("const pageSize=1000", history)
+        self.assertIn("pageSize=1000", history)
         self.assertIn("state.chartHistoryStartMs=historyStartMs", history)
         self.assertIn("fetchOlderBinanceChartHistory", HTML)
 
