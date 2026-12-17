@@ -17,7 +17,7 @@ def js_function(source, name):
         if quote:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == quote:
                 quote = None
@@ -76,8 +76,8 @@ class Task065CompactSignalMarkerTests(unittest.TestCase):
         self.assertIn('id="chartSignalHint"', HTML)
 
     def test_one_inline_script_and_existing_history_loader_remain(self):
-        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
+        self.assertEqual(sum(not re.search(r"\bsrc=", tag, re.I) for tag in tags), 1)
         self.assertIn("attachChartHistoryLoader", HTML)
         self.assertIn("loadOlderChartHistory", HTML)
         self.assertIn('data-indicator="strategySignals"', HTML)
