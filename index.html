@@ -2854,9 +2854,9 @@ function applyIndicatorPreferences(){
  document.querySelectorAll('[data-indicator]').forEach(el=>el.setAttribute('aria-pressed',String(typeof saved[el.dataset.indicator]==='boolean'?saved[el.dataset.indicator]:!!defaults[el.dataset.indicator])));
  syncIndicatorVisibility(false);
 }
-const STRATEGY_SIGNAL_INTERVALS={classic_4h:'4h',swing:'1d',scalping:'30m'};
 function strategySignalTimeframeMatches(strategyId,interval){
- return STRATEGY_SIGNAL_INTERVALS[strategyId]===interval;
+ const strategyIntervals={classic_4h:'4h',swing:'1d',scalping:'30m'};
+ return strategyIntervals[strategyId]===interval;
 }
 function buildStrategySignalMarkers(coin,candles,interval){
  state.chartSignalDetails=[];
