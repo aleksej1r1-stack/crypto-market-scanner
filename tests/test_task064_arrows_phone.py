@@ -78,8 +78,8 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
 
     def test_jump_button_is_wired_and_only_one_inline_script_remains(self):
         self.assertIn("$('chartSignalJump').addEventListener('click',jumpToLatestChartSignal)", HTML)
-        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
+        self.assertEqual(sum(not re.search(r"\bsrc=", tag, re.I) for tag in tags), 1)
 
     def test_chart_and_history_controls_remain_present(self):
         self.assertIn("attachChartHistoryLoader", HTML)
