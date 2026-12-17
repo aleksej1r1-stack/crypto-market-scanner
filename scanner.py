@@ -973,8 +973,19 @@ def calculate_strategy_a_for_asset(history, common_close_ms):
         return {"symbol":symbol,"status":"NEUTRAL","available":False,
             "reason":"Дані Strategy A тимчасово недоступні: "+history["error"],
             "last_closed_at":None,"history_4h":0,"history_1d":0}
-    result=calculate_strategy_a_state(
-        history.get("four_hour"),history.get("daily"),now_ms=common_close_ms)
+    four_hour=history.get("four_hour") or []
+    daily=history.get("daily") or []
+    result=calculate_strategy_a_state(four_hour,daily,now_ms=common_close_ms)
+    if four_hour:
+        result["history_4h_start_at"]=datetime.fromtimestamp(
+            four_hour[0]["close_time"]/1000,timezone.utc).isoformat()
+        result["history_4h_end_at"]=datetime.fromtimestamp(
+            four_hour[-1]["close_time"]/1000,timezone.utc).isoformat()
+    if daily:
+        result["history_1d_start_at"]=datetime.fromtimestamp(
+            daily[0]["close_time"]/1000,timezone.utc).isoformat()
+        result["history_1d_end_at"]=datetime.fromtimestamp(
+            daily[-1]["close_time"]/1000,timezone.utc).isoformat()
     for event in result.get("signal_history", []):
         event["time"] = datetime.fromtimestamp(event["time"]/1000,timezone.utc).isoformat()
     if result.get("last_closed_at")!=common_close_ms:
@@ -995,6 +1006,11 @@ def calculate_swing_for_asset(history, common_close_ms):
             "last_closed_at":None,"history_1d":0}
     daily=[row for row in history["daily"] if row["close_time"]<=common_close_ms]
     result=calculate_swing_state(daily,now_ms=common_close_ms)
+    if daily:
+        result["history_1d_start_at"]=datetime.fromtimestamp(
+            daily[0]["close_time"]/1000,timezone.utc).isoformat()
+        result["history_1d_end_at"]=datetime.fromtimestamp(
+            daily[-1]["close_time"]/1000,timezone.utc).isoformat()
     for event in result.get("signal_history", []):
         event["time"] = datetime.fromtimestamp(event["time"]/1000,timezone.utc).isoformat()
     if result.get("last_closed_at")!=common_close_ms:
