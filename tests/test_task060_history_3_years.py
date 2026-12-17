@@ -69,6 +69,20 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         for period in (20, 50, 100, 200):
             self.assertIn(f'data-indicator="ma{period}"', html)
 
+    def test_existing_interval_selector_remains_supported(self):
+        html = Path("index.html").read_text(encoding="utf-8")
+        for interval in ("1m", "3m", "5m", "15m", "30m", "1h", "2h",
+                         "4h", "6h", "8h", "12h", "1d", "3d", "1w", "1M"):
+            self.assertIn(f"'{interval}':", html[html.index("CHART_HISTORY_INTERVAL_MS"):html.index("function nextBinanceChartCursor")])
+        self.assertIn("date.setUTCMonth(date.getUTCMonth()+1)", html)
+
+    def test_strategy_payload_reports_actual_per_asset_history_bounds(self):
+        scanner_source = Path("scanner.py").read_text(encoding="utf-8")
+        for field in ("history_4h_start_at", "history_4h_end_at",
+                      "history_1d_start_at", "history_1d_end_at",
+                      "history_30m_start_at", "history_30m_end_at"):
+            self.assertIn(field, scanner_source)
+
     def test_candles_have_extra_vertical_room_and_task057_layout_is_preserved(self):
         html = Path("index.html").read_text(encoding="utf-8")
         self.assertIn("autoScale:true,scaleMargins:{top:.14,bottom:.20}", html)
