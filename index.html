@@ -1696,6 +1696,11 @@ body.swing-chart-mode #candleInfo{display:block!important}
 .chart-signal-hint button{flex:0 0 auto;padding:7px 9px;border:1px solid rgba(121,173,255,.38);border-radius:8px;background:#172b49;color:#dce9ff;font-size:10px;font-weight:750}
 @media(max-width:600px){.chart-signal-hint:not([hidden]){display:flex}}
 
+/* TASK-065: signal markers stay compact; details appear only after selecting their candle. */
+.chart-signal-details{margin:8px 0;padding:9px 11px;border:1px solid rgba(121,173,255,.28);border-radius:9px;background:rgba(12,18,29,.92);color:#eaf1ff;font-size:12px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.chart-signal-details[hidden]{display:none!important}
+@media(max-width:600px){.chart-signal-details{font-size:11px;padding:8px 9px;margin:6px 0}}
+
 /* Keep the Lightweight Charts TradingView attribution visible and clickable, at a smaller size. */
 #priceChart a[href*="tradingview.com"],
 #rsiChart a[href*="tradingview.com"],
@@ -1739,10 +1744,6 @@ body.swing-chart-mode #candleInfo{display:block!important}
 @media(prefers-reduced-motion:reduce){.strategy-choice-panel:not([hidden]){animation:none}}
 
 
-/* TASK-065: signal markers stay compact; details appear only after selecting their candle. */
-.chart-signal-details{margin:8px 0;padding:9px 11px;border:1px solid rgba(121,173,255,.28);border-radius:9px;background:rgba(12,18,29,.92);color:#eaf1ff;font-size:12px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
-.chart-signal-details[hidden]{display:none!important}
-@media(max-width:600px){.chart-signal-details{font-size:11px;padding:8px 9px;margin:6px 0}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Професійний аналіз крипторинку</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
@@ -2855,7 +2856,7 @@ function applyIndicatorPreferences(){
 }
 function buildStrategySignalMarkers(coin,candles,interval){
  const source=state.activeStrategyId==='classic_4h'?state.strategyA:state.activeStrategyId==='swing'?state.swing:state.activeStrategyId==='scalping'?state.scalping:null;
- const item=source?.states?.[coin];state.chartSignalDetails=[];const detailPanel=$('chartSignalDetails');if(detailPanel)detailPanel.hidden=true;
+ const item=source?.states?.[coin];state.chartSignalDetails=[];
  if(!item||!Array.isArray(candles)||!candles.length)return [];
  const candleByTime=new Map(candles.map(c=>[c.time,c])),markers=[],seen=new Set(),details=[];
  const markerStyles={LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'},EXIT:{position:'aboveBar',color:'#ff647c',shape:'arrowDown'},HOLD:{position:'aboveBar',color:'#f6c65b',shape:'arrowDown'}};
@@ -2939,6 +2940,7 @@ function applyChartMarkers(){
  syncChartSignalHint();
 }
 function rebuildActiveChartMarkers(){
+ const detailPanel=$('chartSignalDetails');if(detailPanel)detailPanel.hidden=true;
  if(!state.candleSeries||!Array.isArray(state.chartCandles)||!state.chartCandles.length||state.chartCoin!==state.selected)return 0;
  state.chartSignalMarkers=buildStrategySignalMarkers(state.selected,state.chartCandles,state.chartLoadedInterval||state.chartInterval);
  applyChartMarkers();
