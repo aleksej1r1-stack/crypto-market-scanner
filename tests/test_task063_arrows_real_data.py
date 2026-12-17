@@ -67,7 +67,7 @@ class Task063ArrowsRealDataTests(unittest.TestCase):
         node_script = r'''const fs=require('fs');
 const compressed=Buffer.from(fs.readFileSync(process.argv[1],'utf8'),'base64');
 const fixture=JSON.parse(require('zlib').gunzipSync(compressed).toString('utf8'));
-const [buildSource,matchSource]=fs.readFileSync(0,'utf8').split('\\n// MATCHER\\n');
+const [buildSource,matchSource]=fs.readFileSync(0,'utf8').split('MATCHER_SEPARATOR_066');
 const matcher=new Function('return ('+matchSource+')')();
 const builder=new Function('state','fmtPrice','strategySignalTimeframeMatches','return ('+buildSource+')');
 const configs={strategyA:['classic_4h','4h',14400],swing:['swing','1d',86400],scalping:['scalping','30m',1800]};
@@ -86,7 +86,7 @@ for(const [key,[id,interval,seconds]] of Object.entries(configs)){
 }'''
         result = subprocess.run(
             ["node", "-e", node_script, str(ROOT / "tests/fixtures/arrows-real-data-fixture.json.gz.b64")],
-            input=marker_builder + '\\n// MATCHER\\n' + matcher,
+            input=marker_builder + 'MATCHER_SEPARATOR_066' + matcher,
             text=True,
             capture_output=True,
             check=True,
