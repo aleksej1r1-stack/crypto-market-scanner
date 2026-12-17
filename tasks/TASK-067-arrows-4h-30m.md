@@ -24,3 +24,11 @@ Actions SUCCESS run id, гілка `fix/arrows-4h-30m-067`, PR не зливат
 - Реальний Chromium 390×844 спробував відкрити локальну копію, але середовище заблокувало навігацію з `ERR_BLOCKED_BY_ADMINISTRATOR`; візуальне browser-підтвердження не заявляється.
 - Actions / PR / commit: pending.
 - Звіт: `research/ARROWS_4H_30M_067_REPORT.md`.
+
+## Фінальний статус
+- PR: #122, open / not merged.
+- GitHub Actions Scanner tests: **SUCCESS**, run ID `50164733141` (#457).
+- `378 tests passed`; JS, Cloudflare Worker, 132 DOM IDs and workflow YAML validations passed.
+- CI-tested code commit: `a40747f1f27488c3b677375966a2c0dee92adf87`.
+- Останній commit із звітом: pending після запису цього статусу.
+- Реальний Chromium / Android візуальний тест: не пройшов через обмеження середовища `ERR_BLOCKED_BY_ADMINISTRATOR`; це не видається за успішну browser-перевірку.
