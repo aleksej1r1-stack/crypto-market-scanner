@@ -41,11 +41,11 @@ class Task050BinanceChartTests(unittest.TestCase):
         self.assertIn('Готується', self.html)
 
     def test_one_inline_script_and_existing_external_script(self):
-        scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", self.html, re.I)
-        inline = [body for attrs, body in scripts if not re.search(r"\\bsrc\\s*=", attrs)]
+        scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", self.html, re.I)
+        inline = [body for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs)]
         self.assertEqual(len(inline), 1)
         self.assertTrue(inline[0].strip())
-        self.assertTrue(any(re.search(r"\\bsrc\\s*=", attrs) and not body.strip()
+        self.assertTrue(any(re.search(r"\bsrc\s*=", attrs) and not body.strip()
                             for attrs, body in scripts))
 
 
