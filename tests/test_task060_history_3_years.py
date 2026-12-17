@@ -44,13 +44,20 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         self.assertEqual(int(second_query["startTime"][0]), first_batch[-1][0] + 1)
         self.assertTrue(all(candle["close_time"] <= now_ms for candle in candles))
 
-    def test_chart_requests_three_years_in_pages_for_all_strategy_modes(self):
+    def test_chart_loads_latest_page_first_and_keeps_three_year_history_budget(self):
         html = Path("index.html").read_text(encoding="utf-8")
+        initial = html[html.index("async function fetchBinanceChartHistory"):html.index("async function fetchOlderBinanceChartHistory")]
+        older = html[html.index("async function fetchOlderBinanceChartHistory"):html.index("function appendChartHistoryRange")]
         self.assertIn("const CHART_HISTORY_DAYS=1096", html)
         self.assertIn("async function fetchBinanceChartHistory(coin,interval,request)", html)
-        self.assertIn("limit:'1000'", html)
-        self.assertIn("startTime:String(cursor)", html)
-        self.assertIn("endTime:String(endMs)", html)
+        self.assertIn("limit:'1000'", initial)
+        self.assertIn("startTime:String(startMs)", initial)
+        self.assertIn("endTime:String(endMs)", initial)
+        self.assertNotIn("while(cursor", initial)
+        self.assertIn("async function fetchOlderBinanceChartHistory", older)
+        self.assertIn("endTime:String(endMs)", older)
+        self.assertIn("beforeOpenMs", older)
+        self.assertIn("64000*intervalMs", initial)
         self.assertEqual(html.count("fetchBinanceChartHistory(coin,interval,request)"), 4)
         self.assertNotIn("&limit=500", html)
 

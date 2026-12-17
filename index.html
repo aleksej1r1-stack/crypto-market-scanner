@@ -2804,10 +2804,10 @@ function connectChartKline(coin,interval,request){
    const time=Math.floor(Number(k.t)/1000),row=[Number(k.t),k.o,k.h,k.l,k.c,k.v,Number(k.T),k.q,Number(k.n),k.V,k.Q,k.B];
    const raw=state.chartRaw,candles=state.chartCandles,lastRaw=raw[raw.length-1];
    if(lastRaw&&Number(lastRaw[0])===Number(k.t)){raw[raw.length-1]=row;}
-   else{raw.push(row);if(raw.length>500){const removed=raw.shift();state.candleMeta.delete(Math.floor(Number(removed[0])/1000));}}
+   else{raw.push(row);}
    const candle={time,open:+k.o,high:+k.h,low:+k.l,close:+k.c};
    if(candles.length&&candles[candles.length-1].time===time)candles[candles.length-1]=candle;else candles.push(candle);
-   if(candles.length>500)candles.shift();
+
    const meta={time,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v,quoteVolume:+k.q,trades:+k.n,takerBuyVolume:+k.V,takerBuyQuote:+k.Q};
    state.candleMeta.set(time,meta);
    state.candleSeries?.update(candle);
@@ -2974,7 +2974,7 @@ function clearChartForPendingLoad(){
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null;}
  for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
  if(state.extraChart){state.extraChart.remove();state.extraChart=null}
- state.chartCoin=null;state.chartLoadedInterval=null;state.chartRaw=[];state.chartCandles=[];state.candleMeta.clear();state.chartSeries={};state.chartBaseMarkers=[];state.chartSignalMarkers=[];state.candleSeries=null;state.volumeSeries=null;state.selectedCandleTime=null;
+ state.chartCoin=null;state.chartLoadedInterval=null;state.chartRaw=[];state.chartCandles=[];state.chartHistoryLoading=false;state.chartHistoryExhausted=false;state.chartHistorySuppress=false;state.chartHistoryOldestOpenMs=null;state.chartHistoryStartMs=null;state.chartHistoryRequest=null;state.candleMeta.clear();state.chartSeries={};state.chartBaseMarkers=[];state.chartSignalMarkers=[];state.candleSeries=null;state.volumeSeries=null;state.selectedCandleTime=null;
  const info=$('candleInfo');if(info)info.innerHTML='<b>Очікування свічок обраної монети</b>';
  const closed=$('lastClosedCandle');if(closed)closed.textContent='Остання закрита свічка: очікування даних';
 
@@ -3015,36 +3015,122 @@ function nextBinanceChartCursor(openTime,interval,intervalMs){
 async function fetchBinanceChartHistory(coin,interval,request){
  const intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
  if(!intervalMs)throw Error('Непідтримуваний інтервал історії: '+interval);
- const endMs=Date.now(),historyDays=Math.min(CHART_HISTORY_DAYS,Math.floor(64000*intervalMs/(24*60*60*1000))),startMs=endMs-historyDays*24*60*60*1000;
- let cursor=startMs,rows=[],page=0;
- while(cursor<=endMs){
-  const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(cursor),endTime:String(endMs)});
-  const response=await fetch('https://data-api.binance.vision/api/v3/klines?'+query.toString(),{cache:'no-store'});
-  if(!response.ok)throw Error('Binance HTTP '+response.status+' · history page '+(page+1));
-  const batch=await response.json();
-  if(request!==state.chartRequest)return null;
-  if(!Array.isArray(batch))throw Error('Binance повернув некоректну історію');
-  if(!batch.length)break;
-  rows.push(...batch.filter(row=>Array.isArray(row)&&Number(row[6])<=endMs));
-  const lastOpen=Number(batch[batch.length-1]?.[0]),nextCursor=nextBinanceChartCursor(lastOpen,interval,intervalMs);
-  if(!Number.isFinite(lastOpen)||nextCursor<=cursor)throw Error('Binance pagination did not advance');
-  if(Number(batch[batch.length-1]?.[6])>=endMs)break;
-  cursor=nextCursor;
-  page++;
-  if(page>=64)throw Error('Binance history exceeded the safe 64-page limit');
- }
+ const endMs=Date.now(),maxHistoryMs=Math.min(CHART_HISTORY_DAYS*24*60*60*1000,64000*intervalMs),historyStartMs=endMs-maxHistoryMs;
+ const startMs=Math.max(historyStartMs,endMs-1000*intervalMs);
+ const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)});
+ const response=await fetch('https://data-api.binance.vision/api/v3/klines?'+query.toString(),{cache:'no-store'});
+ if(!response.ok)throw Error('Binance HTTP '+response.status+' · latest candles');
+ const batch=await response.json();
+ if(request!==state.chartRequest)return null;
+ if(!Array.isArray(batch))throw Error('Binance повернув некоректну історію');
  const unique=new Map();
- for(const row of rows)unique.set(Number(row[0]),row);
+ for(const row of batch)if(Array.isArray(row)&&Number(row[6])<endMs)unique.set(Number(row[0]),row);
  const raw=[...unique.values()].sort((a,b)=>Number(a[0])-Number(b[0]));
  if(!raw.length)throw Error('Binance не повернув закритих свічок за доступний період');
+ state.chartHistoryStartMs=historyStartMs;
+ state.chartHistoryOldestOpenMs=Number(raw[0][0]);
+ state.chartHistoryExhausted=state.chartHistoryOldestOpenMs<=historyStartMs;
  return raw;
+}
+async function fetchOlderBinanceChartHistory(coin,interval,beforeOpenMs,historyStartMs,request){
+ const intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
+ if(!intervalMs||beforeOpenMs<=historyStartMs)return [];
+ const endMs=beforeOpenMs-1,startMs=Math.max(historyStartMs,beforeOpenMs-1000*intervalMs);
+ const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)});
+ const response=await fetch('https://data-api.binance.vision/api/v3/klines?'+query.toString(),{cache:'no-store'});
+ if(!response.ok)throw Error('Binance HTTP '+response.status+' · older history');
+ const batch=await response.json();
+ if(request!==state.chartRequest)return null;
+ if(!Array.isArray(batch))throw Error('Binance повернув некоректну стару історію');
+ const unique=new Map();
+ for(const row of batch)if(Array.isArray(row)&&Number(row[0])<beforeOpenMs&&Number(row[6])<=Date.now()&&Number(row[0])>=historyStartMs)unique.set(Number(row[0]),row);
+ return [...unique.values()].sort((a,b)=>Number(a[0])-Number(b[0]));
 }
 function appendChartHistoryRange(candles){
  const subtitle=$('chartSubtitle');if(!subtitle||!candles?.length)return;
+ const base=subtitle.textContent.split(' · History ')[0];
  const first=new Date(candles[0].time*1000).toISOString().slice(0,10);
  const last=new Date(candles[candles.length-1].time*1000).toISOString().slice(0,10);
- subtitle.textContent+=' · History '+first+' → '+last+' · '+candles.length.toLocaleString('en-US')+' candles';
+ subtitle.dataset.historyBase=base;
+ subtitle.textContent=base+' · History '+first+' → '+last+' · '+candles.length.toLocaleString('en-US')+' candles';
 }
+function chartSeriesLineData(times,values){
+ return times.map((time,index)=>values[index]==null||!Number.isFinite(values[index])?null:{time,value:values[index]}).filter(Boolean);
+}
+function updateChartSeriesForHistory(){
+ const candles=state.chartCandles||[],raw=state.chartRaw||[];
+ if(!candles.length||!raw.length)return;
+ const times=candles.map(c=>c.time),closes=candles.map(c=>c.close),volumes=raw.map(k=>Number(k[5])||0);
+ const set=(key,values)=>{const series=state.chartSeries[key];if(series&&typeof series.setData==='function')series.setData(chartSeriesLineData(times,values));};
+ const bb=bollinger(closes),vwap=vwapRolling(candles,volumes);
+ for(const [key,period] of [['ma20',20],['ma50',50],['ma100',100],['ma200',200]])set(key,sma(closes,period));
+ set('ema20',ema(closes,20));set('ema50',ema(closes,50));
+ set('bbUpper',bb.upper);set('bbMid',bb.mid);set('bbLower',bb.lower);set('vwap',vwap);
+ const upper=candles.map((c,i)=>i<55?null:Math.max(...candles.slice(i-55,i).map(x=>x.high)));
+ const lower=candles.map((c,i)=>i<20?null:Math.min(...candles.slice(i-20,i).map(x=>x.low)));
+ set('swingDonchianHigh',upper);set('swingDonchianLow',lower);
+ set('scalpingDonchianHigh',upper);set('scalpingDonchianLow',lower);
+ const average=sma(closes,200),range=state.priceChart?.timeScale().getVisibleLogicalRange();
+ const from=range?Math.max(0,Math.floor(range.from)):Math.max(0,candles.length-110);
+ const to=range?Math.min(candles.length-1,Math.ceil(range.to)):candles.length-1;
+ const visible=candles.slice(from,to+1),lowPrice=Math.min(...visible.map(c=>c.low)),highPrice=Math.max(...visible.map(c=>c.high));
+ const pad=Math.max((highPrice-lowPrice)*.02,Math.abs(highPrice)*.0001);
+ const clippedAverage=average.map(value=>value==null||value<lowPrice-pad||value>highPrice+pad?null:value);
+ set('swingSma200',clippedAverage);set('scalpingSma200',clippedAverage);
+ const ichi=ichimokuValues(candles);set('ichiTenkan',ichi.tenkan);set('ichiKijun',ichi.kijun);set('ichiSpanA',ichi.spanA);set('ichiSpanB',ichi.spanB);
+ const st=supertrendValues(candles);set('supertrend',st.line);
+ const rv=rsiValues(closes);set('rsi',rv);
+ const e12=ema(closes,12),e26=ema(closes,26),macd=e12.map((v,i)=>v==null||e26[i]==null?null:v-e26[i]),valid=macd.filter(v=>v!=null),sigCompact=ema(valid,9),signal=Array(macd.length).fill(null);let cursor=0;
+ for(let i=0;i<macd.length;i++)if(macd[i]!=null)signal[i]=sigCompact[cursor++];
+ const hist=macd.map((v,i)=>v==null||signal[i]==null?null:v-signal[i]);
+ const histSeries=state.chartSeries.macdHist;
+ if(histSeries)histSeries.setData(times.map((time,i)=>hist[i]==null?null:{time,value:hist[i],color:hist[i]>=0?'rgba(53,212,154,.75)':'rgba(255,100,124,.75)'}).filter(Boolean));
+ set('macdLine',macd);set('macdSignal',signal);
+ const dx=adxValues(candles);set('adx',dx.adx);set('diPlus',dx.plus);set('diMinus',dx.minus);
+ const volume=state.volumeSeries;
+ if(volume)volume.setData(raw.map((k,i)=>({time:times[i],value:volumes[i],color:+k[4]>=+k[1]?'rgba(53,212,154,.48)':'rgba(255,100,124,.48)'})));
+ state.chartSignalMarkers=buildStrategySignalMarkers(state.selected,candles,state.chartLoadedInterval||state.chartInterval);
+ applyChartMarkers();
+}
+async function loadOlderChartHistory(chart,coin,interval,request){
+ if(state.chartHistoryLoading||state.chartHistoryExhausted||state.chartHistoryRequest!==request||request!==state.chartRequest)return;
+ const beforeOpenMs=state.chartHistoryOldestOpenMs,historyStartMs=state.chartHistoryStartMs;
+ if(!Number.isFinite(beforeOpenMs)||!Number.isFinite(historyStartMs)||beforeOpenMs<=historyStartMs){state.chartHistoryExhausted=true;return;}
+ state.chartHistoryLoading=true;
+ const message=$('chartMessage');
+ try{
+  const older=await fetchOlderBinanceChartHistory(coin,interval,beforeOpenMs,historyStartMs,request);
+  if(request!==state.chartRequest||!older)return;
+  if(!older.length){state.chartHistoryExhausted=true;return;}
+  const existing=state.chartRaw||[],mergedMap=new Map();
+  for(const row of older)mergedMap.set(Number(row[0]),row);
+  for(const row of existing)mergedMap.set(Number(row[0]),row);
+  const merged=[...mergedMap.values()].sort((a,b)=>Number(a[0])-Number(b[0]));
+  const added=merged.length-existing.length;
+  if(added<=0){state.chartHistoryExhausted=true;return;}
+  const visible=chart.timeScale().getVisibleLogicalRange();
+  state.chartHistorySuppress=true;
+  state.chartRaw=merged;state.chartCandles=merged.map(k=>({time:Math.floor(Number(k[0])/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
+  state.chartHistoryOldestOpenMs=Number(merged[0][0]);
+  state.candleSeries?.setData(state.chartCandles);
+  const selectedTime=state.selectedCandleTime;
+  setCandleMetaFromKlines(merged);
+  if(selectedTime&&state.candleMeta.has(selectedTime)){state.selectedCandleTime=selectedTime;showCandleInfo(state.candleMeta.get(selectedTime));}
+  if(visible)chart.timeScale().setVisibleLogicalRange({from:visible.from+added,to:visible.to+added});
+  updateChartSeriesForHistory();
+  appendChartHistoryRange(state.chartCandles);
+  const title=$('chartTitle');if(title)title.textContent=title.textContent.replace(/ · \d+ candles$/, ' · '+merged.length+' candles');
+  requestAnimationFrame(()=>{state.chartHistorySuppress=false;});
+ }catch(error){
+  if(request===state.chartRequest&&message){message.style.display='block';message.textContent='Не вдалося довантажити старішу історію: '+(error.message||'Binance error');}
+ }finally{if(request===state.chartRequest)state.chartHistoryLoading=false;}
+}
+function attachChartHistoryLoader(chart,coin,interval,request){
+ state.chartHistoryRequest=request;state.chartHistoryLoading=false;state.chartHistorySuppress=false;
+ chart.timeScale().subscribeVisibleLogicalRangeChange(range=>{
+  if(!range||state.chartHistorySuppress||state.chartHistoryLoading||state.chartHistoryExhausted||request!==state.chartRequest)return;
+  if(range.from<=45)loadOlderChartHistory(chart,coin,interval,request);
+ });}
 
 async function loadScalpingCandlestickChart(){
  const request=++state.chartRequest,coin=state.selected,interval=state.chartInterval||'30m',intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[interval]||String(interval)),msg=$('chartMessage');
@@ -3065,7 +3151,7 @@ async function loadScalpingCandlestickChart(){
   const cs=pc.addCandlestickSeries({upColor:'#32d69b',downColor:'#ff647f',borderUpColor:'#32d69b',borderDownColor:'#ff647f',wickUpColor:'#32d69b',wickDownColor:'#ff647f',priceLineVisible:true,lastValueVisible:true,priceLineColor:'#b7c0cc',priceLineStyle:2,priceFormat:chartPriceFormat(coin)});cs.setData(candles);state.candleSeries=cs;state.chartBaseMarkers=[];state.chartSignalMarkers=buildStrategySignalMarkers(coin,candles,interval);applyChartMarkers();const volumeSeries=pc.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',lastValueVisible:false,priceLineVisible:false});volumeSeries.setData(raw.map((k,i)=>({time:times[i],value:volumes[i],color:+k[4]>=+k[1]?'rgba(53,212,154,.48)':'rgba(255,100,124,.48)'})));state.volumeSeries=volumeSeries;state.chartSeries.volume=volumeSeries;pc.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0},visible:false});
   const addLine=(values,color,width=2)=>{const line=pc.addLineSeries({color,lineWidth:width,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});line.setData(times.map((time,i)=>values[i]==null||!Number.isFinite(values[i])?null:{time,value:values[i]}).filter(Boolean));return line};
   state.chartSeries.scalpingDonchianHigh=addLine(upper,'#32e0a1',2);state.chartSeries.scalpingDonchianLow=addLine(lower,'#ff647f',2);const smaVisibleBars=Math.max(50,Math.min(110,Math.floor((el.clientWidth||600)/7))),smaRange=chartSma200Range(candles,smaVisibleBars,average.at(-1)),smaLine=pc.addLineSeries({color:'#aab3c0',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});smaLine.setData(times.map((time,i)=>average[i]==null||average[i]<smaRange.low||average[i]>smaRange.high?null:{time,value:average[i]}).filter(Boolean));state.chartSeries.scalpingSma200=smaLine;chartSma200Subtitle(smaRange,coin);addCommonChartOverlays(pc,candles,volumes,times);addStrategyIndicatorPanels(candles,times);syncIndicatorVisibility(false);
-  state.chartCoin=coin;state.chartLoadedInterval=interval;observeChartPanels();resizeChartPanels();fitPriceChart(pc,el,candles,50,360);
+  state.chartCoin=coin;state.chartLoadedInterval=interval;observeChartPanels();resizeChartPanels();fitPriceChart(pc,el,candles,50,360);attachChartHistoryLoader(pc,coin,interval,request);
   if(msg)msg.style.display='none';$('chartTitle').textContent=coin+'/USDT · Scalping · '+interval+' · '+candles.length+' candles';appendChartHistoryRange(candles);
  }catch(error){if(request!==state.chartRequest)return;if(msg){msg.style.display='block';msg.textContent='Помилка графіка Scalping '+coin+' · '+intervalLabel+': '+(error.message||'невідома помилка')+'.'}if(state.priceChart){state.priceChart.remove();state.priceChart=null}}
 }
@@ -3089,7 +3175,7 @@ async function loadSwingCandlestickChart(){
   const addLine=(values,color,width=2)=>{const line=pc.addLineSeries({color,lineWidth:width,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});line.setData(times.map((time,i)=>values[i]==null||!Number.isFinite(values[i])?null:{time,value:values[i]}).filter(Boolean));return line};
   state.chartSeries.swingDonchianHigh=addLine(upper,'#32e0a1',2);state.chartSeries.swingDonchianLow=addLine(lower,'#ff647f',2);const smaVisibleBars=Math.max(45,Math.min(90,Math.floor((el.clientWidth||600)/7))),smaRange=chartSma200Range(candles,smaVisibleBars,average.at(-1)),smaLine=pc.addLineSeries({color:'#aab3c0',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});smaLine.setData(times.map((time,i)=>average[i]==null||average[i]<smaRange.low||average[i]>smaRange.high?null:{time,value:average[i]}).filter(Boolean));state.chartSeries.swingSma200=smaLine;chartSma200Subtitle(smaRange,coin);addCommonChartOverlays(pc,candles,volumes,times);addStrategyIndicatorPanels(candles,times);syncIndicatorVisibility(false);
   state.chartBaseMarkers=[];state.chartSignalMarkers=buildStrategySignalMarkers(coin,candles,interval);applyChartMarkers();
-  state.chartCoin=coin;state.chartLoadedInterval=interval;observeChartPanels();resizeChartPanels();fitPriceChart(pc,el,candles,48,360);
+  state.chartCoin=coin;state.chartLoadedInterval=interval;observeChartPanels();resizeChartPanels();fitPriceChart(pc,el,candles,48,360);attachChartHistoryLoader(pc,coin,interval,request);
   if(msg)msg.style.display='none';$('chartTitle').textContent=coin+'/USDT · Swing · '+interval+' · '+candles.length+' candles';appendChartHistoryRange(candles);
  }catch(error){if(request!==state.chartRequest)return;if(msg){msg.style.display='block';msg.textContent='Помилка графіка Swing '+coin+' · '+intervalLabel+': '+(error.message||'невідома помилка')+'.'}if(state.priceChart){state.priceChart.remove();state.priceChart=null}}
 }
@@ -3098,13 +3184,13 @@ async function loadCandlestickChart(){const request=++state.chartRequest;if(stat
 raw=await fetchBinanceChartHistory(coin,interval,request);if(request!==state.chartRequest||!raw)return;const candles=raw.map(k=>({time:Math.floor(Number(k[0])/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]})),closes=candles.map(x=>x.close),volumes=raw.map(k=>+k[5]),times=candles.map(c=>c.time);state.chartRaw=raw.map(k=>k.slice());state.chartCandles=candles;updateLastClosedCandleLabel(raw,coin);state.selectedCandleTime=times[times.length-1];state.candleMeta=new Map(raw.map((k,i)=>[times[i],{time:times[i],open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],quoteVolume:+k[7],trades:+k[8],takerBuyVolume:+k[9],takerBuyQuote:+k[10],flowAvailable:true}]));state.chartWidths={};const reset=(key,el,h)=>{if(state[key])state[key].remove();state[key]=LightweightCharts.createChart(el,chartOptions(el,h));return state[key]};const pc=reset('priceChart',p,350),rc=reset('rsiChart',r,105),mc=reset('macdChart',m,120),ac=reset('adxChart',ad,120);pc.applyOptions({layout:{background:{type:'solid',color:'#080d14'},textColor:'#a5b1c2',fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{visible:true,color:'rgba(148,163,184,.075)'},horzLines:{visible:true,color:'rgba(148,163,184,.10)'}},rightPriceScale:{visible:true,borderVisible:true,borderColor:'#293548',ticksVisible:true,scaleMargins:{top:.08,bottom:.20}},timeScale:{visible:true,borderVisible:true,borderColor:'#293548',timeVisible:true,secondsVisible:false,ticksVisible:true,lockVisibleTimeRangeOnResize:true},crosshair:{mode:1,vertLine:{color:'rgba(148,163,184,.55)',width:1,style:3,labelBackgroundColor:'#263449'},horzLine:{color:'rgba(148,163,184,.55)',width:1,style:3,labelBackgroundColor:'#263449'}}});observeChartPanels();resizeChartPanels();syncChartTimeScales([pc,rc,mc,ac]);
 const cs=pc.addCandlestickSeries({upColor:'#27c98b',downColor:'#f05268',borderUpColor:'#27c98b',borderDownColor:'#f05268',wickUpColor:'#27c98b',wickDownColor:'#f05268',priceLineVisible:true,lastValueVisible:true,priceLineColor:'#a5b1c2',priceLineStyle:2,priceFormat:chartPriceFormat(coin)});cs.setData(candles);state.candleSeries=cs;state.chartBaseMarkers=[];state.chartSignalMarkers=buildStrategySignalMarkers(coin,candles,interval);applyChartMarkers();
 const vs=pc.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',lastValueVisible:false,priceLineVisible:false});vs.setData(raw.map((k,i)=>({time:times[i],value:volumes[i],color:+k[4]>=+k[1]?'rgba(53,212,154,.48)':'rgba(255,100,124,.48)'})));state.volumeSeries=vs;state.chartSeries.volume=vs;pc.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0},visible:false});
-for(const q of [{p:20,c:'#70a7ff',key:'ma20'},{p:50,c:'#f6c65b',key:'ma50'},{p:100,c:'#b18cff',key:'ma100'},{p:200,c:'#d6a5ff',key:'ma200'}]){const v=sma(closes,q.p),ls=pc.addLineSeries({color:q.c,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,visible:q.p===20||q.p===50,...(q.p===200?{autoscaleInfoProvider:()=>null}:{})});ls.setData(times.map((t,i)=>v[i]==null?null:{time:t,value:v[i]}).filter(Boolean));state.chartSeries[q.key]=ls}const dailySmaSeries=pc.addLineSeries({color:'#d6a5ff',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});try{const dailyResponse=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(coin+'USDT')+'&interval=1d&limit=260',{cache:'no-store'});if(dailyResponse.ok){const dailyRows=await dailyResponse.json(),lastCandleTime=times.at(-1)*1000,closed=dailyRows.filter(row=>Number(row[6])<Date.now()&&Number(row[0])<=lastCandleTime),dailyValues=sma(closed.map(row=>Number(row[4])),200);const visibleBars=Math.max(36,Math.min(110,Math.floor((el.clientWidth||600)/7))),smaRange=chartSma200Range(candles,visibleBars,dailyValues.at(-1));dailySmaSeries.setData(closed.map((row,i)=>dailyValues[i]==null||dailyValues[i]<smaRange.low||dailyValues[i]>smaRange.high?null:{time:Math.floor(Number(row[0])/1000),value:dailyValues[i]}).filter(Boolean));state.chartSeries.dailySma200=dailySmaSeries;chartSma200Subtitle(smaRange,coin);}}catch(error){console.warn('Daily SMA200 unavailable',error);}
+for(const q of [{p:20,c:'#70a7ff',key:'ma20'},{p:50,c:'#f6c65b',key:'ma50'},{p:100,c:'#b18cff',key:'ma100'},{p:200,c:'#d6a5ff',key:'ma200'}]){const v=sma(closes,q.p),ls=pc.addLineSeries({color:q.c,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,visible:q.p===20||q.p===50,...(q.p===200?{autoscaleInfoProvider:()=>null}:{})});ls.setData(times.map((t,i)=>v[i]==null?null:{time:t,value:v[i]}).filter(Boolean));state.chartSeries[q.key]=ls}const dailySmaSeries=pc.addLineSeries({color:'#d6a5ff',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>null});state.chartSeries.dailySma200=dailySmaSeries;(async()=>{try{const dailyResponse=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+encodeURIComponent(coin+'USDT')+'&interval=1d&limit=260',{cache:'no-store'});if(request!==state.chartRequest||state.priceChart!==pc)return;if(dailyResponse.ok){const dailyRows=await dailyResponse.json(),lastCandleTime=times.at(-1)*1000,closed=dailyRows.filter(row=>Number(row[6])<Date.now()&&Number(row[0])<=lastCandleTime),dailyValues=sma(closed.map(row=>Number(row[4])),200);const visibleBars=Math.max(36,Math.min(110,Math.floor((el.clientWidth||600)/7))),smaRange=chartSma200Range(candles,visibleBars,dailyValues.at(-1));dailySmaSeries.setData(closed.map((row,i)=>dailyValues[i]==null||dailyValues[i]<smaRange.low||dailyValues[i]>smaRange.high?null:{time:Math.floor(Number(row[0])/1000),value:dailyValues[i]}).filter(Boolean));chartSma200Subtitle(smaRange,coin);}}catch(error){console.warn('Daily SMA200 unavailable',error);}})();
 const bb=bollinger(closes),vw=vwapRolling(candles,volumes),lineSet=(chart,vals,color,width=1,style)=>{const l=chart.addLineSeries({color,lineWidth:width,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,...(style?{lineStyle:style}:{})});l.setData(times.map((t,i)=>vals[i]==null||!Number.isFinite(vals[i])?null:{time:t,value:vals[i]}).filter(Boolean));return l};state.chartSeries.bbUpper=lineSet(pc,bb.upper,'rgba(246,198,91,.9)',1);state.chartSeries.bbMid=lineSet(pc,bb.mid,'rgba(246,198,91,.55)',1,2);state.chartSeries.bbLower=lineSet(pc,bb.lower,'rgba(246,198,91,.9)',1);state.chartSeries.vwap=lineSet(pc,vw,'#35d49a',1);state.chartSeries.ema20=lineSet(pc,ema(closes,20),'#36c5b5',1);state.chartSeries.ema50=lineSet(pc,ema(closes,50),'#d78bff',1);
 const ichi=ichimokuValues(candles);state.chartSeries.ichiTenkan=lineSet(pc,ichi.tenkan,'#4fc3f7',1.5);state.chartSeries.ichiKijun=lineSet(pc,ichi.kijun,'#ff8a65',1.5);const aligned=(vals)=>vals.map((value,i)=>value==null?null:{time:times[i],value}).filter(Boolean);state.chartSeries.ichiSpanA=pc.addLineSeries({color:'rgba(53,212,154,.8)',lineWidth:1,priceLineVisible:false,lastValueVisible:false});state.chartSeries.ichiSpanA.setData(aligned(ichi.spanA));state.chartSeries.ichiSpanB=pc.addLineSeries({color:'rgba(255,100,124,.8)',lineWidth:1,priceLineVisible:false,lastValueVisible:false});state.chartSeries.ichiSpanB.setData(aligned(ichi.spanB));const st=supertrendValues(candles);state.chartSeries.supertrend=lineSet(pc,st.line, '#f6c65b',2);const fibHigh=Math.max(...candles.slice(-100).map(c=>c.high)),fibLow=Math.min(...candles.slice(-100).map(c=>c.low)),fibRange=fibHigh-fibLow;state.chartSeries.fib=[.382,.5,.618,.786].map(level=>cs.createPriceLine({price:fibHigh-fibRange*level,color:'rgba(177,140,255,.7)',lineWidth:1,lineStyle:2,axisLabelVisible:false,lineVisible:false,title:'Fib '+level}));
 const rv=rsiValues(closes);rc.applyOptions({rightPriceScale:{visible:true,autoScale:true,borderVisible:true,ticksVisible:true,scaleMargins:{top:.02,bottom:.02}}});const rs=rc.addLineSeries({color:'#70a7ff',lineWidth:2,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:true,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});rs.setData(times.map((t,i)=>rv[i]==null?null:{time:t,value:rv[i]}).filter(Boolean));state.chartSeries.rsi=rs;rs.createPriceLine({price:70,color:'rgba(255,100,124,.9)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'70'});rs.createPriceLine({price:50,color:'rgba(145,160,184,.55)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'50'});rs.createPriceLine({price:30,color:'rgba(53,212,154,.9)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'30'});
 const e12=ema(closes,12),e26=ema(closes,26),macd=e12.map((v,i)=>v==null||e26[i]==null?null:v-e26[i]),validMacd=macd.filter(v=>v!=null),sigCompact=ema(validMacd,9),signal=Array(macd.length).fill(null);let z=0;for(let i=0;i<macd.length;i++)if(macd[i]!=null)signal[i]=sigCompact[z++];const hist=macd.map((v,i)=>v==null||signal[i]==null?null:v-signal[i]);const hs=mc.addHistogramSeries({priceLineVisible:false,lastValueVisible:false});hs.setData(times.map((t,i)=>hist[i]==null?null:{time:t,value:hist[i],color:hist[i]>=0?'rgba(53,212,154,.75)':'rgba(255,100,124,.75)'}).filter(Boolean));state.chartSeries.macdHist=hs;state.chartSeries.macdLine=lineSet(mc,macd,'#70a7ff',2);state.chartSeries.macdSignal=lineSet(mc,signal,'#f6c65b',1.5);mc.addLineSeries({color:'rgba(145,160,184,.45)',lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false}).setData(times.map(t=>({time:t,value:0})));
 const dx=adxValues(candles);state.chartSeries.adx=lineSet(ac,dx.adx,'#f6c65b',2);state.chartSeries.diPlus=lineSet(ac,dx.plus,'#35d49a',1.5);state.chartSeries.diMinus=lineSet(ac,dx.minus,'#ff647c',1.5);const adxLevels=ac.addLineSeries({color:'rgba(145,160,184,.45)',lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});adxLevels.setData(times.map(t=>({time:t,value:25})));[20,40].forEach(level=>adxLevels.createPriceLine({price:level,color:'rgba(145,160,184,.32)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:String(level)}));
-const atr=atrValues(candles),last=(a)=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null},fmtVal=v=>v==null?'н/д':fmt(v,6),lastBB=[last(bb.upper),last(bb.mid),last(bb.lower)],lastVW=last(vw);state.chartCoin=coin;state.chartLoadedInterval=interval;showCandleInfo(state.candleMeta.get(times[times.length-1]));pc.subscribeClick(param=>{if(!param||!param.time)return;const candle=state.candleMeta.get(param.time);if(candle){state.selectedCandleTime=Number(param.time);showCandleInfo(candle)}});$('indicatorReadout').textContent='ATR(14): '+fmtVal(last(atr))+' ('+(last(atr)&&closes.length?(last(atr)/closes.at(-1)*100).toFixed(2)+'%':'н/д')+') · Bollinger U/M/L: '+lastBB.map(fmtVal).join(' / ')+' · VWAP20: '+fmtVal(lastVW);syncIndicatorVisibility();if(['kdj','obv','stochrsi','cci'].includes(state.activeLowerIndicator))renderExtraChart(state.activeLowerIndicator);const positionLatestCandleCenter=()=>{if(request!==state.chartRequest)return;const pairs=[['priceChart',pc],['rsiChart',rc],['macdChart',mc],['adxChart',ac]];for(const[id,chart]of pairs){const el=$(id);if(!el||!chart)continue;const w=el.clientWidth;if(w<=0)continue;setBinanceCandleRange(chart,el,candles,48,360);}};requestAnimationFrame(()=>{resizeChartPanels();positionLatestCandleCenter()});connectChartKline(coin,interval,request);if(msg)msg.style.display='none';$('chartTitle').textContent=coin+'/USDT · Medium-term · '+interval+' · '+candles.length+' candles';appendChartHistoryRange(candles);}
+const atr=atrValues(candles),last=(a)=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null},fmtVal=v=>v==null?'н/д':fmt(v,6),lastBB=[last(bb.upper),last(bb.mid),last(bb.lower)],lastVW=last(vw);state.chartCoin=coin;state.chartLoadedInterval=interval;showCandleInfo(state.candleMeta.get(times[times.length-1]));pc.subscribeClick(param=>{if(!param||!param.time)return;const candle=state.candleMeta.get(param.time);if(candle){state.selectedCandleTime=Number(param.time);showCandleInfo(candle)}});$('indicatorReadout').textContent='ATR(14): '+fmtVal(last(atr))+' ('+(last(atr)&&closes.length?(last(atr)/closes.at(-1)*100).toFixed(2)+'%':'н/д')+') · Bollinger U/M/L: '+lastBB.map(fmtVal).join(' / ')+' · VWAP20: '+fmtVal(lastVW);syncIndicatorVisibility();if(['kdj','obv','stochrsi','cci'].includes(state.activeLowerIndicator))renderExtraChart(state.activeLowerIndicator);const positionLatestCandleCenter=()=>{if(request!==state.chartRequest)return;const pairs=[['priceChart',pc],['rsiChart',rc],['macdChart',mc],['adxChart',ac]];for(const[id,chart]of pairs){const el=$(id);if(!el||!chart)continue;const w=el.clientWidth;if(w<=0)continue;setBinanceCandleRange(chart,el,candles,48,360);}};requestAnimationFrame(()=>{resizeChartPanels();positionLatestCandleCenter()});connectChartKline(coin,interval,request);attachChartHistoryLoader(pc,coin,interval,request);if(msg)msg.style.display='none';$('chartTitle').textContent=coin+'/USDT · Medium-term · '+interval+' · '+candles.length+' candles';appendChartHistoryRange(candles);}
 catch(e){if(request!==state.chartRequest)return;if(msg){msg.style.display='block';msg.textContent='Помилка графіка '+coin+' '+intervalLabel+': '+e.message+'. Можливо, для монети немає Spot-пари USDT.'}for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}}}
 function updateAnalysisFreshness(stamp){const el=$('status');if(!el)return;const date=new Date(stamp);if(!stamp||!Number.isFinite(date.getTime())){el.textContent='● Час аналітичних даних невідомий';el.className='status yellow';return}const ageMinutes=Math.max(0,(Date.now()-date.getTime())/60000),label=date.toLocaleTimeString('uk-UA',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit'});if(ageMinutes>90){el.textContent='● Дані застаріли · '+label;el.className='status red'}else if(ageMinutes>45){el.textContent='● Затримка · '+label;el.className='status yellow'}else{el.textContent='● Оновлено · '+label;el.className='status'}}
 async function refresh(options=false){
@@ -3122,6 +3208,7 @@ async function refresh(options=false){
   state.analysisUpdated=data.generatedAt||Date.now();updateAnalysisFreshness(data.generatedAt);
   $('chartCoin').innerHTML=COINS.map(s=>'<option value="'+s+'">'+s+'/USD</option>').join('');$('chartCoin').value=state.selected;
   $('error').style.display='none';render();
+  if(state.candleSeries&&state.chartCandles?.length&&state.chartCoin===state.selected&&state.chartLoadedInterval===state.chartInterval){state.chartSignalMarkers=buildStrategySignalMarkers(state.selected,state.chartCandles,state.chartLoadedInterval);applyChartMarkers();}
  }catch(e){
   if(!quiet){$('error').style.display='block';$('error').textContent='Не вдалося завантажити звіт: '+e.message+'. Перевір, чи завершився запуск GitHub Actions.';}
   $('status').textContent='● Помилка оновлення · '+e.message;$('status').className='status red';

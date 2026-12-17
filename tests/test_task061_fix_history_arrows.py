@@ -28,13 +28,13 @@ class Task061HistoryArrowsTests(unittest.TestCase):
         self.assertIn("const key=side+':'+time;if(seen.has(key))return;seen.add(key)", body)
         self.assertIn("for(const event of normalizedEvents)addMarker(event.side,event.stamp,event.price)", body)
 
-    def test_short_binance_pages_do_not_truncate_later_history(self):
-        body = function_body(HTML, "fetchBinanceChartHistory", "appendChartHistoryRange")
-        self.assertNotIn("batch.length<1000", body)
-        self.assertIn("cursor=nextCursor", body)
-        self.assertIn("if(Number(batch[batch.length-1]?.[6])>=endMs)break", body)
-        self.assertIn("if(!batch.length)break", body)
-        self.assertIn("if(!Number.isFinite(lastOpen)||nextCursor<=cursor)", body)
+    def test_older_binance_pages_are_bounded_and_do_not_overlap(self):
+        body = function_body(HTML, "fetchOlderBinanceChartHistory", "appendChartHistoryRange")
+        self.assertIn("limit:'1000'", body)
+        self.assertIn("endTime:String(endMs)", body)
+        self.assertIn("Number(row[0])<beforeOpenMs", body)
+        self.assertIn("Number(row[0])>=historyStartMs", body)
+        self.assertIn("return [...unique.values()].sort", body)
 
     def test_history_is_loaded_for_all_three_strategy_charts_and_actual_range_is_shown(self):
         self.assertEqual(HTML.count("fetchBinanceChartHistory(coin,interval,request)"), 4)
