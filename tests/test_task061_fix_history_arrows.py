@@ -61,8 +61,8 @@ class Task061HistoryArrowsTests(unittest.TestCase):
         self.assertIn("fitPriceChart(pc,el,candles,48,360)", HTML)
 
     def test_exactly_one_inline_script_and_strategy_controls_remain(self):
-        tags = re.findall(r'<script\\b([^>]*)>', HTML, re.I)
-        self.assertEqual(sum(not re.search(r'\\bsrc=', tag, re.I) for tag in tags), 1)
+        tags = re.findall(r'<script\b([^>]*)>', HTML, re.I)
+        self.assertEqual(sum(not re.search(r'\bsrc=', tag, re.I) for tag in tags), 1)
         self.assertIn('data-indicator="strategySignals"', HTML)
         self.assertIn('data-indicator="ma20"', HTML)
         self.assertIn('data-indicator="ma200"', HTML)
