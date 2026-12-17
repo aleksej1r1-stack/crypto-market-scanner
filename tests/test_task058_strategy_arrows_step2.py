@@ -23,7 +23,7 @@ class Task058StrategyArrowsStepTwoTests(unittest.TestCase):
 
     def test_every_available_historical_event_is_mapped_to_its_actual_chart_candle(self):
         self.assertIn("const eventRows=Array.isArray(item.signal_history)?item.signal_history:[]", HTML)
-        self.assertIn("for(const event of eventRows)", HTML)
+        self.assertIn("for(const event of normalizedEvents)addMarker(event.side,event.stamp,event.price)", HTML)
         self.assertIn("const candleTimeAt=stamp=>", HTML)
         self.assertIn("if(candles[middle].time<=stamp)low=middle+1;else high=middle", HTML)
         self.assertNotIn("Math.floor(stamp/step)*step", HTML)
