@@ -21,12 +21,12 @@ class Task081PragueChartTimeTests(unittest.TestCase):
 const source=require('fs').readFileSync(0,'utf8');
 const format=new Function(source+';return formatPragueChartTime')();
 const cases=[
-  [Date.parse('2026-10-21T13:00:00Z')/1000,'21. 10. 2026, 15:00'],
-  [Date.parse('2026-10-22T01:30:00Z')/1000,'22. 10. 2026, 03:30'],
-  [Date.parse('2026-09-26T20:00:00Z')/1000,'26. 09. 2026, 22:00'],
-  [Date.parse('2026-09-28T08:00:00Z')/1000,'28. 09. 2026, 10:00'],
-  [Date.parse('2026-01-15T12:00:00Z')/1000,'15. 01. 2026, 13:00'],
-  [Date.parse('2026-07-15T12:00:00Z')/1000,'15. 07. 2026, 14:00']
+  [Date.parse('2026-10-21T13:00:00Z')/1000,'21.10.2026, 15:00'],
+  [Date.parse('2026-10-22T01:30:00Z')/1000,'22.10.2026, 03:30'],
+  [Date.parse('2026-09-26T20:00:00Z')/1000,'26.09.2026, 22:00'],
+  [Date.parse('2026-09-28T08:00:00Z')/1000,'28.09.2026, 10:00'],
+  [Date.parse('2026-01-15T12:00:00Z')/1000,'15.01.2026, 13:00'],
+  [Date.parse('2026-07-15T12:00:00Z')/1000,'15.07.2026, 14:00']
 ];
 for(const [stamp,expected] of cases){
  const actual=format(stamp);
