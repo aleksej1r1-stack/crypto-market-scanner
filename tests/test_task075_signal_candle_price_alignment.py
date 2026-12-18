@@ -19,7 +19,7 @@ def js_function(source, name):
         if quote:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == chr(92):
                 escaped = True
             elif char == quote:
                 quote = None
@@ -40,6 +40,7 @@ class Task075SignalCandlePriceAlignmentTests(unittest.TestCase):
         self.assertIn("const COINS=" + str(EXPECTED_COINS).replace("'", "'"), HTML)
         helper = js_function(HTML, "binanceSpotSymbolForCoin")
         script = """
+const fs = require("fs");
 const COINS = %s;
 const source = fs.readFileSync(0, 'utf8');
 const mapCoin = new Function('COINS', source + '; return binanceSpotSymbolForCoin;')(COINS);
@@ -134,6 +135,88 @@ console.log('3 historical signal candles match; wrong latest-candle comparison r
         self.assertIn("state.strategyA=data.strategyA||null", HTML)
         self.assertIn("state.swing=data.swing||null", HTML)
         self.assertIn("state.scalping=data.scalping||null", HTML)
+
+
+class Task075LiveBinanceSpotDataTests(unittest.TestCase):
+    BASE = "https://data-api.binance.vision"
+    INTERVALS = {
+        "4h": (4 * 60 * 60 * 1000, 8 * 60 * 60 * 1000),
+        "1d": (24 * 60 * 60 * 1000, 48 * 60 * 60 * 1000),
+        "30m": (30 * 60 * 1000, 90 * 60 * 1000),
+    }
+
+    @classmethod
+    def _get_json(cls, url):
+        import time
+        from urllib.error import HTTPError, URLError
+        from urllib.request import Request, urlopen
+        last_error = None
+        for attempt in range(3):
+            try:
+                request = Request(url, headers={"Accept": "application/json", "User-Agent": "CryptoScanner-TASK075/1.0"})
+                with urlopen(request, timeout=20) as response:
+                    return json.loads(response.read().decode("utf-8"))
+            except HTTPError as exc:
+                last_error = exc
+                if exc.code not in (408, 425, 429, 500, 502, 503, 504) or attempt == 2:
+                    raise
+                time.sleep(min(2 ** attempt, 5))
+            except (URLError, TimeoutError) as exc:
+                last_error = exc
+                if attempt == 2:
+                    raise
+                time.sleep(2 ** attempt)
+        raise RuntimeError(f"Binance request failed: {last_error}")
+
+    def test_latest_closed_candles_for_all_assets_match_live_binance_spot_tickers(self):
+        import concurrent.futures
+        import time
+        from urllib.parse import urlencode
+
+        pairs = [coin + "USDT" for coin in EXPECTED_COINS]
+        ticker_url = self.BASE + "/api/v3/ticker/price?" + urlencode({"symbols": json.dumps(pairs, separators=(",", ":"))})
+        tickers = self._get_json(ticker_url)
+        self.assertIsInstance(tickers, list)
+        ticker_map = {row["symbol"]: float(row["price"]) for row in tickers}
+        self.assertEqual(set(ticker_map), set(pairs))
+
+        checks = [(coin, interval) for coin in EXPECTED_COINS for interval in ("4h", "1d")]
+        checks += [(coin, "30m") for coin in ("BTC", "ETH", "SOL")]
+
+        def check(pair, interval):
+            interval_ms, max_age_ms = self.INTERVALS[interval]
+            url = self.BASE + "/api/v3/klines?" + urlencode({
+                "symbol": pair, "interval": interval, "limit": "3"
+            })
+            rows = self._get_json(url)
+            now_ms = int(time.time() * 1000)
+            closed = [row for row in rows if int(row[6]) <= now_ms]
+            if not closed:
+                raise AssertionError(f"{pair} {interval}: no closed Binance candle")
+            last = closed[-1]
+            open_time, close_time = int(last[0]), int(last[6])
+            prices = [float(last[index]) for index in (1, 2, 3, 4)]
+            opening, high, low, close = prices
+            if not (all(value > 0 for value in prices) and high >= max(opening, close, low) and low <= min(opening, close, high)):
+                raise AssertionError(f"{pair} {interval}: malformed OHLC {prices}")
+            age_ms = now_ms - close_time
+            if age_ms < 0 or age_ms > max_age_ms:
+                raise AssertionError(f"{pair} {interval}: stale last closed candle, age_ms={age_ms}")
+            market = ticker_map[pair]
+            divergence = abs(close - market) / market
+            if divergence > 0.25:
+                raise AssertionError(f"{pair} {interval}: candle close {close} differs from live Binance Spot ticker {market} by {divergence:.1%}")
+            return (pair, interval, close, market, age_ms, open_time)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            results = list(pool.map(lambda item: check(item[0] + "USDT", item[1]), checks))
+
+        for pair, interval, close, market, age_ms, open_time in sorted(results):
+            print(f"TASK075 LIVE {pair} {interval} candle_close={close:.10g} ticker={market:.10g} age_min={age_ms / 60000:.1f} open_ms={open_time}")
+        self.assertEqual(len(results), 33)
+        self.assertEqual({row[0] for row in results if row[1] == "4h"}, set(pairs))
+        self.assertEqual({row[0] for row in results if row[1] == "1d"}, set(pairs))
+        self.assertEqual({row[0] for row in results if row[1] == "30m"}, {"BTCUSDT", "ETHUSDT", "SOLUSDT"})
 
 
 if __name__ == "__main__":
