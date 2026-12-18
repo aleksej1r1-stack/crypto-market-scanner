@@ -50,7 +50,8 @@ class Task061HistoryArrowsTests(unittest.TestCase):
             self.assertNotIn(stale, HTML)
         for period in (20, 50, 100, 200):
             self.assertIn(f'data-indicator="ma{period}"', HTML)
-        self.assertIn("function updateLastClosedCandleLabel(raw,coin)", HTML)
+        self.assertNotIn("updateLastClosedCandleLabel", HTML)
+        self.assertNotIn("lastClosedCandle", HTML)
 
     def test_candle_width_is_responsive_and_no_longer_capped_at_110_bars(self):
         self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", HTML)
