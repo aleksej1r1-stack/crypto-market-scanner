@@ -27,7 +27,7 @@ Base: `main`
 - The strategy signal mapping, native intervals (4h / 1d / 30m), Scalping BTC/ETH/SOL universe, and three-year history boundary remain unchanged.
 
 ## Signal/candle correspondence
-The existing marker builder remains the source of displayed markers. It normalizes the published event timestamp, finds the latest Binance candle open time not later than that timestamp, and places the marker on that exact candle. No synthetic LONG or EXIT events are created; HOLD remains derived from the published current strategy state. Automated regression tests assert this mapping path and the Binance endpoint contract.
+The existing marker builder remains the source of displayed markers. It normalizes the published event timestamp, finds the latest Binance candle open time not later than that timestamp, and places the marker on that exact candle. No synthetic LONG or EXIT events are created; HOLD remains derived from the published current strategy state. The strategy engines append `signal_history` entries for actual LONG/EXIT transitions; HOLD is the current position state, not a separate historical event on every candle. Therefore a small number of Swing arrows can be the genuine event count under the unchanged strategy rules, rather than missing HOLD markers. The deployed `scanner-data.json` was not available through the repository interface in this check, so I do not invent numeric marker counts. Automated regression tests assert the timestamp-to-candle mapping path and Binance endpoint contract.
 
 ## Verification
 - GitHub Actions **Scanner tests: SUCCESS**, run ID `50244777563`, on final code/test commit `3b7851b7b585290ab754692fdc3446a053918ee0`.
