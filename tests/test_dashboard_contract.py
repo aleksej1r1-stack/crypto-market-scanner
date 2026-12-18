@@ -322,5 +322,55 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
+
+    def test_chart_indicator_palette_has_unique_colors_and_avoids_signal_colors(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        names = (
+            "ma20", "ma50", "ma100", "ma200", "ema20", "ema50",
+            "bollinger", "vwap", "ichiSpanA", "ichiSpanB", "supertrend",
+        )
+        palette = dict(re.findall(
+            r"--chart-indicator-([A-Za-z0-9]+):(#[0-9A-Fa-f]{6})",
+            dashboard,
+        ))
+        self.assertEqual(set(palette), set(names))
+        self.assertEqual(len(set(palette.values())), len(names))
+        self.assertNotEqual(palette["ema50"], palette["ma200"])
+        signal_colors = {
+            "#35D49A", "#37E2A5", "#32E0A1",
+            "#F6C65B", "#FFD078", "#FFC968",
+            "#FF647C", "#FF667F", "#F05268",
+        }
+        self.assertTrue(set(palette.values()).isdisjoint(signal_colors))
+
+    def test_indicator_menu_swatches_use_the_same_named_chart_palette(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        names = (
+            "ma20", "ma50", "ma100", "ma200", "ema20", "ema50",
+            "bollinger", "vwap", "ichiSpanA", "ichiSpanB", "supertrend",
+        )
+        self.assertIn("background:var(--indicator-swatch)", dashboard)
+        for name in names:
+            self.assertIn(f'data-indicator="{name}"', dashboard)
+            self.assertIn(
+                f'--indicator-swatch:var(--chart-indicator-{name})',
+                dashboard,
+            )
+            self.assertIn(f"chartIndicatorColor('{name}')", dashboard)
+
+    def test_all_three_chart_builders_use_the_indicator_palette(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        common = re.search(
+            r"function addCommonChartOverlays\([\\s\\S]*?\n\}",
+            dashboard,
+        ).group(0)
+        for name in ("ma20", "ma50", "ma100", "ema20", "ema50", "bollinger", "vwap"):
+            self.assertIn(f"chartIndicatorColor('{name}')", common)
+        self.assertIn("{p:200,c:chartIndicatorColor('ma200'),key:'ma200'}", dashboard)
+        self.assertIn("state.chartSeries.swingSma200=smaLine", dashboard)
+        self.assertIn("state.chartSeries.scalpingSma200=smaLine", dashboard)
+        for name in ("ichiSpanA", "ichiSpanB", "supertrend"):
+            self.assertIn(f"chartIndicatorColor('{name}')", dashboard)
+
 if __name__ == "__main__":
     unittest.main()
