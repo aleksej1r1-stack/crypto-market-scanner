@@ -54,16 +54,22 @@ class Task072StrategyChartStartupTests(unittest.TestCase):
         for stale in ("chartSignalHint", "chartSignalJump", "jumpToLatestChartSignal", "syncChartSignalHint", "Показати стрілку"):
             self.assertNotIn(stale, HTML)
 
-    def test_initial_candle_request_is_anchored_to_latest_closed_data(self):
+    def test_initial_candle_request_loads_only_the_latest_closed_page(self):
         fetch = HTML[HTML.index("async function fetchBinanceChartHistory"):HTML.index("async function fetchOlderBinanceChartHistory")]
-        latest_page = fetch[fetch.index("if(initialBars===1000)"):fetch.index("}else{")]
-        self.assertIn("endTime:String(endMs)", latest_page)
-        self.assertNotIn("startTime:String(startMs)", latest_page)
+        self.assertIn("const initialBars=1000", fetch)
+        self.assertIn("endTime:String(endMs)", fetch)
+        self.assertIn("state.chartHistoryOldestOpenMs=Number(raw[0][0])", fetch)
         self.assertIn("maxLatestAgeMs", fetch)
-        self.assertIn("latestCloseMs", fetch)
-        self.assertIn("requiredSignalTimeMs", fetch)
-        self.assertIn("signalStartMs", fetch)
-        self.assertIn("offset+=6", fetch)
+        self.assertNotIn("signalStartMs", fetch)
+        self.assertNotIn("Promise.all(pages)", fetch)
+
+    def test_signal_history_backfill_is_batched_after_chart_startup(self):
+        backfill = function_body("fetchSignalHistoryBackfillBatch")
+        ensure = function_body("ensureChartHistoryForSignals")
+        self.assertIn("page<6", backfill)
+        self.assertIn("Promise.all(urls.map", backfill)
+        self.assertIn("fetchSignalHistoryBackfillBatch", ensure)
+        self.assertIn("state.chartHistoryLoading=false", ensure)
 
     def test_all_three_chart_modes_position_the_latest_candles_on_open(self):
         medium = function_body("loadCandlestickChart")
