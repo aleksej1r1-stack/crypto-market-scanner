@@ -46,4 +46,7 @@ The owner reported that RSI remained visible above KDJ on the phone. The follow-
 No strategy calculations, prices/candles, signal arrows, or blue tap feedback were changed. Android physical-device verification remains unperformed and is not claimed.
 
 Follow-up implementation/test commit: `86b7b02f3caa70870508fc85fa662cd1c5916e16`.
-Follow-up GitHub Actions run: pending at report update.
+Follow-up GitHub Actions run: **50331626616 — SUCCESS** (job `155260506465`).
+- The successful follow-up validates the exclusive-panel implementation and updated tests at commit `1379fd38b721b16918e4c6bb90060581c1c74deb`.
+- Result: `Ran 417 tests`; JavaScript validated; 137 DOM IDs validated.
+- An intermediate run (`50331535735`) caught one remaining stale MACD assertion in the regression suite. Updated that expectation; the final run above passed.
