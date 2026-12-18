@@ -307,5 +307,19 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
+    def test_only_one_lower_indicator_panel_can_be_visible(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn('id="rsiPanel" class="indicator-panel" hidden', dashboard)
+        self.assertIn("function syncLowerIndicatorPanelVisibility()", dashboard)
+        self.assertIn("const selected=state.activeLowerIndicator", dashboard)
+        self.assertIn("const visible=type===selected", dashboard)
+        self.assertIn("panel.style.setProperty('display','none','important')", dashboard)
+        self.assertIn("syncLowerIndicatorPanelVisibility();", dashboard)
+        for indicator in ("macd", "rsi", "kdj", "obv", "stochrsi", "cci"):
+            self.assertIn(f"{indicator}:'{indicator}Panel'", dashboard)
+
+
+
 if __name__ == "__main__":
     unittest.main()
