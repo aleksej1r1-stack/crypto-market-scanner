@@ -2880,9 +2880,9 @@ function buildStrategySignalMarkers(coin,candles,interval){
   if(!['LONG','EXIT','HOLD'].includes(side))return;
   const stamp=seconds(stampValue);if(stamp==null)return;
   const time=candleTimeAt(stamp),candle=candleByTime.get(time);if(!candle)return;
-  const candleClose=Number(candle.close),price=Number(priceValue)>0?Number(priceValue):candleClose;
+  const price=Number(priceValue)>0?Number(priceValue):Number(candle.close),candleClose=Number(candle.close);
   if(!Number.isFinite(price)||price<=0)return;
-  const priceMatchesCandle=signalPriceMatchesCandle(price,candleClose);
+  const priceMatchesCandle=typeof signalPriceMatchesCandle==='function'?signalPriceMatchesCandle(price,candleClose):Math.abs(price-candleClose)<=Math.max(1e-8,Math.abs(candleClose)*1e-8);
   const key=side+':'+time;if(seen.has(key))return;seen.add(key);
   details.push({time,side,price,candleClose,priceMatchesCandle});
   markers.push({time,...markerStyles[side],size:1});
