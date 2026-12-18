@@ -21,7 +21,7 @@ def function_body(name):
             elif char == quote:
                 quote = None
             continue
-        if char in ("'", '"', "\`"):
+        if char in ("'", '"') or char == chr(96):
             quote = char
         elif char == "{":
             depth += 1
@@ -46,10 +46,15 @@ class Task083CoinStrategyIntervalTests(unittest.TestCase):
         self.assertIn("syncBinanceIntervalButtons()", setter)
 
     def test_manual_interval_changes_remain_available_after_coin_selection(self):
-        handler = HTML[HTML.index("$('chartInterval').addEventListener"):HTML.index("function syncBinanceIntervalButtons()")]
-        buttons = HTML[HTML.index("document.querySelectorAll('[data-chart-interval]')"):HTML.index("document.querySelectorAll('[data-chart-panel]')")]
+        handler_start = HTML.index("$('chartInterval').addEventListener")
+        handler_end = HTML.index("function syncBinanceIntervalButtons()", handler_start)
+        handler = HTML[handler_start:handler_end]
+        button_start = HTML.index("document.querySelectorAll('[data-chart-interval]')")
+        button_end = HTML.index("document.querySelectorAll('[data-chart-panel]')", button_start)
+        buttons = HTML[button_start:button_end]
         self.assertIn("state.chartInterval=e.target.value", handler)
         self.assertIn("state.chartInterval=value", buttons)
+        self.assertIn("$('chartInterval').value=value", buttons)
         self.assertNotIn("setStrategyChartInterval", handler)
         self.assertNotIn("setStrategyChartInterval", buttons)
 
