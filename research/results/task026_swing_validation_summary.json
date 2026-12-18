@@ -1,0 +1,637 @@
+{
+  "benchmarks": {
+    "btc_buy_hold": {
+      "ending_equity": 15766.764037263261,
+      "entry": "2021-01-01 00:00",
+      "exit": "2026-12-14 20:00",
+      "return_pct": 57.66764037263261
+    },
+    "strategy_a_4h": {
+      "ending_equity": 17178.476105396727,
+      "fees_usdt": 525.665618316206,
+      "max_drawdown_pct": 24.416523361965453,
+      "max_open_positions": 11,
+      "profit_factor": 1.6057306829031024,
+      "return_pct": 71.78476105396727,
+      "slippage_usdt": 262.83480090220576,
+      "trades": 345,
+      "win_rate_pct": 30.144927536231886
+    },
+    "strategy_a_annual_returns_pct": {
+      "2021": 33.47313111389838,
+      "2022": -1.9662262130571984,
+      "2023": 16.56435656329842,
+      "2024": 3.135179893035045,
+      "2025": 8.980850135448692,
+      "2026": 0.20566464149252006
+    }
+  },
+  "candidates": {
+    "SW-DON55": {
+      "annual_returns_pct": {
+        "2021": 70.53613831000818,
+        "2022": -5.407949721075811,
+        "2023": 72.27344122037964,
+        "2024": 2.9775103679817727,
+        "2025": 20.28068626984083,
+        "2026": -7.043354030413484
+      },
+      "baseline": {
+        "ending_equity": 31996.916119442765,
+        "fees_usdt": 304.39580565773895,
+        "max_drawdown_pct": 29.083643544057118,
+        "max_open_positions": 15,
+        "profit_factor": 2.3211029235552325,
+        "return_pct": 219.96916119442767,
+        "slippage_usdt": 152.20351620771405,
+        "trades": 109,
+        "win_rate_pct": 40.36697247706422
+      },
+      "btc_eth_only": {
+        "ending_equity": 12045.53497626913,
+        "fees_usdt": 33.03616187334304,
+        "max_drawdown_pct": 11.943796719573777,
+        "max_open_positions": 2,
+        "profit_factor": 4.290730669975345,
+        "return_pct": 20.4553497626913,
+        "slippage_usdt": 16.51860470910558,
+        "trades": 27,
+        "win_rate_pct": 51.85185185185185
+      },
+      "gates": {
+        "no_more_than_two_losing_years": true,
+        "okx_positive": true,
+        "slippage_10bps_positive": true,
+        "without_top3_positive": true
+      },
+      "leader_contributions": {
+        "ACE": -1076.033753,
+        "APE": -1458.63405,
+        "APT": -974.926264,
+        "BTC": 799.087714,
+        "ETH": 2062.988933,
+        "FET": 6986.833905,
+        "GRT": 1913.290818,
+        "INJ": 2708.92084,
+        "NEAR": 2850.817355,
+        "RENDER": -923.718037,
+        "SEI": -935.463249,
+        "SOL": 4276.877669,
+        "TAO": -1067.52117,
+        "VIRTUAL": -2161.813542,
+        "ZEC": 8996.20895
+      },
+      "leaders_removed": [
+        "ZEC",
+        "FET",
+        "SOL"
+      ],
+      "losing_years": 2,
+      "okx": {
+        "ending_equity": 17172.204913615995,
+        "fees_usdt": 121.89153530126222,
+        "max_drawdown_pct": 22.300085561269817,
+        "max_open_positions": 12,
+        "profit_factor": 2.3364394992581,
+        "return_pct": 71.72204913615997,
+        "slippage_usdt": 60.94760641163818,
+        "trades": 72,
+        "win_rate_pct": 43.05555555555556
+      },
+      "okx_assets_used": [
+        "BTC",
+        "TAO",
+        "FET",
+        "RENDER",
+        "VIRTUAL",
+        "GRT",
+        "ETH",
+        "SOL",
+        "INJ",
+        "NEAR",
+        "APT",
+        "SEI",
+        "ZEC",
+        "APE"
+      ],
+      "qualifies": true,
+      "slippage_10bps": {
+        "ending_equity": 31794.777097427566,
+        "fees_usdt": 303.10340886652585,
+        "max_drawdown_pct": 29.10457620357414,
+        "max_open_positions": 15,
+        "profit_factor": 2.3085663833137198,
+        "return_pct": 217.94777097427564,
+        "slippage_usdt": 303.12580987282485,
+        "trades": 109,
+        "win_rate_pct": 40.36697247706422
+      },
+      "without_leaders": {
+        "ending_equity": 12713.820027491138,
+        "fees_usdt": 105.34099305530339,
+        "max_drawdown_pct": 32.32705642025935,
+        "max_open_positions": 12,
+        "profit_factor": 1.4515855429134674,
+        "return_pct": 27.138200274911384,
+        "slippage_usdt": 52.671214485704894,
+        "trades": 77,
+        "win_rate_pct": 36.36363636363637
+      }
+    },
+    "SW-WMOM4": {
+      "annual_returns_pct": {
+        "2021": 72.43272144463158,
+        "2022": -3.2779049268638616,
+        "2023": 83.09883249230768,
+        "2024": 8.723181551448068,
+        "2025": 20.392388484639067,
+        "2026": -5.65207067980904
+      },
+      "baseline": {
+        "ending_equity": 37712.42929668915,
+        "fees_usdt": 560.4189442416434,
+        "max_drawdown_pct": 31.84974050164274,
+        "max_open_positions": 15,
+        "profit_factor": 2.0262830207615137,
+        "return_pct": 277.1242929668915,
+        "slippage_usdt": 280.2166103870042,
+        "trades": 180,
+        "win_rate_pct": 36.11111111111111
+      },
+      "btc_eth_only": {
+        "ending_equity": 12484.659879414148,
+        "fees_usdt": 49.82851339259404,
+        "max_drawdown_pct": 6.640975087186971,
+        "max_open_positions": 2,
+        "profit_factor": 4.255093295678962,
+        "return_pct": 24.846598794141485,
+        "slippage_usdt": 24.91489654711705,
+        "trades": 41,
+        "win_rate_pct": 48.78048780487805
+      },
+      "gates": {
+        "no_more_than_two_losing_years": true,
+        "okx_positive": true,
+        "slippage_10bps_positive": true,
+        "without_top3_positive": true
+      },
+      "leader_contributions": {
+        "ACE": -1095.150929,
+        "APE": -2253.464135,
+        "APT": -1249.381031,
+        "BTC": 2172.744371,
+        "ETH": 2188.242699,
+        "FET": 8924.081962,
+        "GRT": 1676.221907,
+        "INJ": 2944.373544,
+        "NEAR": 1830.573331,
+        "RENDER": -1187.25848,
+        "SEI": -1393.863309,
+        "SOL": 6043.416637,
+        "TAO": -1544.846559,
+        "VIRTUAL": -2168.42959,
+        "ZEC": 12825.168879
+      },
+      "leaders_removed": [
+        "ZEC",
+        "FET",
+        "SOL"
+      ],
+      "losing_years": 2,
+      "okx": {
+        "ending_equity": 15035.325572635365,
+        "fees_usdt": 187.80917544738278,
+        "max_drawdown_pct": 26.574577939203625,
+        "max_open_positions": 13,
+        "profit_factor": 1.6374080113747678,
+        "return_pct": 50.35325572635365,
+        "slippage_usdt": 93.90591698384786,
+        "trades": 122,
+        "win_rate_pct": 38.52459016393443
+      },
+      "okx_assets_used": [
+        "BTC",
+        "TAO",
+        "FET",
+        "RENDER",
+        "VIRTUAL",
+        "GRT",
+        "ETH",
+        "SOL",
+        "INJ",
+        "NEAR",
+        "APT",
+        "SEI",
+        "ZEC",
+        "APE"
+      ],
+      "qualifies": true,
+      "slippage_10bps": {
+        "ending_equity": 37343.25714608927,
+        "fees_usdt": 556.8831967347659,
+        "max_drawdown_pct": 31.93157064623874,
+        "max_open_positions": 15,
+        "profit_factor": 2.013405894826075,
+        "return_pct": 273.43257146089275,
+        "slippage_usdt": 556.9116537867334,
+        "trades": 180,
+        "win_rate_pct": 36.11111111111111
+      },
+      "without_leaders": {
+        "ending_equity": 11898.021152980955,
+        "fees_usdt": 172.2244797695519,
+        "max_drawdown_pct": 32.45806115009325,
+        "max_open_positions": 12,
+        "profit_factor": 1.2289146563400544,
+        "return_pct": 18.980211529809555,
+        "slippage_usdt": 86.11277897436922,
+        "trades": 134,
+        "win_rate_pct": 33.582089552238806
+      }
+    }
+  },
+  "datasets": {
+    "BINANCE_ACE_1d": {
+      "first": "2023-12-18 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1093,
+      "sha256": "1d47efce4de3fd6ff36744d470f5df2745be88facd327b5cb31f8b0bace1e5d9"
+    },
+    "BINANCE_ACE_4h": {
+      "first": "2023-12-18 04:00",
+      "last": "2026-12-14 20:00",
+      "rows": 6557,
+      "sha256": "8cbed5aa3a8772e82d80d3e59f62453077c80230b944bff65f95e6796aab03c8"
+    },
+    "BINANCE_APE_1d": {
+      "first": "2022-03-17 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1734,
+      "sha256": "2df4e19db1729c135b505e4b94bea9afea9417d004b2e9c0935dc8413d00ec8a"
+    },
+    "BINANCE_APE_4h": {
+      "first": "2022-03-17 12:00",
+      "last": "2026-12-14 20:00",
+      "rows": 10401,
+      "sha256": "9f59b7660b9dc92c3563b6341962eb89b15c577dcad6e38961394102dd0a0493"
+    },
+    "BINANCE_APT_1d": {
+      "first": "2022-10-19 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1518,
+      "sha256": "b9bee163d4fb5cb71e9e1d3ddd42232a176dce29e6e5948bd43bb33127022568"
+    },
+    "BINANCE_APT_4h": {
+      "first": "2022-10-19 00:00",
+      "last": "2026-12-14 20:00",
+      "rows": 9108,
+      "sha256": "1c6682651bfb21440287aec760e6c7d130ffdedd18249d8f4cba5f8c8062f319"
+    },
+    "BINANCE_BTC_1d": {
+      "first": "2018-01-01 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 3270,
+      "sha256": "b133cf4331612cda349c2e6a89d889ea5b663cf5c066e6cedeed47d7d695ce70"
+    },
+    "BINANCE_BTC_4h": {
+      "first": "2020-06-01 00:00",
+      "last": "2026-12-14 20:00",
+      "rows": 14328,
+      "sha256": "a39ede5e45237066725a0e3b2a8eeab2c871ee3ee368abcceaeff265b05de0db"
+    },
+    "BINANCE_ETH_1d": {
+      "first": "2018-01-01 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 3270,
+      "sha256": "a2e8b9cef545bcb399571d1a778cd92f787f41bc9a56cf972901e10b20070632"
+    },
+    "BINANCE_ETH_4h": {
+      "first": "2020-06-01 00:00",
+      "last": "2026-12-14 20:00",
+      "rows": 14328,
+      "sha256": "9d9b01527eff990b880177dfba8f23cdf59cb78580e367674b521a23ada6eee6"
+    },
+    "BINANCE_FET_1d": {
+      "first": "2019-02-28 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2847,
+      "sha256": "df9fc7428e782890d801039c6632789ee50701a63edd10ffbf7c45131b8d32ad"
+    },
+    "BINANCE_FET_4h": {
+      "first": "2020-06-01 00:00",
+      "last": "2026-12-14 20:00",
+      "rows": 14328,
+      "sha256": "6f913d04ac6c79916f5ef7eded179ffb66827a01cc4270459501a83431047f28"
+    },
+    "BINANCE_GRT_1d": {
+      "first": "2020-12-17 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2189,
+      "sha256": "65079e62c8eea17e0a485d738d91022843470466f0bc6836db91db41b82b75be"
+    },
+    "BINANCE_GRT_4h": {
+      "first": "2020-12-17 20:00",
+      "last": "2026-12-14 20:00",
+      "rows": 13129,
+      "sha256": "a713d21164f01b315e8fc9d6ea9629ba8d8ea64713f93848e0754c228f5af39a"
+    },
+    "BINANCE_INJ_1d": {
+      "first": "2020-10-21 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2246,
+      "sha256": "cf39a90c0b256410df2dc13d7d0d9cb9bc025feb659262a67fe4c2f5bc1ceaae"
+    },
+    "BINANCE_INJ_4h": {
+      "first": "2020-10-21 04:00",
+      "last": "2026-12-14 20:00",
+      "rows": 13475,
+      "sha256": "53eb3b3a82abe0dda327e349fccdd6b835b57f8546b0f40e04d3a4ab216e1e87"
+    },
+    "BINANCE_NEAR_1d": {
+      "first": "2020-10-14 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2253,
+      "sha256": "467e4b15d4b3cb62f552879f4b943f487340812465e87556dd5e5e9282f3010b"
+    },
+    "BINANCE_NEAR_4h": {
+      "first": "2020-10-14 04:00",
+      "last": "2026-12-14 20:00",
+      "rows": 13517,
+      "sha256": "cecacb009c1092057e929564f96aa41a208685f095d8dc00c537701b6afd8c3f"
+    },
+    "BINANCE_RENDER_1d": {
+      "first": "2024-07-26 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 872,
+      "sha256": "c2060c37a99bc10ca51407b3d527bb27b511ee04f7701de407a91b7ddf9f1cd6"
+    },
+    "BINANCE_RENDER_4h": {
+      "first": "2024-07-26 08:00",
+      "last": "2026-12-14 20:00",
+      "rows": 5230,
+      "sha256": "087045941f145db4c0e476a52ebdf1b089b1815d527ee073f840371987623875"
+    },
+    "BINANCE_SEI_1d": {
+      "first": "2023-08-15 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1218,
+      "sha256": "08980e0aec909d723ae2c4b53830af160cf5d363deba8f87b3b9f135446667f5"
+    },
+    "BINANCE_SEI_4h": {
+      "first": "2023-08-15 12:00",
+      "last": "2026-12-14 20:00",
+      "rows": 7305,
+      "sha256": "f83237c6f289737857c7024652c6d4ba3f1166abb1cdc1ee5cddbf324760742a"
+    },
+    "BINANCE_SOL_1d": {
+      "first": "2020-08-11 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2317,
+      "sha256": "6172d10416f4340ac67f4ace572843f53f4f4acfa885a5671a9cb968ce37f84f"
+    },
+    "BINANCE_SOL_4h": {
+      "first": "2020-08-11 04:00",
+      "last": "2026-12-14 20:00",
+      "rows": 13901,
+      "sha256": "46c0e532eab612aee9f028dfa19cfadabd0c414fc2d8866893a2f12808b609d0"
+    },
+    "BINANCE_TAO_1d": {
+      "first": "2024-04-11 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 978,
+      "sha256": "dcf84c33767b89f9cc8789eee8699a3ac71a8fb4704d59b87396257aa42f9764"
+    },
+    "BINANCE_TAO_4h": {
+      "first": "2024-04-11 12:00",
+      "last": "2026-12-14 20:00",
+      "rows": 5865,
+      "sha256": "26ff061f475d4462cefec02d2ce39f29dca215f19ae128d9e89607aa26e12f6f"
+    },
+    "BINANCE_VIRTUAL_1d": {
+      "first": "2025-04-11 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 613,
+      "sha256": "3461a8bda1892db08edc9d3afc697371ff2a0d308bf684c3387d71fc80ae8c12"
+    },
+    "BINANCE_VIRTUAL_4h": {
+      "first": "2025-04-11 12:00",
+      "last": "2026-12-14 20:00",
+      "rows": 3675,
+      "sha256": "00d86313844fa5f8303bc561fd77315f7db624e6710dfe7c538f486a689a62e3"
+    },
+    "BINANCE_ZEC_1d": {
+      "first": "2019-03-21 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2826,
+      "sha256": "ffa065fd05938028f12a4f766efe7dc3377866f3ca962f1f8c6ffbe9060dcb89"
+    },
+    "BINANCE_ZEC_4h": {
+      "first": "2020-06-01 00:00",
+      "last": "2026-12-14 20:00",
+      "rows": 14328,
+      "sha256": "c786a5bd8856600d1cc7854c5b99e1623e7913ad80e150166001659100e1dc17"
+    },
+    "OKX_APE_1d": {
+      "first": "2022-03-17 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1734,
+      "sha256": "7ffce569603dde94b817cc85fd48b8887f0a6f00389344fd55515dd3b9c5fa94"
+    },
+    "OKX_APT_1d": {
+      "first": "2022-10-19 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1518,
+      "sha256": "46cce24e835920957aa6ef360e6caebbdaa856a22d5d91e11518ea022e58e7c0"
+    },
+    "OKX_BTC_1d": {
+      "first": "2018-01-11 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 3260,
+      "sha256": "d5623a32c3331a0bd9d7062f8c26d1694f8befdd029376eced2ee73e2b756b57"
+    },
+    "OKX_ETH_1d": {
+      "first": "2018-01-11 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 3260,
+      "sha256": "dd3fd7f5fa7ce8bacdeac99a847fa47f7a0296213f2e38552ec6e245570743b8"
+    },
+    "OKX_FET_1d": {
+      "first": "2023-11-24 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1117,
+      "sha256": "8f47d867df65e8f2aa0d484782f0407a88ba5bc77b0fa4878f80088b0cb18824"
+    },
+    "OKX_GRT_1d": {
+      "first": "2020-12-19 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2187,
+      "sha256": "1998f8af1f655c34beb4d65450e92aa67b2e1822419c3669ef3e467e3c78ea30"
+    },
+    "OKX_INJ_1d": {
+      "first": "2023-11-30 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1111,
+      "sha256": "3a92511c86ce0393ba7e07e055785607e3809cc734573405a2811eb15041a02c"
+    },
+    "OKX_NEAR_1d": {
+      "first": "2020-12-04 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2202,
+      "sha256": "466632d2770ed8506e75148fab55201f7a8f991b52c94edf8ea5b2e94b7fb829"
+    },
+    "OKX_RENDER_1d": {
+      "first": "2024-07-15 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 883,
+      "sha256": "5220d016c2ad9b3e87bb245fc881d59920363250229caa95f5cf5869708ea524"
+    },
+    "OKX_SEI_1d": {
+      "first": "2025-11-14 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 396,
+      "sha256": "13ac9d5b00c5a8e4113317001cb67e8d7ffb972963f055f9e97ca251182c5c04"
+    },
+    "OKX_SOL_1d": {
+      "first": "2020-10-01 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2266,
+      "sha256": "c2f21253dcdb547c31f63c48d04975cfa79287a0f8bc2abad0f178cb4cfeca89"
+    },
+    "OKX_TAO_1d": {
+      "first": "2026-06-30 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 168,
+      "sha256": "fdd119c2d2819bf6e722e66e462bb1027c8305fa623d81261143683d9b0857dc"
+    },
+    "OKX_VIRTUAL_1d": {
+      "first": "2025-10-28 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 413,
+      "sha256": "7a877d99f021fae583012338f2799abedef8a93bb7807854b968ead78af894ea"
+    },
+    "OKX_ZEC_1d": {
+      "first": "2025-11-24 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 386,
+      "sha256": "db289c941c7c069250902b4dc6ff8f46e87c5abac3f67e386fbe5ab22b33adbf"
+    }
+  },
+  "decision": "Both SW-DON55 and SW-WMOM4 pass all four frozen TASK-026 gates. Swing is eligible for owner-approved controlled rollout; production remains unchanged. OKX coverage is 14/15, with uneven listing history.",
+  "method": {
+    "base_slippage_bps_per_side": 5,
+    "btc_eth": "only BTC and ETH retained; same position sizing and shared portfolio cash",
+    "candidate_rules": "Unchanged from TASK-025; SW-DON55 and SW-WMOM4 exact signal definitions",
+    "execution": "completed candle close signal; next candle open fill; final liquidation at last close",
+    "fee_bps_per_side": 10,
+    "frozen_candidate_rules": true,
+    "initial_equity_usdt": 10000,
+    "leaders": "top three assets ranked by baseline net realized trade PnL, removed per candidate",
+    "max_positions": 15,
+    "position_pct_current_equity": 5,
+    "sensitivity_slippage_bps_per_side": 10,
+    "source": "Binance public Spot REST API and OKX public Spot history-candles; no keys; no fallback",
+    "spot_long_only": true,
+    "stops": "none",
+    "strategy_a": "main-branch strategy_a.py frozen rule: 4H MA20/MA50 cross-up, prior close below prior MA20 and current close above MA20, Wilder RSI14 45-65, close above latest completed daily SMA200 and daily SMA200 above its value 30 days earlier; exit 4H MA20/MA50 cross-down"
+  },
+  "okx_coverage": {
+    "ACE": {
+      "reason": "OKX ACE-USDT: {'code': '51001', 'data': [], 'msg': \"Instrument ID, Instrument ID code, or Spread ID doesn't exist.\"}",
+      "status": "unavailable_or_invalid"
+    },
+    "APE": {
+      "first": "2022-03-17 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1734,
+      "status": "valid"
+    },
+    "APT": {
+      "first": "2022-10-19 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1518,
+      "status": "valid"
+    },
+    "BTC": {
+      "first": "2018-01-11 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 3260,
+      "status": "valid"
+    },
+    "ETH": {
+      "first": "2018-01-11 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 3260,
+      "status": "valid"
+    },
+    "FET": {
+      "first": "2023-11-24 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1117,
+      "status": "valid"
+    },
+    "GRT": {
+      "first": "2020-12-19 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2187,
+      "status": "valid"
+    },
+    "INJ": {
+      "first": "2023-11-30 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 1111,
+      "status": "valid"
+    },
+    "NEAR": {
+      "first": "2020-12-04 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2202,
+      "status": "valid"
+    },
+    "RENDER": {
+      "first": "2024-07-15 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 883,
+      "status": "valid"
+    },
+    "SEI": {
+      "first": "2025-11-14 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 396,
+      "status": "valid"
+    },
+    "SOL": {
+      "first": "2020-10-01 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 2266,
+      "status": "valid"
+    },
+    "TAO": {
+      "first": "2026-06-30 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 168,
+      "status": "valid"
+    },
+    "VIRTUAL": {
+      "first": "2025-10-28 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 413,
+      "status": "valid"
+    },
+    "ZEC": {
+      "first": "2025-11-24 00:00",
+      "last": "2026-12-14 00:00",
+      "rows": 386,
+      "status": "valid"
+    }
+  },
+  "period": {
+    "end_exclusive": "2026-12-15 00:00",
+    "start": "2021-01-01 00:00",
+    "strategy_a_4h_end_exclusive": "2026-12-15 00:00"
+  },
+  "requests": {
+    "binance": 205,
+    "okx": 216
+  },
+  "task": "TASK-026"
+}
