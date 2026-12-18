@@ -219,5 +219,39 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
+    def test_rsi_tab_enables_the_line_and_rsi_toggle_hides_the_panel(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn(
+            "if(type==='rsi'){current.rsi=true;const toggle=document.querySelector('[data-indicator=\\\"rsi\\\"]');if(toggle)toggle.setAttribute('aria-pressed','true');}",
+            dashboard,
+        )
+        self.assertIn(
+            "if(el.dataset.indicator==='rsi')state.activeLowerIndicator=el.getAttribute('aria-pressed')==='true'?'rsi':(state.activeLowerIndicator==='rsi'?'macd':state.activeLowerIndicator)",
+            dashboard,
+        )
+        self.assertIn("show('rsi',enabled.rsi)", dashboard)
+        self.assertIn(
+            "$('rsiPanel').hidden=!enabled.rsi||state.activeLowerIndicator!=='rsi'",
+            dashboard,
+        )
+
+    def test_rsi_uses_a_fixed_zero_to_one_hundred_scale_in_all_strategy_charts(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        provider = "autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})"
+        self.assertGreaterEqual(dashboard.count(provider), 2)
+        self.assertGreaterEqual(dashboard.count("priceScaleId:'right'"), 2)
+        self.assertGreaterEqual(dashboard.count("mode:0,borderVisible:true,ticksVisible:true,scaleMargins:{top:0,bottom:0}"), 2)
+
+    def test_rsi_chart_realigns_to_price_chart_after_becoming_visible_and_resizing(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        self.assertIn("function syncRsiChartToPrice()", dashboard)
+        self.assertIn("price.timeScale().getVisibleLogicalRange()", dashboard)
+        self.assertIn("rsi.timeScale().setVisibleLogicalRange(range)", dashboard)
+        self.assertIn("if(!$('rsiPanel').hidden)resizeChartPanels()", dashboard)
+        self.assertIn("syncRsiChartToPrice();", dashboard)
+
+
+
 if __name__ == "__main__":
     unittest.main()
