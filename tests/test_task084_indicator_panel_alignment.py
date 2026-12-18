@@ -38,6 +38,7 @@ class Task084IndicatorPanelAlignmentTests(unittest.TestCase):
         self.assertIn("visible:false,ticksVisible:false,borderVisible:false", options)
         self.assertIn("minimumWidth:1", options)
         self.assertIn("tickMarkFormatter:formatPragueAxisTime", options)
+        self.assertIn("crosshair:{mode:1,horzLine:{visible:false}}", options)
         axis_formatter = function_body("formatPragueAxisTime")
         self.assertIn("day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'", axis_formatter)
         self.assertIn("replace(',','')", axis_formatter)
@@ -90,7 +91,7 @@ class Task084IndicatorPanelAlignmentTests(unittest.TestCase):
         value = function_body("chartCrosshairValue")
         self.assertIn("state.chartTimeAnchors?.get(chart)", series)
         self.assertIn("item.time", value)
-        self.assertIn("item.close??item.open", value)
+        self.assertIn("point.close??point.open", value)
 
     def test_extra_panels_join_shared_axis_range_width_and_crosshair_sync(self):
         render = function_body("renderExtraChart")
