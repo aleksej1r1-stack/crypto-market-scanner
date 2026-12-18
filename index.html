@@ -3227,7 +3227,9 @@ function attachChartHistoryLoader(chart,coin,interval,request){
  state.chartHistoryRequest=request;state.chartHistoryLoading=false;state.chartHistorySuppress=false;
  chart.timeScale().subscribeVisibleLogicalRangeChange(range=>{
   if(!range||state.chartHistorySuppress||state.chartHistoryLoading||state.chartHistoryExhausted||request!==state.chartRequest)return;
-  if(range.from<=45)loadOlderChartHistory(chart,coin,interval,request);
+  const visibleBars=Math.max(1,range.to-range.from);
+  const preloadThreshold=Math.max(180,Math.ceil(visibleBars*.75));
+  if(range.from<=preloadThreshold)loadOlderChartHistory(chart,coin,interval,request);
  });}
 
 async function loadScalpingCandlestickChart(){
