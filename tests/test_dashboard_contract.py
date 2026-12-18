@@ -279,7 +279,7 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("price.timeScale().getVisibleLogicalRange()", dashboard)
         self.assertIn("chart.timeScale().setVisibleLogicalRange(range)", dashboard)
         self.assertIn("state.priceChart.timeScale().setVisibleLogicalRange(range)", dashboard)
-        self.assertIn("['extraIndicatorChart','extraChart']", dashboard)
+        self.assertIn("[state.extraChartElementId,'extraChart']", dashboard)
         self.assertIn("refreshExtraIndicatorData();", dashboard)
 
     def test_rsi_levels_have_single_integer_axis_labels(self):
@@ -290,6 +290,20 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("rs.applyOptions({priceFormat:{type:'price',precision:0,minMove:1}})", dashboard)
         self.assertNotIn("rs.createPriceLine({price:70,color:'rgba(255,100,124,.9)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'70'})", dashboard)
         self.assertNotIn("rsiLine.createPriceLine({price:level,color:'rgba(145,160,184,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:String(level)})", dashboard)
+
+
+
+    def test_kdj_obv_stochrsi_and_cci_have_separate_panels(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        for indicator in ("kdj", "obv", "stochrsi", "cci"):
+            self.assertIn(f'id="{indicator}Panel" class="indicator-panel" hidden', dashboard)
+            self.assertIn(f'id="{indicator}Chart"', dashboard)
+        self.assertIn(
+            "const ids={kdj:['kdjPanel','kdjCaption','kdjChart'],obv:['obvPanel','obvCaption','obvChart'],stochrsi:['stochrsiPanel','stochrsiCaption','stochrsiChart'],cci:['cciPanel','cciCaption','cciChart']}[type]",
+            dashboard,
+        )
+        self.assertNotIn('id="extraIndicatorPanel"', dashboard)
 
 
 
