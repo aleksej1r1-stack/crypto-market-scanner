@@ -67,13 +67,11 @@ class Task065CompactSignalMarkerTests(unittest.TestCase):
         self.assertIn("state.activeStrategyId==='scalping'?state.scalping", builder)
         self.assertIn("state.chartSignalDetails=[]", builder)
 
-    def test_signal_visibility_toggle_and_latest_signal_hint_remain(self):
+    def test_signal_visibility_toggle_remains_without_a_separate_jump_hint(self):
         apply = js_function(HTML, "applyChartMarkers")
-        hint = js_function(HTML, "syncChartSignalHint")
         self.assertIn("setMarkers(showSignals&&timeframeMatches?", apply)
-        self.assertIn("syncChartSignalHint()", apply)
-        self.assertIn("getVisibleLogicalRange()", hint)
-        self.assertIn('id="chartSignalHint"', HTML)
+        for stale in ("chartSignalHint", "chartSignalJump", "jumpToLatestChartSignal", "syncChartSignalHint"):
+            self.assertNotIn(stale, HTML)
 
     def test_one_inline_script_and_existing_history_loader_remain(self):
         tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
