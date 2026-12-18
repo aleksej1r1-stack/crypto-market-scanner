@@ -96,7 +96,7 @@ class Task072StrategyChartStartupTests(unittest.TestCase):
         self.assertIn("ensureChartHistoryForSignals()", function_body("rebuildActiveChartMarkers"))
         backfill = function_body("ensureChartHistoryForSignals")
         self.assertIn("while(request===state.chartRequest", backfill)
-        self.assertIn("fetchOlderBinanceChartHistory", backfill)
+        self.assertIn("fetchSignalHistoryBackfillBatch", backfill)
 
     def test_signal_history_backfill_covers_all_fifteen_coins_and_scalping_universe_is_unchanged(self):
         scanner = (ROOT / "scanner.py").read_text(encoding="utf-8")
