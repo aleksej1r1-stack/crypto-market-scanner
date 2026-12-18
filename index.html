@@ -1744,6 +1744,101 @@ body.swing-chart-mode #candleInfo{display:block!important}
 @media(prefers-reduced-motion:reduce){.strategy-choice-panel:not([hidden]){animation:none}}
 
 
+
+/* TASK-074: consistent, touch-visible blue interaction feedback across the dashboard.
+   CSS-only: no listeners, timers, layout reads, chart changes, or strategy logic. */
+:root{
+ --tap-blue:rgba(112,174,255,.14);
+ --tap-blue-strong:rgba(112,174,255,.20);
+ --tap-blue-border:rgba(139,190,255,.58);
+ --tap-blue-glow:inset 0 0 0 1px rgba(139,190,255,.13),0 0 16px rgba(85,145,255,.12);
+}
+button:not(:disabled),[role="button"],summary,a,select,.strategy-choice,.strong-tab,.coin-screen-tab,.indicator-btn{
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:rgba(112,174,255,.22);
+}
+button:not(:disabled),[role="button"],summary,select,.strategy-choice,.strong-tab,.coin-screen-tab,.indicator-btn{
+ transition:color .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+button:not(:disabled):active,[role="button"]:active,summary:active,select:active,
+.strategy-choice:active,.strong-tab:active,.coin-screen-tab:active,.indicator-btn:active{
+ background:var(--tap-blue)!important;
+ border-color:var(--tap-blue-border)!important;
+ color:#e2efff!important;
+ box-shadow:var(--tap-blue-glow)!important;
+}
+a:active,a:focus-visible{
+ color:#e2efff!important;
+ background:var(--tap-blue)!important;
+ outline:none;
+ box-shadow:0 0 0 2px rgba(139,190,255,.12),0 0 16px rgba(85,145,255,.14)!important;
+}
+button:not(:disabled):focus-visible,[role="button"]:focus-visible,summary:focus-visible,
+select:focus-visible,.strategy-choice:focus-visible,.strong-tab:focus-visible,
+.coin-screen-tab:focus-visible,.indicator-btn:focus-visible{
+ outline:none;
+ border-color:var(--tap-blue-border)!important;
+ box-shadow:var(--tap-blue-glow)!important;
+}
+.strong-tab[aria-selected="true"],
+#strong-tab-strategies[aria-selected="true"],
+.coin-screen-tab[aria-selected="true"],
+button[aria-pressed="true"]:not(:disabled),
+[role="button"][aria-pressed="true"],
+.indicator-btn[aria-pressed="true"],
+.binance-intervals button[aria-pressed="true"]{
+ color:#e4f0ff!important;
+ background:rgba(112,174,255,.15)!important;
+ border-color:rgba(139,190,255,.52)!important;
+ box-shadow:inset 0 0 0 1px rgba(139,190,255,.12),0 0 13px rgba(85,145,255,.10)!important;
+}
+.strategy-choice.active{
+ color:#e4f0ff!important;
+ background:rgba(112,174,255,.15)!important;
+ border-color:rgba(139,190,255,.58)!important;
+ box-shadow:inset 0 0 0 1px rgba(139,190,255,.13),0 0 16px rgba(85,145,255,.12)!important;
+}
+.strategy-choice.active .strategy-choice-meta{color:#c8ddff}
+.strategy-choice:not(:disabled):hover,.strong-tab:hover,.coin-screen-tab:hover,
+.indicator-btn:hover,.binance-intervals button:hover{
+ background:rgba(112,174,255,.075)!important;
+ border-color:rgba(139,190,255,.38)!important;
+ color:#dceaff!important;
+}
+.compact-accordion[open]>summary{
+ background:rgba(112,174,255,.11)!important;
+ color:#e2efff!important;
+ box-shadow:inset 3px 0 0 rgba(139,190,255,.62);
+}
+tbody tr.active{
+ background:rgba(112,174,255,.12)!important;
+ box-shadow:inset 3px 0 0 rgba(139,190,255,.62);
+}
+tbody tr.active td:first-child{background:rgba(112,174,255,.14)!important}
+tbody tr[data-s]:active{background:rgba(112,174,255,.20)!important}
+.strong-tabpanel:not([hidden]){
+ animation:task074PanelReveal .24s cubic-bezier(.2,.75,.25,1) both;
+ transform-origin:top center;
+}
+.strategy-choice-panel:not([hidden]){
+ animation:task074CardReveal .24s cubic-bezier(.2,.75,.25,1) both;
+ transform-origin:top center;
+}
+.strategy-choice{transition:color .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.strategy-choice:not(:disabled):active{transform:translateY(1px)}
+@keyframes task074PanelReveal{
+ from{opacity:.72;transform:translateY(5px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes task074CardReveal{
+ from{opacity:.7;transform:translateY(-5px) scaleY(.985)}
+ to{opacity:1;transform:translateY(0) scaleY(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .strong-tabpanel:not([hidden]),.strategy-choice-panel:not([hidden]){animation:none!important}
+ .strategy-choice{transform:none!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Професійний аналіз крипторинку</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
