@@ -27,7 +27,7 @@ class Task041ChartScaleTests(unittest.TestCase):
         self.assertIn("state.chartInterval||'4h'", HTML)
         for interval in ("'1h'", "'4h'", "'12h'", "'1d'"):
             self.assertIn(interval, HTML)
-        self.assertIn("new URLSearchParams({symbol:binanceSpotSymbolForCoin(coin),interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)})", HTML)
+        self.assertIn("new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)})", HTML)
         self.assertIn("beforeOpenMs-1", HTML)
         self.assertIn("async function fetchOlderBinanceChartHistory", HTML)
         self.assertIn("csp_chart_interval", HTML)
