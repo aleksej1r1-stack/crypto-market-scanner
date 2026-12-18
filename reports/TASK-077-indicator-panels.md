@@ -27,4 +27,9 @@ Repair only chart indicator panels in Medium-term (4h), Swing (1d), and Scalping
 - Android physical-device verification has not been performed and is not claimed. Please verify the panel switching and alignment on the owner's phone after deployment.
 
 ## Verification
-- Pending GitHub Actions run at report creation.
+- GitHub Actions run: **50328083050 — SUCCESS**.
+- Job: `test`, job ID `155248181760`.
+- Result: `Ran 416 tests`; dashboard JavaScript validated; 137 DOM IDs validated.
+- The successful run validates implementation and regression-test commit `8bbd61c173d827d9312b938fbf01807bbbf04f1c`.
+- An earlier run (`50327820962`) exposed three stale assertions that still expected the old RSI-only visibility path and duplicate RSI labels. Those test expectations were updated; the successful rerun above passed.
+- This report-only follow-up commit records the successful run; it does not change application code.
