@@ -45,6 +45,8 @@ class Task062FastChartArrowsTests(unittest.TestCase):
         self.assertNotIn("while(cursor", body)
         self.assertNotIn("page>=64", body)
         self.assertIn("state.chartHistoryStartMs=historyStartMs", body)
+        self.assertIn("requiredSignalTimeMs", body)
+        self.assertIn("signalStartMs", body)
 
     def test_three_year_history_is_fetched_in_bounded_older_chunks(self):
         body = function_body(HTML, "fetchOlderBinanceChartHistory", "appendChartHistoryRange", True)
@@ -87,6 +89,8 @@ class Task062FastChartArrowsTests(unittest.TestCase):
         marker = function_body(HTML, "buildStrategySignalMarkers", "applyChartMarkers")
         self.assertEqual(marker.count("addMarker('HOLD'"), 1)
         self.assertIn("Array.isArray(item.signal_history)", marker)
+        self.assertIn("earliestStrategySignalTimeMs", HTML)
+        self.assertIn("ensureChartHistoryForSignals", HTML)
 
     def test_live_updates_do_not_discard_previously_loaded_history(self):
         body = function_body(HTML, "connectChartKline", "refreshLiveChartIndicators")
@@ -102,10 +106,10 @@ class Task062FastChartArrowsTests(unittest.TestCase):
             ("loadSwingCandlestickChart", "loadCandlestickChart"),
         ):
             body = function_body(HTML, name, end, True)
-            self.assertIn("fetchBinanceChartHistory(coin,interval,request)", body)
+            self.assertIn("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))", body)
             self.assertIn("attachChartHistoryLoader(pc,coin,interval,request)", body)
         medium = function_body(HTML, "loadCandlestickChart", "updateAnalysisFreshness", True)
-        self.assertIn("fetchBinanceChartHistory(coin,interval,request)", medium)
+        self.assertIn("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))", medium)
         self.assertIn("attachChartHistoryLoader(pc,coin,interval,request)", medium)
         tags = re.findall(r'<script\b([^>]*)>', HTML, re.I)
         self.assertEqual(sum(not re.search(r'\bsrc=', tag, re.I) for tag in tags), 1)

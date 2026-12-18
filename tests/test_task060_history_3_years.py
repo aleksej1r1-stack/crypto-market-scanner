@@ -49,7 +49,7 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         initial = html[html.index("async function fetchBinanceChartHistory"):html.index("async function fetchOlderBinanceChartHistory")]
         older = html[html.index("async function fetchOlderBinanceChartHistory"):html.index("function appendChartHistoryRange")]
         self.assertIn("const CHART_HISTORY_DAYS=1096", html)
-        self.assertIn("async function fetchBinanceChartHistory(coin,interval,request)", html)
+        self.assertIn("async function fetchBinanceChartHistory(coin,interval,request,requiredSignalTimeMs=null)", html)
         self.assertIn("limit:'1000'", initial)
         latest_page = initial[initial.index("if(initialBars===1000)"):initial.index("}else{")]
         self.assertNotIn("startTime:String(startMs)", latest_page)
@@ -60,7 +60,7 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         self.assertIn("endTime:String(endMs)", older)
         self.assertIn("beforeOpenMs", older)
         self.assertIn("64000*intervalMs", initial)
-        self.assertEqual(html.count("fetchBinanceChartHistory(coin,interval,request)"), 4)
+        self.assertEqual(html.count("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))"), 3)
         self.assertNotIn("&limit=500", html)
 
     def test_actual_available_candle_period_is_displayed_for_each_strategy(self):
