@@ -74,8 +74,10 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
     def test_rsi_uses_a_fixed_zero_to_one_hundred_scale(self):
         self.assertGreaterEqual(self.html.count("autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})"), 2)
         self.assertIn("[30,50,70].forEach(level=>rsiLine.createPriceLine", self.html)
-        self.assertIn("title:'70'", self.html)
-        self.assertIn("title:'30'", self.html)
+        self.assertIn("priceFormat:{type:'price',precision:0,minMove:1}", self.html)
+        self.assertIn("axisLabelVisible:true}));", self.html)
+        self.assertNotIn("title:'70'", self.html)
+        self.assertNotIn("title:'30'", self.html)
 
     def test_latest_candle_leaves_binance_right_price_space(self):
         self.assertGreaterEqual(
