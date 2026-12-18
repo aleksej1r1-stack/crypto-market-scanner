@@ -93,3 +93,17 @@ No price was rewritten to make historical signals resemble the latest candle. Th
 - Strategy calculation modules, strategy rules, scanner output contract, unrelated UI, and workflow files are not changed.
 - One inline application script is retained.
 - PR will remain open and unmerged.
+
+## Final verification — GitHub Actions
+
+- Commit: `be6e5a1b3ff6b2a930dc94c519c44a11de9444b5`
+- Pull request: #131 — https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/131
+- Actions run: `50250199369` — SUCCESS
+- Test suite: 407 tests passed.
+- Live Binance Spot test: 33 latest closed candles checked against current Binance Spot tickers: 15 assets × 4h, 15 assets × 1d, plus BTC/ETH/SOL × 30m.
+- The latest BTC closes from this run were 44,743.20 (4h), 44,843.37 (1d), and 44,820.49 (30m); live ticker was 44,884.88 USDT at the time. These are distinct from the historical signal event closes above, as expected.
+- Latest BTC/ETH/SOL Scalping 30m closes: BTC 44,820.49; ETH 1,429.67; SOL 55.62 USDT. The corresponding live tickers were 44,884.88; 1,431.29; 55.69 USDT.
+- All 33 latest candles passed the test's sanity check against the live ticker (within a deliberately broad 25% bound to accommodate movement between candle close and ticker read). This is a data-source/scale sanity check, not a claim that a closed candle must equal a moving live ticker exactly.
+- All 15 chart symbols route to their own Binance Spot `<coin>USDT` pair. All OHLC values are read directly from Binance kline fields; no price scaling, USD conversion, or symbol substitution is performed.
+- Pull request remains open and unmerged. Only `index.html`, this report, and the new TASK-075 test are changed. No workflow files, strategy calculation modules, or other existing tests are changed.
+- Android physical-device/browser verification was not performed. GitHub Actions and live Binance API checks are verified; visual behavior on the user's Android phone remains unverified.
