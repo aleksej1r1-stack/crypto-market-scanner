@@ -46,7 +46,10 @@ class Task062FastChartArrowsTests(unittest.TestCase):
         self.assertNotIn("page>=64", body)
         self.assertIn("state.chartHistoryStartMs=historyStartMs", body)
         self.assertIn("requiredSignalTimeMs", body)
-        self.assertIn("signalStartMs", body)
+        self.assertNotIn("signalStartMs", body)
+        backfill = function_body(HTML, "fetchSignalHistoryBackfillBatch")
+        self.assertIn("page<6", backfill)
+        self.assertIn("Promise.all(urls.map", backfill)
 
     def test_three_year_history_is_fetched_in_bounded_older_chunks(self):
         body = function_body(HTML, "fetchOlderBinanceChartHistory", "appendChartHistoryRange", True)
