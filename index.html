@@ -1812,7 +1812,7 @@ body.swing-chart-mode #candleInfo{display:block!important}
 </section>
 <section class="panel btc-context"><div class="section-head"><h2>Загальний стан ринку · BTC</h2><span class="muted">Підтверджені свічки</span></div><div class="stats"><div class="stat"><span>Режим BTC</span><b id="btcContextRegime">Очікування</b></div><div class="stat"><span>RSI BTC / обсяг</span><b id="btcContextMomentum">н/д</b></div></div></section>
 <section class="panel strategy-switcher" aria-label="Strategies">
-<div id="strategyChoicePanel" class="strategy-choice-panel" hidden>
+<div id="strategyChoicePanel" class="strategy-choice-panel">
 <div class="strategy-choice-grid">
  <button type="button" class="strategy-choice active" data-strategy-select="classic_4h" aria-pressed="true"><span class="strategy-choice-meta">4h · MEDIUM-TERM</span><strong>Medium-term</strong><span>Closed-candle signals</span></button>
  <button type="button" class="strategy-choice" data-strategy-select="swing" aria-pressed="false"><span class="strategy-choice-meta">1d · SWING</span><strong>Swing</strong><span>Daily signals · Donchian 55/20 + SMA200</span></button>
@@ -1925,7 +1925,7 @@ try{
   panels.forEach(item=>{const active=item.key===key;item.button.setAttribute('aria-selected',active?'true':'false');item.button.tabIndex=active?0:-1;item.panel.hidden=!active;});
   const strategyMenu=$id('strategyChoicePanel'),strategyTab=panels.find(item=>item.key==='strategies')?.button;
   if(strategyMenu){
-   strategyMenu.hidden=key==='strategies'?(wasActive?!strategyMenu.hidden:false):true;
+   strategyMenu.hidden=key!=='strategies';
    if(strategyTab)strategyTab.setAttribute('aria-expanded',String(!strategyMenu.hidden));
   }
   const strategyPanel=panels.find(item=>item.key==='strategies')?.panel,chartPanel=panels.find(item=>item.key==='chart')?.panel;
@@ -1992,7 +1992,7 @@ document.querySelectorAll('[data-strategy-select]').forEach(button=>button.addEv
  if(!selected||selected.status!=='active'||selected.enabled!==true)return;
  state.activeStrategyId=selected.id;setStrategyChartInterval(selected.id);
  applyIndicatorPreferences();
- const strategyMenu=$('strategyChoicePanel');if(strategyMenu)strategyMenu.hidden=true;const strategyTab=document.querySelector('[aria-controls="strategyChoicePanel"]');if(strategyTab)strategyTab.setAttribute('aria-expanded','false');
+ const strategyMenu=$('strategyChoicePanel');if(strategyMenu)strategyMenu.hidden=false;const strategyTab=document.querySelector('[aria-controls="strategyChoicePanel"]');if(strategyTab)strategyTab.setAttribute('aria-expanded','true');
  const status=$('strategyStatus');if(status)status.textContent='Обрано: '+String(selected.name||'');
  document.querySelectorAll('[data-strategy-select]').forEach(card=>{
   const active=card.dataset.strategySelect===selected.id;
@@ -3300,6 +3300,7 @@ async function loadScalpingCandlestickChart(){
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
  try{
   const raw=await fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval));if(request!==state.chartRequest||!raw)return;
+  updateLastClosedCandleLabel(raw,coin);
   const candles=raw.map(binanceKlineToChartCandle),volumes=raw.map(k=>+k[5]),times=candles.map(c=>c.time),closes=candles.map(c=>c.close);
   const upper=candles.map((c,i)=>i<55?null:Math.max(...candles.slice(i-55,i).map(x=>x.high))),lower=candles.map((c,i)=>i<20?null:Math.min(...candles.slice(i-20,i).map(x=>x.low))),average=sma(closes,200);
   for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
@@ -3323,6 +3324,7 @@ async function loadSwingCandlestickChart(){
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
  try{
   const raw=await fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval));if(request!==state.chartRequest||!raw)return;
+  updateLastClosedCandleLabel(raw,coin);
   const candles=raw.map(binanceKlineToChartCandle),volumes=raw.map(k=>+k[5]),times=candles.map(c=>c.time),closes=candles.map(c=>c.close);
   const upper=candles.map((c,i)=>i<55?null:Math.max(...candles.slice(i-55,i).map(x=>x.high))),lower=candles.map((c,i)=>i<20?null:Math.min(...candles.slice(i-20,i).map(x=>x.low))),average=sma(closes,200);
   for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
