@@ -3,7 +3,7 @@
 Date: 2026-12-18
 Branch: `fix/task072-strategy-chart-startup`
 Base: `main`
-PR: pending creation; do not merge.
+PR: [#128](https://github.com/aleksej1r1-stack/crypto-market-scanner/pull/128) — open, not merged.
 
 ## Scope delivered
 - Selecting Medium-term, Swing or Scalping applies its native chart interval and reloads the chart: 4h, 1d and 30m.
@@ -29,6 +29,8 @@ PR: pending creation; do not merge.
 ## Verification
 - Added TASK-072 regression tests for native timeframe selection, forced arrow activation, removal of the hint/button, latest-candle query and freshness guard, latest viewport positioning, three-year history and protected structure.
 - Updated TASK-060 history test for the latest-page query and TASK-071 test for removal of the historical jump control.
-- GitHub Actions: pending.
-- Commit: pending.
+- GitHub Actions Scanner tests: **SUCCESS**, run ID `50224406316`; all **394 tests passed** (`OK`).
+- Verified code/test commit: `4f802eae6021ec4a06b6fabee22666bf5ec0ac27`.
+- PR #128 remains open / not merged.
+- First CI attempt failed because pre-existing TASK-064/065/067 tests still required the jump hint/button, TASK-062 expected the old initial `startTime` query, and one new assertion expected a different source expression. Updated those regression tests to assert the requested new behavior; the subsequent full suite passed.
 - Android physical-device verification: **not performed**. No Android device/browser session was available to this execution; CI/static checks are not represented as Android verification.
