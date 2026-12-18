@@ -3,7 +3,7 @@
 Date: 2026-12-18
 Base: `main`
 Branch: `fix/correct-arrows-068`
-PR: pending creation; do not merge.
+PR: #123 (open, not merged); do not merge.
 
 ## Scope
 - Preserve the native mapping: Medium-term 4h, Swing 1d, Scalping 30m.
