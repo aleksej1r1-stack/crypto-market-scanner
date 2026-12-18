@@ -22,7 +22,7 @@ def function_body(name):
             elif char == quote:
                 quote = None
             continue
-        if char in ("'", '"', "`"):
+        if char in ("'", '"'):
             quote = char
         elif char == "{":
             depth += 1
@@ -67,8 +67,8 @@ class Task068CorrectArrowsDisplayTests(unittest.TestCase):
         self.assertIn("setMarkers(showSignals&&timeframeMatches?", apply)
 
     def test_one_inline_script_and_no_strategy_rule_or_workflow_changes(self):
-        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
+        self.assertEqual(sum(not re.search(r"\bsrc=", tag, re.I) for tag in tags), 1)
         self.assertIn("state.strategyA=data.strategyA||null", HTML)
         self.assertIn("state.swing=data.swing||null", HTML)
         self.assertIn("state.scalping=data.scalping||null", HTML)
