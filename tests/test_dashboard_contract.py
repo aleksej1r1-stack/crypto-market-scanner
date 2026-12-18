@@ -51,7 +51,7 @@ class DashboardContractTests(unittest.TestCase):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
         self.assertIn("$('rsiPanel').hidden=!enabled.rsi", dashboard)
-        self.assertIn("$('macdPanel').hidden=!enabled.macd", dashboard)
+        self.assertIn("$('macdPanel').hidden=!enabled.macd||state.activeLowerIndicator!=='macd'", dashboard)
         self.assertIn("$('adxPanel').hidden=!enabled.adx", dashboard)
         self.assertIn("show('rsi',enabled.rsi)", dashboard)
         self.assertIn("['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))", dashboard)
@@ -249,6 +249,45 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("rsi.timeScale().setVisibleLogicalRange(range)", dashboard)
         self.assertIn("if(!$('rsiPanel').hidden)resizeChartPanels()", dashboard)
         self.assertIn("syncRsiChartToPrice();", dashboard)
+
+
+
+    def test_macd_panel_selection_enables_its_real_toggle(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn(
+            "if(type==='macd'||type==='rsi'){current[type]=true;",
+            dashboard,
+        )
+        self.assertIn(
+            "document.querySelector('[data-indicator=\\\"'+type+'\\\"]')",
+            dashboard,
+        )
+        self.assertIn(
+            "$('macdPanel').hidden=!enabled.macd||state.activeLowerIndicator!=='macd'",
+            dashboard,
+        )
+        self.assertIn(
+            "['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))",
+            dashboard,
+        )
+
+    def test_extra_indicator_charts_follow_price_range_and_resize(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("function syncExtraChartToPrice()", dashboard)
+        self.assertIn("price.timeScale().getVisibleLogicalRange()", dashboard)
+        self.assertIn("chart.timeScale().setVisibleLogicalRange(range)", dashboard)
+        self.assertIn("state.priceChart.timeScale().setVisibleLogicalRange(range)", dashboard)
+        self.assertIn("['extraIndicatorChart','extraChart']", dashboard)
+        self.assertIn("refreshExtraIndicatorData();", dashboard)
+
+    def test_rsi_levels_have_single_integer_axis_labels(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn("priceFormat:{type:'price',precision:0,minMove:1}", dashboard)
+        self.assertIn("axisLabelVisible:true}));", dashboard)
+        self.assertNotIn("axisLabelVisible:true,title:String(level)", dashboard)
 
 
 
