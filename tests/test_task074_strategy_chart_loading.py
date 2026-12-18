@@ -17,7 +17,7 @@ def js_function(name):
         if quote:
             if escaped:
                 escaped = False
-            elif char == "\\\":
+            elif char == chr(92):
                 escaped = True
             elif char == quote:
                 quote = None
@@ -66,20 +66,17 @@ class Task074StrategyChartLoadingTests(unittest.TestCase):
     def test_native_strategy_timeframes_and_scalping_universe_are_preserved(self):
         matcher = js_function("strategySignalTimeframeMatches")
         setter = js_function("setStrategyChartInterval")
-        self.assertIn("classic_4h:'4h'", matcher)
-        self.assertIn("swing:'1d'", matcher)
-        self.assertIn("scalping:'30m'", matcher)
-        self.assertIn("classic_4h:'4h'", setter)
-        self.assertIn("swing:'1d'", setter)
-        self.assertIn("scalping:'30m'", setter)
+        for expected in ("classic_4h:'4h'", "swing:'1d'", "scalping:'30m'"):
+            self.assertIn(expected, matcher)
+            self.assertIn(expected, setter)
         scanner = (ROOT / "scanner.py").read_text(encoding="utf-8")
-        self.assertIn('SCALPING_SYMBOLS', scanner)
+        self.assertIn("SCALPING_SYMBOLS", scanner)
         scalping = (ROOT / "scalping_donchian.py").read_text(encoding="utf-8")
         self.assertIn('SCALPING_SYMBOLS = ("BTC", "ETH", "SOL")', scalping)
 
     def test_single_inline_script_and_no_strategy_calculation_or_workflow_changes(self):
-        tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = re.findall(r"<script([^>]*)>", HTML, re.I)
+        self.assertEqual(sum("src=" not in tag.lower() for tag in tags), 1)
         self.assertIn("state.strategyA=data.strategyA||null", HTML)
         self.assertIn("state.swing=data.swing||null", HTML)
         self.assertIn("state.scalping=data.scalping||null", HTML)
