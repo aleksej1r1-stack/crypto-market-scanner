@@ -1,0 +1,30 @@
+# TASK-077 — Indicator panel selection and synchronization
+
+## Scope
+Repair only chart indicator panels in Medium-term (4h), Swing (1d), and Scalping (30m). Strategy calculations, candle/price feeds, signal markers, blue tap feedback, and workflow files are out of scope and remain unchanged.
+
+## Root causes
+1. The MACD panel tab set `current.macd=true` in saved preferences but did not set the actual `[data-indicator="macd"]` control's `aria-pressed` state. `syncIndicatorVisibility()` reads that control, so the tab could be highlighted while the MACD histogram and lines stayed hidden.
+2. The visibility logic did not consistently bind the MACD panel to the active lower-panel selection. A selected tab and the panel visibility could disagree.
+3. RSI and MACD panels can be hidden when their chart instances are created. Resizing on reveal was incomplete: only RSI had an explicit post-reveal range/size sync. The additional indicator chart used a width-derived range instead of the price chart's actual visible range, so dates and the right edge could diverge.
+4. KDJ, OBV, StochRSI, and CCI shared one reused panel element rather than having their own panel containers.
+5. RSI price lines supplied both a title and an axis value, producing duplicated labels. Medium-term and the shared Swing/Scalping path also used decimal axis formatting.
+
+## Changes
+- Selecting MACD or RSI now enables the corresponding real indicator toggle as well as selecting its lower panel.
+- MACD and RSI panel visibility now requires both the indicator toggle and matching active panel selection.
+- RSI, MACD, and the active additional indicator are resized and aligned to the main price chart's visible logical range when revealed or resized.
+- Additional indicators now have distinct KDJ, OBV, StochRSI, and CCI panel/chart elements. Their chart range follows the main chart in both directions; subscriptions are removed when the active additional chart is replaced.
+- Additional indicator series are refreshed when historical candles are prepended and when the latest candle updates.
+- RSI 30/50/70 reference lines remain, but duplicated line titles are removed and RSI axis labels use integer formatting.
+- Regression tests cover MACD toggle/panel behavior, independent additional panels, shared time range/resize behavior, and single integer RSI labels.
+
+## Protected behavior
+- No strategy rules or indicator formulas were changed.
+- No candle, price, signal-arrow, or blue tap-feedback logic was changed.
+- No workflow files changed.
+- Exactly one inline application script remains (plus the existing external library script).
+- Android physical-device verification has not been performed and is not claimed. Please verify the panel switching and alignment on the owner's phone after deployment.
+
+## Verification
+- Pending GitHub Actions run at report creation.
