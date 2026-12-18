@@ -1,0 +1,71 @@
+name: Signal truth audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "audit_signal_truth.py"
+      - ".github/workflows/task-069-signal-truth-audit.yml"
+      - "index.html"
+      - "strategy_a.py"
+      - "swing_donchian.py"
+      - "scalping_donchian.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download exact deployed Pages snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --location \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/aleksej1r1-stack/crypto-market-scanner/actions/artifacts/17190394906/zip \
+            --output pages-artifact.zip
+          unzip -p pages-artifact.zip artifact.tar > artifact.tar
+          mkdir -p published-snapshot
+          tar -xf artifact.tar -C published-snapshot
+          test -s published-snapshot/scanner-data.json
+          python - <<'PY'
+          import json
+          p="published-snapshot/scanner-data.json"
+          d=json.load(open(p,encoding="utf-8"))
+          print("Snapshot:",d.get("generatedAt"))
+          for key in ("strategyA","swing","scalping"):
+              print(key,"states",len(d.get(key,{}).get("states",{})))
+          PY
+      - name: Independently recalculate every published signal
+        run: |
+          python -m py_compile audit_signal_truth.py
+          python audit_signal_truth.py \
+            --snapshot published-snapshot/scanner-data.json \
+            --html index.html \
+            --report signal-truth-audit.md \
+            --json signal-truth-audit.json
+      - name: Run repository regression suite
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Upload audit report and event-level results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signal-truth-audit-results
+          path: |
+            signal-truth-audit.md
+            signal-truth-audit.json
+          if-no-files-found: warn
+          retention-days: 14
