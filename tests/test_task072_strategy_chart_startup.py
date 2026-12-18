@@ -80,7 +80,7 @@ class Task072StrategyChartStartupTests(unittest.TestCase):
         self.assertIn("swing:'1d'", matcher)
         self.assertIn("scalping:'30m'", matcher)
         self.assertIn("Array.isArray(item.signal_history)", builder)
-        self.assertIn("normalizedEvents.sort((a,b)=>a.stamp-b.stamp)", builder)
+        self.assertIn("}).filter(Boolean).sort((a,b)=>a.stamp-b.stamp)", builder)
         self.assertIn("range.from<=preloadThreshold", loader)
         self.assertIn("rebuildActiveChartMarkers()", function_body("updateChartSeriesForHistory"))
         self.assertIn("state.chartCandles=merged.map", history)
