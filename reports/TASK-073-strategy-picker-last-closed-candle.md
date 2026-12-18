@@ -24,5 +24,5 @@ Fix only strategy-picker visibility and the last-closed-candle status line. Stra
 
 ## Verification
 - Initial GitHub Actions run failed only because three pre-existing UI tests asserted that the strategy picker must be hidden/collapsed. Those tests were updated to the new explicitly requested behavior; production logic was not changed to satisfy obsolete assertions.
-- A new Actions run will verify the updated suite.
+- Updated GitHub Actions run **SUCCESS**: run ID `50287311458` (Scanner tests), commit `f435fc4981e175370f0fbd4c791dbf84d0db97ab`.
 - Physical Android device/browser validation is unavailable in this execution environment and is not claimed as passed. Owner should verify on Android after Pages deployment.
