@@ -3236,7 +3236,7 @@ function renderExtraChart(type){
 function selectChartPanel(type){
  if(!['macd','rsi','kdj','obv','stochrsi','cci'].includes(type))return;
  state.activeLowerIndicator=type;
- if(['kdj','obv','stochrsi','cci'].includes(type)){const panel=$('extraIndicatorPanel');if(panel)panel.hidden=false;renderExtraChart(type);}
+ if(['kdj','obv','stochrsi','cci'].includes(type))renderExtraChart(type);
  const all=readIndicatorPreferences(),current=all[state.activeStrategyId]||{};
  if(type==='macd'||type==='rsi'){current[type]=true;const toggle=document.querySelector('[data-indicator="'+type+'"]');if(toggle)toggle.setAttribute('aria-pressed','true');}
  all[state.activeStrategyId]=current;try{localStorage.setItem('csp_chart_indicators_v2',JSON.stringify(all))}catch(_){}
