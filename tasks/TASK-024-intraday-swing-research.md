@@ -1,5 +1,14 @@
 # TASK-024 — Дослідження Intraday і Swing режимів
 
+**Статус:** DONE — дослідження виконано, звіт і summary JSON збережені.
+**Гілка:** `research/intraday-swing`
+**Звіт:** `research/INTRADAY_SWING_REPORT.md`
+**JSON:** `research/results/task024_intraday_swing_summary.json`
+**Реалізація / CI-tested commit:** `880156e9949a303ebb13b5e276cd612d49cb1f74`
+**CI run ID:** `49603255593` (SUCCESS, 228 tests)
+**Звіт commit:** `755e2eae7c3347ad9f03ae06e1b43faea0b392b5`
+
+
 ## Контекст власника
 2026-12-15 Oleksii: готувати режими Scalping / Intraday / Swing, які зараз «готується». Scalping останнім: потрібні живий потік, сервер 24/7, ліцензовані дані від $79/міс, комісії з’їдають прибуток. Цей TASK тільки дослідження Intraday і Swing, production не чіпати.
 
