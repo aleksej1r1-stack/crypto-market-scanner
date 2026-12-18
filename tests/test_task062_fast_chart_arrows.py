@@ -38,8 +38,9 @@ class Task062FastChartArrowsTests(unittest.TestCase):
     def test_initial_request_loads_one_recent_page_not_three_years(self):
         body = function_body(HTML, "fetchBinanceChartHistory", "fetchOlderBinanceChartHistory", True)
         self.assertIn("limit:'1000'", body)
-        self.assertIn("startTime:String(startMs)", body)
-        self.assertIn("endTime:String(endMs)", body)
+        latest_page = body[body.index("if(initialBars===1000)"):body.index("}else{")]
+        self.assertNotIn("startTime:String(startMs)", latest_page)
+        self.assertIn("endTime:String(endMs)", latest_page)
         self.assertIn("endMs-1000*intervalMs", body)
         self.assertNotIn("while(cursor", body)
         self.assertNotIn("page>=64", body)
