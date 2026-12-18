@@ -222,7 +222,7 @@ class DashboardContractTests(unittest.TestCase):
     def test_rsi_tab_enables_the_line_and_rsi_toggle_hides_the_panel(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
-        self.assertIn("if(type==='rsi'){current.rsi=true;", dashboard)
+        self.assertIn("if(type==='macd'||type==='rsi'){current[type]=true;", dashboard)
         self.assertIn("const toggle=document.querySelector('[data-indicator=", dashboard)
         self.assertIn("toggle.setAttribute('aria-pressed','true')", dashboard)
         self.assertIn(
@@ -247,7 +247,7 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("function syncRsiChartToPrice()", dashboard)
         self.assertIn("price.timeScale().getVisibleLogicalRange()", dashboard)
         self.assertIn("rsi.timeScale().setVisibleLogicalRange(range)", dashboard)
-        self.assertIn("if(!$('rsiPanel').hidden)resizeChartPanels()", dashboard)
+        self.assertIn("if(!$('rsiPanel').hidden||!$('macdPanel').hidden", dashboard)
         self.assertIn("syncRsiChartToPrice();", dashboard)
 
 
