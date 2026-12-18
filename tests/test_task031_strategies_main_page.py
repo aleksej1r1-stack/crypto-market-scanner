@@ -41,7 +41,7 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertIn('id="chartInterval"', HTML)
         self.assertIn("state.chartInterval", HTML)
         self.assertNotIn("body.swing-chart-mode #chartInterval", HTML)
-        self.assertIn("new URLSearchParams({symbol:binanceSpotSymbolForCoin(coin),interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)})", HTML)
+        self.assertIn("new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)})", HTML)
         self.assertIn("beforeOpenMs-1", HTML)
         self.assertIn("async function fetchOlderBinanceChartHistory", HTML)
         self.assertIn("state.chartLoadedInterval=interval", HTML)
