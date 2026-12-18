@@ -60,29 +60,21 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
         self.assertNotIn("compactLabels", builder)
         self.assertIn("function showChartSignalDetails(time)", HTML)
 
-    def test_mobile_hint_uses_real_marker_and_jumps_to_its_candle(self):
-        hint = js_function(HTML, "syncChartSignalHint")
-        jump = js_function(HTML, "jumpToLatestChartSignal")
+    def test_signal_markers_are_drawn_directly_without_a_jump_hint(self):
         apply = js_function(HTML, "applyChartMarkers")
-        self.assertIn("state.chartSignalMarkers", hint)
-        self.assertIn("getVisibleLogicalRange()", hint)
-        self.assertIn("hint.dataset.markerTime=String(marker.time)", hint)
-        self.assertIn("setVisibleLogicalRange", jump)
-        self.assertIn("candles.findIndex(c=>c.time===time)", jump)
-        self.assertIn("syncChartSignalHint()", apply)
-        self.assertIn('id="chartSignalHint"', HTML)
-        self.assertIn("@media(max-width:600px){.chart-signal-hint:not([hidden]){display:flex}}", HTML)
+        self.assertIn("setMarkers(showSignals&&timeframeMatches?", apply)
+        for stale in ("syncChartSignalHint", "jumpToLatestChartSignal", "chartSignalHint", "chartSignalJump", "Показати стрілку"):
+            self.assertNotIn(stale, HTML)
 
-    def test_signal_hint_obeys_the_existing_signal_visibility_toggle(self):
-        hint = js_function(HTML, "syncChartSignalHint")
+    def test_signal_visibility_toggle_still_controls_chart_markers(self):
         apply = js_function(HTML, "applyChartMarkers")
-        self.assertIn("toggle.getAttribute('aria-pressed')!=='true'", hint)
+        self.assertIn("showSignals", apply)
         self.assertIn("setMarkers(showSignals&&timeframeMatches?", apply)
 
-    def test_jump_button_is_wired_and_only_one_inline_script_remains(self):
-        self.assertIn("$('chartSignalJump').addEventListener('click',jumpToLatestChartSignal)", HTML)
-        tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\bsrc=", tag, re.I) for tag in tags), 1)
+    def test_no_jump_button_and_only_one_inline_script_remains(self):
+        self.assertNotIn("chartSignalJump", HTML)
+        tags = [part.split(">", 1)[0] for part in HTML.lower().split("<script")[1:]]
+        self.assertEqual(sum("src=" not in tag for tag in tags), 1)
 
     def test_chart_and_history_controls_remain_present(self):
         self.assertIn("attachChartHistoryLoader", HTML)
