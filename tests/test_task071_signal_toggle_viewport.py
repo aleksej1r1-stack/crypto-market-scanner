@@ -7,8 +7,8 @@ HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 
 class Task071SignalToggleViewportTests(unittest.TestCase):
     def setUp(self):
-        start = HTML.index("document.querySelectorAll('[data-indicator]')")
-        end = HTML.index("document.querySelectorAll('.compact-accordion", start)
+        start = HTML.index("const indicatorMenuToggle=")
+        end = HTML.index("$('chartSignalJump').addEventListener('click',jumpToLatestChartSignal)", start)
         self.handler = HTML[start:end]
 
     def test_strategy_signal_toggle_captures_current_visible_range(self):
