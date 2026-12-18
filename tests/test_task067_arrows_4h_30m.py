@@ -102,16 +102,11 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
         self.assertIn("state.chartHistoryStartMs=historyStartMs", history)
         self.assertIn("fetchOlderBinanceChartHistory", HTML)
 
-    def test_phone_chart_layout_refreshes_the_latest_signal_jump_hint(self):
-        medium_start = HTML.index("async function loadCandlestickChart()")
-        medium_end = HTML.index("\nfunction updateAnalysisFreshness", medium_start)
-        medium = HTML[medium_start:medium_end]
-        scalp_start = HTML.index("async function loadScalpingCandlestickChart()")
-        scalp_end = HTML.index("\nasync function loadSwingCandlestickChart()", scalp_start)
-        scalping = HTML[scalp_start:scalp_end]
-        self.assertIn("syncChartSignalHint()", medium)
-        self.assertIn("fitPriceChart(pc,el,candles,50,360);syncChartSignalHint()", scalping)
-        self.assertIn("jumpToLatestChartSignal", HTML)
+    def test_phone_chart_layout_positions_latest_candles(self):
+        medium = js_function(HTML, "loadCandlestickChart")
+        scalping = js_function(HTML, "loadScalpingCandlestickChart")
+        self.assertIn("positionLatestCandleCenter()", medium)
+        self.assertIn("fitPriceChart(pc,el,candles,50,360)", scalping)
 
     def test_only_native_strategy_timeframes_show_arrows_and_swing_is_preserved(self):
         matcher = js_function(HTML, "strategySignalTimeframeMatches")
