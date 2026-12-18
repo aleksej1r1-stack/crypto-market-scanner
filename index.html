@@ -3142,7 +3142,7 @@ function earliestStrategySignalTimeMs(coin,interval){
 async function fetchBinanceChartHistory(coin,interval,request,requiredSignalTimeMs=null){
  const intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
  if(!intervalMs)throw Error('Непідтримуваний інтервал історії: '+interval);
- const endMs=Date.now(),maxHistoryMs=Math.min(CHART_HISTORY_DAYS*24*60*60*1000,64000*intervalMs),historyStartMs=endMs-maxHistoryMs;
+ const endMs=Date.now(),maxHistoryMs=Math.min(CHART_HISTORY_DAYS*24*60*60*1000,64000*intervalMs),historyStartMs=endMs-maxHistoryMs,startMs=endMs-1000*intervalMs;
  // Open quickly on the newest closed Binance page. Older signal candles load in the background.
  const initialBars=1000;
  if(initialBars===1000){
