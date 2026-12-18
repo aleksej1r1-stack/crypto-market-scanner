@@ -361,7 +361,7 @@ class DashboardContractTests(unittest.TestCase):
     def test_all_three_chart_builders_use_the_indicator_palette(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         common = re.search(
-            r"function addCommonChartOverlays\([\\s\\S]*?\n\}",
+            r"function addCommonChartOverlays\([\s\S]*?\n\}",
             dashboard,
         ).group(0)
         for name in ("ma20", "ma50", "ma100", "ema20", "ema50", "bollinger", "vwap"):
