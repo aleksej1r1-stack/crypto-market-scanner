@@ -1,0 +1,98 @@
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+def function_body(name):
+    start = HTML.index(f"function {name}(")
+    opening = HTML.index("{", start)
+    depth = 0
+    quote = None
+    escaped = False
+    for index in range(opening, len(HTML)):
+        char = HTML[index]
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            continue
+        if char in ("'", '"', "`"):
+            quote = char
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return HTML[start:index + 1]
+    raise AssertionError(f"Unclosed JavaScript function: {name}")
+
+
+class Task072StrategyChartStartupTests(unittest.TestCase):
+    def test_strategy_selection_sets_native_interval_and_reloads_chart(self):
+        setter = function_body("setStrategyChartInterval")
+        self.assertIn("classic_4h:'4h'", setter)
+        self.assertIn("swing:'1d'", setter)
+        self.assertIn("scalping:'30m'", setter)
+        start = HTML.index("document.querySelectorAll('[data-strategy-select]').forEach(button=>button.addEventListener")
+        end = HTML.index("async function loadStrategyCatalog()", start)
+        handler = HTML[start:end]
+        self.assertIn("setStrategyChartInterval(selected.id)", handler)
+        self.assertIn("render();drawChart()", handler)
+
+    def test_strategy_selection_always_enables_strategy_arrows(self):
+        prefs = function_body("applyIndicatorPreferences")
+        self.assertIn("el.dataset.indicator==='strategySignals'?true", prefs)
+        self.assertIn("syncIndicatorVisibility(false)", prefs)
+
+    def test_old_signal_jump_hint_and_button_are_completely_removed(self):
+        for stale in ("chartSignalHint", "chartSignalJump", "jumpToLatestChartSignal", "syncChartSignalHint", "Показати стрілку"):
+            self.assertNotIn(stale, HTML)
+
+    def test_initial_candle_request_is_anchored_to_latest_closed_data(self):
+        fetch = HTML[HTML.index("async function fetchBinanceChartHistory"):HTML.index("async function fetchOlderBinanceChartHistory")]
+        latest_page = fetch[fetch.index("if(initialBars===1000)"):fetch.index("}else{")]
+        self.assertIn("endTime:String(endMs)", latest_page)
+        self.assertNotIn("startTime:String(startMs)", latest_page)
+        self.assertIn("maxLatestAgeMs", fetch)
+        self.assertIn("latestCloseMs", fetch)
+
+    def test_all_three_chart_modes_position_the_latest_candles_on_open(self):
+        medium = function_body("loadCandlestickChart")
+        swing = function_body("loadSwingCandlestickChart")
+        scalping = function_body("loadScalpingCandlestickChart")
+        self.assertIn("positionLatestCandleCenter()", medium)
+        self.assertIn("setBinanceCandleRange(chart,el,candles,48,360)", medium)
+        self.assertIn("fitPriceChart(pc,el,candles,48,360)", swing)
+        self.assertIn("fitPriceChart(pc,el,candles,50,360)", scalping)
+
+    def test_markers_are_native_timeframe_only_and_rebuilt_for_full_loaded_history(self):
+        matcher = function_body("strategySignalTimeframeMatches")
+        builder = function_body("buildStrategySignalMarkers")
+        loader = function_body("attachChartHistoryLoader")
+        history = function_body("loadOlderChartHistory")
+        self.assertIn("classic_4h:'4h'", matcher)
+        self.assertIn("swing:'1d'", matcher)
+        self.assertIn("scalping:'30m'", matcher)
+        self.assertIn("Array.isArray(item.signal_history)", builder)
+        self.assertIn("normalizedEvents.sort((a,b)=>a.stamp-b.stamp)", builder)
+        self.assertIn("range.from<=preloadThreshold", loader)
+        self.assertIn("rebuildActiveChartMarkers()", function_body("updateChartSeriesForHistory"))
+        self.assertIn("state.chartCandles=merged.map", history)
+
+    def test_three_year_history_and_protected_structure_remain(self):
+        self.assertIn("const CHART_HISTORY_DAYS=1096", HTML)
+        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
+        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        self.assertIn("state.strategyA=data.strategyA||null", HTML)
+        self.assertIn("state.swing=data.swing||null", HTML)
+        self.assertIn("state.scalping=data.scalping||null", HTML)
+
+
+if __name__ == "__main__":
+    unittest.main()
