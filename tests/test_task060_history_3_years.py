@@ -50,8 +50,11 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         older = html[html.index("async function fetchOlderBinanceChartHistory"):html.index("function appendChartHistoryRange")]
         self.assertIn("const CHART_HISTORY_DAYS=1096", html)
         self.assertIn("async function fetchBinanceChartHistory(coin,interval,request,requiredSignalTimeMs=null)", html)
-        self.assertIn("limit:'1000'", initial)
-        latest_page = initial[initial.index("if(initialBars===1000)"):initial.index("}else{")]
+        self.assertIn("const initialBars=state.activeStrategyId==='scalping'&&interval==='30m'?240:1000", initial)
+        self.assertIn("const requestLimit=Math.min(1000,initialBars+1)", initial)
+        self.assertIn("limit:String(requestLimit)", initial)
+        self.assertIn(".slice(-initialBars)", initial)
+        latest_page = initial[initial.index("if(initialBars>0)"):initial.index("}else{")]
         self.assertNotIn("startTime:String(startMs)", latest_page)
         self.assertIn("endTime:String(endMs)", latest_page)
         self.assertIn("maxLatestAgeMs", initial)

@@ -189,5 +189,35 @@ class DashboardContractTests(unittest.TestCase):
         self.assertNotIn("pointer-events:none", rule)
 
 
+    def test_scalping_30m_loads_small_recent_window_and_pages_history_on_scroll(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn(
+            "const initialBars=state.activeStrategyId==='scalping'&&interval==='30m'?240:1000;",
+            dashboard,
+        )
+        self.assertIn("const requestLimit=Math.min(1000,initialBars+1);", dashboard)
+        self.assertIn(".slice(-initialBars)", dashboard)
+        self.assertIn(
+            "state.activeStrategyId==='scalping'&&interval==='30m'?250:1000",
+            dashboard,
+        )
+        self.assertIn(
+            "const pageSize=state.activeStrategyId==='scalping'&&interval==='30m'?250:1000;",
+            dashboard,
+        )
+
+    def test_scalping_does_not_eagerly_backfill_all_signal_history(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertIn(
+            "if(state.activeStrategyId!=='scalping'&&(state.chartSignalMarkers.length||earliestStrategySignalTimeMs(state.selected,state.chartLoadedInterval||state.chartInterval)!=null))ensureChartHistoryForSignals();",
+            dashboard,
+        )
+        self.assertIn("state.chartSignalMarkers=buildStrategySignalMarkers", dashboard)
+        self.assertIn("updateChartSeriesForHistory();", dashboard)
+
+
+
 if __name__ == "__main__":
     unittest.main()

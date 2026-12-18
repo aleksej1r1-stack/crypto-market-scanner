@@ -37,7 +37,9 @@ class Task074StrategyChartLoadingTests(unittest.TestCase):
     def test_all_strategy_chart_requests_use_latest_binance_spot_page(self):
         fetch = js_function("fetchBinanceChartHistory")
         self.assertIn("https://data-api.binance.vision/api/v3/klines?", fetch)
-        self.assertIn("const initialBars=1000", fetch)
+        self.assertIn("const initialBars=state.activeStrategyId==='scalping'&&interval==='30m'?240:1000", fetch)
+        self.assertIn("const requestLimit=Math.min(1000,initialBars+1)", fetch)
+        self.assertIn(".slice(-initialBars)", fetch)
         self.assertIn("endTime:String(endMs)", fetch)
         self.assertIn("latestCloseMs", fetch)
         self.assertNotIn("Promise.all(pages)", fetch)

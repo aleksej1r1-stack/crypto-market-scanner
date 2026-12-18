@@ -96,12 +96,15 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
 
     def test_scalping_initial_history_expands_without_changing_strategy_rules(self):
         history = js_function(HTML, "fetchBinanceChartHistory")
-        self.assertIn("const initialBars=1000", history)
+        self.assertIn("const initialBars=state.activeStrategyId==='scalping'&&interval==='30m'?240:1000", history)
+        self.assertIn("const requestLimit=Math.min(1000,initialBars+1)", history)
+        self.assertIn(".slice(-initialBars)", history)
         self.assertIn("Older signal candles load in the background", history)
         batch = js_function(HTML, "fetchSignalHistoryBackfillBatch")
         self.assertIn("page<6", batch)
         self.assertIn("Promise.all(urls.map", batch)
         self.assertIn("state.chartHistoryStartMs=historyStartMs", history)
+        self.assertIn("state.activeStrategyId!=='scalping'", js_function(HTML, "rebuildActiveChartMarkers"))
         self.assertIn("fetchOlderBinanceChartHistory", HTML)
 
     def test_phone_chart_layout_positions_latest_candles(self):

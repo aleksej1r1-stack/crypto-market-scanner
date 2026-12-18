@@ -37,8 +37,11 @@ def function_body(source, name, next_name=None, asynchronous=False):
 class Task062FastChartArrowsTests(unittest.TestCase):
     def test_initial_request_loads_one_recent_page_not_three_years(self):
         body = function_body(HTML, "fetchBinanceChartHistory", "fetchOlderBinanceChartHistory", True)
-        self.assertIn("limit:'1000'", body)
-        latest_page = body[body.index("if(initialBars===1000)"):body.index("}else{")]
+        self.assertIn("const initialBars=state.activeStrategyId==='scalping'&&interval==='30m'?240:1000", body)
+        self.assertIn("const requestLimit=Math.min(1000,initialBars+1)", body)
+        self.assertIn("limit:String(requestLimit)", body)
+        self.assertIn(".slice(-initialBars)", body)
+        latest_page = body[body.index("if(initialBars>0)"):body.index("}else{")]
         self.assertNotIn("startTime:String(startMs)", latest_page)
         self.assertIn("endTime:String(endMs)", latest_page)
         self.assertIn("endMs-1000*intervalMs", body)
@@ -53,7 +56,9 @@ class Task062FastChartArrowsTests(unittest.TestCase):
 
     def test_three_year_history_is_fetched_in_bounded_older_chunks(self):
         body = function_body(HTML, "fetchOlderBinanceChartHistory", "appendChartHistoryRange", True)
-        self.assertIn("limit:'1000'", body)
+        self.assertIn("pageSize=1000", body)
+        self.assertIn("limit:String(pageSize)", body)
+        self.assertIn("beforeOpenMs-pageSize*intervalMs", body)
         self.assertIn("endTime:String(endMs)", body)
         self.assertIn("beforeOpenMs-1", body)
         self.assertIn("Number(row[0])<beforeOpenMs", body)
