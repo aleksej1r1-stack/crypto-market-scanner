@@ -63,6 +63,8 @@ class Task084IndicatorPanelAlignmentTests(unittest.TestCase):
         anchor = function_body("addChartTimeAnchor")
         self.assertIn("times.map(time=>({time,value:0}))", anchor)
         self.assertIn("lineVisible:false", anchor)
+        self.assertIn("chartAnchorSignature(times)", anchor)
+        self.assertIn("state.chartAnchorSignature===signature", function_body("refreshChartTimeAnchors"))
         refresh = function_body("refreshChartTimeAnchors")
         self.assertIn("state.chartTimeAnchors.values()", refresh)
         self.assertIn("refreshChartTimeAnchors(times)", function_body("updateChartSeriesForHistory"))
