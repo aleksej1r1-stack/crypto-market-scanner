@@ -2931,7 +2931,7 @@ async function ensureChartHistoryForSignals(){
  const target=Math.max(state.chartHistoryStartMs||0,Math.floor(signalMs/intervalMs)*intervalMs);
  if(target>=state.chartHistoryOldestOpenMs)return;
  const request=state.chartRequest,chart=state.priceChart,coin=state.selected;
- state.chartSignalHistoryLoading=true;
+ state.chartSignalHistoryLoading=true;state.chartHistoryLoading=true;
  try{
   while(request===state.chartRequest&&state.chartHistoryOldestOpenMs>target&&!state.chartHistoryExhausted){
    const before=state.chartHistoryOldestOpenMs,historyStart=state.chartHistoryStartMs;
@@ -3275,7 +3275,7 @@ async function loadOlderChartHistory(chart,coin,interval,request){
  }finally{if(request===state.chartRequest)state.chartHistoryLoading=false;}
 }
 function attachChartHistoryLoader(chart,coin,interval,request){
- state.chartHistoryRequest=request;state.chartHistoryLoading=false;state.chartHistorySuppress=false;
+ state.chartHistoryRequest=request;state.chartHistoryLoading=!!state.chartSignalHistoryLoading;state.chartHistorySuppress=!!state.chartSignalHistoryLoading;
  chart.timeScale().subscribeVisibleLogicalRangeChange(range=>{
   if(!range||state.chartHistorySuppress||state.chartHistoryLoading||state.chartHistoryExhausted||request!==state.chartRequest)return;
   const visibleBars=Math.max(1,range.to-range.from);
