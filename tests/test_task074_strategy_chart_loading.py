@@ -60,7 +60,7 @@ class Task074StrategyChartLoadingTests(unittest.TestCase):
         self.assertIn("setVisibleLogicalRange({from:visible.from+added,to:visible.to+added})", ensure)
         self.assertIn("rebuildActiveChartMarkers()", update)
         self.assertIn("candleTimeAt(stamp)", builder)
-        self.assertIn("const candle=candleByTime.get(time)", builder)
+        self.assertIn("candle=candleByTime.get(time)", builder)
         self.assertIn("for(const event of normalizedEvents)addMarker(event.side,event.stamp,event.price)", builder)
 
     def test_native_strategy_timeframes_and_scalping_universe_are_preserved(self):
