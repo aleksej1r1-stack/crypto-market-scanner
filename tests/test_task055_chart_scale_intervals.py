@@ -12,9 +12,13 @@ class Task055ChartScaleIntervalsTests(unittest.TestCase):
 
     def test_chart_autoscale_and_right_candle_space_are_shared(self):
         self.assertIn("function fitPriceChart(chart,el,candles,minBars=48,maxBars=360)", HTML)
-        self.assertIn("autoScale:true,scaleMargins:{top:.14,bottom:.20}", HTML)
-        self.assertIn("rightOffset:0,minBarSpacing:2", HTML)
+        self.assertIn("autoScale:true,scaleMargins:{top:.05,bottom:.07}", HTML)
+        self.assertIn("Math.floor(width/8)", HTML)
+        self.assertIn("minBarSpacing:6,maxBarSpacing:12", HTML)
+        self.assertIn("totalBars*.35", HTML)
+        self.assertIn("autoscaleInfoProvider:()=>null", HTML)
         self.assertIn("to:lastIndex+rightBars", HTML)
+        self.assertIn("container.scrollLeft=Math.max(0,left-(container.clientWidth-active.offsetWidth)/2)", HTML)
 
     def test_all_strategy_charts_bind_full_candle_details(self):
         self.assertIn("function setCandleMetaFromKlines(raw)", HTML)

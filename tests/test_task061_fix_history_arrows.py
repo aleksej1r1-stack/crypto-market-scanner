@@ -55,9 +55,9 @@ class Task061HistoryArrowsTests(unittest.TestCase):
 
     def test_candle_width_is_responsive_and_no_longer_capped_at_110_bars(self):
         self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", HTML)
-        self.assertIn("Math.min(maxBars,Math.floor(width/4.5))", HTML)
-        self.assertIn("maxBarSpacing:8", HTML)
-        self.assertIn("rightBars=Math.max(12,Math.round(totalBars*.38))", HTML)
+        self.assertIn("Math.min(72,maxBars,Math.floor(width/8))", HTML)
+        self.assertIn("maxBarSpacing:12", HTML)
+        self.assertIn("rightBars=Math.max(6,Math.round(totalBars*.35))", HTML)
         self.assertIn("to:lastIndex+rightBars", HTML)
         self.assertIn("fitPriceChart(chart,el,candles,minBars=48,maxBars=360)", HTML)
         self.assertIn("fitPriceChart(pc,el,candles,50,360)", HTML)

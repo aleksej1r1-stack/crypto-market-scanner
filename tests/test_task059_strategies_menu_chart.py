@@ -59,9 +59,10 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
 
     def test_binance_chart_step_one_layout_is_preserved(self):
         self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", HTML)
-        self.assertIn("rightBars=Math.max(12,Math.round(totalBars*.38))", HTML)
+        self.assertIn("rightBars=Math.max(6,Math.round(totalBars*.35))", HTML)
+        self.assertIn("minBarSpacing:6,maxBarSpacing:12", HTML)
         self.assertIn("to:lastIndex+rightBars", HTML)
-        self.assertIn("rightOffset:0,minBarSpacing:2", HTML)
+        self.assertIn("minBarSpacing:6,maxBarSpacing:12", HTML)
         self.assertIn("const aligned=(vals)=>vals.map((value,i)=>value==null?null:{time:times[i],value})", HTML)
 
     def test_server_signal_history_contract_is_read_only(self):
