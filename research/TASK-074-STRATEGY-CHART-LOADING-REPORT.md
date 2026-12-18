@@ -30,7 +30,9 @@ Base: `main`
 The existing marker builder remains the source of displayed markers. It normalizes the published event timestamp, finds the latest Binance candle open time not later than that timestamp, and places the marker on that exact candle. No synthetic LONG or EXIT events are created; HOLD remains derived from the published current strategy state. Automated regression tests assert this mapping path and the Binance endpoint contract.
 
 ## Verification
-- Automated test and Actions results will be appended after the pull-request workflow completes.
+- GitHub Actions **Scanner tests: SUCCESS**, run ID `50244777563`, on final code/test commit `3b7851b7b585290ab754692fdc3446a053918ee0`.
+- The workflow ran **401 tests** (`Ran 401 tests in 0.530s`, `OK`) and completed its dashboard JavaScript validation successfully.
+- Earlier CI attempts exposed outdated regression expectations from TASK-060/062/067/072 and one malformed new test parser; these were corrected. The final run above is the successful run, not the earlier failures.
 - Physical Android phone/browser test: not performed in this environment. No claim of on-device verification is made.
 - Live visual inspection of every BTC/ETH/SOL and Swing history marker against a running exchange response: not performed in this environment; automated checks cover the code path, not every live event.
 
