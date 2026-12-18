@@ -30,7 +30,9 @@ class Task061HistoryArrowsTests(unittest.TestCase):
 
     def test_older_binance_pages_are_bounded_and_do_not_overlap(self):
         body = function_body(HTML, "fetchOlderBinanceChartHistory", "appendChartHistoryRange")
-        self.assertIn("limit:'1000'", body)
+        self.assertIn("pageSize=1000", body)
+        self.assertIn("limit:String(pageSize)", body)
+        self.assertIn("beforeOpenMs-pageSize*intervalMs", body)
         self.assertIn("endTime:String(endMs)", body)
         self.assertIn("Number(row[0])<beforeOpenMs", body)
         self.assertIn("Number(row[0])>=historyStartMs", body)
