@@ -90,12 +90,9 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
         self.assertGreater(output["result"]["scalping"]["count"], 0)
         self.assertEqual(output["scalpingFirst1000"], 0)
 
-    def test_mobile_signal_hint_can_expose_latest_offscreen_markers(self):
-        hint = js_function(HTML, "syncChartSignalHint")
-        self.assertIn("chartSignalHint", hint)
-        self.assertIn("Показати стрілку", HTML)
-        self.assertIn("jumpToLatestChartSignal", HTML)
-        self.assertIn("@media(max-width:600px){.chart-signal-hint:not([hidden]){display:flex}}", HTML)
+    def test_signal_markers_are_directly_visible_without_a_mobile_jump_hint(self):
+        for stale in ("chartSignalHint", "chartSignalJump", "jumpToLatestChartSignal", "syncChartSignalHint", "Показати стрілку"):
+            self.assertNotIn(stale, HTML)
 
     def test_scalping_initial_history_expands_without_changing_strategy_rules(self):
         history = js_function(HTML, "fetchBinanceChartHistory")
