@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,8 +26,8 @@ class Task071SignalToggleViewportTests(unittest.TestCase):
         self.assertNotIn("jumpToLatestChartSignal", self.handler)
 
     def test_only_one_inline_application_script(self):
-        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = [part.split(">", 1)[0] for part in HTML.lower().split("<script")[1:]]
+        self.assertEqual(sum("src=" not in tag for tag in tags), 1)
 
 
 if __name__ == "__main__":
