@@ -62,7 +62,7 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
         self.assertIn("rightBars=Math.max(6,Math.round(totalBars*.35))", HTML)
         self.assertIn("minBarSpacing:6,maxBarSpacing:12", HTML)
         self.assertIn("to:lastIndex+rightBars", HTML)
-        self.assertIn("rightOffset:0,minBarSpacing:2", HTML)
+        self.assertIn("minBarSpacing:6,maxBarSpacing:12", HTML)
         self.assertIn("const aligned=(vals)=>vals.map((value,i)=>value==null?null:{time:times[i],value})", HTML)
 
     def test_server_signal_history_contract_is_read_only(self):

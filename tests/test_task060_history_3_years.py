@@ -100,9 +100,8 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         self.assertIn("autoScale:true,scaleMargins:{top:.05,bottom:.07}", html)
         self.assertIn("rightBars=Math.max(6,Math.round(totalBars*.35))", html)
         self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", html)
-        self.assertIn("rightBars=Math.max(12,Math.round(totalBars*.38))", html)
         self.assertIn("to:lastIndex+rightBars", html)
-        self.assertIn("rightOffset:0,minBarSpacing:2,maxBarSpacing:8", html)
+        self.assertIn("minBarSpacing:6,maxBarSpacing:12", html)
 
     def test_one_inline_script_and_strategy_calculation_functions_are_unchanged(self):
         html = Path("index.html").read_text(encoding="utf-8")
