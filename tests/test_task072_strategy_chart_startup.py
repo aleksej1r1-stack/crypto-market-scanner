@@ -87,8 +87,8 @@ class Task072StrategyChartStartupTests(unittest.TestCase):
 
     def test_three_year_history_and_protected_structure_remain(self):
         self.assertIn("const CHART_HISTORY_DAYS=1096", HTML)
-        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = [part.split(">", 1)[0] for part in HTML.lower().split("<script")[1:]]
+        self.assertEqual(sum("src=" not in tag for tag in tags), 1)
         self.assertIn("state.strategyA=data.strategyA||null", HTML)
         self.assertIn("state.swing=data.swing||null", HTML)
         self.assertIn("state.scalping=data.scalping||null", HTML)
