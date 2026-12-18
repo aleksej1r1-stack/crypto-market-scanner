@@ -19,7 +19,7 @@ The chart marker builder reads each selected coin's published `signal_history`, 
 - Add regression tests for backfill behavior, generic per-coin marker lookup across the configured 15-coin universe, and the unchanged BTC/ETH/SOL-only Scalping universe.
 
 ## Verification
-- GitHub Actions: pending.
+- First GitHub Actions run 50228202489 failed on legacy assertions that expected the old three-argument chart fetch signature. The dashboard JavaScript syntax check passed; the failing tests were updated to assert the new signal-history argument. A follow-up run on the latest branch head is pending.
 - Code-level universe coverage: all 15 configured coins are included in regression assertions; Scalping is asserted to remain BTC/ETH/SOL.
 - Physical Android browser/device verification: not performed in this environment.
 - Live visual verification of all 15 coins: not performed; Actions tests validate the generic code path and universe configuration, not exchange responses for every coin.
