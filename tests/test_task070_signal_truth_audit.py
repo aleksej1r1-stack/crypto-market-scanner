@@ -1,5 +1,4 @@
 from pathlib import Path
-import csv
 import re
 import unittest
 
@@ -23,8 +22,8 @@ class Task070SignalTruthAuditTests(unittest.TestCase):
         self.assertIn("state.activeStrategyId=selected.id;setStrategyChartInterval(selected.id)", HTML)
 
     def test_single_inline_application_script(self):
-        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
+        self.assertEqual(sum(not re.search(r"\bsrc=", tag, re.I) for tag in tags), 1)
 
     def test_report_contains_complete_zero_discrepancy_audit_totals(self):
         for evidence in (
