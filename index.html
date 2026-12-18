@@ -1858,6 +1858,76 @@ tbody tr[data-s]:active{background:rgba(112,174,255,.20)!important}
 .indicator-btn[data-indicator="ichiSpanB"]{--indicator-swatch:var(--chart-indicator-ichiSpanB)}
 .indicator-btn[data-indicator="supertrend"]{--indicator-swatch:var(--chart-indicator-supertrend)}
 .indicator-btn[data-indicator="ma20"]::before,.indicator-btn[data-indicator="ma50"]::before,.indicator-btn[data-indicator="ma100"]::before,.indicator-btn[data-indicator="ma200"]::before,.indicator-btn[data-indicator="ema20"]::before,.indicator-btn[data-indicator="ema50"]::before,.indicator-btn[data-indicator="bollinger"]::before,.indicator-btn[data-indicator="vwap"]::before,.indicator-btn[data-indicator="ichiSpanA"]::before,.indicator-btn[data-indicator="ichiSpanB"]::before,.indicator-btn[data-indicator="supertrend"]::before{content:"";display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:2px;background:var(--indicator-swatch)}
+
+/* TASK-082: Cold neon cyan luxury theme — presentation only */
+:root{
+ --bg:#03070a!important;
+ --panel:#080f13!important;
+ --panel2:#0c171c!important;
+ --line:rgba(83,232,245,.30)!important;
+ --muted:#b7c5ca!important;
+ --text:#f7fcfd!important;
+ --glow:0 18px 48px rgba(0,0,0,.62)!important;
+}
+html,body{background:#03070a!important;color:#f7fcfd!important}
+body{
+ background:
+  radial-gradient(ellipse at 50% -18%,rgba(38,220,235,.10),transparent 46%),
+  linear-gradient(155deg,#071116 0%,#03070a 62%,#050d11 100%)!important;
+}
+.top,.strong-hero .top{
+ background:linear-gradient(115deg,rgba(8,24,29,.99),rgba(4,11,14,.99))!important;
+ border:1px solid rgba(83,232,245,.48)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.62),0 0 22px rgba(35,220,235,.14)!important;
+}
+.top:after{
+ background:linear-gradient(90deg,transparent,rgba(70,235,246,.65),#a5fbff,rgba(70,235,246,.65),transparent)!important;
+ opacity:.8!important;
+}
+.logo,.strong-hero .logo{
+ background:linear-gradient(145deg,#b8fbff 0%,#45dce9 48%,#087e91 100%)!important;
+ color:#031014!important;
+ border:1px solid rgba(185,250,255,.9)!important;
+ box-shadow:0 7px 27px rgba(35,220,235,.28)!important;
+}
+.logo:after{border-color:rgba(210,253,255,.78)!important}
+.brand h1,.brand h1 span,.strong-hero .brand h1 span{
+ color:#effeff!important;
+ text-shadow:0 0 13px rgba(57,226,240,.25)!important;
+}
+.status{border-color:rgba(83,232,245,.26)!important;background:rgba(5,16,20,.92)!important}
+.card,.panel,.cards .card,.market-cards .card{
+ background:linear-gradient(145deg,rgba(10,25,30,.99),rgba(5,13,17,.99))!important;
+ border:1px solid rgba(83,232,245,.30)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.54),inset 0 1px 0 rgba(210,252,255,.035),0 0 17px rgba(35,220,235,.065)!important;
+}
+.card:before,.panel:before{
+ background:linear-gradient(90deg,transparent,rgba(65,226,240,.78),rgba(173,250,255,.52),transparent)!important;
+}
+.card:hover,.panel:hover{
+ border-color:rgba(112,244,252,.52)!important;
+ box-shadow:0 16px 34px rgba(0,0,0,.58),0 0 20px rgba(35,220,235,.12)!important;
+}
+.card .kicker,.panel>h2,.panel h2,.toolbar strong,.section-title{
+ color:#a9f5fa!important;
+}
+.btn,select,.toolbar input,.toolbar select{
+ transition:transform .18s,border-color .2s,background .2s,box-shadow .2s,filter .18s!important;
+}
+.btn:active,select:active,button:active{
+ border-color:rgba(76,157,255,.95)!important;
+ box-shadow:0 0 0 2px rgba(76,157,255,.22),0 0 18px rgba(76,157,255,.24)!important;
+}
+#refresh,#coinCount{
+ background:linear-gradient(145deg,#a8f8fc,#35cbd9)!important;
+ border-color:#a8f8fc!important;
+ color:#031014!important;
+ box-shadow:0 5px 20px rgba(35,220,235,.20)!important;
+}
+.toolbar{border-bottom-color:rgba(83,232,245,.22)!important}
+.foot{border-left-color:rgba(83,232,245,.65)!important}
+.error{border-color:rgba(255,83,104,.45)!important}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Професійний аналіз крипторинку</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
