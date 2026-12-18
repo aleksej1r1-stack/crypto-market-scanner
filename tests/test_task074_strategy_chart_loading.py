@@ -17,7 +17,7 @@ def js_function(name):
         if quote:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\\":
                 escaped = True
             elif char == quote:
                 quote = None
@@ -78,8 +78,8 @@ class Task074StrategyChartLoadingTests(unittest.TestCase):
         self.assertIn('SCALPING_SYMBOLS = ("BTC", "ETH", "SOL")', scalping)
 
     def test_single_inline_script_and_no_strategy_calculation_or_workflow_changes(self):
-        tags = re.findall(r"<script\\b([^>]*)>", HTML, re.I)
-        self.assertEqual(sum(not re.search(r"\\bsrc=", tag, re.I) for tag in tags), 1)
+        tags = re.findall(r"<script\b([^>]*)>", HTML, re.I)
+        self.assertEqual(sum(not re.search(r"\bsrc=", tag, re.I) for tag in tags), 1)
         self.assertIn("state.strategyA=data.strategyA||null", HTML)
         self.assertIn("state.swing=data.swing||null", HTML)
         self.assertIn("state.scalping=data.scalping||null", HTML)
