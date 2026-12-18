@@ -9,7 +9,7 @@ HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 class Task081PragueChartTimeTests(unittest.TestCase):
     def test_chart_axis_crosshair_and_all_indicator_panels_use_prague_time(self):
         self.assertIn("localization:{locale:'uk-UA',timeFormatter:formatPragueChartTime}", HTML)
-        self.assertIn("tickMarkFormatter:formatPragueChartTime", HTML)
+        self.assertIn("tickMarkFormatter:formatPragueAxisTime", HTML)
         self.assertIn("function formatPragueChartTime(time)", HTML)
         self.assertIn("const date=formatPragueChartTime(Number(time))", HTML)
 
