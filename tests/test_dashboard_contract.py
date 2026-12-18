@@ -219,21 +219,13 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
-    def test_rsi_tab_enables_the_line_and_rsi_toggle_hides_the_panel(self):
+    def test_rsi_panel_toggle_is_independent_and_controls_its_series(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
-
-        self.assertIn("if(type==='macd'||type==='rsi'){current[type]=true;", dashboard)
-        self.assertIn("const toggle=document.querySelector('[data-indicator=", dashboard)
-        self.assertIn("toggle.setAttribute('aria-pressed','true')", dashboard)
-        self.assertIn(
-            "if(el.dataset.indicator==='rsi')state.activeLowerIndicator=el.getAttribute('aria-pressed')==='true'?'rsi':(state.activeLowerIndicator==='rsi'?'macd':state.activeLowerIndicator)",
-            dashboard,
-        )
+        self.assertIn("const enabled=button.getAttribute('aria-pressed')!=='true'", dashboard)
+        self.assertIn("const panelToggle=document.querySelector('[data-chart-panel=", dashboard)
         self.assertIn("show('rsi',enabled.rsi)", dashboard)
-        self.assertIn(
-            "const visible=type===selected", 
-            dashboard,
-        )
+        self.assertIn("panel.hidden=!visible", dashboard)
+        self.assertNotIn("state.activeLowerIndicator=type", dashboard)
 
     def test_rsi_uses_a_fixed_zero_to_one_hundred_scale_in_all_strategy_charts(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
@@ -252,35 +244,21 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
-    def test_macd_panel_selection_enables_its_real_toggle(self):
+    def test_macd_panel_toggle_is_independent_and_controls_its_series(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
-
-        self.assertIn(
-            "if(type==='macd'||type==='rsi'){current[type]=true;",
-            dashboard,
-        )
-        self.assertIn(
-            "document.querySelector('[data-indicator=",
-            dashboard,
-        )
-        self.assertIn(
-            "function syncLowerIndicatorPanelVisibility()",
-            dashboard,
-        )
+        self.assertIn("const enabled=button.getAttribute('aria-pressed')!=='true'", dashboard)
+        self.assertIn("const toggle=document.querySelector('[data-indicator=", dashboard)
         self.assertIn("macd:'macdPanel'", dashboard)
-        self.assertIn(
-            "['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))",
-            dashboard,
-        )
+        self.assertIn("['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))", dashboard)
 
-    def test_extra_indicator_charts_follow_price_range_and_resize(self):
+    def test_extra_indicator_charts_follow_price_range_and_resize_independently(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
-
-        self.assertIn("function syncExtraChartToPrice()", dashboard)
-        self.assertIn("price.timeScale().getVisibleLogicalRange()", dashboard)
-        self.assertIn("chart.timeScale().setVisibleLogicalRange(range)", dashboard)
-        self.assertIn("state.priceChart.timeScale().setVisibleLogicalRange(range)", dashboard)
-        self.assertIn("[state.extraChartElementId,'extraChart']", dashboard)
+        self.assertIn("function syncExtraChartToPrice(type)", dashboard)
+        self.assertIn("state.extraCharts[type]=chart", dashboard)
+        self.assertIn("state.extraIndicatorSeriesByType[type]", dashboard)
+        self.assertIn("Object.entries(state.extraIndicatorSeriesByType||{})", dashboard)
+        self.assertIn("syncChartTimeScales([state.priceChart,chart])", dashboard)
+        self.assertIn("extraCharts.'+type", dashboard)
         self.assertIn("refreshExtraIndicatorData();", dashboard)
 
     def test_rsi_levels_have_single_integer_axis_labels(self):
@@ -308,17 +286,32 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
-    def test_only_one_lower_indicator_panel_can_be_visible(self):
+    def test_lower_indicator_panels_toggle_independently_and_stack(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
-
         self.assertIn('id="rsiPanel" class="indicator-panel" hidden', dashboard)
         self.assertIn("function syncLowerIndicatorPanelVisibility()", dashboard)
-        self.assertIn("const selected=state.activeLowerIndicator", dashboard)
-        self.assertIn("const visible=type===selected", dashboard)
-        self.assertIn("panel.style.setProperty('display','none','important')", dashboard)
-        self.assertIn("syncLowerIndicatorPanelVisibility();", dashboard)
+        self.assertIn("const visible=toggle.getAttribute('aria-pressed')==='true'", dashboard)
+        self.assertNotIn("const selected=state.activeLowerIndicator", dashboard)
+        self.assertNotIn("const visible=type===selected", dashboard)
+        self.assertIn("state.extraCharts[type]=chart", dashboard)
+        self.assertIn("state.extraCharts={}", dashboard)
         for indicator in ("macd", "rsi", "kdj", "obv", "stochrsi", "cci"):
             self.assertIn(f"{indicator}:'{indicator}Panel'", dashboard)
+            self.assertIn(f'data-chart-panel="{indicator}"', dashboard)
+
+    def test_mobile_chart_touch_keeps_horizontal_chart_and_page_scroll(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        self.assertIn("touch-action:pan-y", dashboard)
+        self.assertIn("overscroll-behavior-x:contain", dashboard)
+        self.assertIn("horzTouchDrag:true,vertTouchDrag:false", dashboard)
+        self.assertIn("mouseWheel:false", dashboard)
+
+    def test_all_extra_indicator_charts_join_the_shared_time_scale_group(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        self.assertIn("chartTimeScaleCharts:[]", dashboard)
+        self.assertIn("const known=state.chartTimeScaleCharts", dashboard)
+        self.assertIn("state.chartTimeScaleCharts=[]", dashboard)
+        self.assertIn("for(const target of known)", dashboard)
 
 
 

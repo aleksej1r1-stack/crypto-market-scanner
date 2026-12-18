@@ -3,7 +3,10 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#26344f;--muted:#91a0b8;--text:#edf3ff;--green:#35d49a;--red:#ff647c;--yellow:#f6c65b;--blue:#70a7ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#172746 0,transparent 42%),var(--bg);color:var(--text);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1450px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#4b83ff,#7c5cff);display:grid;place-items:center;font-size:21px;font-weight:900}.brand h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:3px}.actions{display:flex;gap:8px;align-items:center}.btn,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 13px}.btn{cursor:pointer}.btn:hover{border-color:var(--blue)}.status{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.card,.panel{background:linear-gradient(145deg,rgba(24,35,58,.97),rgba(17,26,45,.97));border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.kicker{color:var(--muted);font-size:12px}.big{font-size:25px;font-weight:750;margin:8px 0 4px;letter-spacing:-.6px}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.85fr);gap:14px;margin-top:14px}.panel h2{font-size:15px;margin:0 0 14px}.charthead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.chartbox{height:360px;position:relative;min-width:0}.chartbox canvas{width:100%;height:100%}.indicator-controls{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(8,15,28,.55)}.indicator-controls>b{display:block;font-size:12px;margin-bottom:9px}.indicator-toggles{display:flex;gap:8px;flex-wrap:wrap}.indicator-toggles label{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid rgba(145,160,184,.22);border-radius:8px;color:var(--muted);font-size:11px;cursor:pointer}.indicator-toggles input{accent-color:#35d49a;margin:0}.indicator-panel[hidden]{display:none}.indicator-panel{margin-top:8px}.indicator-panel .indicator-chart{height:130px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:8px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:10px;border-radius:10px;background:#0e1729}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{display:block;margin-top:5px;font-size:14px;overflow-wrap:anywhere}.breadth-coins{margin-top:7px;color:#9fcaff;font-size:11px;line-height:1.45;overflow-wrap:anywhere;letter-spacing:.15px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th{text-align:right;color:var(--muted);font-weight:550;padding:11px 9px;border-bottom:1px solid var(--line)}td{text-align:right;padding:12px 9px;border-bottom:1px solid rgba(38,52,79,.65)}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#121b2e}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.active{background:#1b2b47}tbody tr:hover td:first-child,tbody tr.active td:first-child{background:#1b2b47}.coin{font-weight:700}.small{font-size:10px;color:var(--muted);display:block;margin-top:3px}.pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700}.pill.good{background:rgba(53,212,154,.13);color:var(--green)}.pill.bad{background:rgba(255,100,124,.12);color:var(--red)}.pill.wait{background:rgba(246,198,91,.12);color:var(--yellow)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input{background:#0e1729;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px;min-width:130px}.foot{color:var(--muted);font-size:11px;line-height:1.55;margin:14px 2px} .data-health{margin:0 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(8,15,28,.55);color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}.error{padding:12px;border:1px solid rgba(255,100,124,.4);background:rgba(255,100,124,.08);border-radius:10px;color:#ff9aa9;margin:12px 0;display:none}.loading{color:var(--yellow)}@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:12px}.brand h1{font-size:17px}.big{font-size:21px}.cards{gap:8px}.card{padding:12px}.chartbox{height:230px}.actions{width:100%;justify-content:space-between}}
+.wrap{max-width:1450px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#4b83ff,#7c5cff);display:grid;place-items:center;font-size:21px;font-weight:900}.brand h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:3px}.actions{display:flex;gap:8px;align-items:center}.btn,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 13px}.btn{cursor:pointer}.btn:hover{border-color:var(--blue)}.status{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.card,.panel{background:linear-gradient(145deg,rgba(24,35,58,.97),rgba(17,26,45,.97));border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.kicker{color:var(--muted);font-size:12px}.big{font-size:25px;font-weight:750;margin:8px 0 4px;letter-spacing:-.6px}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.85fr);gap:14px;margin-top:14px}.panel h2{font-size:15px;margin:0 0 14px}.charthead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.chartbox{height:360px;position:relative;min-width:0}.chartbox canvas{width:100%;height:100%}.indicator-controls{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(8,15,28,.55)}.indicator-controls>b{display:block;font-size:12px;margin-bottom:9px}.indicator-toggles{display:flex;gap:8px;flex-wrap:wrap}.indicator-toggles label{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid rgba(145,160,184,.22);border-radius:8px;color:var(--muted);font-size:11px;cursor:pointer}.indicator-toggles input{accent-color:#35d49a;margin:0}.indicator-panel[hidden]{display:none}.indicator-panel{margin-top:8px}.indicator-panel .indicator-chart{height:130px}
+/* Independent indicator charts: keep horizontal candle gestures while allowing page scroll. */
+#priceChart,#rsiChart,#macdChart,#adxChart,#kdjChart,#obvChart,#stochrsiChart,#cciChart{touch-action:pan-y;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+.indicator-panel{min-width:0;scroll-margin-top:12px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:8px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:10px;border-radius:10px;background:#0e1729}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{display:block;margin-top:5px;font-size:14px;overflow-wrap:anywhere}.breadth-coins{margin-top:7px;color:#9fcaff;font-size:11px;line-height:1.45;overflow-wrap:anywhere;letter-spacing:.15px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th{text-align:right;color:var(--muted);font-weight:550;padding:11px 9px;border-bottom:1px solid var(--line)}td{text-align:right;padding:12px 9px;border-bottom:1px solid rgba(38,52,79,.65)}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#121b2e}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.active{background:#1b2b47}tbody tr:hover td:first-child,tbody tr.active td:first-child{background:#1b2b47}.coin{font-weight:700}.small{font-size:10px;color:var(--muted);display:block;margin-top:3px}.pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700}.pill.good{background:rgba(53,212,154,.13);color:var(--green)}.pill.bad{background:rgba(255,100,124,.12);color:var(--red)}.pill.wait{background:rgba(246,198,91,.12);color:var(--yellow)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input{background:#0e1729;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px;min-width:130px}.foot{color:var(--muted);font-size:11px;line-height:1.55;margin:14px 2px} .data-health{margin:0 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(8,15,28,.55);color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}.error{padding:12px;border:1px solid rgba(255,100,124,.4);background:rgba(255,100,124,.08);border-radius:10px;color:#ff9aa9;margin:12px 0;display:none}.loading{color:var(--yellow)}@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:12px}.brand h1{font-size:17px}.big{font-size:21px}.cards{gap:8px}.card{padding:12px}.chartbox{height:230px}.actions{width:100%;justify-content:space-between}}
 
 .market-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.9fr);gap:14px;margin:14px 0}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -2066,7 +2069,7 @@ try{
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
 const COINS=['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'];
-const state={coinScreenTab:'price',data:{},strategyA:null,swing:null,scalping:null,activeStrategyId:'classic_4h',strategyCatalog:null,selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:'4h',chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartBaseMarkers:[],chartSignalMarkers:[],chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartSignalHistoryLoading:false,chartSignalHistoryRequest:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false,extraChart:null,extraIndicatorType:null,extraIndicatorSeries:[],extraIndicatorPanelId:null,extraChartElementId:null,extraChartPriceSyncHandler:null,extraChartSyncHandler:null,activeLowerIndicator:'macd'};
+const state={coinScreenTab:'price',data:{},strategyA:null,swing:null,scalping:null,activeStrategyId:'classic_4h',strategyCatalog:null,selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:'4h',chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartBaseMarkers:[],chartSignalMarkers:[],chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartSignalHistoryLoading:false,chartSignalHistoryRequest:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false,chartTimeScaleCharts:[],extraChart:null,extraIndicatorType:null,extraIndicatorSeries:[],extraIndicatorPanelId:null,extraChartElementId:null,extraChartPriceSyncHandler:null,extraChartSyncHandler:null,extraCharts:{},extraIndicatorSeriesByType:{},activeLowerIndicator:'macd'};
 const $=id=>document.getElementById(id);
 
 const fallbackStrategyCatalog={"schema_version":1,"default_strategy_id":"classic_4h","strategies":[{"id":"classic_4h","name":"Medium-term","status":"active","enabled":true,"supported_timeframes":["4h"],"supported_market_modes":["SPOT"],"description":"Серверні стани LONG/HOLD/EXIT за закритими свічками."},{"id":"swing","name":"Swing · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["1d"],"supported_market_modes":["SPOT"],"description":"Денні серверні стани LONG/HOLD/EXIT за закритими свічками; Donchian 55/20 + SMA200."},{"id":"intraday","name":"Intraday","status":"planned","enabled":false,"planned_timeframes":["15m","1h"],"planned_market_modes":["SPOT","FUTURES"],"description":"Готується."},{"id":"scalping","name":"Scalping · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["30m"],"supported_market_modes":["SPOT"],"description":"Експериментально: BTC/ETH/SOL · Donchian 55/20 + MA200. Не пройшла правило відбору."}]}
@@ -2963,6 +2966,8 @@ function applyIndicatorPreferences(){
  const defaults=INDICATOR_DEFAULTS[state.activeStrategyId]||INDICATOR_DEFAULTS.classic_4h;
  const saved=readIndicatorPreferences()[state.activeStrategyId]||{};
  document.querySelectorAll('[data-indicator]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.indicator==='strategySignals'?true:(typeof saved[el.dataset.indicator]==='boolean'?saved[el.dataset.indicator]:!!defaults[el.dataset.indicator]))));
+ const panelSaved=(()=>{try{return JSON.parse(localStorage.getItem('csp_chart_panels_v1')||'{}')[state.activeStrategyId]||{}}catch(_){return {}}})();
+ document.querySelectorAll('[data-chart-panel]').forEach(button=>{const type=button.dataset.chartPanel;if(type==='rsi'||type==='macd')button.setAttribute('aria-pressed',String(document.querySelector('[data-indicator="'+type+'"]')?.getAttribute('aria-pressed')==='true'));else if(typeof panelSaved[type]==='boolean')button.setAttribute('aria-pressed',String(panelSaved[type]));});
  syncIndicatorVisibility(false);
 }
 function strategySignalTimeframeMatches(strategyId,interval){
@@ -3109,12 +3114,11 @@ function rebuildActiveChartMarkers(){
 }
 function syncLowerIndicatorPanelVisibility(){
  const ids={macd:'macdPanel',rsi:'rsiPanel',kdj:'kdjPanel',obv:'obvPanel',stochrsi:'stochrsiPanel',cci:'cciPanel'};
- const selected=state.activeLowerIndicator;
  for(const [type,id] of Object.entries(ids)){
-  const panel=$(id);if(!panel)continue;
-  const visible=type===selected;
+  const panel=$(id),toggle=document.querySelector('[data-chart-panel="'+type+'"]');if(!panel||!toggle)continue;
+  const visible=toggle.getAttribute('aria-pressed')==='true';
   panel.hidden=!visible;
-  if(visible)panel.style.removeProperty('display');
+  if(visible){panel.style.removeProperty('display');if(['kdj','obv','stochrsi','cci'].includes(type)&&state.chartCandles?.length&&!state.extraCharts[type])renderExtraChart(type);}
   else panel.style.setProperty('display','none','important');
  }
 }
@@ -3129,7 +3133,6 @@ function syncIndicatorVisibility(persist=true){
  show('rsi',enabled.rsi);['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd));
  enabled.adx=false;
  syncLowerIndicatorPanelVisibility();$('adxPanel').hidden=!enabled.adx;
- document.querySelectorAll('[data-chart-panel]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.chartPanel===state.activeLowerIndicator)));
  if(!$('rsiPanel').hidden||!$('macdPanel').hidden||['kdj','obv','stochrsi','cci'].some(type=>!$(type+'Panel').hidden))resizeChartPanels();
  ['adx','diPlus','diMinus'].forEach(k=>show(k,enabled.adx));
  if(state.priceChart)state.priceChart.priceScale('right').applyOptions({mode:enabled.logScale?1:0});
@@ -3193,8 +3196,9 @@ function resizeChartPanels(){
  if(state.chartResizeFrame)cancelAnimationFrame(state.chartResizeFrame);
  state.chartResizeFrame=requestAnimationFrame(()=>{
   state.chartResizeFrame=null;
-  for(const [id,key] of [['priceChart','priceChart'],['rsiChart','rsiChart'],['macdChart','macdChart'],['adxChart','adxChart'],[state.extraChartElementId,'extraChart']]){
-   const chart=state[key],el=$(id),width=Math.floor(el?.getBoundingClientRect().width||el?.clientWidth||0),height=Math.floor(el?.getBoundingClientRect().height||el?.clientHeight||0),size=width+'x'+height;
+  const targets=[['priceChart','priceChart'],['rsiChart','rsiChart'],['macdChart','macdChart'],['adxChart','adxChart'],...Object.entries({kdj:'kdjChart',obv:'obvChart',stochrsi:'stochrsiChart',cci:'cciChart'}).map(([type,id])=>[id,'extraCharts.'+type])];
+  for(const [id,key] of targets){
+   const chart=key.startsWith('extraCharts.')?state.extraCharts[key.slice(11)]:state[key],el=$(id),width=Math.floor(el?.getBoundingClientRect().width||el?.clientWidth||0),height=Math.floor(el?.getBoundingClientRect().height||el?.clientHeight||0),size=width+'x'+height;
    if(chart&&width>0&&height>0&&state.chartWidths[id]!==size){chart.applyOptions({width,height});state.chartWidths[id]=size;}
   }
   syncRsiChartToPrice();syncMacdChartToPrice();syncExtraChartToPrice();
@@ -3207,20 +3211,22 @@ function observeChartPanels(){
  for(const id of ['priceChart','rsiChart','macdChart','adxChart','kdjChart','obvChart','stochrsiChart','cciChart']){const el=$(id),container=el?.parentElement;if(container)state.chartResizeObserver.observe(container)}
 }
 function syncChartTimeScales(charts){
- const active=charts.filter(Boolean);
- active.forEach(source=>source.timeScale().subscribeVisibleLogicalRangeChange(range=>{
-  if(state.chartSyncing||!range)return;
-  state.chartSyncing=true;
-  try{for(const target of active){if(target!==source)target.timeScale().setVisibleLogicalRange(range)}}
-  catch(error){console.warn('Chart time-scale sync:',error)}
-  finally{state.chartSyncing=false}
- }));
+ const known=state.chartTimeScaleCharts||(state.chartTimeScaleCharts=[]);
+ for(const chart of charts.filter(Boolean)){
+  if(known.includes(chart))continue;
+  known.push(chart);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(range=>{
+   if(state.chartSyncing||!range)return;
+   state.chartSyncing=true;
+   try{for(const target of known){if(target!==chart)target.timeScale().setVisibleLogicalRange(range)}}
+   catch(error){console.warn('Chart time-scale sync:',error)}
+   finally{state.chartSyncing=false}
+  });
+ }
 }
 function destroyExtraIndicatorChart(){
- if(state.priceChart&&state.extraChartPriceSyncHandler){try{state.priceChart.timeScale().unsubscribeVisibleLogicalRangeChange(state.extraChartPriceSyncHandler)}catch(_){}}
- if(state.extraChart&&state.extraChartSyncHandler){try{state.extraChart.timeScale().unsubscribeVisibleLogicalRangeChange(state.extraChartSyncHandler)}catch(_){}}
- state.extraChartPriceSyncHandler=null;state.extraChartSyncHandler=null;state.extraIndicatorSeries=[];state.extraIndicatorType=null;state.extraIndicatorPanelId=null;state.extraChartElementId=null;
- if(state.extraChart){state.extraChart.remove();state.extraChart=null;}
+ for(const chart of Object.values(state.extraCharts||{})){try{chart.remove()}catch(_){}}
+ state.extraCharts={};state.extraIndicatorSeriesByType={};state.extraChart=null;state.extraIndicatorSeries=[];state.extraIndicatorType=null;state.extraIndicatorPanelId=null;state.extraChartElementId=null;state.extraChartPriceSyncHandler=null;state.extraChartSyncHandler=null;
 }
 function calculateExtraIndicatorValues(type,candles,raw){
  const closes=candles.map(c=>c.close),highs=candles.map(c=>c.high),lows=candles.map(c=>c.low),volumes=Array.isArray(raw)?raw.map(k=>Number(k[5])||0):[];
@@ -3231,51 +3237,52 @@ function calculateExtraIndicatorValues(type,candles,raw){
  return [];
 }
 function refreshExtraIndicatorData(){
- if(!state.extraChart||!state.extraIndicatorType||!state.extraIndicatorSeries?.length)return;
- const defs=calculateExtraIndicatorValues(state.extraIndicatorType,state.chartCandles||[],state.chartRaw||[]),times=(state.chartCandles||[]).map(c=>c.time);
- defs.forEach((item,index)=>state.extraIndicatorSeries[index]?.setData(chartSeriesLineData(times,item.values)));
+ const times=(state.chartCandles||[]).map(c=>c.time);
+ for(const [type,seriesList] of Object.entries(state.extraIndicatorSeriesByType||{})){
+  const defs=calculateExtraIndicatorValues(type,state.chartCandles||[],state.chartRaw||[]);
+  defs.forEach((item,index)=>seriesList[index]?.setData(chartSeriesLineData(times,item.values)));
+ }
  syncExtraChartToPrice();
 }
-function syncExtraChartToPrice(){
- const panel=$(state.extraIndicatorPanelId),price=state.priceChart,chart=state.extraChart,el=$(state.extraChartElementId);
- if(!panel||panel.hidden||!price||!chart||!el)return;
- const width=Math.floor(el.getBoundingClientRect().width||el.clientWidth||0),height=Math.floor(el.getBoundingClientRect().height||el.clientHeight||0);
- if(width>0&&height>0)chart.applyOptions({width,height});
- const range=price.timeScale().getVisibleLogicalRange();if(!range)return;
- const current=chart.timeScale().getVisibleLogicalRange();
- if(current&&Math.abs(current.from-range.from)<.01&&Math.abs(current.to-range.to)<.01)return;
- const wasSyncing=state.chartSyncing;state.chartSyncing=true;
- try{chart.timeScale().setVisibleLogicalRange(range)}catch(error){console.warn('Extra indicator time-scale sync:',error)}
- finally{state.chartSyncing=wasSyncing;}
+function syncExtraChartToPrice(type){
+ const types=type?[type]:Object.keys(state.extraCharts||{}),price=state.priceChart;if(!price)return;
+ for(const name of types){
+  const ids={kdj:['kdjPanel','kdjChart'],obv:['obvPanel','obvChart'],stochrsi:['stochrsiPanel','stochrsiChart'],cci:['cciPanel','cciChart']}[name];
+  const panel=ids&&$(ids[0]),el=ids&&$(ids[1]),chart=state.extraCharts[name];if(!panel||panel.hidden||!chart||!el)continue;
+  const width=Math.floor(el.getBoundingClientRect().width||el.clientWidth||0),height=Math.floor(el.getBoundingClientRect().height||el.clientHeight||0);
+  if(width>0&&height>0)chart.applyOptions({width,height});
+  const range=price.timeScale().getVisibleLogicalRange();if(!range)continue;
+  const current=chart.timeScale().getVisibleLogicalRange();if(current&&Math.abs(current.from-range.from)<.01&&Math.abs(current.to-range.to)<.01)continue;
+  const wasSyncing=state.chartSyncing;state.chartSyncing=true;
+  try{chart.timeScale().setVisibleLogicalRange(range)}catch(error){console.warn('Extra indicator time-scale sync:',error)}
+  finally{state.chartSyncing=wasSyncing;}
+ }
 }
 function renderExtraChart(type){
  const ids={kdj:['kdjPanel','kdjCaption','kdjChart'],obv:['obvPanel','obvCaption','obvChart'],stochrsi:['stochrsiPanel','stochrsiCaption','stochrsiChart'],cci:['cciPanel','cciCaption','cciChart']}[type];
- if(!ids||!state.chartCandles?.length||!window.LightweightCharts)return;
- destroyExtraIndicatorChart();
- const [panelId,captionId,chartId]=ids,panel=$(panelId),caption=$(captionId),el=$(chartId);if(!panel||!el)return;panel.hidden=false;state.extraIndicatorPanelId=panelId;state.extraChartElementId=chartId;
- const candles=state.chartCandles,times=candles.map(c=>c.time),chart=LightweightCharts.createChart(el,chartOptions(el,120));state.extraChart=chart;state.extraIndicatorType=type;
+ if(!ids||!state.chartCandles?.length||!window.LightweightCharts||state.extraCharts[type])return;
+ const [panelId,captionId,chartId]=ids,panel=$(panelId),caption=$(captionId),el=$(chartId);if(!panel||!el)return;
+ const candles=state.chartCandles,times=candles.map(c=>c.time),chart=LightweightCharts.createChart(el,chartOptions(el,120));state.extraCharts[type]=chart;
  const defs=calculateExtraIndicatorValues(type,candles,state.chartRaw);
- state.extraIndicatorSeries=defs.map(item=>{const series=chart.addLineSeries({color:item.color,lineWidth:2,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false});series.setData(chartSeriesLineData(times,item.values));return series;});
- chart.timeScale().fitContent();
- state.extraChartPriceSyncHandler=range=>{if(!range||state.chartSyncing||state.extraChart!==chart)return;const wasSyncing=state.chartSyncing;state.chartSyncing=true;try{chart.timeScale().setVisibleLogicalRange(range)}catch(error){console.warn('Extra indicator time-scale sync:',error)}finally{state.chartSyncing=wasSyncing;}};
- state.extraChartSyncHandler=range=>{if(!range||state.chartSyncing||state.extraChart!==chart||!state.priceChart)return;const wasSyncing=state.chartSyncing;state.chartSyncing=true;try{state.priceChart.timeScale().setVisibleLogicalRange(range)}catch(error){console.warn('Price time-scale sync:',error)}finally{state.chartSyncing=wasSyncing;}};
- state.priceChart?.timeScale().subscribeVisibleLogicalRangeChange(state.extraChartPriceSyncHandler);
- chart.timeScale().subscribeVisibleLogicalRangeChange(state.extraChartSyncHandler);
- requestAnimationFrame(()=>{const w=el.clientWidth||600,h=el.clientHeight||120;chart.applyOptions({width:w,height:h});syncExtraChartToPrice();});
+ state.extraIndicatorSeriesByType[type]=defs.map(item=>{const series=chart.addLineSeries({color:item.color,lineWidth:2,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false});series.setData(chartSeriesLineData(times,item.values));return series;});
+ chart.timeScale().fitContent();syncChartTimeScales([state.priceChart,chart]);
+ requestAnimationFrame(()=>{if(state.extraCharts[type]!==chart)return;const w=el.clientWidth||600,h=el.clientHeight||120;chart.applyOptions({width:w,height:h});syncExtraChartToPrice(type);});
  caption.textContent=({kdj:'KDJ (9, 3, 3) · K / D / J',obv:'OBV · баланс обсягу',stochrsi:'StochRSI (14) · шкала 0–100',cci:'CCI (20) · товарний індекс'})[type]||type.toUpperCase();
 }
 function selectChartPanel(type){
  if(!['macd','rsi','kdj','obv','stochrsi','cci'].includes(type))return;
- state.activeLowerIndicator=type;
- syncLowerIndicatorPanelVisibility();
- if(['kdj','obv','stochrsi','cci'].includes(type))renderExtraChart(type);
- const all=readIndicatorPreferences(),current=all[state.activeStrategyId]||{};
- if(type==='macd'||type==='rsi'){current[type]=true;const toggle=document.querySelector('[data-indicator="'+type+'"]');if(toggle)toggle.setAttribute('aria-pressed','true');}
- all[state.activeStrategyId]=current;try{localStorage.setItem('csp_chart_indicators_v2',JSON.stringify(all))}catch(_){}
- syncIndicatorVisibility(false);
+ const button=document.querySelector('[data-chart-panel="'+type+'"]');if(!button)return;
+ const enabled=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(enabled));
+ if(type==='macd'||type==='rsi'){
+  const toggle=document.querySelector('[data-indicator="'+type+'"]');if(toggle)toggle.setAttribute('aria-pressed',String(enabled));
+  const all=readIndicatorPreferences(),current=all[state.activeStrategyId]||{};current[type]=enabled;all[state.activeStrategyId]=current;try{localStorage.setItem('csp_chart_indicators_v2',JSON.stringify(all))}catch(_){}
+ }else{
+  try{const all=JSON.parse(localStorage.getItem('csp_chart_panels_v1')||'{}');all[state.activeStrategyId]=all[state.activeStrategyId]||{};all[state.activeStrategyId][type]=enabled;localStorage.setItem('csp_chart_panels_v1',JSON.stringify(all))}catch(_){}
+ }
+ playCoinClick();syncLowerIndicatorPanelVisibility();syncIndicatorVisibility(false);resizeChartPanels();
 }
 function clearChartForPendingLoad(){
- state.chartRequest++;
+ state.chartRequest++;state.chartTimeScaleCharts=[];
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null;}
  for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
  destroyExtraIndicatorChart()
@@ -3620,7 +3627,7 @@ document.addEventListener('click',event=>{
 });
 const indicatorMenuToggle=$('indicatorMenuToggle'),indicatorMenu=$('indicatorMenu');
 if(indicatorMenuToggle&&indicatorMenu)indicatorMenuToggle.addEventListener('click',()=>{indicatorMenu.hidden=!indicatorMenu.hidden;indicatorMenuToggle.setAttribute('aria-expanded',String(!indicatorMenu.hidden));playCoinClick()});
-document.querySelectorAll('[data-indicator]').forEach(el=>el.addEventListener('click',()=>{const preserveViewport=el.dataset.indicator==='strategySignals'&&state.priceChart?state.priceChart.timeScale().getVisibleLogicalRange():null,chartBeforeToggle=state.priceChart;el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');if(el.dataset.indicator==='rsi')state.activeLowerIndicator=el.getAttribute('aria-pressed')==='true'?'rsi':(state.activeLowerIndicator==='rsi'?'macd':state.activeLowerIndicator);playCoinClick();syncIndicatorVisibility(true);if(preserveViewport)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.priceChart===chartBeforeToggle)try{state.priceChart.timeScale().setVisibleLogicalRange(preserveViewport)}catch(_){}}))}));
+document.querySelectorAll('[data-indicator]').forEach(el=>el.addEventListener('click',()=>{const preserveViewport=el.dataset.indicator==='strategySignals'&&state.priceChart?state.priceChart.timeScale().getVisibleLogicalRange():null,chartBeforeToggle=state.priceChart;el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');if(el.dataset.indicator==='rsi'||el.dataset.indicator==='macd'){const panelToggle=document.querySelector('[data-chart-panel="'+el.dataset.indicator+'"]');if(panelToggle)panelToggle.setAttribute('aria-pressed',el.getAttribute('aria-pressed'));syncLowerIndicatorPanelVisibility();}playCoinClick();syncIndicatorVisibility(true);if(preserveViewport)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.priceChart===chartBeforeToggle)try{state.priceChart.timeScale().setVisibleLogicalRange(preserveViewport)}catch(_){}}))}));
 document.querySelectorAll('.compact-accordion>summary').forEach(el=>el.addEventListener('click',()=>playCoinClick()));
 ['price','info','data'].forEach(tab=>{const button=$('coin-tab-'+tab);if(button)button.addEventListener('click',()=>{setCoinScreenTab(tab);playCoinClick()});});
 $('soundToggle').addEventListener('click',()=>{
