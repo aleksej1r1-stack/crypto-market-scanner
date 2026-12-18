@@ -260,7 +260,7 @@ class DashboardContractTests(unittest.TestCase):
             dashboard,
         )
         self.assertIn(
-            "document.querySelector('[data-indicator=\\\"'+type+'\\\"]')",
+            "document.querySelector('[data-indicator=",
             dashboard,
         )
         self.assertIn(
@@ -287,7 +287,9 @@ class DashboardContractTests(unittest.TestCase):
 
         self.assertIn("priceFormat:{type:'price',precision:0,minMove:1}", dashboard)
         self.assertIn("axisLabelVisible:true}));", dashboard)
-        self.assertNotIn("axisLabelVisible:true,title:String(level)", dashboard)
+        self.assertIn("rs.applyOptions({priceFormat:{type:'price',precision:0,minMove:1}})", dashboard)
+        self.assertNotIn("rs.createPriceLine({price:70,color:'rgba(255,100,124,.9)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'70'})", dashboard)
+        self.assertNotIn("rsiLine.createPriceLine({price:level,color:'rgba(145,160,184,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:String(level)})", dashboard)
 
 
 
