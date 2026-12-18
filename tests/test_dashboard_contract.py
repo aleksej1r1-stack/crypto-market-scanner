@@ -293,6 +293,7 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("const visible=toggle.getAttribute('aria-pressed')==='true'", dashboard)
         self.assertNotIn("const selected=state.activeLowerIndicator", dashboard)
         self.assertNotIn("const visible=type===selected", dashboard)
+        self.assertNotIn("activeLowerIndicator", dashboard)
         self.assertIn("state.extraCharts[type]=chart", dashboard)
         self.assertIn("state.extraCharts={}", dashboard)
         for indicator in ("macd", "rsi", "kdj", "obv", "stochrsi", "cci"):
