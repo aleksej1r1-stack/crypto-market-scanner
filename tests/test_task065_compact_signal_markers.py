@@ -46,7 +46,7 @@ class Task065CompactSignalMarkerTests(unittest.TestCase):
     def test_signal_details_are_kept_separate_from_chart_markers(self):
         builder = js_function(HTML, "buildStrategySignalMarkers")
         details = js_function(HTML, "showChartSignalDetails")
-        self.assertIn("details.push({time,side,price})", builder)
+        self.assertIn("details.push({time,side,price,candleClose,priceMatchesCandle})", builder)
         self.assertIn("state.chartSignalDetails=details", builder)
         self.assertIn("filter(signal=>signal.time===Number(time))", details)
         self.assertIn("signal.side", details)
