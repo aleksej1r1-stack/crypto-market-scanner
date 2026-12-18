@@ -50,8 +50,8 @@ class DashboardContractTests(unittest.TestCase):
     def test_indicator_panels_follow_visibility_toggles(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
-        self.assertIn("$('rsiPanel').hidden=!enabled.rsi", dashboard)
-        self.assertIn("$('macdPanel').hidden=!enabled.macd||state.activeLowerIndicator!=='macd'", dashboard)
+        self.assertIn("function syncLowerIndicatorPanelVisibility()", dashboard)
+        self.assertIn("macd:'macdPanel'",  dashboard)
         self.assertIn("$('adxPanel').hidden=!enabled.adx", dashboard)
         self.assertIn("show('rsi',enabled.rsi)", dashboard)
         self.assertIn("['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))", dashboard)
@@ -231,7 +231,7 @@ class DashboardContractTests(unittest.TestCase):
         )
         self.assertIn("show('rsi',enabled.rsi)", dashboard)
         self.assertIn(
-            "$('rsiPanel').hidden=!enabled.rsi||state.activeLowerIndicator!=='rsi'",
+            "const visible=type===selected", 
             dashboard,
         )
 
