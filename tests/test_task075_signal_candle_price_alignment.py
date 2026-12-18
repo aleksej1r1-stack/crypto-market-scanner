@@ -38,7 +38,8 @@ def js_function(source, name):
 
 class Task075SignalCandlePriceAlignmentTests(unittest.TestCase):
     def test_every_tracked_coin_maps_only_to_its_binance_spot_usdt_pair(self):
-        self.assertIn("const COINS=" + str(EXPECTED_COINS).replace("'", "'"), HTML)
+        expected = "const COINS=[" + ",".join(repr(coin) for coin in EXPECTED_COINS) + "];"
+        self.assertIn(expected, HTML)
         helper = js_function(HTML, "binanceSpotSymbolForCoin")
         script = """
 const fs = require("fs");
