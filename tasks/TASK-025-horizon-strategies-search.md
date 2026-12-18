@@ -26,3 +26,18 @@
 
 ## Звіт
 `research/HORIZON_STRATEGIES_REPORT.md`: таблиця всіх 8 кандидатів, угоди, прибуток, просадка, win rate, половини, комісії для scalping, вердикт по кожному режиму. Гілка `research/horizon-strategies`, PR до main, самому не зливати, workflow не чіпати. Тести SUCCESS, коміт і run id.
+
+## Execution status
+
+DONE — frozen research executed on 2026-12-15.
+
+- Research branch: `research/horizon-strategies`.
+- Report: `research/HORIZON_STRATEGIES_REPORT.md`.
+- Machine-readable metrics and 45 dataset hashes: `research/results/task025_horizon_summary.json`.
+- Successful GitHub Actions run: 49611153332.
+- Tested run head: 69a0b3fcb31d2f652c29236afd28345979d9d935.
+- Data: 985 successful Binance Spot HTTP requests; 45 validated datasets; 963176 candles.
+- Tests: 7/7 passed.
+- Result: SW-DON55 and SW-WMOM4 pass the frozen primary-period selection rule; all Intraday and Scalping candidates fail. Passing strategies remain research-only.
+- Temporary TASK-025 workflow is removed from this branch in the same PR. No production workflow or production code was changed.
+- PR is left open and unmerged.
