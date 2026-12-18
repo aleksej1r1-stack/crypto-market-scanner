@@ -56,7 +56,9 @@ class Task072StrategyChartStartupTests(unittest.TestCase):
 
     def test_initial_candle_request_loads_only_the_latest_closed_page(self):
         fetch = HTML[HTML.index("async function fetchBinanceChartHistory"):HTML.index("async function fetchOlderBinanceChartHistory")]
-        self.assertIn("const initialBars=1000", fetch)
+        self.assertIn("const initialBars=state.activeStrategyId==='scalping'&&interval==='30m'?240:1000", fetch)
+        self.assertIn("const requestLimit=Math.min(1000,initialBars+1)", fetch)
+        self.assertIn(".slice(-initialBars)", fetch)
         self.assertIn("endTime:String(endMs)", fetch)
         self.assertIn("state.chartHistoryOldestOpenMs=Number(raw[0][0])", fetch)
         self.assertIn("maxLatestAgeMs", fetch)
