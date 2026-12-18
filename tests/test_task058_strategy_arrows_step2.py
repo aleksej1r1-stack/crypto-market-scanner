@@ -48,7 +48,7 @@ class Task058StrategyArrowsStepTwoTests(unittest.TestCase):
     def test_binance_step_one_layout_is_preserved(self):
         self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", HTML)
         self.assertIn("to:lastIndex+rightBars", HTML)
-        self.assertIn("rightOffset:0,minBarSpacing:2", HTML)
+        self.assertIn("minBarSpacing:6,maxBarSpacing:12", HTML)
         self.assertIn("const aligned=(vals)=>vals.map((value,i)=>value==null?null:{time:times[i],value})", HTML)
 
     def test_exactly_one_inline_script_and_supported_intervals_remain(self):

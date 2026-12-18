@@ -8,7 +8,8 @@ HTML = Path("index.html").read_text(encoding="utf-8")
 class Task057BinanceChartStepOneTests(unittest.TestCase):
     def test_latest_candles_use_a_right_hand_price_space(self):
         self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", HTML)
-        self.assertIn("rightBars=Math.max(12,Math.round(totalBars*.38))", HTML)
+        self.assertIn("rightBars=Math.max(6,Math.round(totalBars*.35))", HTML)
+        self.assertIn("minBarSpacing:6,maxBarSpacing:12", HTML)
         self.assertIn("candleBars=Math.max(1,totalBars-rightBars)", HTML)
         self.assertIn("to:lastIndex+rightBars", HTML)
         self.assertIn("rightOffset:0,minBarSpacing:2", HTML)

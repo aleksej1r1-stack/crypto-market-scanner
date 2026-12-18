@@ -97,7 +97,8 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
 
     def test_candles_have_extra_vertical_room_and_task057_layout_is_preserved(self):
         html = Path("index.html").read_text(encoding="utf-8")
-        self.assertIn("autoScale:true,scaleMargins:{top:.14,bottom:.20}", html)
+        self.assertIn("autoScale:true,scaleMargins:{top:.05,bottom:.07}", html)
+        self.assertIn("rightBars=Math.max(6,Math.round(totalBars*.35))", html)
         self.assertIn("function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360)", html)
         self.assertIn("rightBars=Math.max(12,Math.round(totalBars*.38))", html)
         self.assertIn("to:lastIndex+rightBars", html)
