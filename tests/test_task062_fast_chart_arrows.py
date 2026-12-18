@@ -106,10 +106,10 @@ class Task062FastChartArrowsTests(unittest.TestCase):
             ("loadSwingCandlestickChart", "loadCandlestickChart"),
         ):
             body = function_body(HTML, name, end, True)
-            self.assertIn("fetchBinanceChartHistory(coin,interval,request)", body)
+            self.assertIn("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))", body)
             self.assertIn("attachChartHistoryLoader(pc,coin,interval,request)", body)
         medium = function_body(HTML, "loadCandlestickChart", "updateAnalysisFreshness", True)
-        self.assertIn("fetchBinanceChartHistory(coin,interval,request)", medium)
+        self.assertIn("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))", medium)
         self.assertIn("attachChartHistoryLoader(pc,coin,interval,request)", medium)
         tags = re.findall(r'<script\b([^>]*)>', HTML, re.I)
         self.assertEqual(sum(not re.search(r'\bsrc=', tag, re.I) for tag in tags), 1)
