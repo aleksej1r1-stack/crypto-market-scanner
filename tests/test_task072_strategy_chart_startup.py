@@ -61,6 +61,9 @@ class Task072StrategyChartStartupTests(unittest.TestCase):
         self.assertNotIn("startTime:String(startMs)", latest_page)
         self.assertIn("maxLatestAgeMs", fetch)
         self.assertIn("latestCloseMs", fetch)
+        self.assertIn("requiredSignalTimeMs", fetch)
+        self.assertIn("signalStartMs", fetch)
+        self.assertIn("offset+=6", fetch)
 
     def test_all_three_chart_modes_position_the_latest_candles_on_open(self):
         medium = function_body("loadCandlestickChart")
@@ -84,6 +87,21 @@ class Task072StrategyChartStartupTests(unittest.TestCase):
         self.assertIn("range.from<=preloadThreshold", loader)
         self.assertIn("rebuildActiveChartMarkers()", function_body("updateChartSeriesForHistory"))
         self.assertIn("state.chartCandles=merged.map", history)
+        self.assertIn("ensureChartHistoryForSignals()", function_body("rebuildActiveChartMarkers"))
+        backfill = function_body("ensureChartHistoryForSignals")
+        self.assertIn("while(request===state.chartRequest", backfill)
+        self.assertIn("fetchOlderBinanceChartHistory", backfill)
+
+    def test_signal_history_backfill_covers_all_fifteen_coins_and_scalping_universe_is_unchanged(self):
+        scanner = (ROOT / "scanner.py").read_text(encoding="utf-8")
+        scalping = (ROOT / "scalping_donchian.py").read_text(encoding="utf-8")
+        expected = 'COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]'
+        self.assertIn(expected, scanner)
+        self.assertIn('SCALPING_SYMBOLS = ("BTC", "ETH", "SOL")', scalping)
+        builder = function_body("buildStrategySignalMarkers")
+        self.assertIn("source?.states?.[coin]", builder)
+        self.assertNotIn("SCALPING_SYMBOLS", builder)
+        self.assertIn("earliestStrategySignalTimeMs(state.selected", function_body("rebuildActiveChartMarkers"))
 
     def test_three_year_history_and_protected_structure_remain(self):
         self.assertIn("const CHART_HISTORY_DAYS=1096", HTML)
