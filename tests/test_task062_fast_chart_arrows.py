@@ -58,7 +58,9 @@ class Task062FastChartArrowsTests(unittest.TestCase):
     def test_old_history_loads_only_when_user_scrolls_near_the_left_edge(self):
         body = function_body(HTML, "attachChartHistoryLoader", "buildStrategySignalMarkers")
         self.assertIn("subscribeVisibleLogicalRangeChange", body)
-        self.assertIn("range.from<=45", body)
+        self.assertIn("const visibleBars=Math.max(1,range.to-range.from)", body)
+        self.assertIn("const preloadThreshold=Math.max(180,Math.ceil(visibleBars*.75))", body)
+        self.assertIn("range.from<=preloadThreshold", body)
         self.assertIn("loadOlderChartHistory(chart,coin,interval,request)", body)
         self.assertEqual(HTML.count("attachChartHistoryLoader(pc,coin,interval,request)"), 3)
 
