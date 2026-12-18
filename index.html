@@ -2937,7 +2937,8 @@ function supertrendValues(candles,period=10,mult=3){const atr=atrValues(candles,
 function adxValues(candles,period=14){const n=candles.length,adx=Array(n).fill(null),plus=Array(n).fill(null),minus=Array(n).fill(null);if(n<period*2)return{adx,plus,minus};const tr=[],pdm=[],mdm=[];for(let i=1;i<n;i++){const up=candles[i].high-candles[i-1].high,down=candles[i-1].low-candles[i].low;tr.push(Math.max(candles[i].high-candles[i].low,Math.abs(candles[i].high-candles[i-1].close),Math.abs(candles[i].low-candles[i-1].close)));pdm.push(up>down&&up>0?up:0);mdm.push(down>up&&down>0?down:0)}let st=tr.slice(0,period).reduce((a,b)=>a+b,0),sp=pdm.slice(0,period).reduce((a,b)=>a+b,0),sm=mdm.slice(0,period).reduce((a,b)=>a+b,0);const dx=[];for(let i=period-1;i<tr.length;i++){if(i>=period){st=st-st/period+tr[i];sp=sp-sp/period+pdm[i];sm=sm-sm/period+mdm[i]}const pi=st?100*sp/st:0,mi=st?100*sm/st:0,di=pi+mi?100*Math.abs(pi-mi)/(pi+mi):0;plus[i+1]=pi;minus[i+1]=mi;dx.push({index:i+1,value:di})}if(dx.length>=period){let v=dx.slice(0,period).reduce((a,b)=>a+b.value,0)/period;adx[dx[period-1].index]=v;for(let j=period;j<dx.length;j++){v=(v*(period-1)+dx[j].value)/period;adx[dx[j].index]=v}}return{adx,plus,minus}}
 function chartTimeToDate(time){if(time&&typeof time==='object'&&'year'in time)return new Date(Date.UTC(time.year,time.month-1,time.day));const seconds=Number(time);return Number.isFinite(seconds)?new Date(seconds*1000):new Date(NaN)}
 function formatPragueChartTime(time){const date=chartTimeToDate(time);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date):''}
-function chartOptions(el,height){return{width:Math.max(1,Math.floor(el.getBoundingClientRect().width||el.clientWidth||600)),height,layout:{background:{type:'solid',color:'#0e1729'},textColor:'#91a0b8',fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{visible:true,color:'rgba(111,151,216,.22)'},horzLines:{visible:true,color:'rgba(111,151,216,.28)'}},rightPriceScale:{borderColor:'#26344f'},localization:{locale:'uk-UA',timeFormatter:formatPragueChartTime},timeScale:{borderColor:'#26344f',timeVisible:true,secondsVisible:false,tickMarkFormatter:formatPragueChartTime,lockVisibleTimeRangeOnResize:true},handleScroll:{mouseWheel:false,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true},crosshair:{mode:1}}}
+function formatPragueAxisTime(time){const date=chartTimeToDate(time);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date).replace(',',''):''}
+function chartOptions(el,height){return{width:Math.max(1,Math.floor(el.getBoundingClientRect().width||el.clientWidth||600)),height,layout:{background:{type:'solid',color:'#0e1729'},textColor:'#91a0b8',fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{visible:true,color:'rgba(111,151,216,.22)'},horzLines:{visible:true,color:'rgba(111,151,216,.28)'}},rightPriceScale:{borderColor:'#26344f',minimumWidth:1},localization:{locale:'uk-UA',timeFormatter:formatPragueChartTime},timeScale:{borderColor:'#26344f',visible:false,ticksVisible:false,borderVisible:false,timeVisible:true,secondsVisible:false,tickMarkFormatter:formatPragueAxisTime,lockVisibleTimeRangeOnResize:true},handleScroll:{mouseWheel:false,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true},crosshair:{mode:1}}}
 function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360){
  if(!chart||!el||!candles?.length)return;
  const width=Math.max(1,Math.floor(el.getBoundingClientRect().width||el.clientWidth||600));
@@ -3190,6 +3191,7 @@ function syncLowerIndicatorPanelVisibility(){
   if(visible){panel.style.removeProperty('display');if(['kdj','obv','stochrsi','cci'].includes(type)&&state.chartCandles?.length&&!state.extraCharts[type])renderExtraChart(type);}
   else panel.style.setProperty('display','none','important');
  }
+ syncSharedTimeAxisVisibility();
 }
 function syncIndicatorVisibility(persist=true){
  const enabled={};document.querySelectorAll('[data-indicator]').forEach(el=>enabled[el.dataset.indicator]=el.getAttribute('aria-pressed')==='true');
@@ -3270,7 +3272,7 @@ function resizeChartPanels(){
    const chart=key.startsWith('extraCharts.')?state.extraCharts[key.slice(11)]:state[key],el=$(id),width=Math.floor(el?.getBoundingClientRect().width||el?.clientWidth||0),height=Math.floor(el?.getBoundingClientRect().height||el?.clientHeight||0),size=width+'x'+height;
    if(chart&&width>0&&height>0&&state.chartWidths[id]!==size){chart.applyOptions({width,height});state.chartWidths[id]=size;}
   }
-  syncRsiChartToPrice();syncMacdChartToPrice();syncExtraChartToPrice();
+  syncIndicatorPriceScaleWidths();syncSharedTimeAxisVisibility();syncRsiChartToPrice();syncMacdChartToPrice();syncExtraChartToPrice();
  });
 }
 function observeChartPanels(){
@@ -3278,6 +3280,54 @@ function observeChartPanels(){
  if(state.chartResizeObserver)state.chartResizeObserver.disconnect();
  state.chartResizeObserver=new ResizeObserver(()=>resizeChartPanels());
  for(const id of ['priceChart','rsiChart','macdChart','adxChart','kdjChart','obvChart','stochrsiChart','cciChart']){const el=$(id),container=el?.parentElement;if(container)state.chartResizeObserver.observe(container)}
+}
+function chartCrosshairSeries(chart){
+ if(chart===state.priceChart)return state.candleSeries;
+ if(chart===state.rsiChart)return state.chartSeries.rsi;
+ if(chart===state.macdChart)return state.chartSeries.macdHist;
+ if(chart===state.adxChart)return state.chartSeries.adx;
+ for(const [type,instance] of Object.entries(state.extraCharts||{}))if(instance===chart)return state.extraIndicatorSeriesByType[type]?.[0]||null;
+ return null;
+}
+function chartCrosshairValue(series,time){
+ if(!series||typeof series.data!=='function')return null;
+ const rows=series.data();if(!Array.isArray(rows)||!rows.length)return null;
+ let point=rows.find(item=>String(item.time)===String(time));
+ if(!point&&typeof time==='number')point=rows.reduce((best,item)=>!best||Math.abs(Number(item.time)-time)<Math.abs(Number(best.time)-time)?item:best,null);
+ if(!point)return null;
+ const value=Number(point.value??point.close??point.open);return Number.isFinite(value)?value:null;
+}
+function syncChartCrosshairs(charts){
+ const known=state.chartCrosshairCharts||(state.chartCrosshairCharts=[]);
+ for(const chart of charts.filter(Boolean)){
+  if(known.includes(chart))continue;
+  known.push(chart);
+  chart.subscribeCrosshairMove(param=>{
+   if(state.chartCrosshairSyncing)return;
+   state.chartCrosshairSyncing=true;
+   try{
+    for(const target of known){if(target===chart)continue;
+     if(!param?.time){target.clearCrosshairPosition();continue;}
+     const series=chartCrosshairSeries(target),value=chartCrosshairValue(series,param.time);
+     if(series&&value!=null)target.setCrosshairPosition(value,series,param.time);else target.clearCrosshairPosition();
+    }
+   }catch(error){console.warn('Chart crosshair sync:',error)}finally{state.chartCrosshairSyncing=false;}
+  });
+ }
+}
+function syncIndicatorPriceScaleWidths(){
+ const price=state.priceChart;if(!price)return;
+ let width=1;try{width=Math.max(1,Math.ceil(price.priceScale('right').width()))}catch(_){return;}
+ for(const chart of state.chartTimeScaleCharts||[]){if(chart===price)continue;try{chart.priceScale('right').applyOptions({visible:true,minimumWidth:width,ticksVisible:false,borderVisible:false})}catch(error){console.warn('Indicator plot width sync:',error)}}
+}
+function syncSharedTimeAxisVisibility(){
+ const candidates=[['rsiPanel',state.rsiChart],['macdPanel',state.macdChart],['adxPanel',state.adxChart],['kdjPanel',state.extraCharts?.kdj],['obvPanel',state.extraCharts?.obv],['stochrsiPanel',state.extraCharts?.stochrsi],['cciPanel',state.extraCharts?.cci]];
+ let axisChart=state.priceChart;
+ for(const [panelId,chart] of candidates){const panel=$(panelId);if(panel&&chart&&!panel.hidden)axisChart=chart;}
+ const charts=[...new Set([state.priceChart,...(state.chartTimeScaleCharts||[])].filter(Boolean))];
+ if(state.sharedTimeAxisChart===axisChart)return;
+ for(const chart of charts){const visible=chart===axisChart;try{chart.timeScale().applyOptions({visible,ticksVisible:visible,borderVisible:visible})}catch(error){console.warn('Shared time-axis visibility:',error)}}
+ state.sharedTimeAxisChart=axisChart;
 }
 function syncChartTimeScales(charts){
  const known=state.chartTimeScaleCharts||(state.chartTimeScaleCharts=[]);
@@ -3292,6 +3342,7 @@ function syncChartTimeScales(charts){
    finally{state.chartSyncing=false}
   });
  }
+ syncChartCrosshairs(known);syncIndicatorPriceScaleWidths();syncSharedTimeAxisVisibility();
 }
 function destroyExtraIndicatorChart(){
  for(const chart of Object.values(state.extraCharts||{})){try{chart.remove()}catch(_){}}
@@ -3335,7 +3386,7 @@ function renderExtraChart(type){
  const defs=calculateExtraIndicatorValues(type,candles,state.chartRaw);
  state.extraIndicatorSeriesByType[type]=defs.map(item=>{const series=chart.addLineSeries({color:item.color,lineWidth:2,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false});series.setData(chartSeriesLineData(times,item.values));return series;});
  chart.timeScale().fitContent();syncChartTimeScales([state.priceChart,chart]);
- requestAnimationFrame(()=>{if(state.extraCharts[type]!==chart)return;const w=el.clientWidth||600,h=el.clientHeight||120;chart.applyOptions({width:w,height:h});syncExtraChartToPrice(type);});
+ requestAnimationFrame(()=>{if(state.extraCharts[type]!==chart)return;const w=el.clientWidth||600,h=el.clientHeight||120;chart.applyOptions({width:w,height:h});syncIndicatorPriceScaleWidths();syncSharedTimeAxisVisibility();syncExtraChartToPrice(type);});
  caption.textContent=({kdj:'KDJ (9, 3, 3) · K / D / J',obv:'OBV · баланс обсягу',stochrsi:'StochRSI (14) · шкала 0–100',cci:'CCI (20) · товарний індекс'})[type]||type.toUpperCase();
 }
 function selectChartPanel(type){
@@ -3351,7 +3402,7 @@ function selectChartPanel(type){
  playCoinClick();syncLowerIndicatorPanelVisibility();syncIndicatorVisibility(false);resizeChartPanels();
 }
 function clearChartForPendingLoad(){
- state.chartRequest++;state.chartTimeScaleCharts=[];
+ state.chartRequest++;state.chartTimeScaleCharts=[];state.chartCrosshairCharts=[];state.chartCrosshairSyncing=false;state.sharedTimeAxisChart=null;
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null;}
  for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
  destroyExtraIndicatorChart()
