@@ -2923,6 +2923,27 @@ function applyChartMarkers(){
  state.candleSeries.setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[]);
  
 }
+async function fetchSignalHistoryBackfillBatch(coin,interval,beforeOpenMs,historyStartMs,targetMs,request){
+ const intervalMs=CHART_HISTORY_INTERVAL_MS[interval],pageMs=1000*intervalMs;
+ if(!intervalMs||beforeOpenMs<=targetMs)return [];
+ const urls=[];let cursor=beforeOpenMs;
+ for(let page=0;page<6&&cursor>targetMs&&cursor>historyStartMs;page++){
+  const endMs=cursor-1,startMs=Math.max(historyStartMs,cursor-pageMs);
+  const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)});
+  urls.push('https://data-api.binance.vision/api/v3/klines?'+query.toString());
+  cursor=startMs;
+ }
+ const responses=await Promise.all(urls.map(url=>fetch(url,{cache:'no-store'})));
+ if(request!==state.chartRequest)return null;
+ const rows=[];
+ for(const response of responses){
+  if(!response.ok)throw Error('Binance HTTP '+response.status+' · signal history backfill');
+  const batch=await response.json();
+  if(!Array.isArray(batch))throw Error('Binance повернув некоректну стару історію сигналів');
+  rows.push(...batch.filter(row=>Array.isArray(row)&&Number(row[6])<=Date.now()&&Number(row[0])>=historyStartMs&&Number(row[0])<beforeOpenMs));
+ }
+ return [...new Map(rows.map(row=>[Number(row[0]),row])).values()].sort((a,b)=>Number(a[0])-Number(b[0]));
+}
 async function ensureChartHistoryForSignals(){
  if(state.chartSignalHistoryLoading||!state.priceChart||!state.chartCandles?.length||state.chartCoin!==state.selected)return;
  const interval=state.chartLoadedInterval||state.chartInterval,intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
@@ -2935,7 +2956,7 @@ async function ensureChartHistoryForSignals(){
  try{
   while(request===state.chartRequest&&state.chartHistoryOldestOpenMs>target&&!state.chartHistoryExhausted){
    const before=state.chartHistoryOldestOpenMs,historyStart=state.chartHistoryStartMs;
-   const older=await fetchOlderBinanceChartHistory(coin,interval,before,historyStart,request);
+   const older=await fetchSignalHistoryBackfillBatch(coin,interval,before,historyStart,target,request);
    if(request!==state.chartRequest||!older)break;
    if(!older.length){state.chartHistoryExhausted=true;break;}
    const existing=state.chartRaw||[],mergedMap=new Map();
@@ -2958,7 +2979,7 @@ async function ensureChartHistoryForSignals(){
  }catch(error){
   if(request===state.chartRequest){const message=$('chartMessage');if(message){message.style.display='block';message.textContent='Не вдалося довантажити свічки до історії сигналів: '+(error.message||'Binance error');}}
  }finally{
-  if(request===state.chartRequest)requestAnimationFrame(()=>{state.chartHistorySuppress=false;});
+  if(request===state.chartRequest){state.chartHistoryLoading=false;requestAnimationFrame(()=>{state.chartHistorySuppress=false;});}
   state.chartSignalHistoryLoading=false;
  }
 }
@@ -3121,12 +3142,9 @@ function earliestStrategySignalTimeMs(coin,interval){
 async function fetchBinanceChartHistory(coin,interval,request,requiredSignalTimeMs=null){
  const intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
  if(!intervalMs)throw Error('Непідтримуваний інтервал історії: '+interval);
- const endMs=Date.now(),maxHistoryMs=Math.min(CHART_HISTORY_DAYS*24*60*60*1000,64000*intervalMs),historyStartMs=endMs-maxHistoryMs;
- // Scalping needs a wider initial window because its latest published signals are older.
- const latestPageStartMs=Math.max(historyStartMs,endMs-1000*intervalMs);
- const initialBars=interval==='30m'?3600:1000;
- const startMs=interval==='30m'?Math.max(historyStartMs,endMs-initialBars*intervalMs):latestPageStartMs;
- const batches=[];
+ const endMs=Date.now(),maxHistoryMs=Math.min(CHART_HISTORY_DAYS*24*60*60*1000,64000*intervalMs),historyStartMs=endMs-maxHistoryMs,startMs=endMs-1000*intervalMs;
+ // Open quickly on the newest closed Binance page. Older signal candles load in the background.
+ const initialBars=1000;
  if(initialBars===1000){
   const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',endTime:String(endMs)});
   const response=await fetch('https://data-api.binance.vision/api/v3/klines?'+query.toString(),{cache:'no-store'});
@@ -3134,53 +3152,17 @@ async function fetchBinanceChartHistory(coin,interval,request,requiredSignalTime
   const batch=await response.json();
   if(request!==state.chartRequest)return null;
   if(!Array.isArray(batch))throw Error('Binance повернув некоректну історію');
-  batches.push(batch);
+  const raw=[...new Map(batch.filter(row=>Array.isArray(row)&&Number(row[6])<endMs).map(row=>[Number(row[0]),row])).values()].sort((a,b)=>Number(a[0])-Number(b[0]));
+  if(!raw.length)throw Error('Binance не повернув закритих свічок за доступний період');
+  const latestCloseMs=Number(raw[raw.length-1]?.[6]),maxLatestAgeMs=Math.max(intervalMs*2,2*60*60*1000);
+  if(!Number.isFinite(latestCloseMs)||endMs-latestCloseMs>maxLatestAgeMs)throw Error('Binance повернув застарілі свічки: останнє закриття '+(Number.isFinite(latestCloseMs)?new Date(latestCloseMs).toISOString():'невідоме')+'. Повтори завантаження.');
+  state.chartHistoryStartMs=historyStartMs;
+  state.chartHistoryOldestOpenMs=Number(raw[0][0]);
+  state.chartHistoryExhausted=state.chartHistoryOldestOpenMs<=historyStartMs;
+  return raw;
  }else{
-  const pageSize=1000,pageMs=pageSize*intervalMs,pages=[];
-  for(let pageStart=startMs;pageStart<endMs;pageStart+=pageMs){
-   const pageEnd=Math.min(endMs-1,pageStart+pageMs-1);
-   const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:String(pageSize),startTime:String(pageStart),endTime:String(pageEnd)});
-   pages.push(fetch('https://data-api.binance.vision/api/v3/klines?'+query.toString(),{cache:'no-store'}));
-  }
-  const responses=await Promise.all(pages);
-  if(request!==state.chartRequest)return null;
-  for(const response of responses){
-   if(!response.ok)throw Error('Binance HTTP '+response.status+' · latest candles');
-   const batch=await response.json();
-   if(!Array.isArray(batch))throw Error('Binance повернув некоректну історію');
-   batches.push(batch);
-  }
+  throw Error('Непідтримуваний розмір початкової сторінки Binance');
  }
- const signalStartMs=Number.isFinite(requiredSignalTimeMs)?Math.max(historyStartMs,Math.floor(requiredSignalTimeMs/intervalMs)*intervalMs):null;
- if(signalStartMs!=null&&signalStartMs<startMs){
-  const pageSize=1000,pageMs=pageSize*intervalMs,pending=[];
-  for(let pageStart=signalStartMs;pageStart<startMs;pageStart+=pageMs){
-   const pageEnd=Math.min(startMs-1,pageStart+pageMs-1);
-   const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:String(pageSize),startTime:String(pageStart),endTime:String(pageEnd)});
-   pending.push('https://data-api.binance.vision/api/v3/klines?'+query.toString());
-  }
-  for(let offset=0;offset<pending.length;offset+=6){
-   const group=pending.slice(offset,offset+6);
-   const responses=await Promise.all(group.map(url=>fetch(url,{cache:'no-store'})));
-   if(request!==state.chartRequest)return null;
-   for(const response of responses){
-    if(!response.ok)throw Error('Binance HTTP '+response.status+' · signal history');
-    const batch=await response.json();
-    if(!Array.isArray(batch))throw Error('Binance повернув некоректну історію сигналів');
-    batches.push(batch);
-   }
-  }
- }
- const unique=new Map();
- for(const batch of batches)for(const row of batch)if(Array.isArray(row)&&Number(row[6])<endMs)unique.set(Number(row[0]),row);
- const raw=[...unique.values()].sort((a,b)=>Number(a[0])-Number(b[0]));
- if(!raw.length)throw Error('Binance не повернув закритих свічок за доступний період');
- const latestCloseMs=Number(raw[raw.length-1]?.[6]),maxLatestAgeMs=Math.max(intervalMs*2,2*60*60*1000);
- if(!Number.isFinite(latestCloseMs)||endMs-latestCloseMs>maxLatestAgeMs)throw Error('Binance повернув застарілі свічки: останнє закриття '+(Number.isFinite(latestCloseMs)?new Date(latestCloseMs).toISOString():'невідоме')+'. Повтори завантаження.');
- state.chartHistoryStartMs=historyStartMs;
- state.chartHistoryOldestOpenMs=Number(raw[0][0]);
- state.chartHistoryExhausted=state.chartHistoryOldestOpenMs<=historyStartMs;
- return raw;
 }
 async function fetchOlderBinanceChartHistory(coin,interval,beforeOpenMs,historyStartMs,request){
  const intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
