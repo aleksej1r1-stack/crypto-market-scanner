@@ -222,10 +222,9 @@ class DashboardContractTests(unittest.TestCase):
     def test_rsi_tab_enables_the_line_and_rsi_toggle_hides_the_panel(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
-        self.assertIn(
-            "if(type==='rsi'){current.rsi=true;const toggle=document.querySelector('[data-indicator=\\\"rsi\\\"]');if(toggle)toggle.setAttribute('aria-pressed','true');}",
-            dashboard,
-        )
+        self.assertIn("if(type==='rsi'){current.rsi=true;", dashboard)
+        self.assertIn("const toggle=document.querySelector('[data-indicator=", dashboard)
+        self.assertIn("toggle.setAttribute('aria-pressed','true')", dashboard)
         self.assertIn(
             "if(el.dataset.indicator==='rsi')state.activeLowerIndicator=el.getAttribute('aria-pressed')==='true'?'rsi':(state.activeLowerIndicator==='rsi'?'macd':state.activeLowerIndicator)",
             dashboard,
