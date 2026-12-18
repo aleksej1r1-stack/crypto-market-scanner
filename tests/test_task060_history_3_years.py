@@ -49,7 +49,7 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         initial = html[html.index("async function fetchBinanceChartHistory"):html.index("async function fetchOlderBinanceChartHistory")]
         older = html[html.index("async function fetchOlderBinanceChartHistory"):html.index("function appendChartHistoryRange")]
         self.assertIn("const CHART_HISTORY_DAYS=1096", html)
-        self.assertIn("async function fetchBinanceChartHistory(coin,interval,request)", html)
+        self.assertIn("async function fetchBinanceChartHistory(coin,interval,request,requiredSignalTimeMs=null)", html)
         self.assertIn("limit:'1000'", initial)
         latest_page = initial[initial.index("if(initialBars===1000)"):initial.index("}else{")]
         self.assertNotIn("startTime:String(startMs)", latest_page)
