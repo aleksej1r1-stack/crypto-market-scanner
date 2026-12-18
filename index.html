@@ -1955,7 +1955,7 @@ try{
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'auto'});});
 const COINS=['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'];
-const state={coinScreenTab:'price',data:{},strategyA:null,swing:null,scalping:null,activeStrategyId:'classic_4h',strategyCatalog:null,selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:'4h',chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartBaseMarkers:[],chartSignalMarkers:[],chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false,extraChart:null,activeLowerIndicator:'macd'};
+const state={coinScreenTab:'price',data:{},strategyA:null,swing:null,scalping:null,activeStrategyId:'classic_4h',strategyCatalog:null,selected:'BTC',busy:false,priceBusy:false,analysisUpdated:null,liveDirty:false,liveSocket:null,top100Flow:null,chartInterval:'4h',chartRequest:0,priceChart:null,rsiChart:null,macdChart:null,adxChart:null,candleSeries:null,volumeSeries:null,candleMeta:new Map(),chartCoin:null,chartLoadedInterval:null,chartSeries:{},chartBaseMarkers:[],chartSignalMarkers:[],chartRaw:[],chartCandles:[],selectedCandleTime:null,chartKlineSocket:null,chartSignalHistoryLoading:false,chartSignalHistoryRequest:null,chartResizeObserver:null,chartResizeFrame:null,chartWidths:{},chartSyncing:false,extraChart:null,activeLowerIndicator:'macd'};
 const $=id=>document.getElementById(id);
 
 const fallbackStrategyCatalog={"schema_version":1,"default_strategy_id":"classic_4h","strategies":[{"id":"classic_4h","name":"Medium-term","status":"active","enabled":true,"supported_timeframes":["4h"],"supported_market_modes":["SPOT"],"description":"Серверні стани LONG/HOLD/EXIT за закритими свічками."},{"id":"swing","name":"Swing · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["1d"],"supported_market_modes":["SPOT"],"description":"Денні серверні стани LONG/HOLD/EXIT за закритими свічками; Donchian 55/20 + SMA200."},{"id":"intraday","name":"Intraday","status":"planned","enabled":false,"planned_timeframes":["15m","1h"],"planned_market_modes":["SPOT","FUTURES"],"description":"Готується."},{"id":"scalping","name":"Scalping · Donchian 55/20","status":"active","enabled":true,"supported_timeframes":["30m"],"supported_market_modes":["SPOT"],"description":"Експериментально: BTC/ETH/SOL · Donchian 55/20 + MA200. Не пройшла правило відбору."}]}
@@ -2817,7 +2817,7 @@ function updateChartLivePrice(price){
 function connectChartKline(coin,interval,request){
  const old=state.chartKlineSocket;if(old){try{old.close()}catch(_){}state.chartKlineSocket=null;}
  let ws;
- try{ws=new WebSocket('wss://stream.binance.com:9443/ws/'+coin.toLowerCase()+'usdt@kline_'+interval)}
+ try{ws=new WebSocket('wss://stream.binance.com:9443/ws/'+binanceSpotSymbolForCoin(coin).toLowerCase()+'@kline_'+interval)}
  catch(error){const msg=$('chartMessage');if(msg){msg.style.display='block';msg.textContent='Графік завантажено, але LIVE-з’єднання недоступне: '+(error.message||'WebSocket помилка')};return}
  state.chartKlineSocket=ws;
  ws.onmessage=e=>{
@@ -2880,10 +2880,11 @@ function buildStrategySignalMarkers(coin,candles,interval){
   if(!['LONG','EXIT','HOLD'].includes(side))return;
   const stamp=seconds(stampValue);if(stamp==null)return;
   const time=candleTimeAt(stamp),candle=candleByTime.get(time);if(!candle)return;
-  const price=Number(priceValue)>0?Number(priceValue):Number(candle.close);
+  const candleClose=Number(candle.close),price=Number(priceValue)>0?Number(priceValue):candleClose;
   if(!Number.isFinite(price)||price<=0)return;
+  const priceMatchesCandle=signalPriceMatchesCandle(price,candleClose);
   const key=side+':'+time;if(seen.has(key))return;seen.add(key);
-  details.push({time,side,price});
+  details.push({time,side,price,candleClose,priceMatchesCandle});
   markers.push({time,...markerStyles[side],size:1});
  };
  const eventRows=Array.isArray(item.signal_history)?item.signal_history:[];
@@ -2909,7 +2910,7 @@ function showChartSignalDetails(time){
  if(!matches.length){panel.hidden=true;return false}
  const strategy=state.activeStrategyId==='swing'?'Swing':state.activeStrategyId==='scalping'?'Scalping':'Medium-term';
  const date=new Date(Number(time)*1000).toLocaleDateString('uk-UA',{day:'2-digit',month:'short',year:'numeric'});
- const details=matches.map(signal=>signal.side+' · '+(signal.price>0?fmtPrice(signal.price,state.selected):'ціна недоступна'));
+ const details=matches.map(signal=>signal.side+' · '+(signal.price>0?fmtPrice(signal.price,state.selected):'ціна недоступна')+(signal.priceMatchesCandle?' · ціна свічки підтверджена':' · РОЗБІЖНІСТЬ зі свічкою '+fmtPrice(signal.candleClose,state.selected)));
  panel.textContent=strategy+' · '+date+' · '+details.join(' / ');
  panel.hidden=false;return true;
 }
@@ -2929,7 +2930,7 @@ async function fetchSignalHistoryBackfillBatch(coin,interval,beforeOpenMs,histor
  const urls=[];let cursor=beforeOpenMs;
  for(let page=0;page<6&&cursor>targetMs&&cursor>historyStartMs;page++){
   const endMs=cursor-1,startMs=Math.max(historyStartMs,cursor-pageMs);
-  const query=new URLSearchParams({symbol:coin+'USDT',interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)});
+  const query=new URLSearchParams({symbol:binanceSpotSymbolForCoin(coin),interval,limit:'1000',startTime:String(startMs),endTime:String(endMs)});
   urls.push('https://data-api.binance.vision/api/v3/klines?'+query.toString());
   cursor=startMs;
  }
@@ -2945,14 +2946,14 @@ async function fetchSignalHistoryBackfillBatch(coin,interval,beforeOpenMs,histor
  return [...new Map(rows.map(row=>[Number(row[0]),row])).values()].sort((a,b)=>Number(a[0])-Number(b[0]));
 }
 async function ensureChartHistoryForSignals(){
- if(state.chartSignalHistoryLoading||!state.priceChart||!state.chartCandles?.length||state.chartCoin!==state.selected)return;
+ if(state.chartSignalHistoryLoading||state.chartHistoryLoading||!state.priceChart||!state.chartCandles?.length||state.chartCoin!==state.selected)return;
  const interval=state.chartLoadedInterval||state.chartInterval,intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
  const signalMs=earliestStrategySignalTimeMs(state.selected,interval);
  if(!intervalMs||signalMs==null||!Number.isFinite(state.chartHistoryOldestOpenMs))return;
  const target=Math.max(state.chartHistoryStartMs||0,Math.floor(signalMs/intervalMs)*intervalMs);
  if(target>=state.chartHistoryOldestOpenMs)return;
  const request=state.chartRequest,chart=state.priceChart,coin=state.selected;
- state.chartSignalHistoryLoading=true;state.chartHistoryLoading=true;
+ state.chartSignalHistoryLoading=true;state.chartSignalHistoryRequest=request;state.chartHistoryLoading=true;
  try{
   while(request===state.chartRequest&&state.chartHistoryOldestOpenMs>target&&!state.chartHistoryExhausted){
    const before=state.chartHistoryOldestOpenMs,historyStart=state.chartHistoryStartMs;
@@ -2967,7 +2968,7 @@ async function ensureChartHistoryForSignals(){
    if(added<=0){state.chartHistoryExhausted=true;break;}
    const visible=chart.timeScale().getVisibleLogicalRange();
    state.chartHistorySuppress=true;
-   state.chartRaw=merged;state.chartCandles=merged.map(k=>({time:Math.floor(Number(k[0])/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
+   state.chartRaw=merged;state.chartCandles=merged.map(binanceKlineToChartCandle);
    state.chartHistoryOldestOpenMs=Number(merged[0][0]);
    state.candleSeries?.setData(state.chartCandles);
    if(visible)chart.timeScale().setVisibleLogicalRange({from:visible.from+added,to:visible.to+added});
@@ -2979,8 +2980,11 @@ async function ensureChartHistoryForSignals(){
  }catch(error){
   if(request===state.chartRequest){const message=$('chartMessage');if(message){message.style.display='block';message.textContent='Не вдалося довантажити свічки до історії сигналів: '+(error.message||'Binance error');}}
  }finally{
-  if(request===state.chartRequest){state.chartHistoryLoading=false;requestAnimationFrame(()=>{state.chartHistorySuppress=false;});}
-  state.chartSignalHistoryLoading=false;
+  if(state.chartSignalHistoryRequest===request){
+   state.chartSignalHistoryLoading=false;state.chartSignalHistoryRequest=null;
+   state.chartHistoryLoading=false;
+   if(request===state.chartRequest)requestAnimationFrame(()=>{state.chartHistorySuppress=false;});
+  }
  }
 }
 function rebuildActiveChartMarkers(){
@@ -3087,7 +3091,7 @@ function clearChartForPendingLoad(){
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null;}
  for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
  if(state.extraChart){state.extraChart.remove();state.extraChart=null}
- state.chartCoin=null;state.chartLoadedInterval=null;state.chartRaw=[];state.chartCandles=[];state.chartHistoryLoading=false;state.chartHistoryExhausted=false;state.chartHistorySuppress=false;state.chartHistoryOldestOpenMs=null;state.chartHistoryStartMs=null;state.chartHistoryRequest=null;state.candleMeta.clear();state.chartSeries={};state.chartBaseMarkers=[];state.chartSignalMarkers=[];state.candleSeries=null;state.volumeSeries=null;state.selectedCandleTime=null;
+ state.chartCoin=null;state.chartLoadedInterval=null;state.chartRaw=[];state.chartCandles=[];state.chartHistoryLoading=false;state.chartHistoryExhausted=false;state.chartHistorySuppress=false;state.chartHistoryOldestOpenMs=null;state.chartHistoryStartMs=null;state.chartHistoryRequest=null;state.chartSignalHistoryLoading=false;state.chartSignalHistoryRequest=null;state.candleMeta.clear();state.chartSeries={};state.chartBaseMarkers=[];state.chartSignalMarkers=[];state.candleSeries=null;state.volumeSeries=null;state.selectedCandleTime=null;
  const info=$('candleInfo');if(info)info.innerHTML='<b>Очікування свічок обраної монети</b>';
  const closed=$('lastClosedCandle');if(closed)closed.textContent='Остання закрита свічка: очікування даних';
 
@@ -3124,6 +3128,25 @@ const CHART_HISTORY_INTERVAL_MS={'1m':60*1000,'3m':3*60*1000,'5m':5*60*1000,'15m
 function nextBinanceChartCursor(openTime,interval,intervalMs){
  if(interval!=='1M')return openTime+intervalMs;
  const date=new Date(openTime);date.setUTCMonth(date.getUTCMonth()+1);return date.getTime();
+}
+function binanceSpotSymbolForCoin(coin){
+ if(!COINS.includes(coin))throw Error('Невідома монета для Binance Spot: '+String(coin));
+ return coin+'USDT';
+}
+function binanceKlineToChartCandle(row){
+ if(!Array.isArray(row)||row.length<7)throw Error('Binance повернув некоректну свічку');
+ const openTime=Number(row[0]),closeTime=Number(row[6]),open=Number(row[1]),high=Number(row[2]),low=Number(row[3]),close=Number(row[4]);
+ if(!Number.isFinite(openTime)||!Number.isFinite(closeTime)||closeTime<openTime||
+    ![open,high,low,close].every(value=>Number.isFinite(value)&&value>0)||
+    high<Math.max(open,close,low)||low>Math.min(open,close,high)){
+  throw Error('Binance Spot OHLC не пройшов перевірку цілісності');
+ }
+ return{time:Math.floor(openTime/1000),open,high,low,close};
+}
+function signalPriceMatchesCandle(signalPrice,candleClose){
+ const signal=Number(signalPrice),close=Number(candleClose);
+ if(!Number.isFinite(signal)||!Number.isFinite(close)||signal<=0||close<=0)return false;
+ return Math.abs(signal-close)<=Math.max(1e-8,Math.abs(close)*1e-8);
 }
 function earliestStrategySignalTimeMs(coin,interval){
  if(!strategySignalTimeframeMatches(state.activeStrategyId,interval))return null;
@@ -3275,7 +3298,7 @@ async function loadScalpingCandlestickChart(){
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
  try{
   const raw=await fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval));if(request!==state.chartRequest||!raw)return;
-  const candles=raw.map(k=>({time:Math.floor(Number(k[0])/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]})),volumes=raw.map(k=>+k[5]),times=candles.map(c=>c.time),closes=candles.map(c=>c.close);
+  const candles=raw.map(binanceKlineToChartCandle),volumes=raw.map(k=>+k[5]),times=candles.map(c=>c.time),closes=candles.map(c=>c.close);
   const upper=candles.map((c,i)=>i<55?null:Math.max(...candles.slice(i-55,i).map(x=>x.high))),lower=candles.map((c,i)=>i<20?null:Math.min(...candles.slice(i-20,i).map(x=>x.low))),average=sma(closes,200);
   for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
   state.chartSeries={};state.chartBaseMarkers=[];state.chartSignalMarkers=[];state.candleSeries=null;state.volumeSeries=null;state.chartWidths={};state.chartRaw=raw.map(k=>k.slice());state.chartCandles=candles;setCandleMetaFromKlines(raw);
