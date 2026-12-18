@@ -2,7 +2,8 @@ name: Market overview and Pages deploy
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/5 * * * *"
+    # Staggered 10-minute cadence; avoid simultaneous scheduled jobs.
+    - cron: "3,13,23,33,43,53 * * * *"
   push:
     branches: [main]
     paths:

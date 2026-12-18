@@ -2,7 +2,8 @@ name: Market refresh watchdog
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    # Run between collector cycles so stale data can be recovered.
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
