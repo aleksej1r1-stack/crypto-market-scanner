@@ -20,8 +20,10 @@ class StrategiesMenuTask036Tests(unittest.TestCase):
         self.assertIn("strategy-choice planned", intraday.group(0))
 
     def test_strategies_menu_starts_collapsed_and_toggles(self):
-        self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
-        self.assertIn("strategyMenu.hidden=key==='strategies'", HTML)
+        self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel"', HTML)
+        self.assertNotIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
+        self.assertIn("strategyMenu.hidden=key!=='strategies'", HTML)
+        self.assertIn("strategyMenu.hidden=false", HTML)
         self.assertIn("aria-expanded", HTML)
 
     def test_strategy_screen_contains_three_boards_and_chart(self):

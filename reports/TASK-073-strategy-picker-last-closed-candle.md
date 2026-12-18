@@ -12,6 +12,7 @@ Fix only strategy-picker visibility and the last-closed-candle status line. Stra
 - Tab activation shows it on Strategies and hides it only when leaving that view.
 - Selecting a strategy no longer closes the picker.
 - Call the existing candle-label updater in Swing and Scalping after their Binance history request succeeds. Medium-term behavior is retained.
+- Update three historical UI contract tests that required the now-obsolete collapsed picker. They now assert visible-by-default behavior.
 - Strategy formulas, Binance requests, signal markers and history loading remain unchanged.
 - No workflow files modified. The existing single inline application script is retained.
 
@@ -21,7 +22,7 @@ Fix only strategy-picker visibility and the last-closed-candle status line. Stra
 - Medium-term 4h, Swing 1d and Scalping 30m: label is populated from the latest closed Binance kline (open timestamp for date, close field for price).
 - Requested historical markers remain untouched: Medium-term 26/28 Sep 2026, Swing 29 Oct 2026, Scalping 21–22 Oct 2026.
 
-## Verification limitations
-- Source-level checks: performed.
-- GitHub Actions: to be recorded after the branch commit runs the repository's existing workflows.
-- Physical Android device/browser validation: unavailable in this execution environment and is not claimed as passed. Owner should verify on Android after Pages deployment.
+## Verification
+- Initial GitHub Actions run failed only because three pre-existing UI tests asserted that the strategy picker must be hidden/collapsed. Those tests were updated to the new explicitly requested behavior; production logic was not changed to satisfy obsolete assertions.
+- A new Actions run will verify the updated suite.
+- Physical Android device/browser validation is unavailable in this execution environment and is not claimed as passed. Owner should verify on Android after Pages deployment.
