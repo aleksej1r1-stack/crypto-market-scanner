@@ -73,7 +73,7 @@ class Task084IndicatorPanelAlignmentTests(unittest.TestCase):
         self.assertIn("addChartTimeAnchor(rsiChart,times)", function_body("addStrategyIndicatorPanels"))
         self.assertIn("addChartTimeAnchor(macdChart,times)", function_body("addStrategyIndicatorPanels"))
         self.assertIn("addChartTimeAnchor(chart,times)", function_body("renderExtraChart"))
-        self.assertIn("addChartTimeAnchor(ac,times)", HTML)
+        self.assertIn("addChartTimeAnchor(rc,times);addChartTimeAnchor(mc,times);addChartTimeAnchor(ac,times)", HTML)
 
     def test_logical_range_and_crosshair_are_synchronized_for_every_registered_chart(self):
         sync = function_body("syncChartTimeScales")
