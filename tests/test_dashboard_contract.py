@@ -196,7 +196,8 @@ class DashboardContractTests(unittest.TestCase):
             "const initialBars=state.activeStrategyId==='scalping'&&interval==='30m'?240:1000;",
             dashboard,
         )
-        self.assertIn("interval,limit:String(initialBars),endTime:String(endMs)", dashboard)
+        self.assertIn("const requestLimit=Math.min(1000,initialBars+1);", dashboard)
+        self.assertIn(".slice(-initialBars)", dashboard)
         self.assertIn(
             "state.activeStrategyId==='scalping'&&interval==='30m'?250:1000",
             dashboard,
