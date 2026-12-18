@@ -9,7 +9,10 @@ SCANNER = Path("scanner.py").read_text(encoding="utf-8")
 class Task059StrategiesMenuChartTests(unittest.TestCase):
     def test_strategies_tab_and_four_menu_choices_are_english_and_timeframed(self):
         self.assertIn("['strategies','Strategies','Strategies'", HTML)
-        self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
+        self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel"', HTML)
+        self.assertNotIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
+        self.assertIn("strategyMenu.hidden=key!=='strategies'", HTML)
+        self.assertIn("strategyMenu.hidden=false", HTML)
         self.assertIn('<strong>Medium-term</strong>', HTML)
         self.assertIn('<strong>Swing</strong>', HTML)
         self.assertIn('<strong>Scalping</strong>', HTML)

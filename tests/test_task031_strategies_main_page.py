@@ -10,7 +10,8 @@ CATALOG = json.loads(Path("strategy-catalog.json").read_text(encoding="utf-8"))
 class StrategiesMainPageTests(unittest.TestCase):
     def test_strategies_menu_replaces_classic_mode(self):
         self.assertIn("['strategies','Strategies','Strategies'", HTML)
-        self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
+        self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel"', HTML)
+        self.assertNotIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
         self.assertEqual(len(re.findall(r'data-strategy-select=', HTML)), 4)
         for label in ("Medium-term", "Swing", "Scalping", "Intraday"):
             self.assertIn("<strong>" + label + "</strong>", HTML)
