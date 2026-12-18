@@ -18,5 +18,5 @@
 
 - Regression tests cover tab/toggle state, fixed RSI scale, and RSI time-range alignment.
 - Exactly one inline script remains; workflow files are not changed.
-- GitHub Actions run details will be added after the PR validation completes.
+- GitHub Actions PR validation for implementation/test commit `45cf9ced4fb5c7fefe1558204e0b360b02356b86`: run **50321592846 — SUCCESS**; **412 tests passed**; dashboard JavaScript and Cloudflare Worker syntax validated; 128 DOM IDs checked. The follow-up report-only commit records this result.
 - No physical Android device was available for hands-on testing. The owner should verify the deployed RSI panels on the phone after merge.
