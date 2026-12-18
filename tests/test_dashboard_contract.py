@@ -264,9 +264,10 @@ class DashboardContractTests(unittest.TestCase):
             dashboard,
         )
         self.assertIn(
-            "$('macdPanel').hidden=!enabled.macd||state.activeLowerIndicator!=='macd'",
+            "function syncLowerIndicatorPanelVisibility()",
             dashboard,
         )
+        self.assertIn("macd:'macdPanel'", dashboard)
         self.assertIn(
             "['macdHist','macdLine','macdSignal'].forEach(k=>show(k,enabled.macd))",
             dashboard,
