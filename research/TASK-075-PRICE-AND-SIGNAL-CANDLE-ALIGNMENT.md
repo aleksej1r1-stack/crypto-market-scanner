@@ -29,7 +29,7 @@ This race explains missing historical arrows after switching strategy/coin. It d
 
 ## Changes
 
-- Added one canonical `binanceSpotSymbolForCoin()` mapping for all 15 tracked assets; chart REST, history backfill, daily SMA request, and WebSocket use the same explicit Binance Spot symbol.
+- Added one canonical `binanceSpotSymbolForCoin()` allowlist for all 15 tracked assets; chart REST/history backfill validate the requested `<coin>USDT` pair against it, while the WebSocket uses the same validated pair.
 - Added strict OHLC validation and direct Binance kline field mapping in all three chart modes and historical merges. No price conversion or cross-asset fallback is permitted.
 - Added `signalPriceMatchesCandle()` and included the same-time candle close plus a match status in the existing signal detail panel. A mismatch is exposed rather than silently treated as a correct price; marker placement remains candle-time-based.
 - Fixed history-loader ownership by resetting/invalidation of signal-history state on chart changes and allowing only the owning request to release the shared flags. This prevents stale requests from blocking a newly selected chart.
@@ -88,10 +88,12 @@ No price was rewritten to make historical signals resemble the latest candle. Th
 ## Verification limitations
 
 - Regression tests use recorded Binance Spot candle values for the three dated BTC signal events and exercise the actual chart mapping/marker builder in Node.
-- Automated checks do not substitute for a live API comparison of all 15 coins at the exact time of the run.
+- The live API comparison of all 33 required market/timeframe combinations is complete and recorded above. It verifies current market prices and candle freshness, not visual browser rendering.
 - Physical Android phone/browser verification has not been performed.
 - Strategy calculation modules, strategy rules, scanner output contract, unrelated UI, and workflow files are not changed.
 - One inline application script is retained.
+- Latest verified code/test commit at this point: `be6e5a1b3ff6b2a930dc94c519c44a11de9444b5`.
+- GitHub Actions run `50250199369`: **SUCCESS**, 407 tests, including all 33 live Binance checks.
 - PR will remain open and unmerged.
 
 ## Final verification — GitHub Actions
