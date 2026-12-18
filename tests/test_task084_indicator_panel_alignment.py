@@ -59,6 +59,19 @@ class Task084IndicatorPanelAlignmentTests(unittest.TestCase):
         self.assertIn("syncIndicatorPriceScaleWidths()", resize)
         self.assertIn("syncSharedTimeAxisVisibility()", resize)
 
+    def test_every_indicator_chart_has_all_candle_times_even_during_calculation_warmup(self):
+        anchor = function_body("addChartTimeAnchor")
+        self.assertIn("times.map(time=>({time,value:0}))", anchor)
+        self.assertIn("lineVisible:false", anchor)
+        refresh = function_body("refreshChartTimeAnchors")
+        self.assertIn("state.chartTimeAnchors.values()", refresh)
+        self.assertIn("refreshChartTimeAnchors(times)", function_body("updateChartSeriesForHistory"))
+        self.assertIn("refreshChartTimeAnchors(candles.map(c=>c.time))", function_body("refreshLiveChartIndicators"))
+        self.assertIn("addChartTimeAnchor(rsiChart,times)", function_body("addStrategyIndicatorPanels"))
+        self.assertIn("addChartTimeAnchor(macdChart,times)", function_body("addStrategyIndicatorPanels"))
+        self.assertIn("addChartTimeAnchor(chart,times)", function_body("renderExtraChart"))
+        self.assertIn("addChartTimeAnchor(ac,times)", HTML)
+
     def test_logical_range_and_crosshair_are_synchronized_for_every_registered_chart(self):
         sync = function_body("syncChartTimeScales")
         crosshair = function_body("syncChartCrosshairs")
@@ -73,6 +86,7 @@ class Task084IndicatorPanelAlignmentTests(unittest.TestCase):
         for name in ("state.candleSeries", "state.chartSeries.rsi", "state.chartSeries.macdHist", "state.chartSeries.adx", "state.extraIndicatorSeriesByType"):
             self.assertIn(name, series)
         value = function_body("chartCrosshairValue")
+        self.assertIn("state.chartTimeAnchors?.get(chart)", series)
         self.assertIn("item.time", value)
         self.assertIn("item.close??item.open", value)
 
