@@ -90,12 +90,9 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
         self.assertGreater(output["result"]["scalping"]["count"], 0)
         self.assertEqual(output["scalpingFirst1000"], 0)
 
-    def test_mobile_signal_hint_can_expose_latest_offscreen_markers(self):
-        hint = js_function(HTML, "syncChartSignalHint")
-        self.assertIn("chartSignalHint", hint)
-        self.assertIn("Показати стрілку", HTML)
-        self.assertIn("jumpToLatestChartSignal", HTML)
-        self.assertIn("@media(max-width:600px){.chart-signal-hint:not([hidden]){display:flex}}", HTML)
+    def test_signal_markers_are_directly_visible_without_a_mobile_jump_hint(self):
+        for stale in ("chartSignalHint", "chartSignalJump", "jumpToLatestChartSignal", "syncChartSignalHint", "Показати стрілку"):
+            self.assertNotIn(stale, HTML)
 
     def test_scalping_initial_history_expands_without_changing_strategy_rules(self):
         history = js_function(HTML, "fetchBinanceChartHistory")
@@ -105,16 +102,11 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
         self.assertIn("state.chartHistoryStartMs=historyStartMs", history)
         self.assertIn("fetchOlderBinanceChartHistory", HTML)
 
-    def test_phone_chart_layout_refreshes_the_latest_signal_jump_hint(self):
-        medium_start = HTML.index("async function loadCandlestickChart()")
-        medium_end = HTML.index("\nfunction updateAnalysisFreshness", medium_start)
-        medium = HTML[medium_start:medium_end]
-        scalp_start = HTML.index("async function loadScalpingCandlestickChart()")
-        scalp_end = HTML.index("\nasync function loadSwingCandlestickChart()", scalp_start)
-        scalping = HTML[scalp_start:scalp_end]
-        self.assertIn("syncChartSignalHint()", medium)
-        self.assertIn("fitPriceChart(pc,el,candles,50,360);syncChartSignalHint()", scalping)
-        self.assertIn("jumpToLatestChartSignal", HTML)
+    def test_phone_chart_layout_positions_latest_candles(self):
+        medium = js_function(HTML, "loadCandlestickChart")
+        scalping = js_function(HTML, "loadScalpingCandlestickChart")
+        self.assertIn("positionLatestCandleCenter()", medium)
+        self.assertIn("fitPriceChart(pc,el,candles,50,360)", scalping)
 
     def test_only_native_strategy_timeframes_show_arrows_and_swing_is_preserved(self):
         matcher = js_function(HTML, "strategySignalTimeframeMatches")

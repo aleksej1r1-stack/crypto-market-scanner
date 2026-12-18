@@ -51,8 +51,10 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         self.assertIn("const CHART_HISTORY_DAYS=1096", html)
         self.assertIn("async function fetchBinanceChartHistory(coin,interval,request)", html)
         self.assertIn("limit:'1000'", initial)
-        self.assertIn("startTime:String(startMs)", initial)
-        self.assertIn("endTime:String(endMs)", initial)
+        latest_page = initial[initial.index("if(initialBars===1000)"):initial.index("}else{")]
+        self.assertNotIn("startTime:String(startMs)", latest_page)
+        self.assertIn("endTime:String(endMs)", latest_page)
+        self.assertIn("maxLatestAgeMs", initial)
         self.assertNotIn("while(cursor", initial)
         self.assertIn("async function fetchOlderBinanceChartHistory", older)
         self.assertIn("endTime:String(endMs)", older)
