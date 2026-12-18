@@ -33,3 +33,17 @@ Repair only chart indicator panels in Medium-term (4h), Swing (1d), and Scalping
 - The successful run validates implementation and regression-test commit `8bbd61c173d827d9312b938fbf01807bbbf04f1c`.
 - An earlier run (`50327820962`) exposed three stale assertions that still expected the old RSI-only visibility path and duplicate RSI labels. Those test expectations were updated; the successful rerun above passed.
 - This report-only follow-up commit records the successful run; it does not change application code.
+
+
+## Follow-up — one visible lower indicator at a time
+The owner reported that RSI remained visible above KDJ on the phone. The follow-up fix makes lower-panel visibility exclusive:
+- RSI is hidden in the initial HTML state (MACD is the default selected panel).
+- A single `syncLowerIndicatorPanelVisibility()` maps the active tab to exactly one visible panel among MACD, RSI, KDJ, OBV, StochRSI, and CCI.
+- Every non-selected panel gets both the `hidden` attribute and an inline `display:none!important` guard. This prevents strategy-mode CSS display rules from keeping an inactive panel visible.
+- Selecting a panel applies exclusivity immediately and again after the indicator-specific chart is rendered.
+- Added a regression test for exclusive visibility and initial RSI hidden state.
+
+No strategy calculations, prices/candles, signal arrows, or blue tap feedback were changed. Android physical-device verification remains unperformed and is not claimed.
+
+Follow-up implementation/test commit: `86b7b02f3caa70870508fc85fa662cd1c5916e16`.
+Follow-up GitHub Actions run: pending at report update.
