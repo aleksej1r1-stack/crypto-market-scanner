@@ -508,4 +508,63 @@ function registerKDJ(chart) {
   chart.registerIndicator(new CryptoScannerKDJ());
 }
 
-export { ChartWidget, registerKDJ, uk };
+// Native wheel handling varies with the host page's scroll policy. Keep desktop
+// zoom on the chart itself and ease toward a small target range on each wheel tick.
+function attachSmoothWheelZoom(host, chart) {
+  let targetSpan = null;
+  let anchor = null;
+  let frame = 0;
+  let disposed = false;
+
+  const onWheel = event => {
+    const range = chart.getVisibleTimeRange();
+    if (!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) return;
+    const span = range.to - range.from;
+    if (!(span > 0)) return;
+
+    event.preventDefault();
+    let delta = event.deltaY;
+    if (event.deltaMode === 1) delta *= 16;
+    else if (event.deltaMode === 2) delta *= Math.max(1, host.clientHeight);
+
+    if (targetSpan === null) {
+      targetSpan = span;
+      anchor = (range.from + range.to) / 2;
+    }
+    targetSpan = Math.min(span * 100, Math.max(span / 100, targetSpan * Math.exp(delta * 0.00035)));
+    if (!frame) frame = requestAnimationFrame(animate);
+  };
+
+  function animate() {
+    frame = 0;
+    if (disposed || targetSpan === null) return;
+    const range = chart.getVisibleTimeRange();
+    if (!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) {
+      targetSpan = null;
+      anchor = null;
+      return;
+    }
+    const currentSpan = range.to - range.from;
+    const nextSpan = currentSpan + (targetSpan - currentSpan) * 0.24;
+    chart.setVisibleRange(anchor - nextSpan / 2, anchor + nextSpan / 2);
+    if (Math.abs(targetSpan - nextSpan) / targetSpan > 0.001) {
+      frame = requestAnimationFrame(animate);
+    } else {
+      chart.setVisibleRange(anchor - targetSpan / 2, anchor + targetSpan / 2);
+      targetSpan = null;
+      anchor = null;
+    }
+  }
+
+  host.addEventListener('wheel', onWheel, { passive: false, capture: true });
+  return () => {
+    disposed = true;
+    host.removeEventListener('wheel', onWheel, true);
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    targetSpan = null;
+    anchor = null;
+  };
+}
+
+export { ChartWidget, registerKDJ, attachSmoothWheelZoom, uk };
