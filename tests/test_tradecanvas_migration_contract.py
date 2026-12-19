@@ -59,7 +59,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("function tradeCanvasEnabledIndicatorCount()", HTML)
         self.assertIn("const priceHeight=mobile?420:520", HTML)
         self.assertIn("const paneHeight=mobile?82:104", HTML)
-        self.assertIn("chart.setPageScroll(true)", HTML)
+        self.assertIn("chart.setPageScroll(false)", HTML)
         self.assertNotIn("chart.scrollBars(23)", HTML)
         self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
         self.assertIn("function applyTradeCanvasDefaultViewport(chart,host,request)", HTML)
