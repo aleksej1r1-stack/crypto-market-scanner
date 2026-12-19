@@ -19,10 +19,11 @@ class Task086ChartSettingsTests(unittest.TestCase):
                 self.assertIn(f'id="{control}"', HTML)
 
     def test_indicator_settings_include_period_color_width_and_toggle(self):
-        self.assertIn("data-setting-field='enabled'", HTML)
-        self.assertIn("data-setting-field='period'", HTML)
-        self.assertIn("data-setting-field='color'", HTML)
-        self.assertIn("data-setting-field='width'", HTML)
+        self.assertIn("input.dataset.settingField=field", HTML)
+        self.assertIn("['enabled','Вкл.','checkbox'", HTML)
+        self.assertIn("['period','Період','number'", HTML)
+        self.assertIn("['color','Колір','color'", HTML)
+        self.assertIn("['width','Товщина','number'", HTML)
         self.assertIn("chartIndicatorSettings", HTML)
 
     def test_rsi_and_macd_parameters_are_wired_to_calculation(self):
