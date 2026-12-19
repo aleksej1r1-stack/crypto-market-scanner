@@ -58,7 +58,7 @@ def _clean_candles(rows, as_of_ms):
     return list(dedup.values())
 
 
-def _trade(position, exit_candle, exit_reason):
+def _trade(position, exit_candle, exit_reason, exit_event):
     exit_price = exit_candle["open"]
     quantity = position["quantity"]
     gross = (exit_price - position["entry_price"]) * quantity
@@ -67,7 +67,11 @@ def _trade(position, exit_candle, exit_reason):
     net = gross - entry_fee - exit_fee
     return {
         "symbol": position["symbol"],
+        "signal_timestamp": position["signal_timestamp"],
+        "signal_price": position["signal_price"],
         "entry_timestamp": position["entry_timestamp"],
+        "exit_signal_timestamp": _timestamp_ms(exit_event.get("time")),
+        "exit_signal_price": exit_event.get("price"),
         "exit_timestamp": exit_candle["open_time"],
         "entry_price": position["entry_price"],
         "exit_price": exit_price,
@@ -118,9 +122,10 @@ def _replay_symbol(symbol, rows, events, as_of_ms):
                 "entry_price": entry_price,
                 "quantity": quantity,
                 "signal_timestamp": signal_time,
+                "signal_price": event.get("price"),
             }
         elif event["side"] == "EXIT" and position is not None:
-            trades.append(_trade(position, fill_candle, "Стратегічний EXIT"))
+            trades.append(_trade(position, fill_candle, "Стратегічний EXIT", event))
             position = None
 
     open_position = None
@@ -131,6 +136,8 @@ def _replay_symbol(symbol, rows, events, as_of_ms):
         unrealized = (mark - position["entry_price"]) * position["quantity"] - entry_fee - estimated_exit_fee
         open_position = {
             "symbol": symbol,
+            "signal_timestamp": position["signal_timestamp"],
+            "signal_price": position["signal_price"],
             "entry_timestamp": position["entry_timestamp"],
             "entry_price": position["entry_price"],
             "mark_timestamp": candles[-1]["close_time"],
@@ -288,6 +295,7 @@ def build_strategy_statistics(
         "eligible_symbols": eligible_symbols,
         "insufficient_symbols": insufficient_symbols,
         "windows": windows,
+        "trade_history": sorted(all_trades, key=lambda item: (item["exit_timestamp"], item["symbol"])),
         "by_symbol": by_symbol,
         "open_positions": open_positions,
         "open_position_count": len(open_positions),
