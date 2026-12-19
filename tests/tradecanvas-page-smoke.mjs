@@ -67,9 +67,9 @@ const scannerData = {
   assets: [],
   marketData: {},
   health: {},
-  strategyA: { states: { BTC: signalState } },
-  swing: { states: { BTC: signalStateFor(dailyRows) } },
-  scalping: { states: { BTC: signalStateFor(thirtyMinuteRows) } }
+  strategyA: { states: { BTC: signalState, ETH: signalStateFor(fourHourRows) } },
+  swing: { states: { BTC: signalStateFor(dailyRows), ETH: signalStateFor(dailyRows) } },
+  scalping: { states: { BTC: signalStateFor(thirtyMinuteRows), ETH: signalStateFor(thirtyMinuteRows) } }
 };
 
 await new Promise(resolveListen => server.listen(0, '127.0.0.1', resolveListen));
@@ -331,6 +331,7 @@ try {
       const title = document.querySelector('#chartTitle')?.textContent || '';
       return title.includes('ETH/USDT') && title.includes(name) && title.includes(interval);
     }, { name: scenario.name, interval: scenario.interval }, { timeout: 30000 });
+    assert.equal(await page.evaluate(() => window.tradeCanvasMirrorChart.getSignalMarkers().length), 3);
   }
   assert.deepEqual(pageErrors, []);
   console.log('TradeCanvas layout smoke passed: 390x844 and 1440px, six bottom panes, axis range, settings fit, all three strategy timeframes, interval switching, coin tap and signal timeframe gate.');
