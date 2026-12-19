@@ -49,23 +49,27 @@ const fourHourRows = makeRows(260, intervalMs, lastOpen);
 const olderFourHourRows = makeRows(1000, intervalMs, Number(fourHourRows[0][0]) - intervalMs);
 const dayMs = 24 * 60 * 60 * 1000;
 const dailyRows = makeRows(260, dayMs, Math.floor(now / dayMs) * dayMs - dayMs);
-const signalState = {
+const thirtyMinuteMs = 30 * 60 * 1000;
+const thirtyMinuteRows = makeRows(260, thirtyMinuteMs, Math.floor(now / thirtyMinuteMs) * thirtyMinuteMs - thirtyMinuteMs);
+const oneHourRows = makeRows(260, 60 * 60 * 1000, Math.floor(now / (60 * 60 * 1000)) * (60 * 60 * 1000) - 60 * 60 * 1000);
+const signalStateFor = rows => ({
   status: 'HOLD',
-  entry_price: Number(fourHourRows.at(-1)[4]),
-  last_closed_at: Number(fourHourRows.at(-1)[0]),
+  entry_price: Number(rows.at(-1)[4]),
+  last_closed_at: Number(rows.at(-1)[0]),
   signal_history: [
-    { side: 'LONG', time: Number(fourHourRows[40][0]), price: Number(fourHourRows[40][4]) },
-    { side: 'EXIT', time: Number(fourHourRows[80][0]), price: Number(fourHourRows[80][4]) }
+    { side: 'LONG', time: Number(rows[40][0]), price: Number(rows[40][4]) },
+    { side: 'EXIT', time: Number(rows[80][0]), price: Number(rows[80][4]) }
   ]
-};
+});
+const signalState = signalStateFor(fourHourRows);
 const scannerData = {
   generatedAt: now,
   assets: [],
   marketData: {},
   health: {},
-  strategyA: { states: { BTC: signalState } },
-  swing: { states: {} },
-  scalping: { states: {} }
+  strategyA: { states: { BTC: signalState, ETH: signalStateFor(fourHourRows) } },
+  swing: { states: { BTC: signalStateFor(dailyRows), ETH: signalStateFor(dailyRows) } },
+  scalping: { states: { BTC: signalStateFor(thirtyMinuteRows), ETH: signalStateFor(thirtyMinuteRows) } }
 };
 
 await new Promise(resolveListen => server.listen(0, '127.0.0.1', resolveListen));
@@ -84,7 +88,7 @@ try {
   await page.route('https://data-api.binance.vision/api/v3/klines?*', route => {
     const url = new URL(route.request().url());
     const interval = url.searchParams.get('interval');
-    const rows = url.searchParams.has('startTime') ? olderFourHourRows : interval === '1d' ? dailyRows : fourHourRows;
+    const rows = url.searchParams.has('startTime') && interval === '4h' ? olderFourHourRows : interval === '1d' ? dailyRows : interval === '30m' ? thirtyMinuteRows : interval === '1h' ? oneHourRows : fourHourRows;
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
   });
   const tickerRows = ['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'].map((coin,index)=>({
@@ -151,16 +155,22 @@ try {
   assert.ok(result.tradeCanvasVisible);
   assert.ok(result.hostHeight > 200);
 
+  await page.evaluate(() => {
+    window.tradeCanvasIndicatorPlacements = [];
+    const chart = window.tradeCanvasMirrorChart;
+    const original = chart.addIndicator.bind(chart);
+    chart.addIndicator = (id, params, position) => {
+      window.tradeCanvasIndicatorPlacements.push({ id, position: position ?? null });
+      return original(id, params, position);
+    };
+  });
   const indicatorConsoleErrors = [];
   page.on('console', message => { if (message.type() === 'error') indicatorConsoleErrors.push(message.text()); });
   try {
     for (const type of ['rsi', 'macd', 'kdj', 'obv', 'stochrsi', 'cci']) {
       const button = page.locator('[data-chart-panel="' + type + '"]');
-      const present = await page.evaluate(name => !!window.tradeCanvasIndicatorIds?.[name], type);
-      if (!present) {
-        if (await button.getAttribute('aria-pressed') === 'true') await button.click();
-        await button.click();
-      }
+      if (await button.getAttribute('aria-pressed') === 'true') await button.click();
+      await button.click();
       await page.waitForFunction(name => !!window.tradeCanvasIndicatorIds?.[name], type, { timeout: 5000 });
     }
   } catch (error) {
@@ -172,6 +182,55 @@ try {
     console.error('TradeCanvas indicator diagnostics', JSON.stringify(diagnostics), indicatorConsoleErrors.join(' | '));
     throw error;
   }
+  await page.evaluate(() => {
+    const chart = window.tradeCanvasMirrorChart;
+    const bars = chart.getData();
+    const firstTime = bars[Math.max(0, bars.length - 60)].time;
+    const lastTime = bars.at(-1).time;
+    const span = lastTime - firstTime;
+    window.tradeCanvasViewportEvent = null;
+    chart.on('visibleRangeChange', event => {
+      window.tradeCanvasViewportEvent = event.payload || event;
+    });
+    chart.setVisibleRange(firstTime, lastTime);
+    chart.scrollBars(23);
+  });
+  await page.waitForFunction(() => {
+    const range = window.tradeCanvasViewportEvent;
+    return range && Number.isFinite(Number(range.from)) && Number.isFinite(Number(range.to)) && Number(range.to) > Number(range.from);
+  }, null, { timeout: 5000 });
+  const indicatorLayout = await page.evaluate(() => {
+    const host = document.querySelector('#tradeCanvasMirror');
+    const chart = window.tradeCanvasMirrorChart;
+    const bars = chart.getData();
+    const viewport = window.tradeCanvasViewportEvent;
+    // visibleRangeChange reports viewport bar indices, including empty future space.
+    const ratio = viewport ? (bars.length - 1 - Number(viewport.from)) / 59 : 0;
+    const sidebar = host.querySelector('[data-tcw-part~="sidebar"]');
+    return {
+      placements: window.tradeCanvasIndicatorPlacements,
+      indicatorCount: Number(host.dataset.indicatorPanels),
+      hostHeight: host.getBoundingClientRect().height,
+      hostWidth: host.getBoundingClientRect().width,
+      scrollWidth: host.scrollWidth,
+      latestBarRatio: ratio,
+      viewportEvent: viewport,
+      visibleTimeRange: chart.getVisibleTimeRange(),
+      sidebarWidth: sidebar ? sidebar.getBoundingClientRect().width : null,
+      sidebarButtons: sidebar ? [...sidebar.querySelectorAll('button')].map(button => button.getBoundingClientRect().width) : []
+    };
+  });
+  assert.equal(indicatorLayout.indicatorCount, 6, JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.hostHeight >= 480 + 6 * 128, JSON.stringify(indicatorLayout));
+  assert.equal(indicatorLayout.placements.length, 6, JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.placements.every(item => item.position === 'bottom'), JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.latestBarRatio > 0.55 && indicatorLayout.latestBarRatio < 0.75, JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.scrollWidth <= indicatorLayout.hostWidth + 2, JSON.stringify(indicatorLayout));
+  if (indicatorLayout.sidebarWidth !== null) assert.ok(indicatorLayout.sidebarWidth <= 40, JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.sidebarButtons.every(width => width <= 32), JSON.stringify(indicatorLayout));
+  const desktop = await page.evaluate(() => ({ width: innerWidth, hostWidth: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().width }));
+  assert.ok(desktop.hostWidth > 700 && desktop.hostWidth <= desktop.width, JSON.stringify(desktop));
+
   await page.evaluate(() => {
     const bars = window.tradeCanvasMirrorChart.getData();
     window.tradeCanvasMirrorChart.setVisibleRange(bars[0].time, bars[30].time);
@@ -193,13 +252,89 @@ try {
   await page.waitForTimeout(300);
   const mobile = await page.evaluate(() => {
     const host = document.querySelector('#tradeCanvasMirror');
-    return { viewport: innerWidth, width: host.getBoundingClientRect().width, scrollWidth: host.scrollWidth, height: host.getBoundingClientRect().height };
+    const settings = document.querySelector('#chartSettingsPanel');
+    const sidebar = host.querySelector('[data-tcw-part~="sidebar"]');
+    return {
+      viewport: innerWidth, viewportHeight: innerHeight, width: host.getBoundingClientRect().width,
+      scrollWidth: host.scrollWidth, height: host.getBoundingClientRect().height,
+      settingsWidth: settings.getBoundingClientRect().width,
+      settingsScrollWidth: settings.scrollWidth,
+      sidebarWidth: sidebar ? sidebar.getBoundingClientRect().width : null
+    };
   });
+  assert.equal(mobile.viewport, 390);
+  assert.equal(mobile.viewportHeight, 844);
   assert.ok(mobile.width > 0 && mobile.width <= mobile.viewport, JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth <= mobile.width + 2, JSON.stringify(mobile));
-  assert.ok(mobile.height >= 200, JSON.stringify(mobile));
+  assert.ok(mobile.height >= 480 + 6 * 128, JSON.stringify(mobile));
+  assert.ok(mobile.settingsWidth <= mobile.viewport && mobile.settingsScrollWidth <= mobile.settingsWidth + 2, JSON.stringify(mobile));
+  if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
+
+  // Close the settings dialog before testing strategy and coin controls behind it.
+  await page.evaluate(() => {
+    document.querySelectorAll('.tcw-modal-backdrop').forEach(backdrop => backdrop.remove());
+  });
+  await page.waitForFunction(() => !document.querySelector('.tcw-modal-backdrop'), null, { timeout: 5000 });
+
+  for (const scenario of [
+    { id: 'swing', name: 'Swing', interval: '1d', rows: dailyRows, count: 260 },
+    { id: 'scalping', name: 'Scalping', interval: '30m', rows: thirtyMinuteRows, count: 240 },
+    { id: 'classic_4h', name: 'Medium-term', interval: '4h', rows: fourHourRows, count: 260 }
+  ]) {
+    await page.locator('button[aria-controls="strategyChoicePanel"]').click();
+    await page.waitForFunction(() => !document.querySelector('#strategyChoicePanel')?.hidden, null, { timeout: 5000 });
+    await page.locator('[data-strategy-select="' + scenario.id + '"]').click();
+    await page.waitForFunction(({ name, count }) => {
+      const chart = window.tradeCanvasMirrorChart;
+      return chart && chart.getData().length === count &&
+        document.querySelector('#chartTitle')?.textContent.includes(name);
+    }, { name: scenario.name, count: scenario.count }, { timeout: 30000 });
+    const strategyView = await page.evaluate(({ interval }) => {
+      const chart = window.tradeCanvasMirrorChart;
+      const markers = chart.getSignalMarkers().map(marker => marker.direction);
+      const candles = chart.getData().map(bar => ({ ...bar, time: Math.floor(Number(bar.time) / 1000) }));
+      const generated = typeof window.buildStrategySignalMarkers === 'function'
+        ? window.buildStrategySignalMarkers('BTC', candles, interval).map(marker => marker.side || marker.position)
+        : null;
+      return {
+        title: document.querySelector('#chartTitle').textContent,
+        zone: chart.getTimeZone(),
+        markers,
+        generated
+      };
+    }, { interval: scenario.interval });
+    assert.match(strategyView.title, new RegExp(scenario.interval));
+    assert.equal(strategyView.zone, 'Europe/Prague');
+    assert.deepEqual(strategyView.markers, ['long', 'short', 'neutral'], 'signal markers for ' + scenario.id + ': ' + JSON.stringify(strategyView));
+
+    await page.locator('[data-chart-interval="1h"]').click();
+    await page.waitForFunction(() => document.querySelector('#chartTitle')?.textContent.includes('1h'), null, { timeout: 30000 });
+    assert.equal(await page.evaluate(() => window.tradeCanvasMirrorChart.getSignalMarkers().length), 0);
+    await page.locator('button[aria-controls="strategyChoicePanel"]').click();
+    await page.waitForFunction(() => !document.querySelector('#strategyChoicePanel')?.hidden, null, { timeout: 5000 });
+    await page.locator('[data-strategy-select="' + scenario.id + '"]').click();
+    await page.waitForFunction(({ name, interval }) => {
+      const chart = window.tradeCanvasMirrorChart;
+      return chart && document.querySelector('#chartTitle')?.textContent.includes(name) &&
+        document.querySelector('#chartTitle')?.textContent.includes(interval);
+    }, { name: scenario.name, interval: scenario.interval }, { timeout: 30000 });
+
+    await page.evaluate(() => {
+      const rows = document.querySelector('#rows');
+      const row = document.createElement('tr');
+      row.dataset.s = 'ETH';
+      row.innerHTML = '<td>ETH</td>';
+      rows.appendChild(row);
+      row.click();
+    });
+    await page.waitForFunction(({ name, interval }) => {
+      const title = document.querySelector('#chartTitle')?.textContent || '';
+      return title.includes('ETH/USDT') && title.includes(name) && title.includes(interval);
+    }, { name: scenario.name, interval: scenario.interval }, { timeout: 30000 });
+    assert.equal(await page.evaluate(() => window.tradeCanvasMirrorChart.getSignalMarkers().length), 3);
+  }
   assert.deepEqual(pageErrors, []);
-  console.log('TradeCanvas full-page Chromium smoke passed: Binance-format OHLCV parity, Europe/Prague, LONG/EXIT/HOLD markers, six indicators, settings control.');
+  console.log('TradeCanvas layout smoke passed: 390x844 and 1440px, six bottom panes, axis range, settings fit, all three strategy timeframes, interval switching, coin tap and signal timeframe gate.');
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
