@@ -96,7 +96,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn('Резервний графік · Lightweight Charts', HTML)
 
     def test_pending_load_and_invalid_mirror_input_show_the_legacy_fallback(self):
-        self.assertIn("destroyTradeCanvasMirror();showLegacyChartFallback();", HTML)
+        self.assertIn("destroyTradeCanvasMirror();activateTradeCanvasPrimary();", HTML)
         self.assertIn("showLegacyChartFallback();return false;", HTML)
         self.assertIn("destroyTradeCanvasMirror();showLegacyChartFallback();", HTML)
         self.assertIn("function showLegacyChartFallback()", HTML)
