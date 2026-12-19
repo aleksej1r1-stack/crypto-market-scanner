@@ -3086,6 +3086,11 @@ function connectChartKline(coin,interval,request){
    const msg=JSON.parse(e.data),k=msg.k;if(!k||request!==state.chartRequest||coin!==state.chartCoin||interval!==state.chartLoadedInterval)return;
    const time=Math.floor(Number(k.t)/1000),row=[Number(k.t),k.o,k.h,k.l,k.c,k.v,Number(k.T),k.q,Number(k.n),k.V,k.Q,k.B];
    const raw=state.chartRaw,candles=state.chartCandles,lastRaw=raw[raw.length-1];
+   // Binance emits a final kline event with k.x=true. The live chart stream
+   // handles only the still-open candle; closed candles remain immutable until
+   // the next historical REST refresh. Also reject delayed events for older bars.
+   if(k.x===true)return;
+   if(lastRaw&&Number(k.t)<Number(lastRaw[0]))return;
    if(lastRaw&&Number(lastRaw[0])===Number(k.t)){raw[raw.length-1]=row;}
    else{raw.push(row);}
    const candle={time,open:+k.o,high:+k.h,low:+k.l,close:+k.c};
