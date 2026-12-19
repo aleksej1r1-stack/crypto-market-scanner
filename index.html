@@ -3183,7 +3183,7 @@ function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
   const color=direction==='long'?'#35d49a':direction==='short'?'#ff647f':'#f6c65b';
   return {
    id:[source,strategy,interval,side,Math.floor(time),index].join('-'),
-   time,price,direction,confidence:0,source:strategy,
+   time,price,direction,confidence:1,source:strategy,
    label:side+' · '+fmtPrice(price,source),color,
    meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}
   };
@@ -3524,16 +3524,19 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
  try{
   await ensureTradeCanvasBundle();
   if(request!==state.chartRequest)return false;
+  const latestRaw=state.chartCoin===coin&&state.chartLoadedInterval===interval&&Array.isArray(state.chartRaw)&&state.chartRaw.length?state.chartRaw:raw;
+  const latestCandles=state.chartCoin===coin&&state.chartLoadedInterval===interval&&Array.isArray(state.chartCandles)&&state.chartCandles.length?state.chartCandles:candles;
+  if(latestRaw.length!==latestCandles.length)throw Error('Поточна історія Binance змінилася під час завантаження TradeCanvas');
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
    features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false}
   });
   const chart=widget.getChart();
   chart.setTimeZone('Europe/Prague');
-  widget.setData(raw.map(row=>({time:Number(row[0]),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4]),volume:Number(row[5])||0})));
+  widget.setData(latestRaw.map(row=>({time:Number(row[0]),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4]),volume:Number(row[5])||0})));
   chart.setDataTimeframe(interval);
   const received=chart.getData(),zone=chart.getTimeZone();
-  const mismatch=zone!=='Europe/Prague'||received.length!==raw.length||raw.some((row,index)=>{
+  const mismatch=zone!=='Europe/Prague'||received.length!==latestRaw.length||latestRaw.some((row,index)=>{
    const actual=received[index];
    return !actual||Number(actual.time)!==Number(row[0])||
     ['open','high','low','close'].some(key=>Number(actual[key])!==Number(row[['open','high','low','close'].indexOf(key)+1]))||
@@ -3550,7 +3553,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   const first=Math.max(0,received.length-80);
   chart.setVisibleRange(Number(received[first].time),Number(received.at(-1).time));
   const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));
-  if(audit)audit.textContent='Збіг Binance ↔ TradeCanvas: '+received.length+'/'+raw.length+' свічок · OHLCV без розбіжностей · Europe/Prague · '+fmtTime(raw[0][0])+' — '+fmtTime(raw.at(-1)[0])+'.';
+  if(audit)audit.textContent='Збіг Binance ↔ TradeCanvas: '+received.length+'/'+latestRaw.length+' свічок · OHLCV без розбіжностей · Europe/Prague · '+fmtTime(latestRaw[0][0])+' — '+fmtTime(latestRaw.at(-1)[0])+'.';
   return true;
  }catch(error){
   if(request===state.chartRequest){destroyTradeCanvasMirror();if(audit)audit.textContent='TradeCanvas mirror помилка: '+(error?.message||String(error))+'; поточний графік не змінено.';}
@@ -3765,6 +3768,7 @@ async function loadOlderChartHistory(chart,coin,interval,request){
   if(selectedTime&&state.candleMeta.has(selectedTime)){state.selectedCandleTime=selectedTime;showCandleInfo(state.candleMeta.get(selectedTime));}
   if(visible)chart.timeScale().setVisibleLogicalRange({from:visible.from+added,to:visible.to+added});
   updateChartSeriesForHistory();
+  state.chartSignalMarkers=buildStrategySignalMarkers(coin,state.chartCandles,interval);applyChartMarkers();
   appendChartHistoryRange(state.chartCandles);
   const title=$('chartTitle');if(title)title.textContent=title.textContent.replace(/ · \d+ candles$/, ' · '+merged.length+' candles');
   requestAnimationFrame(()=>{state.chartHistorySuppress=false;});
