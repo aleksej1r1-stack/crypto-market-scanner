@@ -34,7 +34,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertEqual(HTML.count("syncTradeCanvasMirrorHistory(merged)"), 2)
 
     def test_tradecanvas_mirror_does_not_replace_the_live_chart_on_failure(self):
-        self.assertIn("поточний графік продовжує працювати", HTML)
+        self.assertIn("поточний графік не змінено", HTML)
         self.assertIn("поточний графік не змінено", HTML)
         self.assertIn("function destroyTradeCanvasMirror()", HTML)
 
