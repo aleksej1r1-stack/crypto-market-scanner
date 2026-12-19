@@ -18,13 +18,13 @@ The previous TASK-086 changed the outer CSS and the Lightweight Charts fallback,
 ## Regression tests
 
 - Existing Python checks now assert the TradeCanvas-owned setting is selected by pointer capability and that the forced false override is absent.
-- Extended `tests/tradecanvas-browser-smoke.mjs` to exercise a 390×844 mobile Chromium profile with real CDP touch input: vertical one-finger drag must scroll the document without changing the visible chart range; horizontal one-finger drag must pan chart history without vertical page scroll; two-finger pinch must zoom the chart without scrolling the page.
+- Extended `tests/tradecanvas-browser-smoke.mjs` for a 390×844 mobile Chromium profile. CDP `Input.dispatchTouchEvent` drives the native one-finger vertical swipe and asserts document scroll changes while the chart range stays fixed. The chart's own `touchstart`/`touchmove` handlers are then exercised with synthetic `TouchEvent`-shaped events dispatched on the actual `.tcw-chart-container`: horizontal movement must change the visible time range without changing document scroll, and two fingers moving apart must reduce the visible range without scrolling the page. The test also asserts `getPageScroll() === true`, `features.panning === true`, and the interaction surface's computed `touch-action` is `pan-y`.
 - Existing desktop Chromium wheel-zoom assertions remain in place and run with the fine-pointer configuration.
 - No tests are disabled or weakened.
 
 ## Device verification
 
-The 390×844 case is exercised in automated Chromium mobile emulation, not on a physical Android handset. A real Android device is not connected to this execution environment; physical handset verification remains unconfirmed and must not be represented as passed.
+The 390×844 case is exercised in automated Chromium mobile emulation. Native browser-level touch input is used for vertical scrolling; horizontal pan and pinch are validated at the TradeCanvas interaction-handler level with synthetic touch events, not native physical touch input. A real Android device is not connected to this execution environment; physical handset verification remains unconfirmed and must not be represented as passed.
 
 ## Scope
 
