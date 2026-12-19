@@ -5,6 +5,7 @@ from security_utils import redact_secrets
 from strategy_a import calculate_strategy_a_state
 from swing_donchian import calculate_swing_state
 from scalping_donchian import calculate_scalping_state, SCALPING_SYMBOLS
+from strategy_statistics import build_strategy_statistics
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
@@ -948,8 +949,8 @@ def fetch_strategy_a_history(symbol, interval, lookback_days):
             break
         start_ms=next_start
     unique={int(row[0]):row for row in rows}
-    return [{"close_time":int(row[6]),"close":float(row[4]),
-        "high":float(row[2]),"low":float(row[3])}
+    return [{"open_time":int(row[0]),"close_time":int(row[6]),"open":float(row[1]),
+        "high":float(row[2]),"low":float(row[3]),"close":float(row[4])}
         for _,row in sorted(unique.items()) if int(row[6])<=now_ms]
 
 
@@ -1220,6 +1221,37 @@ def main():
     scalping_common_close=(datetime.fromtimestamp(scalping_common_close_ms/1000,timezone.utc).isoformat()
         if scalping_common_close_ms is not None else None)
 
+    medium_term_statistics = (
+        build_strategy_statistics(
+            "medium_term",
+            {item["symbol"]: item.get("four_hour", []) for item in strategy_a_history},
+            strategy_a_by_symbol,
+            as_of_ms=strategy_a_common_close_ms,
+            strategy_version="medium-term-current",
+            interval="4h",
+        ) if strategy_a_common_close_ms is not None else None
+    )
+    swing_statistics = (
+        build_strategy_statistics(
+            "swing",
+            {item["symbol"]: item.get("daily", []) for item in strategy_a_history},
+            swing_by_symbol,
+            as_of_ms=swing_common_close_ms,
+            strategy_version="donchian-55-20-sma200-v1",
+            interval="1d",
+        ) if swing_common_close_ms is not None else None
+    )
+    scalping_statistics = (
+        build_strategy_statistics(
+            "scalping",
+            {item["symbol"]: item.get("candles", []) for item in scalping_history},
+            scalping_by_symbol,
+            as_of_ms=scalping_common_close_ms,
+            strategy_version="experimental-donchian-55-20-sma200-4h-v1",
+            interval="30m",
+        ) if scalping_common_close_ms is not None else None
+    )
+
     btc_change20=pct(btc_closes[-21],btc_closes[-1]) if btc_closes and len(btc_closes)>=21 else None
     for a in assets:
         s=a["spot"]
@@ -1235,18 +1267,16 @@ def main():
         "top100Flow":{"assets":[],"loading":True},
         "globalProvider":"CoinMarketCap (ai-market.json)","marketData":market_data,"assets":assets,"signals":signals,"errors":errors,
         "strategyA":{"calculated_at":datetime.now(timezone.utc).isoformat(),
-            "last_closed_at":strategy_a_common_close,"states":strategy_a_by_symbol},
+            "last_closed_at":strategy_a_common_close,"states":strategy_a_by_symbol,
+            "statistics":medium_term_statistics},
         "swing":{"calculated_at":datetime.now(timezone.utc).isoformat(),
             "provider":"Binance Spot","timeframe":"1d","last_closed_at":swing_common_close,
-            "states":swing_by_symbol,
-            "backtest":{"strategy":"Donchian 55/20 + daily SMA200","period":"2021–2026",
-                "net_return_pct":219.97,"max_drawdown_pct":29.08,"trades":109,"win_rate_pct":40.37,
-                "disclaimer":"Історичні результати не гарантують майбутньої дохідності."}},
+            "states":swing_by_symbol,"statistics":swing_statistics},
         "scalping":{"calculated_at":datetime.now(timezone.utc).isoformat(),
             "provider":"Binance Spot","timeframe":"30m","last_closed_at":scalping_common_close,
             "universe":list(SCALPING_SYMBOLS),"lookback_days":SCALPING_LOOKBACK_DAYS,
             "strategy":"Donchian 55/20 + 4h SMA200","experimental":True,
-            "states":scalping_by_symbol}}
+            "states":scalping_by_symbol,"statistics":scalping_statistics}}
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     top100_flow=update_whale_history(fetch_top100_flow())
     output["top100Flow"]=top100_flow

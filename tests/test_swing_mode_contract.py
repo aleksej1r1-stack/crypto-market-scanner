@@ -34,11 +34,13 @@ class SwingModeContractTests(unittest.TestCase):
     def test_swing_groups_remain_and_verified_statistics_disclaimer_is_removed(self):
         html = Path("index.html").read_text(encoding="utf-8")
         for token in ('id="swingLong"', 'id="swingHold"', 'id="swingExit"',
-                      'id="swingReturn"', 'id="swingDrawdown"',
-                      'id="swingTrades"', 'id="swingWinRate"',
-                      "Сигнали 1D · лише закриті свічки",
+                      'data-strategy-statistics="swing"',
+                      'data-stat="win_rate_pct"', 'data-stat="profit_factor"',
+                      'data-stat="max_drawdown_pct"', 'data-stat="net_pnl_usdt"',
                       "Сигнали 1D · лише закриті свічки"):
             self.assertIn(token, html)
+        self.assertNotIn('id="swingReturn"', html)
+        self.assertNotIn("219.97", html)
         self.assertNotIn("Історичні результати не гарантують майбутньої дохідності.", html)
         self.assertNotIn('class="strategy-a-legal"', html)
 
