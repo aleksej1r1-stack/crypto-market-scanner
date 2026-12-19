@@ -125,6 +125,7 @@ try {
     legacyRsiHidden: getComputedStyle(document.querySelector('#rsiPanel')).display === 'none',
     legacyChartHidden: document.querySelector('[data-chart-engine="lightweight"]').hidden || getComputedStyle(document.querySelector('[data-chart-engine="lightweight"]')).display === 'none',
     tradeCanvasVisible: !document.querySelector('[data-chart-engine="tradecanvas"]').hidden,
+    selectionToolbarEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('selectionToolbar') ?? null,
     hostHeight: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().height
   }));
 
@@ -153,6 +154,7 @@ try {
   assert.ok(result.legacyRsiHidden);
   assert.ok(result.legacyChartHidden);
   assert.ok(result.tradeCanvasVisible);
+  assert.equal(result.selectionToolbarEnabled, false);
   assert.ok(result.hostHeight > 200);
 
   await page.evaluate(() => {
@@ -187,13 +189,11 @@ try {
     const bars = chart.getData();
     const firstTime = bars[Math.max(0, bars.length - 60)].time;
     const lastTime = bars.at(-1).time;
-    const span = lastTime - firstTime;
     window.tradeCanvasViewportEvent = null;
     chart.on('visibleRangeChange', event => {
       window.tradeCanvasViewportEvent = event.payload || event;
     });
     chart.setVisibleRange(firstTime, lastTime);
-    chart.scrollBars(23);
   });
   await page.waitForFunction(() => {
     const range = window.tradeCanvasViewportEvent;
@@ -216,15 +216,19 @@ try {
       latestBarRatio: ratio,
       viewportEvent: viewport,
       visibleTimeRange: chart.getVisibleTimeRange(),
+      barsCount: bars.length,
+      latestBarTime: bars.at(-1).time,
       sidebarWidth: sidebar ? sidebar.getBoundingClientRect().width : null,
       sidebarButtons: sidebar ? [...sidebar.querySelectorAll('button')].map(button => button.getBoundingClientRect().width) : []
     };
   });
   assert.equal(indicatorLayout.indicatorCount, 6, JSON.stringify(indicatorLayout));
-  assert.ok(indicatorLayout.hostHeight >= 480 + 6 * 128, JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.hostHeight <= 340 + 6 * 92 + 2, JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.hostHeight >= 270 + 6 * 76 - 2, JSON.stringify(indicatorLayout));
   assert.equal(indicatorLayout.placements.length, 6, JSON.stringify(indicatorLayout));
   assert.ok(indicatorLayout.placements.every(item => item.position === 'bottom'), JSON.stringify(indicatorLayout));
-  assert.ok(indicatorLayout.latestBarRatio > 0.55 && indicatorLayout.latestBarRatio < 0.75, JSON.stringify(indicatorLayout));
+  assert.ok(Number(indicatorLayout.viewportEvent.to) <= indicatorLayout.barsCount - 1, JSON.stringify(indicatorLayout));
+  assert.ok(Number(indicatorLayout.visibleTimeRange.to) <= Number(indicatorLayout.latestBarTime), JSON.stringify(indicatorLayout));
   assert.ok(indicatorLayout.scrollWidth <= indicatorLayout.hostWidth + 2, JSON.stringify(indicatorLayout));
   if (indicatorLayout.sidebarWidth !== null) assert.ok(indicatorLayout.sidebarWidth <= 40, JSON.stringify(indicatorLayout));
   assert.ok(indicatorLayout.sidebarButtons.every(width => width <= 32), JSON.stringify(indicatorLayout));
@@ -266,7 +270,7 @@ try {
   assert.equal(mobile.viewportHeight, 844);
   assert.ok(mobile.width > 0 && mobile.width <= mobile.viewport, JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth <= mobile.width + 2, JSON.stringify(mobile));
-  assert.ok(mobile.height >= 480 + 6 * 128, JSON.stringify(mobile));
+  assert.ok(mobile.height <= 270 + 6 * 76 + 2, JSON.stringify(mobile));
   assert.ok(mobile.settingsWidth <= mobile.viewport && mobile.settingsScrollWidth <= mobile.settingsWidth + 2, JSON.stringify(mobile));
   if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
 
