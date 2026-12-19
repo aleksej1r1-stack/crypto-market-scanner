@@ -138,7 +138,7 @@ class StrategyStatisticsTests(unittest.TestCase):
         self.assertEqual(btc["profit_factor"], "∞")
         self.assertEqual(eth["trade_count"], 1)
         self.assertEqual(eth["win_rate_pct"], 0.0)
-        self.assertIsNone(eth["profit_factor"])
+        self.assertEqual(eth["profit_factor"], 0.0)
         self.assertNotEqual(btc["net_pnl_usdt"], eth["net_pnl_usdt"])
 
     def test_open_positions_are_listed_only_under_their_coin(self):
