@@ -1951,7 +1951,6 @@ body{
  #tradeCanvasMirror [data-tcw-part~="sidebar"] button{width:26px!important;min-width:26px!important;height:26px!important;min-height:26px!important;padding:3px!important}
  #tradeCanvasMirror [data-tcw-part~="indicatorLegend.values"]{font-size:10px!important;line-height:1.25!important}
 }
-#tradeCanvasAudit{font-size:10px;line-height:1.45;min-height:28px;padding:7px 3px 0;overflow-wrap:anywhere}
 @media(max-width:850px){.chart-engine-comparison{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.chart-engine-panel{padding:7px}.chart-engine-label{padding-bottom:6px}}
 
@@ -3737,8 +3736,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   // Ignore any delayed initialization range event; user-driven panning resumes immediately afterwards.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   setTimeout(()=>{if(request===state.chartRequest)state.chartHistorySuppress=false;},250);
-  const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));
-  void fmtTime;
+
   return true;
  }catch(error){
   state.chartHistorySuppress=false;
