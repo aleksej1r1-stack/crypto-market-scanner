@@ -188,9 +188,9 @@ try {
 
   await page.locator('#chartSettingsToggle').click();
   await page.waitForFunction(() => {
-    const modal = document.querySelector('.tcw-modal-backdrop');
+    const modals = Array.from(document.querySelectorAll('.tcw-modal-backdrop'));
     const panel = document.querySelector('#chartSettingsPanel');
-    const modalVisible = !!modal && getComputedStyle(modal).display !== 'none' && getComputedStyle(modal).visibility !== 'hidden';
+    const modalVisible = modals.some(modal => getComputedStyle(modal).display !== 'none' && getComputedStyle(modal).visibility !== 'hidden');
     const panelVisible = !!panel && !panel.hidden && getComputedStyle(panel).display !== 'none';
     return modalVisible || panelVisible;
   }, null, { timeout: 5000 });
