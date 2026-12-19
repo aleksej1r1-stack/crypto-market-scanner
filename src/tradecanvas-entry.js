@@ -517,7 +517,8 @@ function attachSmoothWheelZoom(host, chart) {
   let disposed = false;
 
   const onWheel = event => {
-    if (!host.contains(event.target)) return;
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+    if (!host.contains(event.target) && !path.includes(host)) return;
     const range = chart.getVisibleTimeRange();
     if (!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) return;
     const span = range.to - range.from;
