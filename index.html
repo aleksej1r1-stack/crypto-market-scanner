@@ -3547,6 +3547,18 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
    widget.destroy();return false;
   }
   window.tradeCanvasMirrorWidget=widget;window.tradeCanvasMirrorChart=chart;
+  chart.on('barClick',event=>{
+   const bar=event.payload?.bar;if(!bar)return;
+   const time=Math.floor(Number(bar.time)/1000);
+   const candle=state.candleMeta.get(time);
+   if(candle){state.selectedCandleTime=time;showCandleInfo(candle);}
+   showChartSignalDetails(time);
+  });
+  chart.on('signalMarkerClick',event=>{
+   const marker=event.payload?.marker;
+   const time=Math.floor(Number(marker?.time)/1000);
+   if(Number.isFinite(time))showChartSignalDetails(time);
+  });
   applyChartMarkers();
   chart.fitContent();
   applyChartMarkers();
