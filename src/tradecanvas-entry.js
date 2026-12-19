@@ -517,6 +517,7 @@ function attachSmoothWheelZoom(host, chart) {
   let disposed = false;
 
   const onWheel = event => {
+    if (!host.contains(event.target)) return;
     const range = chart.getVisibleTimeRange();
     if (!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) return;
     const span = range.to - range.from;
@@ -556,10 +557,10 @@ function attachSmoothWheelZoom(host, chart) {
     }
   }
 
-  host.addEventListener('wheel', onWheel, { passive: false, capture: true });
+  document.addEventListener('wheel', onWheel, { passive: false, capture: true });
   return () => {
     disposed = true;
-    host.removeEventListener('wheel', onWheel, true);
+    document.removeEventListener('wheel', onWheel, true);
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     targetSpan = null;
