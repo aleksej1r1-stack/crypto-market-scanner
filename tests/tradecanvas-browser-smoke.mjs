@@ -45,13 +45,13 @@ try {
     };
     chart.setSignalMarkerStyle({longColor:'#32e0a1',shortColor:'#ff647f',neutralColor:'#79adff',arrowSize:12,showLabel:true,showConfidence:false});
     chart.setSignalMarkers([signal,{id:'smoke-exit',time:bars[3].time,price:bars[3].close,direction:'short',confidence:1,source:'browser-smoke'},{id:'smoke-hold',time:bars[4].time,price:bars[4].close,direction:'neutral',confidence:1,source:'browser-smoke'}]);
-    let rangeEvents = 0;
-    chart.on('visibleRangeChange', () => { rangeEvents++; });
+    const probe = { chart, widget, bars, base, beforeWheel: null, rangeEvents: 0 };
+    chart.on('visibleRangeChange', () => { probe.rangeEvents++; });
     chart.fitContent();
     chart.setVisibleRange(bars[1].time, bars[4].time);
     chart.setPageScroll(false);
-    const beforeWheel = chart.getVisibleTimeRange();
-    window.__tradeCanvasWheelProbe = { chart, widget, bars, base, beforeWheel };
+    probe.beforeWheel = chart.getVisibleTimeRange();
+    window.__tradeCanvasWheelProbe = probe;
     return { ready: true };
   });
   assert.equal(setup.ready, true);
@@ -59,7 +59,10 @@ try {
   await page.mouse.wheel(0, -120);
   await page.waitForTimeout(120);
   const result = await page.evaluate(async () => {
-    const { chart, widget, bars, base, beforeWheel } = window.__tradeCanvasWheelProbe;
+    const probe = window.__tradeCanvasWheelProbe;
+    const { chart, widget, bars, base, beforeWheel } = probe;
+    const host = document.querySelector('#chart');
+    const rangeEvents = probe.rangeEvents;
     const afterWheel = chart.getVisibleTimeRange();
     const wheelZoomedIn = !!beforeWheel && !!afterWheel && (afterWheel.to - afterWheel.from) < (beforeWheel.to - beforeWheel.from);
     chart.prependBars([{
