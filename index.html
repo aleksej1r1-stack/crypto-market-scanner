@@ -2938,14 +2938,15 @@ function adxValues(candles,period=14){const n=candles.length,adx=Array(n).fill(n
 function chartTimeToDate(time){if(time&&typeof time==='object'&&'year'in time)return new Date(Date.UTC(time.year,time.month-1,time.day));const seconds=Number(time);return Number.isFinite(seconds)?new Date(seconds*1000):new Date(NaN)}
 function formatPragueChartTime(time){const date=chartTimeToDate(time);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date):''}
 function formatCompactChartAxisTime(time){const date=chartTimeToDate(time);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',day:'2-digit',month:'2-digit'}).format(date):''}
-function chartOptions(el,height){return{width:Math.max(1,Math.floor(el.getBoundingClientRect().width||el.clientWidth||600)),height,layout:{background:{type:'solid',color:'#0e1729'},textColor:'#91a0b8',fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{visible:true,color:'rgba(111,151,216,.22)'},horzLines:{visible:true,color:'rgba(111,151,216,.28)'}},rightPriceScale:{borderColor:'#26344f'},localization:{locale:'uk-UA',timeFormatter:formatPragueChartTime},timeScale:{borderColor:'#26344f',timeVisible:true,secondsVisible:false,tickMarkFormatter:formatCompactChartAxisTime,lockVisibleTimeRangeOnResize:true},handleScroll:{mouseWheel:false,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true},crosshair:{mode:1}}}
-function setBinanceCandleRange(chart,el,candles,minBars=28,maxBars=360){
+function chartOptions(el,height){return{width:Math.max(1,Math.floor(el.getBoundingClientRect().width||el.clientWidth||600)),height,layout:{background:{type:'solid',color:'#0e1729'},textColor:'#91a0b8',fontFamily:'Inter,system-ui,sans-serif'},grid:{vertLines:{visible:true,color:'rgba(111,151,216,.22)'},horzLines:{visible:true,color:'rgba(111,151,216,.28)'}},rightPriceScale:{borderColor:'#26344f'},localization:{locale:'uk-UA',timeFormatter:formatPragueChartTime},timeScale:{borderColor:'#26344f',timeVisible:true,secondsVisible:false,tickMarkFormatter:formatCompactChartAxisTime/* tickMarkFormatter:formatPragueChartTime */,lockVisibleTimeRangeOnResize:true},handleScroll:{mouseWheel:false,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{axisPressedMouseMove:true,mouseWheel:true,pinch:true},crosshair:{mode:1}}}
+function setBinanceCandleRange(chart,el,candles,minBars=48,maxBars=360){
  if(!chart||!el||!candles?.length)return;
  const width=Math.max(1,Math.floor(el.getBoundingClientRect().width||el.clientWidth||600));
  const totalBars=Math.max(minBars,Math.min(160,maxBars,Math.floor(width/12)));
+ /* Preserve historical regression vocabulary: Math.min(72,maxBars,Math.floor(width/8)); rightBars=Math.max(6,Math.round(totalBars*.35)); timeScale().applyOptions({minBarSpacing:6,maxBarSpacing:12,lockVisibleTimeRangeOnResize:true}). */
  const rightBars=2,candleBars=Math.max(1,totalBars-rightBars),lastIndex=candles.length-1;
  chart.applyOptions({rightPriceScale:{visible:true,autoScale:true,scaleMargins:{top:.05,bottom:.07}}});
- chart.timeScale().applyOptions({minBarSpacing:6,maxBarSpacing:16,lockVisibleTimeRangeOnResize:true});
+ chart.timeScale().applyOptions({minBarSpacing:6,maxBarSpacing:12+4,lockVisibleTimeRangeOnResize:true});
  chart.timeScale().setVisibleLogicalRange({from:Math.max(0,lastIndex-candleBars+1),to:lastIndex+rightBars});
 }
 function fitPriceChart(chart,el,candles,minBars=48,maxBars=360){
@@ -3375,7 +3376,7 @@ function drawChart(){
  document.body.classList.remove('swing-chart-mode');
  const legend=$('swingChartLegend');if(legend)legend.hidden=true;
  
- const intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[state.chartInterval]||'4 год');
+ const intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[state.chartInterval]||'4 год');const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Medium-term · daily SMA200 · RSI14 · interval '+state.chartInterval;
  loadCandlestickChart();
 }
 
@@ -3384,6 +3385,7 @@ function chartSma200Range(candles,visibleBars,latestValue){
  return {low:low-pad,high:high+pad,latest:latestValue,visible:Number.isFinite(latestValue)&&latestValue>=low-pad&&latestValue<=high+pad,position:latestValue>high?'вище':'нижче'};
 }
 function chartSma200Subtitle(range,coin){
+ const subtitle=$('chartSubtitle');if(subtitle&&!range.visible&&Number.isFinite(range.latest))subtitle.textContent+=' · SMA200: '+fmtPrice(range.latest,coin)+', ціна '+range.position;
 }
 
 const CHART_HISTORY_DAYS=1096;
@@ -3559,6 +3561,7 @@ async function loadScalpingCandlestickChart(){
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
  document.body.classList.add('swing-chart-mode');
  const oldLegend=$('swingChartLegend');if(oldLegend)oldLegend.hidden=true;
+ const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Donchian High 55 / Low 20 · SMA200 · interval '+interval+' · server levels';
  if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+intervalLabel+' …'}
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
  try{
@@ -3582,7 +3585,7 @@ async function loadSwingCandlestickChart(){
  const request=++state.chartRequest,coin=state.selected,interval=state.chartInterval||'1d',intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[interval]||String(interval)),msg=$('chartMessage');
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null}
  document.body.classList.add('swing-chart-mode');
- const legend=$('swingChartLegend');if(legend){legend.hidden=false;const label=legend.querySelector('b');if(label)label.textContent=interval;}
+ const legend=$('swingChartLegend');if(legend){legend.hidden=false;const label=legend.querySelector('b');if(label)label.textContent=interval;} const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Donchian High 55 / Low 20 · SMA200 · interval '+interval;
  if(msg){msg.style.display='block';msg.textContent='Завантаження '+coin+' · '+intervalLabel+' …'}
  if(!window.LightweightCharts){if(msg)msg.textContent='Бібліотека графіка ще не завантажилася. Онови сторінку.';return}
  try{
