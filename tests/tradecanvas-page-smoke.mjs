@@ -192,8 +192,8 @@ try {
     chart.on('visibleRangeChange', event => {
       window.tradeCanvasViewportEvent = event.payload || event;
     });
-    chart.setVisibleRange(firstTime, lastTime);
     const barStep = bars.at(-1).time - bars.at(-2).time;
+    chart.setVisibleRange(firstTime, lastTime - barStep * 10);
     chart.goToTime(lastTime - barStep * 5);
   });
   await page.waitForFunction(() => {
@@ -215,6 +215,8 @@ try {
       hostWidth: host.getBoundingClientRect().width,
       scrollWidth: host.scrollWidth,
       latestBarRatio: ratio,
+      viewportEvent: viewport,
+      visibleTimeRange: chart.getVisibleTimeRange(),
       sidebarWidth: sidebar ? sidebar.getBoundingClientRect().width : null,
       sidebarButtons: sidebar ? [...sidebar.querySelectorAll('button')].map(button => button.getBoundingClientRect().width) : []
     };

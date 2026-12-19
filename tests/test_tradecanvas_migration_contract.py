@@ -59,7 +59,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("function tradeCanvasEnabledIndicatorCount()", HTML)
         self.assertIn("height=480+count*128", HTML)
         self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
-        self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
+        self.assertIn("chart.setVisibleRange(firstTime,lastTime-barStep*10)", HTML)
         self.assertIn("chart.goToTime(lastTime-barStep*5)", HTML)
         self.assertIn("received.length-60", HTML)
         self.assertIn("const fromIndex=Number(event.payload?.from)", HTML)
