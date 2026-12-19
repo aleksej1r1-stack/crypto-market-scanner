@@ -2837,6 +2837,7 @@ function selectCoin(s,focusChart=false){
  if(state.activeStrategyId==='scalping'&&!['BTC','ETH','SOL'].includes(s)){if($('chartCoin'))$('chartCoin').value=state.selected;return;}
  playCoinClick();
  state.selected=s;
+ if(focusChart)setStrategyChartInterval(state.activeStrategyId);
  setCoinScreenTab('price');
  if($('chartCoin'))$('chartCoin').value=s;
  drawRows();drawDetails();drawChart();
@@ -2855,7 +2856,7 @@ function setCoinScreenTab(tab){
  state.coinScreenTab=tab;
  const isPrice=tab==='price';
  document.querySelectorAll('.coin-screen-tab').forEach(button=>{const active=button.id==='coin-tab-'+tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
- const priceParts=['.charthead','#binanceIntervals','.indicator-controls','#chartMessage','.chartbox','#swingChartLegend','#rsiPanel','#macdPanel','#extraIndicatorPanel','#binanceIndicators','#adxPanel','#candleInfo','#indicatorReadout'];
+ const priceParts=['.charthead','#binanceIntervals','.indicator-controls','#chartMessage','.chart-engine-comparison','#chartSettingsPanel','.chartbox','#swingChartLegend','#rsiPanel','#macdPanel','#extraIndicatorPanel','#binanceIndicators','#adxPanel','#candleInfo','#indicatorReadout'];
  priceParts.forEach(selector=>document.querySelectorAll(selector).forEach(el=>{el.hidden=!isPrice;}));
  const aside=document.querySelector('.chart-detail');if(aside)aside.hidden=!isPrice;
  const info=$('coin-info-panel'),data=$('coin-data-panel'),summary=$('coinPriceSummary');
