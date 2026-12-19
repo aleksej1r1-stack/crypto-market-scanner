@@ -243,11 +243,14 @@ try {
     const chart = window.tradeCanvasMirrorChart;
     const bars = chart.getData();
     const firstTime = bars[Math.max(0, bars.length - 60)].time;
+    const oneEarlierTime = bars[Math.max(0, bars.length - 61)].time;
     const lastTime = bars.at(-1).time;
     window.tradeCanvasViewportEvent = null;
     chart.on('visibleRangeChange', event => {
       window.tradeCanvasViewportEvent = event.payload || event;
     });
+    // Move one bar out and back so the event is tested even when the default is already 60 bars.
+    chart.setVisibleRange(oneEarlierTime, lastTime);
     chart.setVisibleRange(firstTime, lastTime);
   });
   await page.waitForFunction(() => {
@@ -307,8 +310,8 @@ try {
   await page.evaluate(() => {
     const chart = window.tradeCanvasMirrorChart;
     const bars = chart.getData();
-    chart.setVisibleRange(bars.at(-60).time, bars.at(-1).time);
     chart.setAutoScale(true);
+    chart.setVisibleRange(bars.at(-60).time, bars.at(-1).time);
   });
   const settingsButtonCount = await page.locator('#tradeCanvasMirror [data-tcw-part~="toolbar.settings"]:visible').count();
   assert.ok(settingsButtonCount > 0);
