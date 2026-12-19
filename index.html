@@ -2655,7 +2655,7 @@ function renderFlowBoard(){
   }).join('')+'</div>';
  };
  el.innerHTML=renderGroup('ТОП-5 LONG',board.top10_buy,'LONG')+renderGroup('ТОП-5 SHORT',board.top10_sell,'SHORT');
- $('flowUpdated').textContent=board.updatedAt?'Оновлено '+formatPragueDateTime(board.updatedAt,{day:undefined,month:undefined,year:undefined}):'Очікування оновлення';
+ $('flowUpdated').textContent=board.updatedAt?'Оновлено '+formatPragueDateTime(board.updatedAt):'Очікування оновлення';
 }
 function renderWhaleActivity(){
  const board=state.top100Flow||{},items=board.whale_activity||[],el=$('whaleActivityGrid');if(!el)return;
@@ -2683,13 +2683,13 @@ function renderWhaleActivity(){
     futuresLine='<div class="whale-evidence">Контекст ф’ючерсів у списку спостереження: '+oiText+' · '+fundText+(src?' · '+escapeHtml(src):'')+'</div>';
    }
 
-   const lastSeen=x.last_seen?formatPragueDateTime(x.last_seen,{year:undefined}):'н/д';
+   const lastSeen=x.last_seen?formatPragueDateTime(x.last_seen):'н/д';
    const meta='<div class="flow-meta">'+escapeHtml(labels[x.status]||'НАПРЯМ ПОТОКУ НЕ ВИЗНАЧЕНО')+' · '+(isBuy?'перевага покупок':'перевага продажів')+'</div>';
    const evidence='<div class="whale-evidence"><b>Погодинна стійкість:</b> '+(x.hits||0)+' із 6 знімків · '+(x.samples||0)+' доступних годин<br><b>Частка потрібного боку:</b> '+fmt(isBuy?x.buy_share_pct:x.sell_share_pct,1)+'% у середньому<br><b>Періоди:</b> '+periodLine+'<br><b>Унікальні агреговані угоди за 6 год:</b> '+large6+' · '+(coverageState==='insufficient'?'кількість поки невідома':(x.large_count_6h||0)+' записів')+'<br><b>'+largeCoverageLabel+'</b><br><b>Реакція ціни:</b> '+priceLine+'<br>'+volumeLine+'</div>';
    return '<div class="flow-card grade-'+grade+'"><div class="flow-top"><b>'+escapeHtml(x.symbol)+'/USDT</b><span class="signal-grade" style="color:'+color+';border-color:'+color+'">'+score+'/100 · '+flowGradeLabel(grade)+'</span></div>'+meta+'<div class="flow-meta">Повнота доказів: '+coverage+'% · оновлено '+lastSeen+'</div><div class="flow-bar"><span style="width:'+score+'%;background:'+color+'"></span></div>'+evidence+futuresLine+flowBreakdown(x.points||[])+'</div>';
   }).join('');
  }
- $('whaleActivityUpdated').textContent=board.history_updatedAt?'Історія оновлена · '+formatPragueDateTime(board.history_updatedAt,{day:undefined,month:undefined,year:undefined}):'Потрібні погодинні спостереження';
+ $('whaleActivityUpdated').textContent=board.history_updatedAt?'Історія оновлена · '+formatPragueDateTime(board.history_updatedAt):'Потрібні погодинні спостереження';
 }
 function renderWhalePeriods(){
  const board=state.top100Flow||{},assets=(board.assets||[]).filter(x=>x.period_flow?.windows&&!x.period_flow.error),el=$('whalePeriodGrid');if(!el)return;
@@ -2719,7 +2719,7 @@ function renderWhalePeriods(){
   const hidden=!!f.hidden_accumulation;
   return '<div class="flow-card grade-'+grade+'"><div class="flow-top"><b>'+escapeHtml(x.symbol)+'/USDT</b><span class="signal-grade" style="color:'+color+';border-color:'+color+'">'+score+'/100 · '+flowGradeLabel(grade)+'</span></div><div class="flow-meta">'+(hidden?'МОЖЛИВЕ ПРИХОВАНЕ НАКОПИЧЕННЯ':isBuy?'ПЕРЕВАГА ПОКУПОК':'ПЕРЕВАГА ПРОДАЖІВ')+'</div><div class="flow-bar"><span style="width:'+score+'%;background:'+color+'"></span></div><div class="flow-meta">1H: '+fmt(isBuy?h.buy_share_pct:h.sell_share_pct,1)+'% · ціна '+signed(h.price_change_pct)+'<br>4 год: '+fmt(isBuy?q.buy_share_pct:q.sell_share_pct,1)+'% · ціна '+signed(q.price_change_pct)+'<br>24H: '+fmt(isBuy?d.buy_share_pct:d.sell_share_pct,1)+'% · ціна '+signed(d.price_change_pct)+'</div>'+flowBreakdown(parts)+'</div>';
  }).join('');
- $('whalePeriodUpdated').textContent=board.updatedAt?'TOP-100 · оновлено '+formatPragueDateTime(board.updatedAt,{day:undefined,month:undefined,year:undefined}):'Періодичні дані недоступні';
+ $('whalePeriodUpdated').textContent=board.updatedAt?'TOP-100 · оновлено '+formatPragueDateTime(board.updatedAt):'Періодичні дані недоступні';
 }
 function renderCandidateBoard(){
  const btc=state.data.BTC;
@@ -2853,7 +2853,7 @@ function renderMarketContext(){
  $('marketHoldCount').textContent=count('HOLD');
  $('marketExitCount').textContent=count('EXIT');
  const stamp=overview.updated_at||state.analysisUpdated;
- $('updated').textContent=formatPragueDateTime(stamp,{year:undefined});
+ $('updated').textContent=formatPragueDateTime(stamp);
 }
 function renderSwingBoard(){
  const board=$('swingBoard'),classic=$('strategyABoard');
@@ -3011,7 +3011,7 @@ function renderStrategyStatistics(){
    const pnlText=pnl===null?'н/д':pnl.toFixed(2).replace('.',',')+' USDT';
    const pnlClass=pnl===null?'muted':pnl>=0?'green':'red';
    const entry=number(item.entry_price),mark=number(item.mark_price);
-   const date=item.entry_timestamp?formatPragueDateTime(item.entry_timestamp,{hour:undefined,minute:undefined}):'—';
+   const date=item.entry_timestamp?formatPragueDateTime(item.entry_timestamp):'—';
    return '<div class="strategy-open-row"><span><b>'+escapeHtml(item.symbol||'—')+'</b> · вхід '+(entry===null?'н/д':entry.toLocaleString('uk-UA',{maximumFractionDigits:6}))+' · '+date+' · оцінка '+(mark===null?'н/д':mark.toLocaleString('uk-UA',{maximumFractionDigits:6}))+'</span><span class="'+pnlClass+'">'+pnlText+'</span></div>';
   }).join(''):'Немає відкритих позицій';
   if(coinList){
