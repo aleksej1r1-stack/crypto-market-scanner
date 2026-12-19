@@ -3526,7 +3526,7 @@ function clearChartForPendingLoad(){
  const info=$('candleInfo');if(info)info.innerHTML='<b>Очікування свічок обраної монети</b>';
 
 }
-async function loadTradeCanvasChart(){
+async async function loadTradeCanvasChart(){
  const request=state.chartRequest,coin=state.selected,interval=state.chartInterval||'4h',message=$('chartMessage');
  if(message){message.style.display='block';message.textContent='Завантаження Binance Spot · '+coin+' · '+interval+'…';}
  try{
@@ -3969,7 +3969,7 @@ if(indicatorMenuToggle)indicatorMenuToggle.addEventListener('click',()=>{
  if(picker){picker.click();playCoinClick();return;}
  const audit=$('tradeCanvasAudit');if(audit)audit.textContent='Індикатори TradeCanvas стануть доступні після завантаження графіка.';
 });
-if(indicatorMenuToggle&&indicatorMenu)indicatorMenuToggle.addEventListener('click',()=>{indicatorMenu.hidden=!indicatorMenu.hidden;indicatorMenuToggle.setAttribute('aria-expanded',String(!indicatorMenu.hidden));playCoinClick()});
+
 document.querySelectorAll('[data-indicator="strategySignals"]').forEach(el=>el.addEventListener('click',()=>{el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');playCoinClick();applyTradeCanvasMarkers()}));
 document.querySelectorAll('.compact-accordion>summary').forEach(el=>el.addEventListener('click',()=>playCoinClick()));
 ['price','info','data'].forEach(tab=>{const button=$('coin-tab-'+tab);if(button)button.addEventListener('click',()=>{setCoinScreenTab(tab);playCoinClick()});});
