@@ -1,0 +1,15 @@
+{
+  "name": "crypto-market-scanner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static Crypto Scanner Pro dashboard with a locally bundled TradeCanvas chart engine",
+  "scripts": {
+    "build:tradecanvas": "esbuild src/tradecanvas-entry.js --bundle --format=iife --global-name=TradeCanvasBundle --platform=browser --target=es2020 --minify --outfile=dist/tradecanvas.bundle.js"
+  },
+  "dependencies": {
+    "@tradecanvas/chart": "3.16.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
