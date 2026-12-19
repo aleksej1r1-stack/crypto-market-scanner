@@ -8,7 +8,7 @@ SCANNER = Path("scanner.py").read_text(encoding="utf-8")
 
 class Task059StrategiesMenuChartTests(unittest.TestCase):
     def test_strategies_tab_and_four_menu_choices_are_english_and_timeframed(self):
-        self.assertIn("['strategies','Strategies','Strategies'", HTML)
+        self.assertIn("['strategies','Стратегії','Стратегії'", HTML)
         self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel"', HTML)
         self.assertNotIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
         self.assertIn("strategyMenu.hidden=key!=='strategies'", HTML)
@@ -31,9 +31,9 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
         self.assertIn("syncBinanceIntervalButtons()", HTML)
 
     def test_strategy_chart_titles_use_english_names_and_timeframes(self):
-        self.assertIn("coin+'/USDT · Medium-term · '+interval+' · '+candles.length+' candles'", HTML)
-        self.assertIn("coin+'/USDT · Swing · '+interval+' · '+candles.length+' candles'", HTML)
-        self.assertIn("coin+'/USDT · Scalping · '+interval+' · '+candles.length+' candles'", HTML)
+        self.assertIn("coin+'/USDT · Medium-term · '+interval+' · '+candles.length+' свічок'", HTML)
+        self.assertIn("coin+'/USDT · Swing · '+interval+' · '+candles.length+' свічок'", HTML)
+        self.assertIn("coin+'/USDT · Scalping · '+interval+' · '+candles.length+' свічок'", HTML)
         self.assertIn("interval '+interval", HTML)
 
     def test_long_exit_and_historical_hold_markers_have_prices(self):

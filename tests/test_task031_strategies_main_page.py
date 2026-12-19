@@ -9,7 +9,7 @@ CATALOG = json.loads(Path("strategy-catalog.json").read_text(encoding="utf-8"))
 
 class StrategiesMainPageTests(unittest.TestCase):
     def test_strategies_menu_replaces_classic_mode(self):
-        self.assertIn("['strategies','Strategies','Strategies'", HTML)
+        self.assertIn("['strategies','Стратегії','Стратегії'", HTML)
         self.assertIn('id="strategyChoicePanel" class="strategy-choice-panel"', HTML)
         self.assertNotIn('id="strategyChoicePanel" class="strategy-choice-panel" hidden', HTML)
         self.assertEqual(len(re.findall(r'data-strategy-select=', HTML)), 4)
@@ -29,7 +29,7 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertIn('class="strategy-choice planned"', HTML)
 
     def test_all_strategy_boards_and_chart_share_strategies_screen(self):
-        self.assertIn("nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,nodes.chart", HTML)
+        self.assertIn("nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,targetNodes['nav-history'],nodes.chart", HTML)
         self.assertIn("state.activeStrategyId=selected.id", HTML)
         self.assertIn("render();drawChart();", HTML)
         self.assertIn("state.activeStrategyId==='swing'", HTML)

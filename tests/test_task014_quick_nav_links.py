@@ -18,7 +18,7 @@ class QuickNavigationTests(unittest.TestCase):
         for key in ("strategies", "market", "chart", "whales", "news"):
             self.assertIn("['" + key + "'", self.dashboard)
         for definition in (
-            "['strategies','Strategies'", "['market','Ринок'", "['chart','Графік'",
+            "['strategies','Стратегії'", "['market','Ринок'", "['chart','Графік'",
             "['whales','Кити'", "['news','Новини'",
         ):
             self.assertEqual(self.dashboard.count(definition), 1)
@@ -28,7 +28,7 @@ class QuickNavigationTests(unittest.TestCase):
             "nav-market": "market",
             "nav-flow": "whales", "nav-whales": "whales",
             "nav-capital": "whales", "nav-early": "whales",
-            "nav-history": "whales", "nav-news": "news",
+            "nav-history": "strategies", "nav-news": "news",
         }
         for target, tab in expected.items():
             self.assertIn("'" + target + "':'" + tab + "'", self.dashboard)
