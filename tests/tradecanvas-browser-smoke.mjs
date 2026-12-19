@@ -204,6 +204,7 @@ try {
   assert.ok(afterVertical.scrollY > beforeVertical.scrollY + 25, `one-finger vertical drag must scroll the page: before=${beforeVertical.scrollY}, after=${afterVertical.scrollY}`);
   assert.deepEqual(afterVertical.range, beforeVertical.range, 'vertical page scroll must not move chart history or price scale');
 
+  await mobile.waitForTimeout(500); // let the native vertical-scroll fling settle before the next gesture
   await mobile.evaluate(() => window.scrollTo(0, 0));
   await mobile.waitForTimeout(100);
   const interactionSurface = mobile.locator('#chart .tcw-chart-container');
