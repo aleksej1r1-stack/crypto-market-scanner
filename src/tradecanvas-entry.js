@@ -1,7 +1,4 @@
-// Both chart engines are bundled locally for the static GitHub Pages site.
-// Lightweight Charts remains the active renderer until the TradeCanvas migration
-// and signal parity checks are complete.
-import * as LightweightCharts from 'lightweight-charts';
+// TradeCanvas is bundled as a browser IIFE for the static GitHub Pages site.
 import { ChartWidget } from '@tradecanvas/chart/widget';
 import { IndicatorBase, IndicatorValueMap } from '@tradecanvas/chart';
 
@@ -42,10 +39,6 @@ class CryptoScannerKDJ extends IndicatorBase {
     });
     return { values, series };
   }
-}
-
-if (typeof window !== 'undefined') {
-  window.LightweightCharts = LightweightCharts;
 }
 
 function registerKDJ(chart) {
