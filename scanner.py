@@ -990,7 +990,11 @@ def calculate_strategy_a_for_asset(history, common_close_ms):
         event["time"] = datetime.fromtimestamp(event["time"]/1000,timezone.utc).isoformat()
     if result.get("last_closed_at")!=common_close_ms:
         result.update({"status":"NEUTRAL","available":False,
-            "reason":"Немає закритої 4H-свічки для спільного часу розрахунку."})
+            "reason":"Немає закритої 4H-свічки для спільного часу розрахунку.",
+            "explanation":None})
+    if result.get("explanation") and result["explanation"].get("candle_close_time") is not None:
+        result["explanation"]["candle_close_time"]=datetime.fromtimestamp(
+            result["explanation"]["candle_close_time"]/1000,timezone.utc).isoformat()
     if result.get("last_closed_at"):
         result["last_closed_at"]=datetime.fromtimestamp(
             result["last_closed_at"]/1000,timezone.utc).isoformat()
@@ -1015,7 +1019,11 @@ def calculate_swing_for_asset(history, common_close_ms):
         event["time"] = datetime.fromtimestamp(event["time"]/1000,timezone.utc).isoformat()
     if result.get("last_closed_at")!=common_close_ms:
         result.update({"status":"NEUTRAL","available":False,
-            "reason":"Немає денної закритої свічки для спільного часу розрахунку."})
+            "reason":"Немає денної закритої свічки для спільного часу розрахунку.",
+            "explanation":None})
+    if result.get("explanation") and result["explanation"].get("candle_close_time") is not None:
+        result["explanation"]["candle_close_time"]=datetime.fromtimestamp(
+            result["explanation"]["candle_close_time"]/1000,timezone.utc).isoformat()
     if result.get("last_closed_at"):
         result["last_closed_at"]=datetime.fromtimestamp(
             result["last_closed_at"]/1000,timezone.utc).isoformat()
@@ -1067,7 +1075,11 @@ def calculate_scalping_for_asset(history, four_hour, common_close_ms, current_pr
     if result.get("last_closed_at")!=common_close_ms:
         result.update({"status":"NEUTRAL","available":False,
             "reason":"Немає 30m закритої свічки для спільного часу розрахунку.",
-            "signal_price":None,"signal_time":None,"signal_type":None})
+            "signal_price":None,"signal_time":None,"signal_type":None,
+            "explanation":None})
+    if result.get("explanation") and result["explanation"].get("candle_close_time") is not None:
+        result["explanation"]["candle_close_time"]=datetime.fromtimestamp(
+            result["explanation"]["candle_close_time"]/1000,timezone.utc).isoformat()
     for key in ("last_closed_at","signal_time"):
         if result.get(key) is not None:
             result[key]=datetime.fromtimestamp(result[key]/1000,timezone.utc).isoformat()

@@ -1102,6 +1102,18 @@ body{background:#05070c!important;background-image:radial-gradient(ellipse at 50
 .strategy-a-market b{font-size:13px;font-variant-numeric:tabular-nums}
 .strategy-a-market span{font-size:10px;font-variant-numeric:tabular-nums}
 .strategy-a-reason{margin-top:6px;font-size:9px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.signal-explanation{margin-top:8px;border-top:1px solid rgba(143,164,194,.12);padding-top:6px}
+.signal-explanation summary{cursor:pointer;list-style:none;color:#b9c9e2;font-size:10px;font-weight:750}
+.signal-explanation summary::-webkit-details-marker{display:none}
+.signal-explanation summary:before{content:"＋";display:inline-block;margin-right:6px;color:var(--blue)}
+.signal-explanation[open] summary:before{content:"−"}
+.signal-explanation-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:7px 0;color:var(--muted);font-size:9px}
+.signal-explanation-meta b{display:block;color:#e5edf9;font-size:10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.signal-explanation-list{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.signal-explanation-list li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:5px;font-size:9px;line-height:1.4;color:#aab8cd}
+.signal-explanation-list .pass{color:var(--green)}.signal-explanation-list .fail{color:var(--red)}
+.signal-explanation-list small{display:block;color:#7789a4;font-size:8px;overflow-wrap:anywhere}
+
 .strategy-a-empty{display:block;grid-column:1/-1;padding:7px 2px;color:var(--muted);font-size:10px}
 .strategy-a-updated{margin-top:10px;font-size:10px}
 .strategy-a-legal{margin-top:5px;font-size:9px}
@@ -2776,12 +2788,27 @@ function renderSwingBoard(){
    const stamp=item.last_closed_at||data?.last_closed_at;
    const date=stamp?new Date(stamp):null;
    const time=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'час свічки н/д';
-   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>'+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+escapeHtml(item.reason||'')+' · '+time+'</div></article>';
+   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>Поточна '+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+escapeHtml(item.reason||'')+' · '+time+'</div>'+renderSignalExplanation(item,symbol,asset&&!asset.error?asset.price:null)+'</article>';
   }).join(''):'<div class="strategy-a-empty">Немає монет у цій групі</div>';
   const group=$(id).closest('.strategy-a-group');if(group)group.hidden=!items.length;
  }
  const stamp=data?.last_closed_at,date=stamp?new Date(stamp):null;
  $('swingUpdated').textContent='Останнє закриття 1D, за яким розраховано стани: '+(date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'н/д');
+}
+
+function renderSignalExplanation(item,symbol,currentPrice){
+ const explanation=item?.explanation;
+ if(!explanation||!Array.isArray(explanation.conditions))return '';
+ const date=explanation.candle_close_time?new Date(explanation.candle_close_time):null;
+ const candleTime=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'н/д';
+ const candleClose=explanation.candle_close==null?'н/д':fmtPrice(Number(explanation.candle_close),symbol);
+ const current=currentPrice==null?'н/д':fmtPrice(Number(currentPrice),symbol);
+ const rows=explanation.conditions.map(condition=>{
+  const passed=condition.passed===true;
+  const value=condition.value==null?'н/д':typeof condition.value==='number'?Number(condition.value).toLocaleString('uk-UA',{maximumFractionDigits:8}):String(condition.value);
+  return '<li><span class="'+(passed?'pass':'fail')+'">'+(passed?'✓':'×')+'</span><span>'+escapeHtml(condition.label||'Умова')+'<small>Значення: '+escapeHtml(value)+' · Умова: '+escapeHtml(condition.expected||'—')+'</small></span></li>';
+ }).join('');
+ return '<details class="signal-explanation"><summary>Чому з’явився сигнал</summary><div class="signal-explanation-meta"><div>Таймфрейм<b>'+escapeHtml(explanation.timeframe||'н/д')+'</b></div><div>Закриття свічки<b>'+escapeHtml(candleTime)+'</b></div><div>Ціна закриття<b>'+escapeHtml(candleClose)+'</b></div><div>Поточна ціна<b>'+escapeHtml(current)+'</b></div></div><ul class="signal-explanation-list">'+rows+'</ul></details>';
 }
 
 function renderScalpingBoard(){
@@ -2805,7 +2832,7 @@ function renderScalpingBoard(){
    const time=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'н/д';
    const signalTime=item.signal_time?new Date(item.signal_time).toLocaleString('uk-UA'):'н/д';
    const signalLabel=status==='LONG'?'LONG close':status==='EXIT'?'EXIT close':'Ціна входу';
-   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-scalping-coin="'+escapeHtml(symbol)+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>Поточна '+current+'</b><span>'+signalLabel+': '+signal+'</span></div><div class="strategy-a-reason">Пробій 55: '+breakout+' · Вихід 20: '+exit+'<br>Свічка: '+time+' · Сигнал: '+signalTime+'</div></article>';
+   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-scalping-coin="'+escapeHtml(symbol)+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>Поточна '+current+'</b><span>'+signalLabel+': '+signal+'</span></div><div class="strategy-a-reason">Пробій 55: '+breakout+' · Вихід 20: '+exit+'<br>Свічка: '+time+' · Сигнал: '+signalTime+'</div>'+renderSignalExplanation(item,symbol,item.current_price)+'</article>';
   }).join(''):'<div class="strategy-a-empty">Немає монет у цій групі</div>';
   const group=$(id).closest('.strategy-a-group');if(group)group.hidden=!items.length;
  }
@@ -2835,7 +2862,7 @@ function renderStrategyABoard(){
    const date=stamp?new Date(stamp):null;
    const time=date&&Number.isFinite(date.getTime())?date.toLocaleString('uk-UA'):'час свічки н/д';
    const explanation=status==='LONG'?'Вхід за Medium-term · '+time:status==='HOLD'?'Позиція відкрита за Medium-term':'Вихід за Medium-term · '+time;
-   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>'+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+explanation+'</div></article>';
+   return '<article class="strategy-a-coin-card '+status.toLowerCase()+'" data-coin="'+escapeHtml(symbol)+'"><div class="strategy-a-coin-top"><strong>'+escapeHtml(symbol)+'</strong><span class="strategy-a-badge">'+status+'</span></div><div class="strategy-a-market"><b>Поточна '+priceText+'</b><span class="'+changeClass+'">'+changeText+'</span></div><div class="strategy-a-reason">'+explanation+'</div>'+renderSignalExplanation(item,symbol,asset&&!asset.error?asset.price:null)+'</article>';
   }).join(''):'<div class="strategy-a-empty">Немає монет у цій групі</div>';
   const group=el.closest('.strategy-a-group');if(group)group.hidden=!items.length;
  });
