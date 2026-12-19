@@ -3153,6 +3153,31 @@ function showChartSignalDetails(time){
  panel.textContent=strategy+' · '+date+' · '+details.join(' / ');
  panel.hidden=false;return true;
 }
+function applyTradeCanvasMarkers(){
+ const chart=window.tradeCanvasMirrorWidget?.getChart?.();
+ if(!chart)return;
+ const toggle=document.querySelector('[data-indicator="strategySignals"]');
+ const showSignals=toggle?toggle.getAttribute('aria-pressed')==='true':true;
+ const interval=state.chartLoadedInterval||state.chartInterval;
+ if(!showSignals||!strategySignalTimeframeMatches(state.activeStrategyId,interval)){
+  chart.setSignalMarkers([]);
+  return;
+ }
+ chart.setSignalMarkerStyle({longColor:'#32e0a1',shortColor:'#ff647f',neutralColor:'#79adff',arrowSize:12,showLabel:true,showConfidence:false});
+ const strategy=state.activeStrategyId;
+ const markers=(state.chartSignalDetails||[]).map((signal,index)=>({
+  id:[strategy,state.selected,signal.side,signal.time,index].join(':'),
+  time:signal.time,
+  price:signal.price,
+  direction:signal.side==='LONG'?'long':signal.side==='EXIT'?'short':'neutral',
+  confidence:1,
+  source:'crypto-scanner',
+  label:signal.side+' · '+fmtPrice(signal.price,state.selected),
+  color:signal.side==='LONG'?'#32e0a1':signal.side==='EXIT'?'#ff647f':'#79adff',
+  meta:{strategyId:strategy,symbol:state.selected,interval}
+ }));
+ chart.setSignalMarkers(markers);
+}
 function applyChartMarkers(){
  if(!state.candleSeries)return;
  const toggle=document.querySelector('[data-indicator="strategySignals"]');
@@ -3161,6 +3186,7 @@ function applyChartMarkers(){
  const timeframeMatches=strategySignalTimeframeMatches(state.activeStrategyId,interval);
  if(!timeframeMatches){state.chartSignalMarkers=[];state.chartSignalDetails=[];}
  state.candleSeries.setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[]);
+ applyTradeCanvasMarkers();
  
 }
 async function fetchSignalHistoryBackfillBatch(coin,interval,beforeOpenMs,historyStartMs,targetMs,request){
