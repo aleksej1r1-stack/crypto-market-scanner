@@ -3281,6 +3281,10 @@ function rebuildActiveChartMarkers(){
 }
 function syncLowerIndicatorPanelVisibility(){
  const ids={macd:'macdPanel',rsi:'rsiPanel',kdj:'kdjPanel',obv:'obvPanel',stochrsi:'stochrsiPanel',cci:'cciPanel'};
+ if(document.body.classList.contains('tradecanvas-primary')){
+  for(const id of Object.values(ids)){const panel=$(id);if(panel){panel.hidden=true;panel.style.setProperty('display','none','important');}}
+  return;
+ }
  for(const [type,id] of Object.entries(ids)){
   const panel=$(id),toggle=document.querySelector('[data-chart-panel="'+type+'"]');if(!panel||!toggle)continue;
   const visible=toggle.getAttribute('aria-pressed')==='true';
@@ -3580,6 +3584,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   window.tradeCanvasMirrorWidget=widget;window.tradeCanvasMirrorChart=chart;
   activateTradeCanvasPrimary();
   document.body.classList.add('tradecanvas-indicators-active');
+  syncLowerIndicatorPanelVisibility();
   syncTradeCanvasIndicators();
   chart.on('barClick',event=>{
    const bar=event.payload?.bar;if(!bar)return;
