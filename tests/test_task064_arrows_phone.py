@@ -49,7 +49,7 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
     def test_medium_term_subtitle_has_no_ma20_ma50_label(self):
         draw = js_function(HTML, "drawChart")
         self.assertNotIn("MA20 / MA50", draw)
-        self.assertIn("Medium-term · daily SMA200 · RSI14", draw)
+        self.assertIn("strategy+' · Binance Spot · '+label+' · Europe/Prague'", draw)
         self.assertNotIn("MA20 / MA50", HTML)
         self.assertNotIn("btcMa", HTML)
 
