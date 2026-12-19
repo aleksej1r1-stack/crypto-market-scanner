@@ -87,6 +87,15 @@ try {
     const rows = url.searchParams.has('startTime') ? olderFourHourRows : interval === '1d' ? dailyRows : fourHourRows;
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
   });
+  const tickerRows = ['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'].map((coin,index)=>({
+    symbol: coin+'USDT', lastPrice: String(90000+index), priceChangePercent: '1.25', quoteVolume: '1000000'
+  }));
+  for (const host of ['https://api.binance.com','https://api1.binance.com']) {
+    await page.route(host+'/api/v3/ticker/24hr?*', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify(tickerRows)
+    }));
+  }
+
   if (typeof page.routeWebSocket === 'function') {
     await page.routeWebSocket(/wss:\/\/stream\.binance\.com/, socket => socket.close());
   }
@@ -101,6 +110,7 @@ try {
       chart?.getData?.().length === 260 &&
       chart?.getSignalMarkers?.().length === 3;
   }, null, { timeout: 45000 });
+  await page.waitForFunction(() => !!document.querySelector('[data-strategy-select].active'), null, { timeout: 15000 });
 
   const result = await page.evaluate(() => ({
     timeZone: window.tradeCanvasMirrorChart.getTimeZone(),
