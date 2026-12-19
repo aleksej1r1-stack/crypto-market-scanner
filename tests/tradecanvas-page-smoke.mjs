@@ -136,16 +136,16 @@ try {
     settingsEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('settings') ?? null,
     indicatorLegendEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('indicatorLegend') ?? null,
     ukLocaleAvailable: !!window.TradeCanvasBundle?.uk,
-    nativeToolbarHidden: [...document.querySelectorAll('#tradeCanvasMirror [data-tcw-part~="toolbar"]')].every(node => getComputedStyle(node).display === 'none'),
+    nativeToolbarCompact: !!document.querySelector('#tradeCanvasMirror [data-tcw-part~="toolbar.chartType"]') && !!document.querySelector('#tradeCanvasMirror [data-tcw-part~="toolbar.settings"]') && [...document.querySelectorAll('#tradeCanvasMirror [data-tcw-part~="toolbar.indicators"]')].every(node => getComputedStyle(node).display === 'none'),
     hostHeight: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().height
   }));
 
   assert.equal(result.timeZone, 'Europe/Prague');
-  assert.equal(result.toolbarEnabled, false);
-  assert.equal(result.settingsEnabled, false);
+  assert.equal(result.toolbarEnabled, true);
+  assert.equal(result.settingsEnabled, true);
   assert.equal(result.indicatorLegendEnabled, false);
   assert.equal(result.ukLocaleAvailable, true);
-  assert.equal(result.nativeToolbarHidden, true);
+  assert.equal(result.nativeToolbarCompact, true);
   assert.equal(result.bars.length, fourHourRows.length);
   for (let index = 0; index < fourHourRows.length; index++) {
     const row = fourHourRows[index];
@@ -264,20 +264,21 @@ try {
   assert.equal(history.markers, 3);
 
   const settingsButtonCount = await page.locator('#tradeCanvasMirror [data-tcw-part~="toolbar.settings"]').count();
-  assert.equal(settingsButtonCount, 0);
+  assert.ok(settingsButtonCount > 0);
   await page.locator('#chartSettingsToggle').click();
+  await page.waitForSelector('.tcw-modal-backdrop', { timeout: 5000 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
   const mobile = await page.evaluate(() => {
     const host = document.querySelector('#tradeCanvasMirror');
-    const settings = document.querySelector('#chartSettingsPanel');
+    const settings = document.querySelector('.tcw-modal-backdrop');
     const sidebar = host.querySelector('[data-tcw-part~="sidebar"]');
     return {
       viewport: innerWidth, viewportHeight: innerHeight, width: host.getBoundingClientRect().width,
       scrollWidth: host.scrollWidth, height: host.getBoundingClientRect().height,
       settingsWidth: settings.getBoundingClientRect().width,
       settingsScrollWidth: settings.scrollWidth,
-      nativeToolbarHidden: [...host.querySelectorAll('[data-tcw-part~="toolbar"]')].every(node => getComputedStyle(node).display === 'none'),
+      nativeToolbarCompact: !!host.querySelector('[data-tcw-part~="toolbar.chartType"]') && !!host.querySelector('[data-tcw-part~="toolbar.settings"]'),
       sidebarWidth: sidebar ? sidebar.getBoundingClientRect().width : null
     };
   });
@@ -286,13 +287,13 @@ try {
   assert.ok(mobile.width > 0 && mobile.width <= mobile.viewport, JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth <= mobile.width + 2, JSON.stringify(mobile));
   assert.ok(mobile.height <= 420 + 6 * 82 + 2, JSON.stringify(mobile));
-  assert.equal(mobile.nativeToolbarHidden, true);
+  assert.equal(mobile.nativeToolbarCompact, true);
   assert.ok(mobile.settingsWidth <= mobile.viewport && mobile.settingsScrollWidth <= mobile.settingsWidth + 2, JSON.stringify(mobile));
   if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
 
   // Close the settings dialog before testing strategy and coin controls behind it.
-  await page.locator('#chartSettingsClose').click();
-  await page.waitForFunction(() => document.querySelector('#chartSettingsPanel')?.hidden, null, { timeout: 5000 });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.tcw-modal-backdrop'), null, { timeout: 5000 });
 
   for (const scenario of [
     { id: 'swing', name: 'Swing', interval: '1d', rows: dailyRows, count: 260 },
