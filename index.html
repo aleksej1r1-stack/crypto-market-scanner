@@ -3793,7 +3793,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   resizeTradeCanvasHost();
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
-   chartOptions:{pageScroll:true,density:'comfortable',barLayout:'golden',rightMargin:2},
+   chartOptions:{pageScroll:false,density:'comfortable',barLayout:'golden',rightMargin:2},
    locale:'uk-UA',messages:window.TradeCanvasBundle.uk,
    ui:{density:'compact',scale:0.85},
    features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false,'toolbar.indicators':false,'toolbar.layouts':false,'toolbar.replay':false,'toolbar.bracketOrders':false,'toolbar.depthLadder':false,'toolbar.accountPanel':false,'toolbar.objectTree':false,'toolbar.alerts':false,'toolbar.screenshot':false,'toolbar.themeToggle':false,'toolbar.fullscreen':false,'toolbar.compare':false,'toolbar.undo':false,'toolbar.redo':false,'toolbar.trade':false,indicatorLegend:false,statusBar:false,selectionToolbar:false}
@@ -3844,7 +3844,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   // Apply the 60-bar default only after the chart host has a real width; the chart tab can start hidden.
   state.chartHistorySuppress=true;
   applyTradeCanvasDefaultViewport(chart,host,request);
-  chart.setPageScroll(true);
+  chart.setPageScroll(false);
   applyChartMarkers();
   // Ignore any delayed initialization range event; user-driven panning resumes immediately afterwards.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);

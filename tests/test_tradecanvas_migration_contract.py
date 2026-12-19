@@ -59,7 +59,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("function tradeCanvasEnabledIndicatorCount()", HTML)
         self.assertIn("const priceHeight=mobile?420:520", HTML)
         self.assertIn("const paneHeight=mobile?82:104", HTML)
-        self.assertIn("chart.setPageScroll(true)", HTML)
+        self.assertIn("chart.setPageScroll(false)", HTML)
         self.assertNotIn("chart.scrollBars(23)", HTML)
         self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
         self.assertIn("function applyTradeCanvasDefaultViewport(chart,host,request)", HTML)
@@ -85,7 +85,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("arrowSize:7,showLabel:true", HTML)
         self.assertIn("const fromIndex=Number(event.payload?.from)", HTML)
         self.assertIn("const fromTime=fromIndex<0?oldest+fromIndex*intervalMs", HTML)
-        self.assertIn("chartOptions:{pageScroll:true,density:'comfortable',barLayout:'golden',rightMargin:2}", HTML)
+        self.assertIn("chartOptions:{pageScroll:false,density:'comfortable',barLayout:'golden',rightMargin:2}", HTML)
         self.assertIn("overflow:visible;border-radius:9px;background:#05070c", HTML)
 
     def test_exactly_one_inline_application_script(self):

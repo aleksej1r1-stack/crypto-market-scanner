@@ -508,4 +508,81 @@ function registerKDJ(chart) {
   chart.registerIndicator(new CryptoScannerKDJ());
 }
 
-export { ChartWidget, registerKDJ, uk };
+// Native wheel handling varies with the host page's scroll policy. Keep desktop
+// zoom on the chart itself and ease toward a small target range on each wheel tick.
+function attachSmoothWheelZoom(host, chart) {
+  let targetSpan = null;
+  let anchor = null;
+  let frame = 0;
+  let animating = false;
+  let disposed = false;
+
+  const schedule = () => {
+    if (!frame && !animating && !disposed) frame = requestAnimationFrame(() => {
+      frame = 0;
+      void animate();
+    });
+  };
+
+  const onWheel = event => {
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+    if (!host.contains(event.target) && !path.includes(host)) return;
+    const range = chart.getVisibleTimeRange();
+    if (!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) return;
+    const span = range.to - range.from;
+    if (!(span > 0)) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    let delta = event.deltaY;
+    if (event.deltaMode === 1) delta *= 16;
+    else if (event.deltaMode === 2) delta *= Math.max(1, host.clientHeight);
+
+    if (targetSpan === null) {
+      targetSpan = span;
+      anchor = (range.from + range.to) / 2;
+    }
+    targetSpan = Math.min(span * 100, Math.max(span / 100, targetSpan * Math.exp(delta * 0.00035)));
+    schedule();
+  };
+
+  async function animate() {
+    if (disposed || targetSpan === null || animating) return;
+    animating = true;
+    const range = chart.getVisibleTimeRange();
+    if (!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) {
+      targetSpan = null;
+      anchor = null;
+      animating = false;
+      return;
+    }
+    const currentSpan = range.to - range.from;
+    const nextSpan = currentSpan + (targetSpan - currentSpan) * 0.28;
+    try {
+      chart.setVisibleRange(anchor - nextSpan / 2, anchor + nextSpan / 2);
+    } finally {
+      animating = false;
+    }
+    if (disposed) return;
+    const applied = chart.getVisibleTimeRange();
+    const appliedSpan = applied && applied.to - applied.from;
+    if (Number.isFinite(appliedSpan) && targetSpan !== null && Math.abs(targetSpan - appliedSpan) / targetSpan > 0.001) {
+      schedule();
+    } else {
+      targetSpan = null;
+      anchor = null;
+    }
+  }
+
+  document.addEventListener('wheel', onWheel, { passive: false, capture: true });
+  return () => {
+    disposed = true;
+    document.removeEventListener('wheel', onWheel, true);
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    targetSpan = null;
+    anchor = null;
+  };
+}
+
+export { ChartWidget, registerKDJ, attachSmoothWheelZoom, uk };
