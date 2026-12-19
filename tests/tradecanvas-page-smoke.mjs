@@ -144,6 +144,15 @@ try {
     assert.equal(settingsState.display, 'none', coin + ' collapsed settings must use display:none: ' + JSON.stringify(settingsState));
     assert.equal(settingsState.expanded, 'false', coin + ' settings toggle must remain collapsed');
   }
+  // Restore ETH because this fixture supplies strategy signals only for BTC and ETH.
+  await page.evaluate(() => {
+    const rows = document.querySelector('#rows');
+    const row = document.createElement('tr');
+    row.dataset.s = 'ETH';
+    row.innerHTML = '<td>ETH</td>';
+    rows.appendChild(row);
+    row.click();
+  });
   await page.locator('.strong-tab').filter({ hasText: 'Графік' }).first().click();
   await page.waitForFunction(() => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes('Графік'), null, { timeout: 5000 });
   await page.waitForFunction(() => window.tradeCanvasMirrorChart?.getData?.().length === 260, null, { timeout: 10000 });
