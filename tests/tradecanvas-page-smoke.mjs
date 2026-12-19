@@ -289,14 +289,23 @@ try {
       return chart && chart.getData().length === count &&
         document.querySelector('#chartTitle')?.textContent.includes(name);
     }, { name: scenario.name, count: scenario.count }, { timeout: 30000 });
-    const strategyView = await page.evaluate(() => ({
-      title: document.querySelector('#chartTitle').textContent,
-      zone: window.tradeCanvasMirrorChart.getTimeZone(),
-      markers: window.tradeCanvasMirrorChart.getSignalMarkers().map(marker => marker.direction)
-    }));
+    const strategyView = await page.evaluate(({ interval }) => {
+      const chart = window.tradeCanvasMirrorChart;
+      const markers = chart.getSignalMarkers().map(marker => marker.direction);
+      const candles = chart.getData().map(bar => ({ ...bar, time: Math.floor(Number(bar.time) / 1000) }));
+      const generated = typeof window.buildStrategySignalMarkers === 'function'
+        ? window.buildStrategySignalMarkers('BTC', candles, interval).map(marker => marker.side || marker.position)
+        : null;
+      return {
+        title: document.querySelector('#chartTitle').textContent,
+        zone: chart.getTimeZone(),
+        markers,
+        generated
+      };
+    }, { interval: scenario.interval });
     assert.match(strategyView.title, new RegExp(scenario.interval));
     assert.equal(strategyView.zone, 'Europe/Prague');
-    assert.deepEqual(strategyView.markers, ['long', 'short', 'neutral'], 'signal markers for ' + scenario.id);
+    assert.deepEqual(strategyView.markers, ['long', 'short', 'neutral'], 'signal markers for ' + scenario.id + ': ' + JSON.stringify(strategyView));
 
     await page.locator('[data-chart-interval="1h"]').click();
     await page.waitForFunction(() => document.querySelector('#chartTitle')?.textContent.includes('1h'), null, { timeout: 30000 });
