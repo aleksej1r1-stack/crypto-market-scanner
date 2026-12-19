@@ -32,7 +32,6 @@ class SwingChartContractTests(unittest.TestCase):
         self.assertIn('#priceChart a[href*="tradingview.com"]', style)
         self.assertIn("transform:scale(.6)", style)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_swing_hides_classic_controls_but_keeps_interval_selector_visible(self):
         self.assertNotIn("body.swing-chart-mode #chartInterval", HTML)
         self.assertNotRegex(HTML, r"#chartInterval\s*\{[^}]*display\s*:\s*none")

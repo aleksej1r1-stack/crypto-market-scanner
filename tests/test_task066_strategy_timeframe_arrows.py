@@ -83,7 +83,6 @@ for(const [key,[id,interval,seconds,expected]] of Object.entries(configs)){
         self.assertIn("swing: native 1d=30, non-native intervals=0", result.stdout)
         self.assertIn("scalping: native 30m=6, non-native intervals=0", result.stdout)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_marker_application_also_blocks_stale_or_cached_wrong_interval_markers(self):
         apply = js_function(HTML, "applyChartMarkers")
         self.assertIn("state.chartLoadedInterval||state.chartInterval", apply)

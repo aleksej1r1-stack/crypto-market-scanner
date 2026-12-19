@@ -44,7 +44,6 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         self.assertEqual(int(second_query["startTime"][0]), first_batch[-1][0] + 1)
         self.assertTrue(all(candle["close_time"] <= now_ms for candle in candles))
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_chart_loads_latest_page_first_and_keeps_three_year_history_budget(self):
         html = Path("index.html").read_text(encoding="utf-8")
         initial = html[html.index("async function fetchBinanceChartHistory"):html.index("async function fetchOlderBinanceChartHistory")]

@@ -41,14 +41,12 @@ class DashboardContractTests(unittest.TestCase):
 
         self.assertIn("strength==='СЕРЕДНЯ ЗМІНА'?'var(--yellow)'", dashboard)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_log_scale_toggle_is_connected_to_price_scale(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
         self.assertIn('data-indicator="logScale"', dashboard)
         self.assertIn("mode:enabled.logScale?1:0", dashboard)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_indicator_panels_follow_visibility_toggles(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
@@ -221,7 +219,6 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_rsi_panel_toggle_is_independent_and_controls_its_series(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         self.assertIn("const enabled=button.getAttribute('aria-pressed')!=='true'", dashboard)
@@ -237,7 +234,6 @@ class DashboardContractTests(unittest.TestCase):
         self.assertGreaterEqual(dashboard.count("priceScaleId:'right'"), 2)
         self.assertGreaterEqual(dashboard.count("mode:0,borderVisible:true,ticksVisible:true,scaleMargins:{top:0,bottom:0}"), 2)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_rsi_chart_realigns_to_price_chart_after_becoming_visible_and_resizing(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         self.assertIn("function syncRsiChartToPrice()", dashboard)
@@ -248,7 +244,6 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_macd_panel_toggle_is_independent_and_controls_its_series(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         self.assertIn("const enabled=button.getAttribute('aria-pressed')!=='true'", dashboard)
@@ -277,7 +272,6 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_kdj_obv_stochrsi_and_cci_have_separate_panels(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
@@ -292,7 +286,6 @@ class DashboardContractTests(unittest.TestCase):
 
 
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_lower_indicator_panels_toggle_independently_and_stack(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         self.assertIn('id="rsiPanel" class="indicator-panel" hidden', dashboard)

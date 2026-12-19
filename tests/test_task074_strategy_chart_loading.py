@@ -54,7 +54,6 @@ class Task074StrategyChartLoadingTests(unittest.TestCase):
         self.assertIn("while(request===state.chartRequest", ensure)
         self.assertIn("state.chartHistoryLoading=false", ensure)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_backfill_keeps_current_viewport_and_rebuilds_real_markers(self):
         ensure = js_function("ensureChartHistoryForSignals")
         update = js_function("updateChartSeriesForHistory")

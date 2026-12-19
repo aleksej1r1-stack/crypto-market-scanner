@@ -61,7 +61,6 @@ class Task068CorrectArrowsDisplayTests(unittest.TestCase):
         self.assertIn("state.chartInterval=interval", setter)
         self.assertIn("setStrategyChartInterval(selected.id)", HTML)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_markers_are_hidden_on_non_native_intervals(self):
         apply = function_body("applyChartMarkers")
         self.assertIn("strategySignalTimeframeMatches(state.activeStrategyId,interval)", apply)

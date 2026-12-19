@@ -34,7 +34,6 @@ class Task057BinanceChartStepOneTests(unittest.TestCase):
         self.assertIn("state.chartSeries.swingDonchianHigh=addLine(upper", HTML)
         self.assertIn("state.chartSeries.scalpingDonchianHigh=addLine(upper", HTML)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_indicator_visibility_remains_controlled_by_toggles(self):
         self.assertIn("show('swingDonchianHigh',enabled.donchianHigh)", HTML)
         self.assertIn("show('scalpingDonchianHigh',enabled.donchianHigh)", HTML)

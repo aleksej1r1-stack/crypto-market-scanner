@@ -21,7 +21,6 @@ class Task087ChartSettingsVisibilityTests(unittest.TestCase):
         self.assertIn(".chart-action-buttons{display:flex", HTML)
         self.assertIn("flex-wrap:wrap", HTML)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_existing_settings_panel_toggle_and_transition_remain(self):
         self.assertIn('id="chartSettingsPanel"', HTML)
         self.assertIn("function openChartSettings()", HTML)

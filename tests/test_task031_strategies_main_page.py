@@ -28,7 +28,6 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertFalse(strategies["intraday"]["enabled"])
         self.assertIn('class="strategy-choice planned"', HTML)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_all_strategy_boards_and_chart_share_strategies_screen(self):
         self.assertIn("nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,nodes.chart", HTML)
         self.assertIn("state.activeStrategyId=selected.id", HTML)
@@ -39,7 +38,6 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertIn("loadScalpingCandlestickChart();return", HTML)
         self.assertIn("nodes.signals.hidden=true", HTML)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_interval_selector_is_visible_and_applies_to_all_active_strategy_charts(self):
         self.assertIn('id="chartInterval"', HTML)
         self.assertIn("state.chartInterval", HTML)

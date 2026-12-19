@@ -67,7 +67,6 @@ class Task065CompactSignalMarkerTests(unittest.TestCase):
         self.assertIn("state.activeStrategyId==='scalping'?state.scalping", builder)
         self.assertIn("state.chartSignalDetails=[]", builder)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_signal_visibility_toggle_remains_without_a_separate_jump_hint(self):
         apply = js_function(HTML, "applyChartMarkers")
         self.assertIn("setMarkers(showSignals&&timeframeMatches?", apply)

@@ -118,7 +118,6 @@ for(const [key,[id,interval,seconds]] of Object.entries(configs)){
         body = js_function(HTML, "updateChartSeriesForHistory")
         self.assertIn("rebuildActiveChartMarkers()", body)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_hold_is_added_once_and_signal_toggle_remains_the_only_visibility_switch(self):
         marker = js_function(HTML, "buildStrategySignalMarkers")
         self.assertEqual(marker.count("addMarker('HOLD'"), 1)

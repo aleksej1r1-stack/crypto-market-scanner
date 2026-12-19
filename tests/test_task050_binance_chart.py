@@ -33,7 +33,6 @@ class Task050BinanceChartTests(unittest.TestCase):
         self.assertIn("if(kind==='money')return moneyShort(n);", self.html)
         self.assertIn("const moneyValue=value=>value==null?'немає даних':moneyShort(value);", self.html)
 
-    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_protected_coin_tabs_strategies_and_chart_behaviors_remain(self):
         for token in ('id="coin-tab-price"', 'id="coin-tab-info"',
                       'id="coin-tab-data"', 'function setupStatus(',
