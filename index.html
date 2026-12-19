@@ -3538,7 +3538,7 @@ async async function loadTradeCanvasChart(){
   if(!mountTradeCanvasChart(coin,interval,state.chartCandles,state.chartRaw))throw Error('TradeCanvas не пройшов перевірку Binance OHLCV або Europe/Prague');
   const chart=window.tradeCanvasWidget.getChart();
   chart.on('barClick',event=>{const bar=event.payload?.bar;if(!bar)return;const time=Math.floor(Number(bar.time)/1000),candle=state.candleMeta.get(time);if(candle){state.selectedCandleTime=time;showCandleInfo(candle);}showChartSignalDetails(time);});
-  chart.on('visibleRangeChange',event=>{if(state.chartHistorySuppress||state.chartHistoryLoading)return;const from=Number(event.payload?.from),threshold=state.chartHistoryOldestOpenMs+(CHART_HISTORY_INTERVAL_MS[interval]||0)*100;if(Number.isFinite(from)&&from<=threshold)loadOlderTradeCanvasHistory(chart,coin,interval,request);});
+  chart.on('visibleRangeChange',event=>{if(state.chartHistorySuppress||state.chartHistoryLoading)return;const fromIndex=Math.max(0,Math.floor(Number(event.payload?.from))),visibleBar=chart.getData()[fromIndex],threshold=state.chartHistoryOldestOpenMs+(CHART_HISTORY_INTERVAL_MS[interval]||0)*100;if(visibleBar&&Number(visibleBar.time)<=threshold)loadOlderTradeCanvasHistory(chart,coin,interval,request);});
   chart.fitContent();
   const firstVisible=Math.max(0,state.chartRaw.length-90);chart.setVisibleRange(Number(state.chartRaw[firstVisible][0]),Number(state.chartRaw.at(-1)[0]));
   appendChartHistoryRange(state.chartCandles);
