@@ -39,7 +39,8 @@ class Task061HistoryArrowsTests(unittest.TestCase):
         self.assertIn("return [...unique.values()].sort", body)
 
     def test_history_is_loaded_for_all_three_strategy_charts_and_actual_range_is_shown(self):
-        self.assertEqual(HTML.count("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))"), 3)
+        self.assertEqual(HTML.count("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))"), 1)
+        self.assertIn("async function loadTradeCanvasPrimary()", HTML)
         self.assertEqual(HTML.count("appendChartHistoryRange(candles)"), 4)
         self.assertIn("function appendChartHistoryRange(candles)", HTML)
         self.assertIn("candles[0].time", HTML)
