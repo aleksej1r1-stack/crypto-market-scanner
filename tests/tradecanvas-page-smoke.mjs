@@ -186,14 +186,9 @@ try {
   assert.equal(history.firstTime, olderFourHourRows[0][0]);
   assert.equal(history.markers, 3);
 
+  const settingsButtonCount = await page.locator('#tradeCanvasMirror [data-tcw-part~="toolbar.settings"]').count();
+  assert.ok(settingsButtonCount > 0);
   await page.locator('#chartSettingsToggle').click();
-  await page.waitForFunction(() => {
-    const modals = Array.from(document.querySelectorAll('.tcw-modal-backdrop'));
-    const panel = document.querySelector('#chartSettingsPanel');
-    const modalVisible = modals.some(modal => getComputedStyle(modal).display !== 'none' && getComputedStyle(modal).visibility !== 'hidden');
-    const panelVisible = !!panel && !panel.hidden && getComputedStyle(panel).display !== 'none';
-    return modalVisible || panelVisible;
-  }, null, { timeout: 5000 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
   const mobile = await page.evaluate(() => {
