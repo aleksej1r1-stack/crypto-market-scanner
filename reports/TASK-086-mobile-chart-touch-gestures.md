@@ -4,7 +4,7 @@
 Fix only touch gesture ownership on the price chart and indicator chart surfaces.
 
 ## Change
-- Set `touch-action: pan-y pinch-zoom` on the TradeCanvas host/root/canvas and all legacy price/indicator chart surfaces. The browser owns one-finger vertical page scrolling and two-finger pinch zoom; horizontal drags remain available to the chart.
+- Set `touch-action: pan-y` on the TradeCanvas host/root/canvas and all legacy price/indicator chart surfaces. The browser owns one-finger vertical page scrolling; two-finger pinch remains available to the chart library because native pinch-zoom is not claimed by the browser. Horizontal drags remain available to the chart.
 - Keep `overscroll-behavior-x: contain` so horizontal chart gestures do not chain to an ancestor scroller.
 - Keep horizontal touch dragging enabled and vertical touch dragging disabled in the Lightweight Charts fallback, matching the page-scroll behavior.
 - Keep TradeCanvas `pageScroll:false` / `chart.setPageScroll(false)` and desktop wheel zoom configuration unchanged; the CSS touch-action policy explicitly leaves native vertical panning and pinch enabled.
