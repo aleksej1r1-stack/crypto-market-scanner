@@ -175,9 +175,17 @@ try {
     chart.setVisibleRange(bars[30].time, bars[70].time);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.__mobileTradeCanvas = { widget, chart, bars };
-    return { pageScroll: chart.getPageScroll(), range: chart.getVisibleTimeRange() };
+    return {
+      pageScroll: chart.getPageScroll(),
+      range: chart.getVisibleTimeRange(),
+      chartRect: chart.viewport.getState().chartRect,
+      features: chart.getFeatures(),
+      touchAction: getComputedStyle(host.querySelector('.tcw-chart-container')).touchAction
+    };
   });
   assert.equal(mobileSetup.pageScroll, true, '390x844 touch profile must enable TradeCanvas pageScroll');
+  assert.equal(mobileSetup.features.panning, true, 'TradeCanvas horizontal panning must remain enabled');
+  assert.equal(mobileSetup.touchAction, 'pan-y', 'TradeCanvas must expose only vertical browser panning on the touch surface');
   const mobileCdp = await mobile.context().newCDPSession(mobile);
   const dispatchTouch = (type, touchPoints) => mobileCdp.send('Input.dispatchTouchEvent', { type, touchPoints });
   const dispatchChartTouch = (type, points) => mobile.evaluate(({ type, points }) => {
@@ -192,8 +200,11 @@ try {
   const mobileCanvas = mobile.locator('#chart canvas').first();
   const mobileCanvasBounds = await mobileCanvas.boundingBox();
   assert.ok(mobileCanvasBounds && mobileCanvasBounds.width > 0 && mobileCanvasBounds.height > 0, 'mobile TradeCanvas canvas must render at 390x844');
-  const verticalX = mobileCanvasBounds.x + mobileCanvasBounds.width / 2;
-  const verticalY = mobileCanvasBounds.y + mobileCanvasBounds.height * 0.65;
+  const interactionSurface = mobile.locator('#chart .tcw-chart-container');
+  const interactionBounds = await interactionSurface.boundingBox();
+  const chartRect = mobileSetup.chartRect;
+  const verticalX = interactionBounds.x + chartRect.x + chartRect.width / 2;
+  const verticalY = interactionBounds.y + chartRect.y + chartRect.height * 0.65;
   const beforeVertical = await mobile.evaluate(() => ({ scrollY: window.scrollY, range: window.__mobileTradeCanvas.chart.getVisibleTimeRange() }));
   await dispatchTouch('touchStart', [{ id: 1, x: verticalX, y: verticalY, radiusX: 8, radiusY: 8, force: 1 }]);
   await dispatchTouch('touchMove', [{ id: 1, x: verticalX, y: verticalY - 45, radiusX: 8, radiusY: 8, force: 1 }]);
@@ -207,11 +218,10 @@ try {
   await mobile.waitForTimeout(500); // let the native vertical-scroll fling settle before the next gesture
   await mobile.evaluate(() => window.scrollTo(0, 0));
   await mobile.waitForTimeout(100);
-  const interactionSurface = mobile.locator('#chart .tcw-chart-container');
   const horizontalBounds = await interactionSurface.boundingBox();
-  const horizontalY = horizontalBounds.y + horizontalBounds.height * 0.55;
-  const horizontalStart = horizontalBounds.x + horizontalBounds.width * 0.75;
-  const horizontalEnd = horizontalBounds.x + horizontalBounds.width * 0.25;
+  const horizontalY = horizontalBounds.y + chartRect.y + chartRect.height * 0.5;
+  const horizontalStart = horizontalBounds.x + chartRect.x + chartRect.width * 0.75;
+  const horizontalEnd = horizontalBounds.x + chartRect.x + chartRect.width * 0.25;
   const beforeHorizontal = await mobile.evaluate(() => ({ scrollY: window.scrollY, range: window.__mobileTradeCanvas.chart.getVisibleTimeRange() }));
   await dispatchChartTouch('touchstart', [{ id: 2, x: horizontalStart, y: horizontalY }]);
   await dispatchChartTouch('touchmove', [{ id: 2, x: horizontalStart - 45, y: horizontalY }]);
@@ -223,8 +233,8 @@ try {
   assert.notDeepEqual(afterHorizontal.range, beforeHorizontal.range, 'horizontal drag must pan chart history');
 
   const pinchBounds = await interactionSurface.boundingBox();
-  const pinchX = pinchBounds.x + pinchBounds.width / 2;
-  const pinchY = pinchBounds.y + pinchBounds.height * 0.5;
+  const pinchX = pinchBounds.x + chartRect.x + chartRect.width / 2;
+  const pinchY = pinchBounds.y + chartRect.y + chartRect.height * 0.5;
   const beforePinch = await mobile.evaluate(() => ({ scrollY: window.scrollY, range: window.__mobileTradeCanvas.chart.getVisibleTimeRange() }));
   await dispatchChartTouch('touchstart', [
     { id: 3, x: pinchX - 28, y: pinchY },
