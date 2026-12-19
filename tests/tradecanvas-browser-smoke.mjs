@@ -43,6 +43,9 @@ try {
       source: 'browser-smoke'
     };
     chart.setSignalMarkers([signal]);
+    const indicatorIds = ['rsi', 'macd', 'kdj', 'obv', 'stochrsi', 'cci'].map(id => chart.addIndicator(id));
+    if (indicatorIds.some(id => !id)) throw new Error('TradeCanvas failed to add one of the six requested indicators');
+    for (const id of indicatorIds) chart.removeIndicator(id);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const data = chart.getData();
     const markers = chart.getSignalMarkers();
@@ -50,6 +53,7 @@ try {
       timeZone: chart.getTimeZone(),
       data,
       markers,
+      indicatorIds,
       hostChildren: host.childElementCount,
       hostHeight: host.getBoundingClientRect().height
     };
@@ -68,6 +72,7 @@ try {
   }
   assert.equal(result.markers.length, 1);
   assert.equal(result.markers[0].time, result.data[2].time);
+  assert.equal(result.indicatorIds.length, 6);
   assert.ok(result.hostChildren > 0 && result.hostHeight > 0);
   assert.deepEqual(pageErrors, []);
   console.log('TradeCanvas Chromium smoke test passed: OHLCV, millisecond timestamps, Europe/Prague, signal markers, rendered widget.');
