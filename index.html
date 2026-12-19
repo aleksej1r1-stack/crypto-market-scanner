@@ -3280,6 +3280,20 @@ function attachTradeCanvasHistoryLoader(chart,coin,interval,request){
   if(Number.isFinite(fromTime)&&fromTime<=oldest+threshold)loadOlderTradeCanvasHistory(chart,coin,interval,request);
  });
 }
+function formatTradeCanvasAxisTime(time,context,interval){
+ const date=new Date(Number(time));
+ if(!Number.isFinite(date.getTime()))return '';
+ const zone=typeof context?.timeZone==='string'?context.timeZone:'Europe/Prague';
+ const parts=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date);
+ const value=type=>parts.find(part=>part.type===type)?.value||'';
+ const day=value('day'),month=value('month'),year=value('year'),hour=value('hour'),minute=value('minute');
+ const dateLabel=day+'.'+month+'.'+year;
+ if(context?.kind==='crosshair')return dateLabel+' '+hour+':'+minute;
+ if(context?.kind==='year')return year;
+ if(interval==='1d')return dateLabel;
+ if(context?.kind==='time')return hour+':'+minute;
+ return day+'.'+month;
+}
 function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
  const chart=window.tradeCanvasMirrorChart;
  if(!chart)return;
@@ -3295,11 +3309,11 @@ function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
   return {
    id:[source,strategy,interval,side,Math.floor(time),index].join('-'),
    time,price,direction,confidence:1,source:strategy,
-   label:side+' · '+fmtPrice(price,source),color,
+   label:side+' '+fmtPrice(price,source),color,
    meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}
   };
  }).filter(Boolean);
- chart.setSignalMarkerStyle({longColor:'#35d49a',shortColor:'#ff647f',neutralColor:'#f6c65b',arrowSize:8,showLabel:true,showConfidence:false});
+ chart.setSignalMarkerStyle({longColor:'#35d49a',shortColor:'#ff647f',neutralColor:'#f6c65b',arrowSize:7,showLabel:true,showConfidence:false});
  chart.setSignalMarkers(markers);
 }
 function applyChartMarkers(){
@@ -3621,6 +3635,11 @@ function ensureTradeCanvasBundle(){
  return tradeCanvasBundlePromise;
 }
 function destroyTradeCanvasMirror(){
+ const observer=window.tradeCanvasViewportObserver;
+ if(observer){try{observer.disconnect()}catch(_){}window.tradeCanvasViewportObserver=null;}
+ const mutation=window.tradeCanvasViewportMutationObserver;
+ if(mutation){try{mutation.disconnect()}catch(_){}window.tradeCanvasViewportMutationObserver=null;}
+ if(window.tradeCanvasViewportTimer){clearTimeout(window.tradeCanvasViewportTimer);window.tradeCanvasViewportTimer=null;}
  const widget=window.tradeCanvasMirrorWidget;
  if(widget){try{widget.destroy()}catch(error){console.warn('TradeCanvas mirror destroy',error)}}
  window.tradeCanvasMirrorWidget=null;window.tradeCanvasMirrorChart=null;window.tradeCanvasIndicatorIds={};window.tradeCanvasKdjRegistered=false;
@@ -3659,6 +3678,64 @@ function resizeTradeCanvasHost(){
   window.addEventListener('resize',()=>resizeTradeCanvasHost(),{passive:true});
  }
 }
+function tradeCanvasHostIsVisible(host){
+ if(!host?.isConnected)return false;
+ const activeChartTab=[...document.querySelectorAll('.strong-tab[aria-selected="true"]')].some(button=>button.textContent.includes('Графік'));
+ if(!activeChartTab)return false;
+ const rect=host.getBoundingClientRect();
+ return rect.width>=180&&rect.height>=120;
+}
+function applyTradeCanvasDefaultViewport(chart,host,request){
+ let scheduled=false;
+ const apply=()=>{
+  const rect=host?.getBoundingClientRect?.();
+  window.tradeCanvasViewportDebug={request,activeRequest:state.chartRequest,chartMatches:window.tradeCanvasMirrorChart===chart,visible:tradeCanvasHostIsVisible(host),width:rect?.width||0,height:rect?.height||0,timerFired:true};
+  if(window.tradeCanvasMirrorChart!==chart||!tradeCanvasHostIsVisible(host))return;
+  const bars=chart?.getData?.()||[];
+  if(!bars.length)return;
+  const count=Math.min(60,bars.length),first=bars[bars.length-count],last=bars[bars.length-1];
+  chart.setAutoScale(true);
+  chart.setVisibleRange(Number(first.time),Number(last.time));
+  const range=chart.getVisibleTimeRange?.()||null;
+  const visibleBars=range?bars.filter(bar=>Number(bar.time)>=Number(range.from)&&Number(bar.time)<=Number(range.to)): [];
+  window.tradeCanvasDefaultViewport={count,from:Number(first.time),to:Number(last.time),range,visibleCount:visibleBars.length};
+ };
+ const schedule=()=>{
+  const rect=host?.getBoundingClientRect?.();
+  const visible=tradeCanvasHostIsVisible(host);
+  window.tradeCanvasViewportDebug={request,activeRequest:state.chartRequest,chartMatches:window.tradeCanvasMirrorChart===chart,visible,width:rect?.width||0,height:rect?.height||0,timerFired:false};
+  if(window.tradeCanvasMirrorChart!==chart||!visible||scheduled)return false;
+  scheduled=true;
+  requestAnimationFrame(()=>requestAnimationFrame(apply));
+  setTimeout(apply,240);
+  return true;
+ };
+ if(schedule())return;
+ if(typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(()=>{
+   if(schedule()){
+    observer.disconnect();
+    if(window.tradeCanvasViewportObserver===observer)window.tradeCanvasViewportObserver=null;
+   }
+  });
+  window.tradeCanvasViewportObserver=observer;
+  observer.observe(host);
+ }
+ if(typeof MutationObserver==='function'){
+  const mutation=new MutationObserver(()=>{
+   setTimeout(()=>{
+    if(schedule()){
+     mutation.disconnect();
+     if(window.tradeCanvasViewportMutationObserver===mutation)window.tradeCanvasViewportMutationObserver=null;
+     const observer=window.tradeCanvasViewportObserver;
+     if(observer){observer.disconnect();window.tradeCanvasViewportObserver=null;}
+    }
+   },60);
+  });
+  window.tradeCanvasViewportMutationObserver=mutation;
+  mutation.observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','style','hidden','aria-selected']});
+ }
+}
 function syncTradeCanvasIndicators(){
  const chart=window.tradeCanvasMirrorChart,bundle=window.TradeCanvasBundle;
  if(!chart||!bundle)return;
@@ -3689,15 +3766,24 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   resizeTradeCanvasHost();
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
-   chartOptions:{pageScroll:true},
+   chartOptions:{pageScroll:true,density:'comfortable',barLayout:'golden',rightMargin:2},
    locale:'uk-UA',messages:window.TradeCanvasBundle.uk,
    ui:{density:'compact',scale:0.85},
    features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false,'toolbar.indicators':false,'toolbar.layouts':false,'toolbar.replay':false,'toolbar.bracketOrders':false,'toolbar.depthLadder':false,'toolbar.accountPanel':false,'toolbar.objectTree':false,'toolbar.alerts':false,'toolbar.screenshot':false,'toolbar.themeToggle':false,'toolbar.fullscreen':false,'toolbar.compare':false,'toolbar.undo':false,'toolbar.redo':false,'toolbar.trade':false,indicatorLegend:false,statusBar:false,selectionToolbar:false}
   });
   const chart=widget.getChart();
   chart.setTimeZone('Europe/Prague');
+  chart.setTimeFormatter((time,context)=>formatTradeCanvasAxisTime(time,context,interval));
+  window.tradeCanvasAxisFormat=(time,kind)=>formatTradeCanvasAxisTime(time,{kind,timeZone:'Europe/Prague'},interval);
+  chart.applyOverrides({
+   'grid.horizontal.color':'rgba(145,160,184,.08)',
+   'grid.vertical.color':'rgba(145,160,184,.06)',
+   'grid.horizontal.width':1,
+   'grid.vertical.width':1
+  });
   widget.setData(latestRaw.map(row=>({time:Number(row[0]),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4]),volume:Number(row[5])||0})));
   chart.setDataTimeframe(interval);
+  widget.setSettings({volumeVisible:true});
   const received=chart.getData(),zone=chart.getTimeZone();
   const mismatch=zone!=='Europe/Prague'||received.length!==latestRaw.length||latestRaw.some((row,index)=>{
    const actual=received[index];
@@ -3728,16 +3814,9 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   });
   applyChartMarkers();
   chart.fitContent();
-  const mobile=window.matchMedia('(max-width:520px)').matches;
-  const hostWidth=Math.max(280,host.clientWidth||390);
-  // Use a width-aware candle window: newest bar stays at the right edge, not 23 bars into future space.
-  const targetBars=Math.max(42,Math.min(120,Math.floor(hostWidth/(mobile?6.2:8))));
-  const first=Math.max(0,received.length-targetBars);
-  const firstTime=Number(received[first].time),lastTime=Number(received.at(-1).time);
-  // Suppress the initial range-change event: it is layout, not a user request for older history.
+  // Apply the 60-bar default only after the chart host has a real width; the chart tab can start hidden.
   state.chartHistorySuppress=true;
-  chart.setVisibleRange(firstTime,lastTime);
-  chart.setAutoScale(true);
+  applyTradeCanvasDefaultViewport(chart,host,request);
   chart.setPageScroll(true);
   applyChartMarkers();
   // Ignore any delayed initialization range event; user-driven panning resumes immediately afterwards.
