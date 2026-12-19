@@ -3169,15 +3169,37 @@ function showChartSignalDetails(time){
  panel.textContent=strategy+' · '+date+' · '+details.join(' / ');
  panel.hidden=false;return true;
 }
+function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
+ const chart=window.tradeCanvasMirrorChart;
+ if(!chart)return;
+ const strategy=state.activeStrategyId||'unknown';
+ const source=state.selected||state.chartCoin||'asset';
+ const signals=showSignals&&timeframeMatches?state.chartSignalDetails||[]:[];
+ const markers=signals.map((signal,index)=>{
+  const side=String(signal.side||'').toUpperCase();
+  const direction=side==='LONG'?'long':side==='EXIT'?'short':side==='HOLD'?'neutral':null;
+  const time=Number(signal.time)*1000,price=Number(signal.price);
+  if(!direction||!Number.isFinite(time)||!Number.isFinite(price)||price<=0)return null;
+  const color=direction==='long'?'#35d49a':direction==='short'?'#ff647f':'#f6c65b';
+  return {
+   id:[source,strategy,interval,side,Math.floor(time),index].join('-'),
+   time,price,direction,confidence:0,source:strategy,
+   label:side+' · '+fmtPrice(price,source),color,
+   meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}
+  };
+ }).filter(Boolean);
+ chart.setSignalMarkerStyle({longColor:'#35d49a',shortColor:'#ff647f',neutralColor:'#f6c65b',arrowSize:12,showLabel:true,showConfidence:false});
+ chart.setSignalMarkers(markers);
+}
 function applyChartMarkers(){
- if(!state.candleSeries)return;
  const toggle=document.querySelector('[data-indicator="strategySignals"]');
  const showSignals=toggle?toggle.getAttribute('aria-pressed')==='true':true;
  const interval=state.chartLoadedInterval||state.chartInterval;
  const timeframeMatches=strategySignalTimeframeMatches(state.activeStrategyId,interval);
  if(!timeframeMatches){state.chartSignalMarkers=[];state.chartSignalDetails=[];}
+ applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval);
+ if(!state.candleSeries)return;
  state.candleSeries.setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[]);
- 
 }
 async function fetchSignalHistoryBackfillBatch(coin,interval,beforeOpenMs,historyStartMs,targetMs,request){
  const intervalMs=CHART_HISTORY_INTERVAL_MS[interval],pageMs=1000*intervalMs;
@@ -3232,6 +3254,7 @@ async function ensureChartHistoryForSignals(){
    setCandleMetaFromKlines(merged);
    updateChartSeriesForHistory();
    appendChartHistoryRange(state.chartCandles);
+   state.chartSignalMarkers=buildStrategySignalMarkers(coin,state.chartCandles,interval);applyChartMarkers();
    const title=$('chartTitle');if(title)title.textContent=title.textContent.replace(/ · \d+ candles$/, ' · '+merged.length+' candles');
   }
  }catch(error){
