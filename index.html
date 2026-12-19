@@ -3023,6 +3023,7 @@ function selectCoin(s,focusChart=false){
  if(!COINS.includes(s))return;
  if(state.activeStrategyId==='scalping'&&!['BTC','ETH','SOL'].includes(s)){if($('chartCoin'))$('chartCoin').value=state.selected;return;}
  playCoinClick();
+ setStrategyChartInterval(state.activeStrategyId);
  state.selected=s;
  if(focusChart)setStrategyChartInterval(state.activeStrategyId);
  setCoinScreenTab('price');
