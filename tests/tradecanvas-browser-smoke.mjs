@@ -51,10 +51,15 @@ try {
     chart.setVisibleRange(bars[1].time, bars[4].time);
     chart.setPageScroll(false);
     const beforeWheel = chart.getVisibleTimeRange();
-    const plotCanvas = host.querySelector('canvas');
-    if (!plotCanvas) throw new Error('TradeCanvas plot canvas was not rendered');
-    plotCanvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -60, deltaMode: 0, ctrlKey: true, bubbles: true, cancelable: true }));
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    window.__tradeCanvasWheelProbe = { chart, widget, bars, base, beforeWheel };
+    return { ready: true };
+  });
+  assert.equal(setup.ready, true);
+  await page.mouse.move(550, 300);
+  await page.mouse.wheel(0, -120);
+  await page.waitForTimeout(120);
+  const result = await page.evaluate(async () => {
+    const { chart, widget, bars, base, beforeWheel } = window.__tradeCanvasWheelProbe;
     const afterWheel = chart.getVisibleTimeRange();
     const wheelZoomedIn = !!beforeWheel && !!afterWheel && (afterWheel.to - afterWheel.from) < (beforeWheel.to - beforeWheel.from);
     chart.prependBars([{
