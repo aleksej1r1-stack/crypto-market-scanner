@@ -3666,7 +3666,7 @@ function syncTradeCanvasIndicators(){
    else if(!enabled&&current){chart.removeIndicator(current);delete ids[type];}
   }
   resizeTradeCanvasHost();
- }catch(error){const audit=$('tradeCanvasAudit');if(audit)audit.textContent='Не вдалося синхронізувати індикатори TradeCanvas: '+(error?.message||String(error));console.error('TradeCanvas indicators',error);}
+ }catch(error){console.error('TradeCanvas indicators',error);}
 }
 async function loadTradeCanvasPrimary(){return await mountTradeCanvasMirror(state.chartCoin,state.chartLoadedInterval||state.chartInterval,state.chartCandles,state.chartRaw,state.chartRequest);}
 async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
