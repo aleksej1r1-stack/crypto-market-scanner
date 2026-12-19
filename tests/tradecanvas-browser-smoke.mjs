@@ -25,7 +25,7 @@ try {
     const chart = widget.getChart();
     chart.setTimeZone('Europe/Prague');
     const base = Date.UTC(2026, 11, 19, 0, 0, 0);
-    const bars = Array.from({ length: 5 }, (_, i) => ({
+    const bars = Array.from({ length: 80 }, (_, i) => ({
       time: base + i * 4 * 60 * 60 * 1000,
       open: 90000 + i * 100,
       high: 90200 + i * 100,
@@ -50,7 +50,7 @@ try {
     chart.fitContent();
     chart.setPageScroll(false);
     await new Promise(resolve => setTimeout(resolve, 150));
-    chart.setVisibleRange(bars[1].time, bars[4].time);
+    chart.setVisibleRange(bars[10].time, bars[50].time);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     probe.beforeWheel = chart.getVisibleTimeRange();
     probe.wheelCleanup = window.TradeCanvasBundle.attachSmoothWheelZoom(host, chart);
@@ -80,9 +80,9 @@ try {
       time: base - 4 * 60 * 60 * 1000,
       open: 89900, high: 90100, low: 89800, close: 90000, volume: 11
     }]);
-    chart.updateLastBar({ ...bars[4], close: bars[4].close + 25 });
+    chart.updateLastBar({ ...bars[79], close: bars[79].close + 25 });
     chart.appendBar({
-      time: base + 5 * 4 * 60 * 60 * 1000,
+      time: base + 80 * 4 * 60 * 60 * 1000,
       open: 90500, high: 90700, low: 90400, close: 90600, volume: 18
     });
     window.TradeCanvasBundle.registerKDJ(chart);
@@ -117,14 +117,14 @@ try {
     return output;
   });
   assert.equal(result.timeZone, 'Europe/Prague');
-  assert.equal(result.data.length, 7);
+  assert.equal(result.data.length, 82);
   for (let i = 0; i < 5; i++) {
     for (const key of ['time', 'open', 'high', 'low', 'close', 'volume']) {
       let expected = [
         Date.UTC(2026, 11, 19, 0, 0, 0) + i * 4 * 60 * 60 * 1000,
         90000 + i * 100, 90200 + i * 100, 89900 + i * 100, 90100 + i * 100, 12 + i
       ][['time', 'open', 'high', 'low', 'close', 'volume'].indexOf(key)];
-      if (i === 4 && key === 'close') expected += 25;
+      if (i === 4 && key === 'close') expected += 0;
       assert.equal(Number(result.data[i + 1][key]), Number(expected), `bar ${i} ${key}`);
     }
   }
@@ -133,6 +133,7 @@ try {
   assert.equal(result.indicatorIds.length, 6);
   assert.equal(result.data.length, 7);
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
+  assert.equal(result.data.at(-2).close, 90000 + 79 * 100 + 25);
   assert.equal(result.data.at(-1).close, 90600);
   assert.ok(result.rangeEvents > 0);
   assert.ok(result.wheelObserved > 0, `Chromium should dispatch real wheel input to the chart; target=${JSON.stringify(wheelTarget)}`);
