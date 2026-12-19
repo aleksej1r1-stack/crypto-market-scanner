@@ -38,7 +38,9 @@ class SwingChartContractTests(unittest.TestCase):
         self.assertIn("body.swing-chart-mode #rsiPanel", HTML)
         self.assertIn("body.swing-chart-mode .indicator-controls", HTML)
         self.assertIn("state.activeStrategyId==='swing'", HTML)
-        self.assertIn("loadTradeCanvasPrimary();", HTML[HTML.index("function drawChart"):HTML.index("function chartSma200Range")])
+        draw = HTML[HTML.index("function drawChart"):HTML.index("function chartSma200Range")]
+        self.assertIn("if(active==='swing'){loadSwingCandlestickChart();return}", draw)
+        self.assertIn("await loadTradeCanvasPrimary();", HTML)
 
     def test_one_inline_script_and_one_empty_external_script(self):
         scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", HTML, re.IGNORECASE)

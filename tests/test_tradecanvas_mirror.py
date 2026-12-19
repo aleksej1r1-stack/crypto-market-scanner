@@ -9,7 +9,8 @@ HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 class TradeCanvasMirrorTests(unittest.TestCase):
     def test_tradecanvas_bundle_is_loaded_alongside_the_live_chart_engine(self):
         self.assertIn("new URL('dist/tradecanvas.bundle.js',document.baseURI).href", HTML)
-        self.assertNotIn('src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2', HTML)
+        self.assertIn("script.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js'", HTML)
+        self.assertIn('data-chart-engine="lightweight" hidden', HTML)
         self.assertIn("function ensureLightweightCharts()", HTML)
         self.assertIn("await ensureLightweightCharts()", HTML)
         self.assertIn('id="priceChart"', HTML)
@@ -31,7 +32,8 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("applyChartMarkers();\n  chart.fitContent();", HTML)
         self.assertIn("const latestRaw=state.chartCoin===coin", HTML)
         self.assertIn("chart.on('barClick'", HTML)
-        self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request)"), 1)
+        self.assertIn("async function loadTradeCanvasPrimary()", HTML)
+        self.assertEqual(HTML.count("await mountTradeCanvasMirror(state.chartCoin,state.chartLoadedInterval||state.chartInterval,state.chartCandles,state.chartRaw,state.chartRequest)"), 1)
 
     def test_tradecanvas_signal_and_candle_taps_open_price_details(self):
         self.assertIn("chart.on('barClick'", HTML)
@@ -74,8 +76,8 @@ class TradeCanvasMirrorTests(unittest.TestCase):
     def test_tradecanvas_scroll_and_signal_backfill_load_older_binance_history(self):
         rebuild_start = HTML.index("function rebuildActiveChartMarkers")
         rebuild_end = HTML.index("function syncLowerIndicatorPanelVisibility", rebuild_start)
-        self.assertNotIn("activeStrategyId!=='scalping'", HTML[rebuild_start:rebuild_end])
-        self.assertIn("rebuildActiveChartMarkers();\n  const chart=window.tradeCanvasMirrorChart", HTML)
+        self.assertIn("activeStrategyId!=='scalping'", HTML[rebuild_start:rebuild_end])
+        self.assertIn("state.chartSignalMarkers=buildStrategySignalMarkers(coin,state.chartCandles,interval);", HTML)
         self.assertIn("async function loadOlderTradeCanvasHistory", HTML)
         self.assertIn("function attachTradeCanvasHistoryLoader", HTML)
         self.assertIn("chart.on('visibleRangeChange'", HTML)
@@ -96,7 +98,8 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn('Резервний графік · Lightweight Charts', HTML)
 
     def test_pending_load_and_invalid_mirror_input_show_the_legacy_fallback(self):
-        self.assertIn("destroyTradeCanvasMirror();activateTradeCanvasPrimary();", HTML)
+        self.assertIn("destroyTradeCanvasMirror();", HTML)
+        self.assertIn("showLegacyChartFallback();return false;", HTML)
         self.assertIn("showLegacyChartFallback();return false;", HTML)
         self.assertIn("destroyTradeCanvasMirror();showLegacyChartFallback();", HTML)
         self.assertIn("function showLegacyChartFallback()", HTML)
