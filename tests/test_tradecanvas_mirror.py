@@ -27,6 +27,8 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         for key in ("open", "high", "low", "close"):
             self.assertIn(key, HTML[HTML.index("function mountTradeCanvasMirror"):HTML.index("function syncTradeCanvasMirrorHistory")])
         self.assertIn("Збіг Binance ↔ TradeCanvas", HTML)
+        self.assertIn("chart.fitContent();\n  applyChartMarkers();", HTML)
+        self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request)"), 3)
 
     def test_tradecanvas_mirror_tracks_live_and_backfilled_binance_bars(self):
         self.assertIn("mirror.updateLastBar(mirrorBar)", HTML)
