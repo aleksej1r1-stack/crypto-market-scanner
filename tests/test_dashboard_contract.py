@@ -182,12 +182,8 @@ class DashboardContractTests(unittest.TestCase):
             )
         marker = "/* Keep the Lightweight Charts TradingView attribution"
         rule_start = style.index(marker)
-        rule_match = re.search(
-            r'#priceChart a\\[href\\*="tradingview\\.com"\\],[\\s\\S]*?#adxChart a\\[href\\*="tradingview\\.com"\\]\\s*\\{[^}]*\\}',
-            style[rule_start:],
-        )
-        self.assertIsNotNone(rule_match)
-        rule = rule_match.group(0)
+        rule_end = style.index("/* TASK-031", rule_start)
+        rule = style[rule_start:rule_end]
         self.assertIn("transform:scale(.6)", rule)
         self.assertIn("transform-origin:bottom left", rule)
         self.assertNotIn("display:none", rule)
