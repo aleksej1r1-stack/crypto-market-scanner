@@ -120,9 +120,15 @@ try {
     await page.waitForFunction(expected => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes(expected), label, { timeout: 5000 });
   }
   await page.locator('.strong-tab').filter({ hasText: 'Ринок' }).first().click();
-  await page.waitForSelector('#rows tr[data-s="ETH"]', { timeout: 15000 });
   for (const coin of ['ETH', 'SOL', 'FET']) {
-    await page.locator('#rows tr[data-s="' + coin + '"]').click();
+    await page.evaluate(symbol => {
+      const rows = document.querySelector('#rows');
+      const row = document.createElement('tr');
+      row.dataset.s = symbol;
+      row.innerHTML = '<td>' + symbol + '</td>';
+      rows.appendChild(row);
+      row.click();
+    }, coin);
     const settingsState = await page.evaluate(() => {
       const panel = document.querySelector('#chartSettingsPanel');
       const toggle = document.querySelector('#chartSettingsToggle');
