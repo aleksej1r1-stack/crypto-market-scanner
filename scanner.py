@@ -7,6 +7,7 @@ from swing_donchian import calculate_swing_state
 from scalping_donchian import calculate_scalping_state, SCALPING_SYMBOLS
 from strategy_statistics import build_strategy_statistics
 from signal_history import update_signal_history
+from market_overview import build_market_overview
 from datetime import datetime, timezone
 
 COINS=["BTC","TAO","FET","RENDER","VIRTUAL","GRT","ETH","SOL","INJ","NEAR","APT","SEI","ACE","ZEC","APE"]
@@ -1279,6 +1280,7 @@ def main():
             "strategy":"Donchian 55/20 + 4h SMA200","experimental":True,
             "states":scalping_by_symbol,"statistics":scalping_statistics}}
     update_signal_history(output)
+    output["marketOverview"]=build_market_overview(assets,output["signalHistory"],output["generatedAt"])
     with open("scanner-data.json","w",encoding="utf-8") as f:json.dump(output,f,ensure_ascii=False,indent=2)
     top100_flow=update_whale_history(fetch_top100_flow())
     output["top100Flow"]=top100_flow
