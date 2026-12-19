@@ -3733,7 +3733,6 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   chart.setVisibleRange(firstTime,lastTime);
   chart.setAutoScale(true);
   chart.setPageScroll(true);
-  chart.setPageScroll(true);
   applyChartMarkers();
   // Ignore any delayed initialization range event; user-driven panning resumes immediately afterwards.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);
