@@ -28,7 +28,8 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("Number(actual.volume||0)!==Number(row[5]||0)", HTML)
         for key in ("open", "high", "low", "close"):
             self.assertIn(key, HTML[HTML.index("function mountTradeCanvasMirror"):HTML.index("function syncTradeCanvasMirrorHistory")])
-        self.assertIn("Збіг Binance ↔ TradeCanvas", HTML)
+        self.assertIn("TradeCanvas parity mismatch", HTML)
+        self.assertNotIn("tradeCanvasAudit", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime);\n  chart.setAutoScale(true);\n  chart.setPageScroll(true);\n  applyChartMarkers();", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
         self.assertIn("const latestRaw=state.chartCoin===coin", HTML)
@@ -119,7 +120,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("function showLegacyChartFallback()", HTML)
 
     def test_tradecanvas_mirror_does_not_replace_the_live_chart_on_failure(self):
-        self.assertIn("показано резервний Lightweight Charts", HTML)
+        self.assertIn("TradeCanvas fallback", HTML)
         self.assertIn("function showLegacyChartFallback()", HTML)
         self.assertIn("if(request===state.chartRequest){destroyTradeCanvasMirror()", HTML)
         self.assertIn("function destroyTradeCanvasMirror()", HTML)
