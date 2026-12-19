@@ -9,7 +9,7 @@ CATALOG = json.loads(Path("strategy-catalog.json").read_text(encoding="utf-8"))
 
 class StrategiesMenuTask036Tests(unittest.TestCase):
     def test_four_strategy_choices_and_states(self):
-        self.assertIn("['strategies','Strategies','Strategies'", HTML)
+        self.assertIn("['strategies','Стратегії','Стратегії'", HTML)
         self.assertEqual(len(re.findall(r'data-strategy-select=', HTML)), 4)
         for label in ("Medium-term", "Swing", "Scalping", "Intraday"):
             self.assertIn("<strong>" + label + "</strong>", HTML)
@@ -27,7 +27,7 @@ class StrategiesMenuTask036Tests(unittest.TestCase):
         self.assertIn("aria-expanded", HTML)
 
     def test_strategy_screen_contains_three_boards_and_chart(self):
-        self.assertIn("nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,nodes.chart", HTML)
+        self.assertIn("nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,targetNodes['nav-history'],nodes.chart", HTML)
         for node in ('id="strategyALong"', 'id="swingLong"', 'id="scalpingLong"', 'id="chartInterval"'):
             self.assertIn(node, HTML)
         # The chart now maps every supported interval through a lookup table.

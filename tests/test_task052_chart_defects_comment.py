@@ -90,7 +90,7 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
         self.assertIn(".coin-price-summary:empty{display:none!important}", self.html)
 
     def test_ai_news_health_is_preserved_and_top100_timeout_avoids_zero_over_zero(self):
-        self.assertIn("['ai_news','AI/news']", self.html)
+        self.assertIn("['ai_news','Новини']", self.html)
         self.assertIn("state.aiNewsHealth||blocks[key]", self.html)
         self.assertIn("timeout:'тайм-аут'", self.html)
         self.assertIn("expected>0", self.html)

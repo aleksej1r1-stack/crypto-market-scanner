@@ -11,8 +11,8 @@ class StrongRedesignTests(unittest.TestCase):
     def test_compact_first_screen_order_is_explicit(self):
         init = HTML.split("/* TASK-011: reorganize existing dashboard nodes", 1)[1].split("})();", 1)[0]
         order = [
-            "nodes.top", "nodes.error", "nodes.traffic",
-            "nodes.context", "nodes.btc",
+            "nodes.top", "nodes.error", "nodes.btc",
+            "nodes.traffic", "nodes.context",
         ]
         positions = [init.index(token) for token in order]
         self.assertEqual(positions, sorted(positions))
@@ -26,7 +26,7 @@ class StrongRedesignTests(unittest.TestCase):
 
     def test_all_five_detail_tabs_are_defined(self):
         for key, label in (
-            ("strategies", "Strategies"), ("market", "Ринок"),
+            ("strategies", "Стратегії"), ("market", "Ринок"),
             ("chart", "Графік"), ("whales", "Кити"), ("news", "Новини"),
         ):
             self.assertRegex(HTML, rf"\['{key}','{label}'")

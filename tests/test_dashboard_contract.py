@@ -113,15 +113,16 @@ class DashboardContractTests(unittest.TestCase):
         subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
 
 
-    def test_data_health_remains_in_footer_without_disclaimer(self):
+    def test_market_status_is_in_first_screen_and_data_health_remains_in_footer(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         footer_start = dashboard.index(
             "const footer=document.createElement('section');footer.className='strong-system-footer'"
         )
         footer_end = dashboard.index("main.insertBefore(hero", footer_start)
         footer = dashboard[footer_start:footer_end]
-        self.assertLess(footer.index("footer.appendChild(nodes.terminal)"),
-                        footer.index("footer.appendChild(nodes.health)"))
+        self.assertIn("[nodes.top,nodes.error,nodes.btc,nodes.traffic,nodes.context]", dashboard)
+        self.assertNotIn("footer.appendChild(nodes.terminal)", footer)
+        self.assertIn("footer.appendChild(nodes.health)", footer)
         self.assertNotIn("footer.appendChild(nodes.foot)", footer)
         self.assertIn(
             ".strong-system-footer .data-health{display:block;font-size:9px;",
