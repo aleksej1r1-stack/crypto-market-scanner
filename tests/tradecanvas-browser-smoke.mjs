@@ -14,6 +14,7 @@ try {
       symbol: 'BTCUSDT',
       timeframe: '4h',
       theme: 'dark',
+      chartOptions: { pageScroll: false },
       features: {
         'toolbar.symbol': false,
         'toolbar.symbolInfo': false,
@@ -48,6 +49,14 @@ try {
     chart.on('visibleRangeChange', () => { rangeEvents++; });
     chart.fitContent();
     chart.setVisibleRange(bars[1].time, bars[4].time);
+    chart.setPageScroll(false);
+    const beforeWheel = chart.getVisibleTimeRange();
+    const plotCanvas = host.querySelector('canvas');
+    if (!plotCanvas) throw new Error('TradeCanvas plot canvas was not rendered');
+    plotCanvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -60, deltaMode: 0, bubbles: true, cancelable: true }));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const afterWheel = chart.getVisibleTimeRange();
+    const wheelZoomedIn = !!beforeWheel && !!afterWheel && (afterWheel.to - afterWheel.from) < (beforeWheel.to - beforeWheel.from);
     chart.prependBars([{
       time: base - 4 * 60 * 60 * 1000,
       open: 89900, high: 90100, low: 89800, close: 90000, volume: 11
@@ -73,6 +82,7 @@ try {
       hasSettingsButton: !!host.querySelector('[data-tcw-part~="toolbar.settings"]'),
       hasIndicatorsButton: !!host.querySelector('[data-tcw-part~="toolbar.indicators"]'),
       rangeEvents,
+      wheelZoomedIn,
       hostChildren: host.childElementCount,
       hostHeight: host.getBoundingClientRect().height
     };
@@ -98,6 +108,7 @@ try {
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
   assert.equal(result.data.at(-1).close, 90600);
   assert.ok(result.rangeEvents > 0);
+  assert.equal(result.wheelZoomedIn, true, 'desktop mouse wheel should smoothly zoom the chart in');
   assert.equal(result.hasSettingsButton, true);
   assert.equal(result.hasIndicatorsButton, true);
   assert.ok(result.hostChildren > 0 && result.hostHeight > 0);
