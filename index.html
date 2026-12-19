@@ -2008,7 +2008,7 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
  <div class="market-btc-price"><div class="market-signal-label">BITCOIN · BTC/USDT</div><div class="market-btc-value" id="btcPrice">—</div><div id="btcChange" class="market-btc-change">Зміна за 24 години —</div></div>
 </section>
 <section id="strategyABoard" class="strategy-a-board" aria-label="Сигнали Medium-term">
- <div class="strategy-a-head"><p>Сигнали · лише закриті свічки</p><span class="strategy-a-live">SERVER CALCULATED</span></div>
+ <div class="strategy-a-head"><p>Сигнали · лише закриті свічки</p><span class="strategy-a-live">РОЗРАХОВАНО НА СЕРВЕРІ</span></div>
  
  <div class="strategy-a-groups">
   <section class="strategy-a-group long"><h3><span class="strategy-a-group-title">LONG <small class="strategy-a-count" id="strategyACountLong">· —</small></span><button class="strategy-a-info" type="button" data-strategy-a-info="long" aria-label="Пояснення LONG" aria-expanded="false">ⓘ</button></h3><div id="strategyAInfoLong" class="strategy-a-explain" hidden>Умови входу Medium-term виконалися на останній закритій свічці.</div><div id="strategyALong" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
@@ -2019,7 +2019,7 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
  
 </section>
 <section id="swingBoard" class="strategy-a-board" aria-label="Сигнали Swing 1D" hidden>
- <div class="strategy-a-head"><div><h2>Swing · Donchian 55/20</h2><p>Сигнали 1D · лише закриті свічки</p></div><span class="strategy-a-live">SERVER CALCULATED</span></div>
+ <div class="strategy-a-head"><div><h2>Swing · Donchian 55/20</h2><p>Сигнали 1D · лише закриті свічки</p></div><span class="strategy-a-live">РОЗРАХОВАНО НА СЕРВЕРІ</span></div>
  <div class="swing-stat-grid">
   <div class="swing-stat"><span>Історична дохідність · 2021–2026</span><strong id="swingReturn">—</strong></div>
   <div class="swing-stat"><span>Максимальна просадка</span><strong id="swingDrawdown">—</strong></div>
@@ -2036,7 +2036,7 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
 </section>
 
 <section id="scalpingBoard" class="strategy-a-board" aria-label="Експериментальні сигнали Scalping 30m" hidden>
- <div class="strategy-a-head"><div><h2>Scalping · Donchian 55/20</h2><p>BTC / ETH / SOL · серверні стани за закритими 30m свічками</p></div><span class="strategy-a-live">SERVER CALCULATED</span></div>
+ <div class="strategy-a-head"><div><h2>Scalping · Donchian 55/20</h2><p>BTC / ETH / SOL · серверні стани за закритими 30m свічками</p></div><span class="strategy-a-live">РОЗРАХОВАНО НА СЕРВЕРІ</span></div>
  
  <div class="strategy-a-groups">
   <section class="strategy-a-group long"><h3>LONG <small class="strategy-a-count" id="scalpingCountLong">· —</small></h3><div id="scalpingLong" class="strategy-a-coins"><span class="strategy-a-empty">Очікування даних…</span></div></section>
@@ -2062,7 +2062,7 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
 <section class="panel strategy-switcher" aria-label="Strategies">
 <div id="strategyChoicePanel" class="strategy-choice-panel">
 <div class="strategy-choice-grid">
- <button type="button" class="strategy-choice active" data-strategy-select="classic_4h" aria-pressed="true"><span class="strategy-choice-meta">4h · MEDIUM-TERM</span><strong>Medium-term</strong><span>Closed-candle signals</span></button>
+ <button type="button" class="strategy-choice active" data-strategy-select="classic_4h" aria-pressed="true"><span class="strategy-choice-meta">4h · MEDIUM-TERM</span><strong>Medium-term</strong><span>Сигнали за закритими свічками</span></button>
  <button type="button" class="strategy-choice" data-strategy-select="swing" aria-pressed="false"><span class="strategy-choice-meta">1d · SWING</span><strong>Swing</strong><span>Daily signals · Donchian 55/20 + SMA200</span></button>
  <button type="button" class="strategy-choice" data-strategy-select="scalping" aria-pressed="false"><span class="strategy-choice-meta">30m · SCALPING</span><strong>Scalping</strong><span>30-minute signals · BTC / ETH / SOL</span></button>
  <button type="button" class="strategy-choice planned" data-strategy-select="intraday" aria-disabled="true" disabled><span class="strategy-choice-meta">15m / 1h · PLANNED</span><strong>Intraday</strong><span>Готується</span></button>
@@ -2320,10 +2320,11 @@ function calcRsi(a){if(a.length<15)return null;let g=0,l=0;for(let i=a.length-14
 
 function moneyShort(v){if(v==null||!Number.isFinite(Number(v)))return 'н/д';const n=Number(v);if(n>=1e12)return '$'+(n/1e12).toFixed(2)+' трлн';if(n>=1e9)return '$'+(n/1e9).toFixed(2)+' млрд';if(n>=1e6)return '$'+(n/1e6).toFixed(1)+' млн';return '$'+n.toLocaleString('en-US',{maximumFractionDigits:0})}
 function safeHttpUrl(value){try{const url=new URL(String(value||''),'https://crypto-scanner.invalid/');return url.protocol==='http:'||url.protocol==='https:'?url.href:null}catch(_){return null}}
+function translateFearGreedClass(value){const labels={'Extreme Fear':'Надзвичайний страх','Fear':'Страх','Neutral':'Нейтрально','Greed':'Жадібність','Extreme Greed':'Надзвичайна жадібність'};return labels[String(value||'').trim()]||String(value||'Невідомо');}
 function renderAIMarket(d){
  const fg=d.fearGreed&&d.fearGreed[0];
  $('fearValue').textContent=fg?fg.value+'/100':'н/д';
- $('fearLabel').textContent=fg?fg.classification+(d.fearGreed[1]?' · учора '+d.fearGreed[1].value:''):'Індекс недоступний';
+ $('fearLabel').textContent=fg?translateFearGreedClass(fg.classification)+(d.fearGreed[1]?' · учора '+d.fearGreed[1].value:''):'Індекс недоступний';
  $('fearValue').className='big '+(fg?(fg.value<25?'red':fg.value>75?'green':'yellow'):'');
  const fearCard=$('fearValue').closest('.card');let fearViz=fearCard.querySelector('.visual-row');if(!fearViz){fearViz=document.createElement('div');fearViz.className='visual-row';fearCard.appendChild(fearViz);}const fv=fg?Math.max(0,Math.min(100,Number(fg.value))):0,fc=fv<25?'var(--red)':fv>75?'var(--green)':'var(--yellow)';fearViz.innerHTML='<div class="gauge" style="--gauge-value:'+fv+'%;--gauge-color:'+fc+'"><b>'+(fg?fv:'—')+'</b></div>';
  const g=d.global||{};
