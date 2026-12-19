@@ -3637,6 +3637,7 @@ function ensureTradeCanvasBundle(){
 function destroyTradeCanvasMirror(){
  const observer=window.tradeCanvasViewportObserver;
  if(observer){try{observer.disconnect()}catch(_){}window.tradeCanvasViewportObserver=null;}
+ if(window.tradeCanvasViewportTimer){clearTimeout(window.tradeCanvasViewportTimer);window.tradeCanvasViewportTimer=null;}
  const widget=window.tradeCanvasMirrorWidget;
  if(widget){try{widget.destroy()}catch(error){console.warn('TradeCanvas mirror destroy',error)}}
  window.tradeCanvasMirrorWidget=null;window.tradeCanvasMirrorChart=null;window.tradeCanvasIndicatorIds={};window.tradeCanvasKdjRegistered=false;
@@ -3676,21 +3677,29 @@ function resizeTradeCanvasHost(){
  }
 }
 function applyTradeCanvasDefaultViewport(chart,host,request){
- const apply=()=>{
+ let scheduled=false;
+ const schedule=()=>{
   if(request!==state.chartRequest||!host?.isConnected)return false;
   const rect=host.getBoundingClientRect();
   if(rect.width<180||rect.height<120)return false;
-  const bars=chart?.getData?.()||[];
-  if(!bars.length)return false;
-  const count=Math.min(60,bars.length),first=bars[bars.length-count],last=bars[bars.length-1];
-  chart.setAutoScale(true);
-  chart.setVisibleRange(Number(first.time),Number(last.time));
+  if(scheduled)return true;
+  scheduled=true;
+  window.tradeCanvasViewportTimer=setTimeout(()=>{
+   window.tradeCanvasViewportTimer=null;
+   if(request!==state.chartRequest||!host.isConnected||host.getBoundingClientRect().width<180)return;
+   const bars=chart?.getData?.()||[];
+   if(!bars.length)return;
+   const count=Math.min(60,bars.length),first=bars[bars.length-count],last=bars[bars.length-1];
+   chart.setAutoScale(true);
+   chart.setVisibleRange(Number(first.time),Number(last.time));
+   window.tradeCanvasDefaultViewport={count,from:Number(first.time),to:Number(last.time),range:chart.getVisibleTimeRange?.()||null};
+  },120);
   return true;
  };
- if(apply())return;
+ if(schedule())return;
  if(typeof ResizeObserver!=='function')return;
  const observer=new ResizeObserver(()=>{
-  if(apply()){
+  if(schedule()){
    observer.disconnect();
    if(window.tradeCanvasViewportObserver===observer)window.tradeCanvasViewportObserver=null;
   }
