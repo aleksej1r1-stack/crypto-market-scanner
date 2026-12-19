@@ -48,8 +48,9 @@ try {
     const probe = { chart, widget, bars, base, beforeWheel: null, rangeEvents: 0 };
     chart.on('visibleRangeChange', () => { probe.rangeEvents++; });
     chart.fitContent();
-    chart.setVisibleRange(bars[1].time, bars[4].time);
     chart.setPageScroll(false);
+    await new Promise(resolve => setTimeout(resolve, 150));
+    chart.setVisibleRange(bars[1].time, bars[4].time);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     probe.beforeWheel = chart.getVisibleTimeRange();
     probe.wheelCleanup = window.TradeCanvasBundle.attachSmoothWheelZoom(host, chart);
