@@ -106,12 +106,31 @@ def calculate_scalping_state(candles_30m, candles_4h, *, current_price=None,
         marker_time = next((x["time"] for x in chart
             if x["time"] * 1000 + TIMEFRAME_MS - 1 == signal_time), None)
         marker = {"time": marker_time, "price": signal_price, "side": signal_type}
+    last_candle = thirty[-1]
+    entry_close_above_high = breakout is not None and last_candle["close"] > breakout
+    entry_close_above_ma = latest_ma is not None and last_candle["close"] > latest_ma
+    exit_below_low = exit_level is not None and last_candle["close"] < exit_level
+    explanation = {
+        "timeframe": "30m",
+        "candle_close_time": last_candle["close_time"],
+        "candle_close": last_candle["close"],
+        "position_open": in_position,
+        "conditions": [
+            {"label": "Закриття вище максимуму попередніх 55 свічок", "passed": bool(entry_close_above_high),
+             "value": last_candle["close"], "expected": f"> Donchian High 55 {breakout:.8g}" if breakout is not None else "рівень недоступний"},
+            {"label": "Закриття вище SMA200 на 4H", "passed": bool(entry_close_above_ma),
+             "value": last_candle["close"], "expected": f"> SMA200 4H {latest_ma:.8g}" if latest_ma is not None else "SMA200 4H недоступна"},
+            {"label": "Закриття нижче мінімуму попередніх 20 свічок (вихід)", "passed": bool(exit_below_low),
+             "value": last_candle["close"], "expected": f"< Donchian Low 20 {exit_level:.8g}" if exit_level is not None else "рівень недоступний"},
+        ],
+    }
     reasons = {
         "LONG": "Закриття 30m вище максимуму попередніх 55 свічок і вище MA200 4H.",
         "HOLD": "Позиція відкрита; закриття 30m нижче мінімуму попередніх 20 свічок не було.",
         "EXIT": "Закриття 30m нижче мінімуму попередніх 20 свічок; позицію закрито.",
         "NEUTRAL": "На останній закритій 30m свічці немає активного сигналу."}
     return {"status": status, "available": True, "reason": reasons[status],
+        "explanation": explanation,
         "last_closed_at": thirty[-1]["close_time"], "history_30m": len(thirty),
         "history_4h": len(four), "signal_price": signal_price,
         "signal_time": signal_time, "signal_type": signal_type,

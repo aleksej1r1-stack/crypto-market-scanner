@@ -78,6 +78,25 @@ def calculate_swing_state(daily_candles, *, now_ms=None):
         if index == len(candles) - 1:
             final_entry_band, final_exit_band, final_sma = entry_band, exit_band, trend
 
+    last_candle = candles[-1]
+    entry_close_above_high = final_entry_band is not None and last_candle["close"] > final_entry_band
+    entry_close_above_sma = final_sma is not None and last_candle["close"] > final_sma
+    exit_below_low = final_exit_band is not None and last_candle["close"] < final_exit_band
+    explanation = {
+        "timeframe": "1d",
+        "candle_close_time": last_candle["close_time"],
+        "candle_close": last_candle["close"],
+        "position_open": in_position,
+        "conditions": [
+            {"label": "Закриття вище максимуму попередніх 55 свічок", "passed": bool(entry_close_above_high),
+             "value": last_candle["close"], "expected": f"> Donchian High 55 {final_entry_band:.8g}" if final_entry_band is not None else "рівень недоступний"},
+            {"label": "Закриття вище SMA200", "passed": bool(entry_close_above_sma),
+             "value": last_candle["close"], "expected": f"> SMA200 {final_sma:.8g}" if final_sma is not None else "SMA200 недоступна"},
+            {"label": "Закриття нижче мінімуму попередніх 20 свічок (вихід)", "passed": bool(exit_below_low),
+             "value": last_candle["close"], "expected": f"< Donchian Low 20 {final_exit_band:.8g}" if final_exit_band is not None else "рівень недоступний"},
+        ],
+    }
+
     reasons = {
         "LONG": "Денне закриття вище максимуму попередніх 55 свічок і вище SMA200.",
         "HOLD": "Позиція Swing залишається відкритою; закриття нижче мінімуму попередніх 20 свічок не було.",
@@ -86,6 +105,7 @@ def calculate_swing_state(daily_candles, *, now_ms=None):
     }
     return {
         "status": final_status, "available": True, "reason": reasons[final_status],
+        "explanation": explanation,
         "last_closed_at": candles[-1]["close_time"], "history_1d": len(candles),
         "sma200": final_sma, "donchian55_high": final_entry_band,
         "donchian20_low": final_exit_band,
