@@ -2826,10 +2826,11 @@ function renderSignalHistory(){
 function renderMarketContext(){
  const btc=state.data.BTC&&!state.data.BTC.error?state.data.BTC:null;
  const overview=state.marketOverview||{};
- const trend=overview.btc_trend;
+ let trend=overview.btc_trend;
+ if(!trend&&btc&&btc.price!=null&&btc.ma20!=null&&btc.ma50!=null)trend=btc.price>btc.ma20&&btc.ma20>btc.ma50?'up':btc.price<btc.ma20&&btc.ma20<btc.ma50?'down':'sideways';
  const regime=$('btcContextRegime');
  const trendLabels={up:'Висхідний',down:'Низхідний',sideways:'Боковий'};
- regime.textContent=trendLabels[trend]||(btc&&btc.ma20!=null&&btc.ma50!=null?(btc.price>btc.ma20&&btc.ma20>btc.ma50?'Висхідний':btc.price<btc.ma20&&btc.ma20<btc.ma50?'Низхідний':'Боковий'):'н/д');
+ regime.textContent=trendLabels[trend]||'н/д';
  regime.className=trend==='up'?'green':trend==='down'?'red':'yellow';
  $('btcContextMomentum').textContent=btc?'RSI '+fmt(btc.rsi,1)+' · обсяг '+fmt(btc.volRatio,2)+'×':'BTC недоступний';
  const volatility=overview.atr14_pct;
