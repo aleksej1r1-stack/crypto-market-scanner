@@ -62,11 +62,11 @@ try {
   assert.ok(plotBounds && plotBounds.width > 0 && plotBounds.height > 0, 'TradeCanvas plot canvas must be rendered');
   const wheelTarget = await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); window.__wheelObserved = 0; window.__wheelPrevented = 0; document.addEventListener('wheel', event => { window.__wheelObserved++; if (event.defaultPrevented) window.__wheelPrevented++; }, true); return { tag: el?.tagName, id: el?.id, className: el?.className?.toString?.(), inHost: !!el && document.querySelector('#chart').contains(el) }; }, { x: plotBounds.x + plotBounds.width / 2, y: plotBounds.y + plotBounds.height / 2 });
   await page.mouse.move(plotBounds.x + plotBounds.width / 2, plotBounds.y + plotBounds.height / 2);
-  await page.mouse.wheel(0, -120);
-  await page.waitForTimeout(400);
+  for (let tick = 0; tick < 6; tick++) await page.mouse.wheel(0, -120);
+  await page.waitForTimeout(500);
   await page.evaluate(() => { window.__tradeCanvasWheelProbe.afterWheelIn = window.__tradeCanvasWheelProbe.chart.getVisibleTimeRange(); window.__tradeCanvasWheelProbe.wheelObserved = window.__wheelObserved; window.__tradeCanvasWheelProbe.wheelPrevented = window.__wheelPrevented; });
-  await page.mouse.wheel(0, 120);
-  await page.waitForTimeout(400);
+  for (let tick = 0; tick < 6; tick++) await page.mouse.wheel(0, 120);
+  await page.waitForTimeout(500);
   const result = await page.evaluate(async () => {
     const probe = window.__tradeCanvasWheelProbe;
     const { chart, widget, bars, base, beforeWheel } = probe;
