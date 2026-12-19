@@ -107,6 +107,7 @@ try {
     audit: document.querySelector('#tradeCanvasAudit')?.textContent || '',
     indicatorsActive: document.body.classList.contains('tradecanvas-indicators-active'),
     legacyRsiHidden: getComputedStyle(document.querySelector('#rsiPanel')).display === 'none',
+    legacyChartHidden: document.querySelector('[data-chart-engine="lightweight"]').hidden || getComputedStyle(document.querySelector('[data-chart-engine="lightweight"]')).display === 'none',
     hostHeight: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().height
   }));
 
@@ -133,6 +134,7 @@ try {
   assert.deepEqual(result.markers.map(marker => marker.direction), ['long', 'short', 'neutral']);
   assert.ok(result.indicatorsActive);
   assert.ok(result.legacyRsiHidden);
+  assert.ok(result.legacyChartHidden);
   assert.ok(result.hostHeight > 200);
 
   const indicatorConsoleErrors = [];
@@ -157,6 +159,16 @@ try {
     throw error;
   }
   await page.locator('#chartSettingsToggle').click();
+  await page.locator('#chartSettingsToggle').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const mobile = await page.evaluate(() => {
+    const host = document.querySelector('#tradeCanvasMirror');
+    return { viewport: innerWidth, width: host.getBoundingClientRect().width, scrollWidth: host.scrollWidth, height: host.getBoundingClientRect().height };
+  });
+  assert.ok(mobile.width > 0 && mobile.width <= mobile.viewport, JSON.stringify(mobile));
+  assert.ok(mobile.scrollWidth <= mobile.width + 2, JSON.stringify(mobile));
+  assert.ok(mobile.height >= 200, JSON.stringify(mobile));
   assert.deepEqual(pageErrors, []);
   console.log('TradeCanvas full-page Chromium smoke passed: Binance-format OHLCV parity, Europe/Prague, LONG/EXIT/HOLD markers, six indicators, settings control.');
 } finally {
