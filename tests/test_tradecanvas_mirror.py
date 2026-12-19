@@ -96,6 +96,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
     def test_pending_load_and_invalid_mirror_input_show_the_legacy_fallback(self):
         self.assertIn("destroyTradeCanvasMirror();showLegacyChartFallback();", HTML)
         self.assertIn("showLegacyChartFallback();return false;", HTML)
+        self.assertIn("destroyTradeCanvasMirror();showLegacyChartFallback();", HTML)
         self.assertIn("function showLegacyChartFallback()", HTML)
 
     def test_tradecanvas_mirror_does_not_replace_the_live_chart_on_failure(self):

@@ -3650,7 +3650,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   if(audit)audit.textContent='Збіг Binance ↔ TradeCanvas: '+received.length+'/'+latestRaw.length+' свічок · OHLCV без розбіжностей · Europe/Prague · '+fmtTime(latestRaw[0][0])+' — '+fmtTime(latestRaw.at(-1)[0])+'.';
   return true;
  }catch(error){
-  if(request===state.chartRequest){destroyTradeCanvasMirror();activateTradeCanvasPrimary();if(audit)audit.textContent='TradeCanvas mirror помилка: '+(error?.message||String(error))+'; показано резервний Lightweight Charts.';}
+  if(request===state.chartRequest){destroyTradeCanvasMirror();showLegacyChartFallback();if(audit)audit.textContent='TradeCanvas mirror помилка: '+(error?.message||String(error))+'; показано резервний Lightweight Charts.';}
   console.error('TradeCanvas mirror failed',error);return false;
  }
 }
