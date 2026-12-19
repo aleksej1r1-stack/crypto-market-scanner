@@ -3550,7 +3550,7 @@ function mountTradeCanvasMirror(coin,interval,candles,raw=[]){
   return;
  }
  try{
-  const widget=new window.TradeCanvasBundle.ChartWidget(host,{symbol:coin+'USDT',timeframe:interval,theme:'dark'});
+  const widget=new window.TradeCanvasBundle.ChartWidget(host,{symbol:coin+'USDT',timeframe:interval,theme:'dark',features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false}});
   window.tradeCanvasMirrorWidget=widget;
   const chart=widget.getChart();
   chart.setTimeZone('Europe/Prague');
