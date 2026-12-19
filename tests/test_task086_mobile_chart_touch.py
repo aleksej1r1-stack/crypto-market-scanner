@@ -13,7 +13,7 @@ class MobileChartTouchGestureTests(unittest.TestCase):
             HTML,
             r"#tradeCanvasMirror,#tradeCanvasMirror \.tcw-root,#tradeCanvasMirror canvas,\s*"
             r"#priceChart,#rsiChart,#macdChart,#adxChart,#kdjChart,#obvChart,#stochrsiChart,#cciChart"
-            r"\{touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;overscroll-behavior-y:auto\}",
+            r"\{touch-action:pan-y;overscroll-behavior-x:contain;overscroll-behavior-y:auto\}",
         )
 
     def test_fallback_chart_keeps_horizontal_drag_and_yields_vertical_drag_to_page(self):
