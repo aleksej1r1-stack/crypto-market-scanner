@@ -3173,6 +3173,54 @@ function showChartSignalDetails(time){
  panel.textContent=strategy+' · '+date+' · '+details.join(' / ');
  panel.hidden=false;return true;
 }
+async function loadOlderTradeCanvasHistory(chart,coin,interval,request){
+ if(state.chartHistoryLoading||state.chartHistoryExhausted||state.chartHistoryRequest!==request||request!==state.chartRequest)return;
+ const beforeOpenMs=state.chartHistoryOldestOpenMs,historyStartMs=state.chartHistoryStartMs,intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
+ if(!intervalMs||!Number.isFinite(beforeOpenMs)||!Number.isFinite(historyStartMs)||beforeOpenMs<=historyStartMs){state.chartHistoryExhausted=true;return;}
+ state.chartHistoryLoading=true;state.chartHistorySuppress=true;
+ const message=$('chartMessage');
+ try{
+  const pageSize=state.activeStrategyId==='scalping'&&interval==='30m'?250:1000;
+  const older=await fetchOlderBinanceChartHistory(coin,interval,beforeOpenMs,historyStartMs,request,pageSize);
+  if(request!==state.chartRequest||!older)return;
+  if(!older.length){state.chartHistoryExhausted=true;return;}
+  const existing=state.chartRaw||[],known=new Set(existing.map(row=>Number(row[0])));
+  const added=older.filter(row=>!known.has(Number(row[0]))).sort((a,b)=>Number(a[0])-Number(b[0]));
+  if(!added.length){state.chartHistoryExhausted=true;return;}
+  const visible=chart.getVisibleTimeRange();
+  state.chartRaw=[...added,...existing];
+  state.chartCandles=state.chartRaw.map(binanceKlineToChartCandle);
+  state.chartHistoryOldestOpenMs=Number(state.chartRaw[0][0]);
+  state.chartHistoryExhausted=state.chartHistoryOldestOpenMs<=historyStartMs;
+  syncTradeCanvasMirrorHistory(state.chartRaw);
+  setCandleMetaFromKlines(state.chartRaw);
+  if(state.selectedCandleTime&&state.candleMeta.has(state.selectedCandleTime))showCandleInfo(state.candleMeta.get(state.selectedCandleTime));
+  if(visible)chart.setVisibleRange(visible.from,visible.to);
+  state.chartSignalMarkers=buildStrategySignalMarkers(coin,state.chartCandles,interval);
+  applyChartMarkers();
+  appendChartHistoryRange(state.chartCandles);
+  const title=$('chartTitle');if(title)title.textContent=title.textContent.replace(/ · \d+ candles$/, ' · '+state.chartCandles.length+' candles');
+ }catch(error){
+  if(request===state.chartRequest&&message){message.style.display='block';message.textContent='Не вдалося довантажити старішу історію Binance: '+(error.message||'помилка');}
+ }finally{
+  if(request===state.chartRequest){
+   state.chartHistoryLoading=false;
+   requestAnimationFrame(()=>{state.chartHistorySuppress=false;});
+   if(state.activeStrategyId!=='scalping')ensureChartHistoryForSignals();
+  }
+ }
+}
+function attachTradeCanvasHistoryLoader(chart,coin,interval,request){
+ state.chartHistoryRequest=request;
+ chart.on('visibleRangeChange',event=>{
+  if(state.chartHistorySuppress||state.chartHistoryLoading||state.chartHistoryExhausted||request!==state.chartRequest)return;
+  const from=Number(event.payload?.from),oldest=Number(state.chartHistoryOldestOpenMs),intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
+  if(!Number.isFinite(from)||!Number.isFinite(oldest)||!intervalMs)return;
+  const visibleTo=Number(event.payload?.to),span=Number.isFinite(visibleTo)?Math.max(intervalMs,visibleTo-from):intervalMs*80;
+  const threshold=Math.max(intervalMs*120,span*.75);
+  if(from<=oldest+threshold)loadOlderTradeCanvasHistory(chart,coin,interval,request);
+ });
+}
 function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
  const chart=window.tradeCanvasMirrorChart;
  if(!chart)return;
@@ -3228,52 +3276,46 @@ async function fetchSignalHistoryBackfillBatch(coin,interval,beforeOpenMs,histor
  return [...new Map(rows.map(row=>[Number(row[0]),row])).values()].sort((a,b)=>Number(a[0])-Number(b[0]));
 }
 async function ensureChartHistoryForSignals(){
- if(state.chartSignalHistoryLoading||state.chartHistoryLoading||!state.priceChart||!state.chartCandles?.length||state.chartCoin!==state.selected)return;
- const interval=state.chartLoadedInterval||state.chartInterval,intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
- const signalMs=earliestStrategySignalTimeMs(state.selected,interval);
+ const chart=window.tradeCanvasMirrorChart;
+ if(state.chartSignalHistoryLoading||state.chartHistoryLoading||!chart||!state.chartCandles?.length||state.chartCoin!==state.selected)return;
+ const interval=state.chartLoadedInterval||state.chartInterval,intervalMs=CHART_HISTORY_INTERVAL_MS[interval],signalMs=earliestStrategySignalTimeMs(state.selected,interval);
  if(!intervalMs||signalMs==null||!Number.isFinite(state.chartHistoryOldestOpenMs))return;
  const target=Math.max(state.chartHistoryStartMs||0,Math.floor(signalMs/intervalMs)*intervalMs);
  if(target>=state.chartHistoryOldestOpenMs)return;
- const request=state.chartRequest,chart=state.priceChart,coin=state.selected;
- state.chartSignalHistoryLoading=true;state.chartSignalHistoryRequest=request;state.chartHistoryLoading=true;
+ const request=state.chartRequest,coin=state.selected;
+ state.chartSignalHistoryLoading=true;state.chartSignalHistoryRequest=request;state.chartHistoryLoading=true;state.chartHistorySuppress=true;
  try{
   while(request===state.chartRequest&&state.chartHistoryOldestOpenMs>target&&!state.chartHistoryExhausted){
    const before=state.chartHistoryOldestOpenMs,historyStart=state.chartHistoryStartMs;
    const older=await fetchSignalHistoryBackfillBatch(coin,interval,before,historyStart,target,request);
    if(request!==state.chartRequest||!older)break;
    if(!older.length){state.chartHistoryExhausted=true;break;}
-   const existing=state.chartRaw||[],mergedMap=new Map();
-   for(const row of older)mergedMap.set(Number(row[0]),row);
-   for(const row of existing)mergedMap.set(Number(row[0]),row);
-   const merged=[...mergedMap.values()].sort((a,b)=>Number(a[0])-Number(b[0]));
-   const added=merged.length-existing.length;
-   if(added<=0){state.chartHistoryExhausted=true;break;}
-   const visible=chart.timeScale().getVisibleLogicalRange();
-   state.chartHistorySuppress=true;
-   state.chartRaw=merged;state.chartCandles=merged.map(binanceKlineToChartCandle);
-   syncTradeCanvasMirrorHistory(merged);
-   state.chartHistoryOldestOpenMs=Number(merged[0][0]);
-   state.candleSeries?.setData(state.chartCandles);
-   if(visible)chart.timeScale().setVisibleLogicalRange({from:visible.from+added,to:visible.to+added});
-   setCandleMetaFromKlines(merged);
-   updateChartSeriesForHistory();
-   appendChartHistoryRange(state.chartCandles);
-   state.chartSignalMarkers=buildStrategySignalMarkers(coin,state.chartCandles,interval);applyChartMarkers();
-   const title=$('chartTitle');if(title)title.textContent=title.textContent.replace(/ · \d+ candles$/, ' · '+merged.length+' candles');
+   const existing=state.chartRaw||[],known=new Set(existing.map(row=>Number(row[0])));
+   const added=older.filter(row=>!known.has(Number(row[0]))).sort((a,b)=>Number(a[0])-Number(b[0]));
+   if(!added.length){state.chartHistoryExhausted=true;break;}
+   const visible=chart.getVisibleTimeRange();
+   state.chartRaw=[...added,...existing];state.chartCandles=state.chartRaw.map(binanceKlineToChartCandle);
+   state.chartHistoryOldestOpenMs=Number(state.chartRaw[0][0]);
+   state.chartHistoryExhausted=state.chartHistoryOldestOpenMs<=historyStart;
+   syncTradeCanvasMirrorHistory(state.chartRaw);
+   setCandleMetaFromKlines(state.chartRaw);
+   if(visible)chart.setVisibleRange(visible.from,visible.to);
+   state.chartSignalMarkers=buildStrategySignalMarkers(coin,state.chartCandles,interval);
+   applyChartMarkers();appendChartHistoryRange(state.chartCandles);
+   const title=$('chartTitle');if(title)title.textContent=title.textContent.replace(/ · \d+ candles$/, ' · '+state.chartCandles.length+' candles');
   }
  }catch(error){
   if(request===state.chartRequest){const message=$('chartMessage');if(message){message.style.display='block';message.textContent='Не вдалося довантажити свічки до історії сигналів: '+(error.message||'Binance error');}}
  }finally{
   if(state.chartSignalHistoryRequest===request){
-   state.chartSignalHistoryLoading=false;state.chartSignalHistoryRequest=null;
-   state.chartHistoryLoading=false;
+   state.chartSignalHistoryLoading=false;state.chartSignalHistoryRequest=null;state.chartHistoryLoading=false;
    if(request===state.chartRequest)requestAnimationFrame(()=>{state.chartHistorySuppress=false;});
   }
  }
 }
 function rebuildActiveChartMarkers(){
  const detailPanel=$('chartSignalDetails');if(detailPanel)detailPanel.hidden=true;
- if(!state.candleSeries||!Array.isArray(state.chartCandles)||!state.chartCandles.length||state.chartCoin!==state.selected)return 0;
+ if(!Array.isArray(state.chartCandles)||!state.chartCandles.length||state.chartCoin!==state.selected)return 0;
  state.chartSignalMarkers=buildStrategySignalMarkers(state.selected,state.chartCandles,state.chartLoadedInterval||state.chartInterval);
  applyChartMarkers();
  if(state.activeStrategyId!=='scalping'&&(state.chartSignalMarkers.length||earliestStrategySignalTimeMs(state.selected,state.chartLoadedInterval||state.chartInterval)!=null))ensureChartHistoryForSignals();
@@ -3598,6 +3640,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
    const time=Math.floor(Number(marker?.time)/1000);
    if(Number.isFinite(time))showChartSignalDetails(time);
   });
+  attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   applyChartMarkers();
   chart.fitContent();
   applyChartMarkers();
