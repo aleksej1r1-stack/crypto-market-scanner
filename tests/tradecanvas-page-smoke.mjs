@@ -267,15 +267,15 @@ try {
   assert.equal(history.firstTime, olderFourHourRows[0][0]);
   assert.equal(history.markers, 3);
 
-  const settingsButtonCount = await page.locator('#tradeCanvasMirror [data-tcw-part~="toolbar.settings"]').count();
+  const settingsButtonCount = await page.locator('#tradeCanvasMirror [data-tcw-part~="toolbar.settings"]:visible').count();
   assert.ok(settingsButtonCount > 0);
   await page.locator('#chartSettingsToggle').click();
-  await page.waitForSelector('.tcw-modal-backdrop', { timeout: 5000 });
+  await page.locator('.tcw-modal-backdrop:visible').first().waitFor({ timeout: 5000 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
   const mobile = await page.evaluate(() => {
     const host = document.querySelector('#tradeCanvasMirror');
-    const settings = document.querySelector('.tcw-modal-backdrop');
+    const settings = document.querySelector('.tcw-modal-backdrop:not([hidden])');
     const sidebar = host.querySelector('[data-tcw-part~="sidebar"]');
     return {
       viewport: innerWidth, viewportHeight: innerHeight, width: host.getBoundingClientRect().width,
@@ -297,7 +297,7 @@ try {
 
   // Close the settings dialog before testing strategy and coin controls behind it.
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('.tcw-modal-backdrop'), null, { timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('.tcw-modal-backdrop:not([hidden])'), null, { timeout: 5000 });
 
   for (const scenario of [
     { id: 'swing', name: 'Swing', interval: '1d', rows: dailyRows, count: 260 },
