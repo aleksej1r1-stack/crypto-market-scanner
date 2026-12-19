@@ -131,7 +131,7 @@ try {
   assert.equal(result.markers.length, 3);
   assert.equal(result.markers[0].time, result.data[3].time);
   assert.equal(result.indicatorIds.length, 6);
-  assert.equal(result.data.length, 7);
+  assert.equal(result.data.length, 82);
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
   assert.equal(result.data.at(-2).close, 90000 + 79 * 100 + 25);
   assert.equal(result.data.at(-1).close, 90600);
