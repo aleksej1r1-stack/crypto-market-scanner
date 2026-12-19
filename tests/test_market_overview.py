@@ -11,7 +11,7 @@ class MarketOverviewTests(unittest.TestCase):
 
     def test_downtrend_and_sideways_are_distinct(self):
         down=build_market_overview([{"symbol":"BTC","spot":{"close":90,"ma20":95,"ma50":100,"atr14":2}}],[],None)
-        sideways=build_market_overview([{"symbol":"BTC","spot":{"close":110,"ma20":105,"ma50":100,"atr14":2}}],[],None)
+        sideways=build_market_overview([{"symbol":"BTC","spot":{"close":102,"ma20":105,"ma50":100,"atr14":2}}],[],None)
         self.assertEqual(down["btc_trend"],"down")
         self.assertEqual(sideways["btc_trend"],"sideways")
 
