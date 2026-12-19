@@ -31,6 +31,16 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("chart.on('barClick'", HTML)
         self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request)"), 3)
 
+    def test_tradecanvas_signal_and_candle_taps_open_price_details(self):
+        self.assertIn("chart.on('barClick'", HTML)
+        self.assertIn("chart.on('signalMarkerClick'", HTML)
+        self.assertIn("showChartSignalDetails(time)", HTML)
+        self.assertIn("chart.setSignalMarkers(markers)", HTML)
+        self.assertIn("time=Number(signal.time)*1000", HTML)
+        self.assertIn("side==='LONG'?'long':side==='EXIT'?'short':side==='HOLD'?'neutral'", HTML)
+        self.assertIn("strategySignalTimeframeMatches(state.activeStrategyId,interval)", HTML)
+        self.assertIn("label:side+' · '+fmtPrice(price,source)", HTML)
+
     def test_tradecanvas_mirror_tracks_live_and_backfilled_binance_bars(self):
         self.assertIn("mirror.updateLastBar(mirrorBar)", HTML)
         self.assertIn("mirror.appendBar(mirrorBar)", HTML)
