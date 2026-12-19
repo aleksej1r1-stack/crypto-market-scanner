@@ -28,9 +28,15 @@ class MobileChartTouchGestureTests(unittest.TestCase):
         self.assertIn("mouseWheel:true", options.group(0))
         self.assertIn("pinch:true", options.group(0))
 
-    def test_tradecanvas_keeps_internal_page_scroll_setting_and_native_touch_policy(self):
-        self.assertIn("chart.setPageScroll(false)", HTML)
-        self.assertIn("pageScroll:false", HTML)
+    def test_tradecanvas_yields_vertical_touch_only_on_coarse_pointer_devices(self):
+        self.assertIn("function tradeCanvasShouldYieldPageScroll(){return window.matchMedia?.('(pointer: coarse)').matches===true;}", HTML)
+        self.assertIn("chartOptions:{pageScroll,density:'comfortable'", HTML)
+        self.assertIn("chart.setPageScroll(pageScroll)", HTML)
+        self.assertNotIn("chart.setPageScroll(false)", HTML)
+        self.assertNotIn("pageScroll:false", HTML)
+
+    def test_desktop_mouse_wheel_zoom_configuration_is_unchanged(self):
+        self.assertIn("attachSmoothWheelZoom(host, chart)", (ROOT / "tests/tradecanvas-browser-smoke.mjs").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
