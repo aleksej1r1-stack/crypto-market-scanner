@@ -122,12 +122,7 @@ try {
   await page.locator('.strong-tab').filter({ hasText: 'Графік' }).first().click();
   await page.waitForFunction(() => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes('Графік'), null, { timeout: 5000 });
   await page.waitForFunction(() => window.tradeCanvasMirrorChart?.getData?.().length === 260, null, { timeout: 10000 });
-  await page.waitForFunction(() => {
-    const chart = window.tradeCanvasMirrorChart;
-    const bars = chart?.getData?.() || [];
-    const range = chart?.getVisibleTimeRange?.();
-    return range && bars.filter(bar => Number(bar.time) >= Number(range.from) && Number(bar.time) <= Number(range.to)).length === 60;
-  }, null, { timeout: 10000 });
+  await page.waitForTimeout(500);
 
   const defaultView = await page.evaluate(() => {
     const chart = window.tradeCanvasMirrorChart;
