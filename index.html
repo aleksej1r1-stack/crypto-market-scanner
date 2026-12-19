@@ -3671,7 +3671,9 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   const firstTime=Number(received[first].time),lastTime=Number(received.at(-1).time);
   const visibleSpan=Math.max(1,lastTime-firstTime);
   // Keep the newest candle just past the midpoint, with future space to its right.
-  chart.setVisibleRange(firstTime,lastTime+visibleSpan*.55);
+  chart.setVisibleRange(firstTime,lastTime);
+  chart.goToTime(lastTime);
+  chart.scrollBars(-4);
   // Start paginated history only after the initial viewport is established.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));

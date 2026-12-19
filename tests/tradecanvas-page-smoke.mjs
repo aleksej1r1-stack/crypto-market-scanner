@@ -192,8 +192,9 @@ try {
     chart.on('visibleRangeChange', event => {
       window.tradeCanvasViewportEvent = event.payload || event;
     });
-    chart.setVisibleRange(firstTime, lastTime + span * 0.5);
-    chart.setVisibleRange(firstTime, lastTime + span * 0.55);
+    chart.setVisibleRange(firstTime, lastTime);
+    chart.goToTime(lastTime);
+    chart.scrollBars(-4);
   });
   await page.waitForFunction(() => {
     const range = window.tradeCanvasViewportEvent;
