@@ -63,7 +63,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertNotIn("freePan:true", HTML)
         self.assertIn('chart.removeIndicator(current)', HTML)
         self.assertIn('syncIndicatorVisibility(true);syncTradeCanvasIndicators();', HTML)
-        self.assertIn("locale:'uk',messages:window.TradeCanvasBundle.uk", HTML)
+        self.assertIn("locale:'uk-UA',messages:window.TradeCanvasBundle.uk", HTML)
         self.assertIn("toolbar.symbol", HTML)
         self.assertIn("toolbar.indicators", HTML)
         self.assertIn("indicatorLegend:false,statusBar:false,selectionToolbar:false", HTML)
