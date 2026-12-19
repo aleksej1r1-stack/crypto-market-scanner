@@ -4050,7 +4050,7 @@ function syncBinanceIntervalButtons(){
  });
 }
 document.querySelectorAll('[data-chart-interval]').forEach(button=>button.addEventListener('click',()=>{const value=button.dataset.chartInterval;if(!value)return;state.chartInterval=value;$('chartInterval').value=value;try{localStorage.setItem('csp_chart_interval',value)}catch(_){}syncBinanceIntervalButtons();drawChart()}));
-document.querySelectorAll('[data-chart-panel]').forEach(button=>button.addEventListener('click',()=>selectChartPanel(button.dataset.chartPanel)));window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(()=>refresh(true),300000);setInterval(()=>{if(state.analysisUpdated)updateAnalysisFreshness(state.analysisUpdated)},30000);
+document.addEventListener('click',event=>{const button=event.target instanceof Element?event.target.closest('[data-chart-panel]'):null;if(button)selectChartPanel(button.dataset.chartPanel)});window.addEventListener('resize',resizeChartPanels);updateClock();setInterval(updateClock,1000);connectBinanceLive();setInterval(()=>{if(state.liveDirty){state.liveDirty=false;if(state.data.BTC)render();}},1000);loadAIMarket();setInterval(loadAIMarket,60000);refresh();drawChart();setInterval(()=>refresh(true),300000);setInterval(()=>{if(state.analysisUpdated)updateAnalysisFreshness(state.analysisUpdated)},30000);
 
 /* Subtle press feedback on content cards; never scales the whole page or chart */
 (()=>{
