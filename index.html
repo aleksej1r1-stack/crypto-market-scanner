@@ -3635,6 +3635,8 @@ function ensureTradeCanvasBundle(){
  return tradeCanvasBundlePromise;
 }
 function destroyTradeCanvasMirror(){
+ const observer=window.tradeCanvasViewportObserver;
+ if(observer){try{observer.disconnect()}catch(_){}window.tradeCanvasViewportObserver=null;}
  const widget=window.tradeCanvasMirrorWidget;
  if(widget){try{widget.destroy()}catch(error){console.warn('TradeCanvas mirror destroy',error)}}
  window.tradeCanvasMirrorWidget=null;window.tradeCanvasMirrorChart=null;window.tradeCanvasIndicatorIds={};window.tradeCanvasKdjRegistered=false;
@@ -3672,6 +3674,29 @@ function resizeTradeCanvasHost(){
   window.tradeCanvasHostResizeBound=true;
   window.addEventListener('resize',()=>resizeTradeCanvasHost(),{passive:true});
  }
+}
+function applyTradeCanvasDefaultViewport(chart,host,request){
+ const apply=()=>{
+  if(request!==state.chartRequest||!host?.isConnected)return false;
+  const rect=host.getBoundingClientRect();
+  if(rect.width<180||rect.height<120)return false;
+  const bars=chart?.getData?.()||[];
+  if(!bars.length)return false;
+  const count=Math.min(60,bars.length),first=bars[bars.length-count],last=bars[bars.length-1];
+  chart.setAutoScale(true);
+  chart.setVisibleRange(Number(first.time),Number(last.time));
+  return true;
+ };
+ if(apply())return;
+ if(typeof ResizeObserver!=='function')return;
+ const observer=new ResizeObserver(()=>{
+  if(apply()){
+   observer.disconnect();
+   if(window.tradeCanvasViewportObserver===observer)window.tradeCanvasViewportObserver=null;
+  }
+ });
+ window.tradeCanvasViewportObserver=observer;
+ observer.observe(host);
 }
 function syncTradeCanvasIndicators(){
  const chart=window.tradeCanvasMirrorChart,bundle=window.TradeCanvasBundle;
@@ -3751,16 +3776,9 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   });
   applyChartMarkers();
   chart.fitContent();
-  const mobile=window.matchMedia('(max-width:520px)').matches;
-  const hostWidth=Math.max(280,host.clientWidth||390);
-  // Keep the Binance-style default stable across screen sizes: 60 bars, golden candle bodies and a two-slot right margin.
-  const targetBars=Math.min(60,received.length);
-  const first=Math.max(0,received.length-targetBars);
-  const firstTime=Number(received[first].time),lastTime=Number(received.at(-1).time);
-  // Suppress the initial range-change event: it is layout, not a user request for older history.
+  // Apply the 60-bar default only after the chart host has a real width; the chart tab can start hidden.
   state.chartHistorySuppress=true;
-  chart.setVisibleRange(firstTime,lastTime);
-  chart.setAutoScale(true);
+  applyTradeCanvasDefaultViewport(chart,host,request);
   chart.setPageScroll(true);
   applyChartMarkers();
   // Ignore any delayed initialization range event; user-driven panning resumes immediately afterwards.
