@@ -48,7 +48,7 @@ try {
     const probe = { chart, widget, bars, base, beforeWheel: null, rangeEvents: 0 };
     chart.on('visibleRangeChange', () => { probe.rangeEvents++; });
     chart.fitContent();
-    await chart.setVisibleRange(bars[1].time, bars[4].time);
+    await chart.setVisibleRange({ from: bars[1].time, to: bars[4].time });
     chart.setPageScroll(false);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     probe.beforeWheel = chart.getVisibleTimeRange();
