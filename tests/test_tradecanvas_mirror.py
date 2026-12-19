@@ -64,7 +64,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("function resizeTradeCanvasHost()", HTML)
         self.assertIn("const priceHeight=mobile?420:520", HTML)
         self.assertIn("const paneHeight=mobile?82:104", HTML)
-        self.assertIn("chart.setPageScroll(true)", HTML)
+        self.assertIn("chart.setPageScroll(false)", HTML)
         self.assertNotIn("chart.scrollBars(23)", HTML)
         self.assertNotIn("freePan:true", HTML)
         self.assertIn('chart.removeIndicator(current)', HTML)
