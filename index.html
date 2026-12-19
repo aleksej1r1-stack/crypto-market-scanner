@@ -3680,6 +3680,8 @@ function resizeTradeCanvasHost(){
 }
 function tradeCanvasHostIsVisible(host){
  if(!host?.isConnected)return false;
+ const activeChartTab=[...document.querySelectorAll('.strong-tab[aria-selected="true"]')].some(button=>button.textContent.includes('Графік'));
+ if(!activeChartTab)return false;
  const rect=host.getBoundingClientRect();
  return rect.width>=180&&rect.height>=120;
 }
@@ -3731,7 +3733,7 @@ function applyTradeCanvasDefaultViewport(chart,host,request){
    },60);
   });
   window.tradeCanvasViewportMutationObserver=mutation;
-  mutation.observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','style','hidden']});
+  mutation.observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','style','hidden','aria-selected']});
  }
 }
 function syncTradeCanvasIndicators(){
