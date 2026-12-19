@@ -3626,6 +3626,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   resizeTradeCanvasHost();
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
+   chartOptions:{freePan:true},
    features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false}
   });
   const chart=widget.getChart();
