@@ -120,6 +120,7 @@ try {
     indicatorsActive: document.body.classList.contains('tradecanvas-indicators-active'),
     legacyRsiHidden: getComputedStyle(document.querySelector('#rsiPanel')).display === 'none',
     legacyChartHidden: document.querySelector('[data-chart-engine="lightweight"]').hidden || getComputedStyle(document.querySelector('[data-chart-engine="lightweight"]')).display === 'none',
+    tradeCanvasVisible: !document.querySelector('[data-chart-engine="tradecanvas"]').hidden,
     hostHeight: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().height
   }));
 
@@ -147,6 +148,7 @@ try {
   assert.ok(result.indicatorsActive);
   assert.ok(result.legacyRsiHidden);
   assert.ok(result.legacyChartHidden);
+  assert.ok(result.tradeCanvasVisible);
   assert.ok(result.hostHeight > 200);
 
   const indicatorConsoleErrors = [];
