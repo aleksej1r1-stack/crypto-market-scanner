@@ -77,7 +77,7 @@ const address = server.address();
 const baseUrl = 'http://127.0.0.1:' + address.port;
 const browser = await chromium.launch({ headless: true });
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.route('**/scanner-data.json*', route => route.fulfill({
@@ -285,6 +285,8 @@ try {
   assert.ok(indicatorLayout.scrollWidth <= indicatorLayout.hostWidth + 2, JSON.stringify(indicatorLayout));
   if (indicatorLayout.sidebarWidth !== null) assert.ok(indicatorLayout.sidebarWidth <= 40, JSON.stringify(indicatorLayout));
   assert.ok(indicatorLayout.sidebarButtons.every(width => width <= 32), JSON.stringify(indicatorLayout));
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.waitForTimeout(300);
   const desktop = await page.evaluate(() => ({ width: innerWidth, hostWidth: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().width }));
   assert.ok(desktop.hostWidth > 700 && desktop.hostWidth <= desktop.width, JSON.stringify(desktop));
 
@@ -314,6 +316,13 @@ try {
   await page.locator('.tcw-modal-backdrop:visible').first().waitFor({ timeout: 5000 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    const chart = window.tradeCanvasMirrorChart;
+    const bars = chart.getData();
+    chart.setAutoScale(true);
+    chart.setVisibleRange(bars.at(-60).time, bars.at(-1).time);
+  });
+  await page.waitForTimeout(160);
   const mobile = await page.evaluate(() => {
     const host = document.querySelector('#tradeCanvasMirror');
     const settings = document.querySelector('.tcw-modal-backdrop:not([hidden])');
