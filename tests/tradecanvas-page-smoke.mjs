@@ -127,7 +127,7 @@ try {
     settingsEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('settings') ?? null,
     indicatorLegendEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('indicatorLegend') ?? null,
     ukLocaleAvailable: !!window.TradeCanvasBundle?.uk,
-    nativeToolbarCount: document.querySelectorAll('#tradeCanvasMirror [data-tcw-part~="toolbar"]').length,
+    nativeToolbarHidden: [...document.querySelectorAll('#tradeCanvasMirror [data-tcw-part~="toolbar"]')].every(node => getComputedStyle(node).display === 'none'),
     hostHeight: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().height
   }));
 
@@ -273,15 +273,13 @@ try {
   assert.ok(mobile.width > 0 && mobile.width <= mobile.viewport, JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth <= mobile.width + 2, JSON.stringify(mobile));
   assert.ok(mobile.height <= 420 + 6 * 82 + 2, JSON.stringify(mobile));
-  assert.equal(mobile.nativeToolbarCount, 0);
+  assert.equal(mobile.nativeToolbarHidden, true);
   assert.ok(mobile.settingsWidth <= mobile.viewport && mobile.settingsScrollWidth <= mobile.settingsWidth + 2, JSON.stringify(mobile));
   if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
 
   // Close the settings dialog before testing strategy and coin controls behind it.
-  await page.evaluate(() => {
-    document.querySelectorAll('.tcw-modal-backdrop').forEach(backdrop => backdrop.remove());
-  });
-  await page.waitForFunction(() => !document.querySelector('.tcw-modal-backdrop'), null, { timeout: 5000 });
+  await page.locator('#chartSettingsClose').click();
+  await page.waitForFunction(() => document.querySelector('#chartSettingsPanel')?.hidden, null, { timeout: 5000 });
 
   for (const scenario of [
     { id: 'swing', name: 'Swing', interval: '1d', rows: dailyRows, count: 260 },
