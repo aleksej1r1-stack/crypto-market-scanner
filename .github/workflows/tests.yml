@@ -71,6 +71,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify TradeCanvas in Chromium
         run: npm run test:tradecanvas-browser
+      - name: Verify the full dashboard TradeCanvas integration in Chromium
+        run: node tests/tradecanvas-page-smoke.mjs
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
