@@ -176,7 +176,7 @@ class DashboardContractTests(unittest.TestCase):
     def test_strategy_statistics_show_independent_coin_breakdowns_for_each_strategy(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
 
-        self.assertEqual(dashboard.count('data-stat-by-symbol'), 3)
+        self.assertEqual(len(re.findall(r'<div class="strategy-coin-list" data-stat-by-symbol>', dashboard)), 3)
         self.assertEqual(dashboard.count('class="strategy-coin-details"'), 3)
         self.assertIn("statistics.by_symbol&&typeof statistics.by_symbol==='object'", dashboard)
         self.assertIn("item.windows?.[windowKey]", dashboard)
