@@ -105,7 +105,6 @@ try {
       wheelRangeAfterZoomOut: afterWheelOut,
       wheelZoomedOut,
       wheelObserved: probe.wheelObserved,
-      wheelTarget,
       hostChildren: host.childElementCount,
       hostHeight: host.getBoundingClientRect().height
     };
@@ -132,7 +131,7 @@ try {
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
   assert.equal(result.data.at(-1).close, 90600);
   assert.ok(result.rangeEvents > 0);
-  assert.ok(result.wheelObserved > 0, `Chromium should dispatch real wheel input to the chart; target=${JSON.stringify(result.wheelTarget)}`);
+  assert.ok(result.wheelObserved > 0, `Chromium should dispatch real wheel input to the chart; target=${JSON.stringify(wheelTarget)}`);
   assert.equal(result.wheelZoomedIn, true, `desktop mouse wheel should zoom in; before=${JSON.stringify(result.wheelRangeBefore)} after=${JSON.stringify(result.wheelRangeAfter)}`);
   assert.equal(result.wheelZoomedOut, true, `desktop mouse wheel should zoom out; afterIn=${JSON.stringify(result.wheelRangeAfter)} afterOut=${JSON.stringify(result.wheelRangeAfterZoomOut)}`);
   assert.equal(result.hasSettingsButton, true);
