@@ -35,6 +35,7 @@ class Task086ChartSettingsTests(unittest.TestCase):
         self.assertIn("ema(closes,chartSettings.macdFast)", HTML)
         self.assertIn("ema(valid,chartSettings.macdSignal)", HTML)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_settings_are_saved_per_device_and_reset(self):
         self.assertIn("csp_chart_settings_v1", HTML)
         self.assertIn("localStorage.setItem('csp_chart_settings_v1'", HTML)

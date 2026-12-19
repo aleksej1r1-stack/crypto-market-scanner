@@ -97,6 +97,7 @@ console.log('3 historical signal candles match; wrong latest-candle comparison r
         result = subprocess.run(["node", "-e", script], input=source, text=True, capture_output=True, check=True)
         self.assertIn("3 historical signal candles match", result.stdout)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_all_strategy_charts_use_the_same_validated_binance_spot_ohlc_mapping(self):
         fetch = js_function(HTML, "fetchBinanceChartHistory")
         older = js_function(HTML, "fetchOlderBinanceChartHistory")

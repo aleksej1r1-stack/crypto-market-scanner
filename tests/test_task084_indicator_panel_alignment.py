@@ -100,6 +100,7 @@ class Task084IndicatorPanelAlignmentTests(unittest.TestCase):
         self.assertIn("syncSharedTimeAxisVisibility()", render)
         self.assertIn("syncExtraChartToPrice(type)", render)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_every_lower_panel_is_included_and_existing_independent_controls_remain(self):
         visibility = function_body("syncLowerIndicatorPanelVisibility")
         for name in ("macd", "rsi", "kdj", "obv", "stochrsi", "cci"):
