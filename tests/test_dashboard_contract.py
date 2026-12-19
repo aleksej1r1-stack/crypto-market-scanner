@@ -172,6 +172,31 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("mouseWheel:false", dashboard)
 
 
+
+    def test_strategy_statistics_show_independent_coin_breakdowns_for_each_strategy(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+
+        self.assertEqual(len(re.findall(r'<div class="strategy-coin-list" data-stat-by-symbol>', dashboard)), 3)
+        self.assertEqual(dashboard.count('class="strategy-coin-details"'), 3)
+        self.assertIn("statistics.by_symbol&&typeof statistics.by_symbol==='object'", dashboard)
+        self.assertIn("item.windows?.[windowKey]", dashboard)
+        self.assertIn("profitFactor(coin.profit_factor)", dashboard)
+        self.assertIn("percent(coin.max_drawdown_pct)", dashboard)
+        self.assertIn("money(coin.average_net_pnl_usdt)", dashboard)
+        self.assertIn("coin.open_positions", dashboard)
+        self.assertIn("недостатньо даних", dashboard)
+        self.assertIn("Статистика за монетами", dashboard)
+
+    def test_strategy_statistics_keep_experimental_scalping_disclaimer(self):
+        dashboard = Path("index.html").read_text(encoding="utf-8")
+        scalping_start = dashboard.index('data-strategy-statistics="scalping"')
+        note_start = dashboard.index('class="strategy-stat-note"', scalping_start)
+        scalping_end = dashboard.index("</p>", note_start)
+        scalping_panel = dashboard[scalping_start:scalping_end + 4]
+        self.assertIn("ЕКСПЕРИМЕНТАЛЬНА", dashboard[dashboard.index('id="scalpingBoard"'):scalping_start])
+        self.assertIn("Бектест", scalping_panel)
+        self.assertIn("не реальна прибутковість", scalping_panel)
+
     def test_tradingview_logo_is_scaled_not_hidden_on_every_chart(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         style = dashboard.split("</style>", 1)[0]
