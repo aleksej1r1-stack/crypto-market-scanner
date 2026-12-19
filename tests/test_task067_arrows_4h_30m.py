@@ -113,6 +113,7 @@ console.log(JSON.stringify({result,scalpingFirst1000:shortMarkers.length}));
         self.assertIn("positionLatestCandleCenter()", medium)
         self.assertIn("fitPriceChart(pc,el,candles,50,360)", scalping)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_only_native_strategy_timeframes_show_arrows_and_swing_is_preserved(self):
         matcher = js_function(HTML, "strategySignalTimeframeMatches")
         self.assertIn("classic_4h:'4h'", matcher)

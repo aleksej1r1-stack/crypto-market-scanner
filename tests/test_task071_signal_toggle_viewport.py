@@ -11,10 +11,12 @@ class Task071SignalToggleViewportTests(unittest.TestCase):
         end = HTML.index("document.querySelectorAll('.compact-accordion>summary')", start)
         self.handler = HTML[start:end]
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_strategy_signal_toggle_captures_current_visible_range(self):
         self.assertIn("el.dataset.indicator==='strategySignals'&&state.priceChart", self.handler)
         self.assertIn("getVisibleLogicalRange()", self.handler)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_toggle_restores_same_chart_range_after_marker_update(self):
         self.assertIn("syncIndicatorVisibility(true)", self.handler)
         self.assertIn("requestAnimationFrame(()=>requestAnimationFrame(", self.handler)
