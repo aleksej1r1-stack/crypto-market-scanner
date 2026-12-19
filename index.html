@@ -3551,7 +3551,7 @@ function syncTradeCanvasIndicators(){
 async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
  destroyTradeCanvasMirror();
  const host=$('tradeCanvasMirror'),audit=$('tradeCanvasAudit');
- if(!host||!Array.isArray(candles)||!candles.length||!Array.isArray(raw)||raw.length!==candles.length)return false;
+ if(!host||!Array.isArray(candles)||!candles.length||!Array.isArray(raw)||raw.length!==candles.length){showLegacyChartFallback();return false;}
  try{
   await ensureTradeCanvasBundle();
   if(request!==state.chartRequest)return false;
@@ -3615,7 +3615,7 @@ function syncTradeCanvasMirrorHistory(raw){
  if(visible)chart.setVisibleRange(visible.from,visible.to);
 }
 function clearChartForPendingLoad(){
- destroyTradeCanvasMirror();
+ destroyTradeCanvasMirror();showLegacyChartFallback();
  state.chartRequest++;state.chartTimeScaleCharts=[];state.chartCrosshairCharts=[];state.chartCrosshairSyncing=false;state.chartTimeAnchors=new Map();state.chartAnchorSignature=null;state.sharedTimeAxisChart=null;
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null;}
  for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
