@@ -119,6 +119,25 @@ try {
     await page.locator('.strong-tab').filter({ hasText: label }).first().click();
     await page.waitForFunction(expected => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes(expected), label, { timeout: 5000 });
   }
+  await page.locator('.strong-tab').filter({ hasText: 'Ринок' }).first().click();
+  await page.waitForSelector('#rows tr[data-s="ETH"]', { timeout: 15000 });
+  for (const coin of ['ETH', 'SOL', 'FET']) {
+    await page.locator('#rows tr[data-s="' + coin + '"]').click();
+    const settingsState = await page.evaluate(() => {
+      const panel = document.querySelector('#chartSettingsPanel');
+      const toggle = document.querySelector('#chartSettingsToggle');
+      return {
+        hidden: panel.hidden,
+        height: panel.getBoundingClientRect().height,
+        display: getComputedStyle(panel).display,
+        expanded: toggle.getAttribute('aria-expanded')
+      };
+    });
+    assert.equal(settingsState.hidden, true, coin + ' collapsed settings must remain hidden: ' + JSON.stringify(settingsState));
+    assert.equal(settingsState.height, 0, coin + ' collapsed settings must occupy zero height: ' + JSON.stringify(settingsState));
+    assert.equal(settingsState.display, 'none', coin + ' collapsed settings must use display:none: ' + JSON.stringify(settingsState));
+    assert.equal(settingsState.expanded, 'false', coin + ' settings toggle must remain collapsed');
+  }
   await page.locator('.strong-tab').filter({ hasText: 'Графік' }).first().click();
   await page.waitForFunction(() => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes('Графік'), null, { timeout: 5000 });
   await page.waitForFunction(() => window.tradeCanvasMirrorChart?.getData?.().length === 260, null, { timeout: 10000 });
