@@ -21,6 +21,7 @@ class DashboardPresentationTests(unittest.TestCase):
 
     def test_explanation_click_does_not_select_coin_or_scroll_to_chart(self):
         self.assertIn("event.target.closest('.signal-explanation,button,a,summary,input,select,textarea')", HTML)
+        self.assertIn("if(event.target.closest('.signal-explanation,button,a,summary,input,select,textarea'))return;const card=event.target.closest('[data-scalping-coin]')", HTML)
         self.assertIn("Чому з’явився сигнал", HTML)
 
     def test_statistics_have_no_plus_prefix_and_profit_factor_two_decimals(self):
@@ -38,6 +39,7 @@ class DashboardPresentationTests(unittest.TestCase):
     def test_ukrainian_metric_labels_keep_strategy_names(self):
         self.assertIn("Виграшні угоди", HTML)
         self.assertIn("Коефіцієнт прибутку", HTML)
+        self.assertIn("Виграшні угоди", HTML)
         self.assertIn("['strategies','Стратегії','Стратегії'", HTML)
         self.assertIn("Medium-term", HTML)
         self.assertIn("Swing", HTML)

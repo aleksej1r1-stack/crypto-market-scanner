@@ -114,8 +114,8 @@ try {
   }, null, { timeout: 45000 });
   await page.waitForFunction(() => !!document.querySelector('[data-strategy-select].active'), null, { timeout: 15000 });
   const tabLabels = await page.locator('.strong-tab').allTextContents();
-  for (const label of ['Strategies','Ринок','Графік','Кити','Новини']) assert.ok(tabLabels.some(item => item.trim().includes(label)), 'Missing site tab: ' + label);
-  for (const label of ['Strategies','Ринок','Графік','Кити','Новини']) {
+  for (const label of ['Стратегії','Ринок','Графік','Кити','Новини']) assert.ok(tabLabels.some(item => item.trim().includes(label)), 'Missing site tab: ' + label);
+  for (const label of ['Стратегії','Ринок','Графік','Кити','Новини']) {
     await page.locator('.strong-tab').filter({ hasText: label }).first().click();
     await page.waitForFunction(expected => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes(expected), label, { timeout: 5000 });
   }
