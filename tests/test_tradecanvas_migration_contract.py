@@ -54,6 +54,19 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         ):
             self.assertIn(item, HTML)
 
+    def test_tradecanvas_oscillators_use_independent_bottom_panes_and_reserved_height(self):
+        self.assertIn("chart.addIndicator(type==='kdj'?'cspKdj':type,{},'bottom')", HTML)
+        self.assertIn("function tradeCanvasEnabledIndicatorCount()", HTML)
+        self.assertIn("height=480+count*128", HTML)
+        self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
+        self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
+        self.assertIn("chart.scrollBars(23)", HTML)
+        self.assertIn("received.length-60", HTML)
+        self.assertIn("const fromIndex=Number(event.payload?.from)", HTML)
+        self.assertIn("const fromTime=fromIndex<0?oldest+fromIndex*intervalMs", HTML)
+        self.assertIn("chartOptions:{freePan:true}", HTML)
+        self.assertIn("overflow:visible;border-radius:9px;background:#05070c", HTML)
+
     def test_exactly_one_inline_application_script(self):
         tags = re.findall(r"<script\b[^>]*>", HTML, flags=re.I)
         inline = [tag for tag in tags if not re.search(r"\bsrc\s*=", tag, flags=re.I)]
