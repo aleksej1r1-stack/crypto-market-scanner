@@ -41,6 +41,11 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("strategySignalTimeframeMatches(state.activeStrategyId,interval)", HTML)
         self.assertIn("label:side+' · '+fmtPrice(price,source)", HTML)
 
+    def test_tradecanvas_primary_suppresses_legacy_indicator_panels(self):
+        self.assertIn("document.body.classList.contains('tradecanvas-primary')", HTML)
+        self.assertIn("panel.hidden=true;panel.style.setProperty('display','none','important')", HTML)
+        self.assertIn("syncLowerIndicatorPanelVisibility();\n  syncTradeCanvasIndicators();", HTML)
+
     def test_six_indicators_stack_in_tradecanvas_and_use_native_controls(self):
         self.assertIn('function syncTradeCanvasIndicators()', HTML)
         self.assertIn('bundle.registerKDJ(chart)', HTML)
