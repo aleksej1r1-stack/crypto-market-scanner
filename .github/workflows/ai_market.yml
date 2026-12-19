@@ -9,6 +9,7 @@ on:
       - "ai_market_brief.py"
       - "scanner.py"
       - "strategy_statistics.py"
+      - "signal_history.py"
       - "data_collector.py"
       - "data_updater.py"
       - "data_watchdog.py"
@@ -110,6 +111,25 @@ jobs:
             exit 1
           else
             echo "No Telegram signal state changes."
+          fi
+      - name: Persist strategy signal history
+        run: |
+          if [ -f signal-history.json ] && [ -n "$(git status --porcelain -- signal-history.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add signal-history.json
+            git commit -m "Update server strategy signal history"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase --autostash origin/main
+              if git push; then exit 0; fi
+              echo "Signal history push conflict; retry $attempt/3"
+              sleep $((attempt * 2))
+            done
+            echo "Could not persist signal history after 3 attempts."
+            exit 1
+          else
+            echo "No strategy signal history changes."
           fi
       - name: Persist whale flow history
         run: |
