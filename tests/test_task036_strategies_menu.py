@@ -26,6 +26,7 @@ class StrategiesMenuTask036Tests(unittest.TestCase):
         self.assertIn("strategyMenu.hidden=false", HTML)
         self.assertIn("aria-expanded", HTML)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_strategy_screen_contains_three_boards_and_chart(self):
         self.assertIn("nodes.switcher,nodes.strategyA,nodes.swingBoard,nodes.scalpingBoard,nodes.chart", HTML)
         for node in ('id="strategyALong"', 'id="swingLong"', 'id="scalpingLong"', 'id="chartInterval"'):

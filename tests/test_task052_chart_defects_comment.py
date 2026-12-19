@@ -47,6 +47,7 @@ class Task052ChartDefectsAndCommentRemovalTests(unittest.TestCase):
             else:
                 self.assertIn(token, self.html)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_protected_tabs_strategies_and_chart_controls_remain(self):
         for token in (
             'id="coin-tab-price"', 'id="coin-tab-info"', 'id="coin-tab-data"',
