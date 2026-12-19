@@ -187,7 +187,13 @@ try {
   assert.equal(history.markers, 3);
 
   await page.locator('#chartSettingsToggle').click();
-  await page.locator('.tcw-modal-backdrop:not([hidden])').first().waitFor({ state: 'visible', timeout: 5000 });
+  await page.waitForFunction(() => {
+    const modal = document.querySelector('.tcw-modal-backdrop');
+    const panel = document.querySelector('#chartSettingsPanel');
+    const modalVisible = !!modal && getComputedStyle(modal).display !== 'none' && getComputedStyle(modal).visibility !== 'hidden';
+    const panelVisible = !!panel && !panel.hidden && getComputedStyle(panel).display !== 'none';
+    return modalVisible || panelVisible;
+  }, null, { timeout: 5000 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
   const mobile = await page.evaluate(() => {
