@@ -125,6 +125,7 @@ try {
     legacyRsiHidden: getComputedStyle(document.querySelector('#rsiPanel')).display === 'none',
     legacyChartHidden: document.querySelector('[data-chart-engine="lightweight"]').hidden || getComputedStyle(document.querySelector('[data-chart-engine="lightweight"]')).display === 'none',
     tradeCanvasVisible: !document.querySelector('[data-chart-engine="tradecanvas"]').hidden,
+    selectionToolbarEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('selectionToolbar') ?? null,
     hostHeight: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().height
   }));
 
@@ -153,6 +154,7 @@ try {
   assert.ok(result.legacyRsiHidden);
   assert.ok(result.legacyChartHidden);
   assert.ok(result.tradeCanvasVisible);
+  assert.equal(result.selectionToolbarEnabled, false);
   assert.ok(result.hostHeight > 200);
 
   await page.evaluate(() => {
