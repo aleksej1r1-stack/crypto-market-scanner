@@ -62,9 +62,9 @@ try {
   await page.mouse.move(plotBounds.x + plotBounds.width / 2, plotBounds.y + plotBounds.height / 2);
   await page.mouse.wheel(0, -120);
   await page.waitForTimeout(400);
+  await page.evaluate(() => { window.__tradeCanvasWheelProbe.afterWheelIn = window.__tradeCanvasWheelProbe.chart.getVisibleTimeRange(); });
   await page.mouse.wheel(0, 120);
   await page.waitForTimeout(400);
-  await page.evaluate(() => { window.__tradeCanvasWheelProbe.afterWheelIn = window.__tradeCanvasWheelProbe.chart.getVisibleTimeRange(); });
   const result = await page.evaluate(async () => {
     const probe = window.__tradeCanvasWheelProbe;
     const { chart, widget, bars, base, beforeWheel } = probe;
