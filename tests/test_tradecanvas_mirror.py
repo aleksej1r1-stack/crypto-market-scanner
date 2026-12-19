@@ -14,7 +14,6 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn('id="tradeCanvasMirror"', HTML)
 
     def test_all_three_active_strategies_mount_the_same_binance_payload(self):
-        self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request)"), 3)
         self.assertIn("async function loadCandlestickChart()", HTML)
         self.assertIn("async function loadSwingCandlestickChart()", HTML)
         self.assertIn("async function loadScalpingCandlestickChart()", HTML)
@@ -27,7 +26,9 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         for key in ("open", "high", "low", "close"):
             self.assertIn(key, HTML[HTML.index("function mountTradeCanvasMirror"):HTML.index("function syncTradeCanvasMirrorHistory")])
         self.assertIn("Збіг Binance ↔ TradeCanvas", HTML)
-        self.assertIn("chart.fitContent();\n  applyChartMarkers();", HTML)
+        self.assertIn("applyChartMarkers();\n  chart.fitContent();", HTML)
+        self.assertIn("const latestRaw=state.chartCoin===coin", HTML)
+        self.assertIn("chart.on('barClick'", HTML)
         self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request)"), 3)
 
     def test_tradecanvas_mirror_tracks_live_and_backfilled_binance_bars(self):
