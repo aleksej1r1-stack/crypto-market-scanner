@@ -113,6 +113,16 @@ try {
       chart?.getSignalMarkers?.().length === 3;
   }, null, { timeout: 45000 });
   await page.waitForFunction(() => !!document.querySelector('[data-strategy-select].active'), null, { timeout: 15000 });
+  const tabLabels = await page.locator('.strong-tab').allTextContents();
+  for (const label of ['Strategies','Ринок','Графік','Кити','Новини']) assert.ok(tabLabels.some(item => item.trim().includes(label)), 'Missing site tab: ' + label);
+  for (const label of ['Strategies','Ринок','Графік','Кити','Новини']) {
+    await page.locator('.strong-tab').filter({ hasText: label }).first().click();
+    await page.waitForFunction(expected => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes(expected), label, { timeout: 5000 });
+  }
+  await page.locator('.strong-tab').filter({ hasText: 'Графік' }).first().click();
+  await page.waitForFunction(() => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes('Графік'), null, { timeout: 5000 });
+  await page.waitForFunction(() => window.tradeCanvasMirrorChart?.getData?.().length === 260, null, { timeout: 10000 });
+
   const defaultView = await page.evaluate(() => {
     const chart = window.tradeCanvasMirrorChart;
     const bars = chart.getData();
@@ -142,15 +152,6 @@ try {
   assert.match(defaultView.crosshairTime, /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$/);
   assert.equal(defaultView.gridVertical, 'rgba(145,160,184,.06)');
   assert.equal(defaultView.gridHorizontal, 'rgba(145,160,184,.08)');
-  const tabLabels = await page.locator('.strong-tab').allTextContents();
-  for (const label of ['Strategies','Ринок','Графік','Кити','Новини']) assert.ok(tabLabels.some(item => item.trim().includes(label)), 'Missing site tab: ' + label);
-  for (const label of ['Strategies','Ринок','Графік','Кити','Новини']) {
-    await page.locator('.strong-tab').filter({ hasText: label }).first().click();
-    await page.waitForFunction(expected => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes(expected), label, { timeout: 5000 });
-  }
-  await page.locator('.strong-tab').filter({ hasText: 'Графік' }).first().click();
-  await page.waitForFunction(() => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes('Графік'), null, { timeout: 5000 });
-  await page.waitForFunction(() => window.tradeCanvasMirrorChart?.getData?.().length === 260, null, { timeout: 10000 });
 
   const result = await page.evaluate(() => ({
     timeZone: window.tradeCanvasMirrorChart.getTimeZone(),
