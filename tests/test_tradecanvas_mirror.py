@@ -51,6 +51,13 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn('toolbar.indicators', HTML)
         self.assertIn('body.tradecanvas-indicators-active #rsiPanel', HTML)
 
+    def test_coin_tap_uses_strategy_timeframe_and_hides_tradecanvas_on_other_tabs(self):
+        start = HTML.index("function selectCoin(s,focusChart=false)")
+        end = HTML.index("function setCoinScreenTab(tab)", start)
+        self.assertIn("if(focusChart)setStrategyChartInterval(state.activeStrategyId)", HTML[start:end])
+        self.assertIn("'.chart-engine-comparison'", HTML)
+        self.assertIn("'#chartSettingsPanel'", HTML)
+
     def test_tradecanvas_mirror_tracks_live_and_backfilled_binance_bars(self):
         self.assertIn("mirror.updateLastBar(mirrorBar)", HTML)
         self.assertIn("mirror.appendBar(mirrorBar)", HTML)
