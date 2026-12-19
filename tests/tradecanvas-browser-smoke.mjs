@@ -55,7 +55,10 @@ try {
     return { ready: true };
   });
   assert.equal(setup.ready, true);
-  await page.mouse.move(550, 300);
+  const plotCanvas = page.locator('#chart canvas').first();
+  const plotBounds = await plotCanvas.boundingBox();
+  assert.ok(plotBounds && plotBounds.width > 0 && plotBounds.height > 0, 'TradeCanvas plot canvas must be rendered');
+  await page.mouse.move(plotBounds.x + plotBounds.width / 2, plotBounds.y + plotBounds.height / 2);
   await page.mouse.wheel(0, -120);
   await page.waitForTimeout(180);
   const result = await page.evaluate(async () => {
