@@ -3220,11 +3220,13 @@ function attachTradeCanvasHistoryLoader(chart,coin,interval,request){
  state.chartHistoryRequest=request;
  chart.on('visibleRangeChange',event=>{
   if(state.chartHistorySuppress||state.chartHistoryLoading||state.chartHistoryExhausted||request!==state.chartRequest)return;
-  const from=Number(event.payload?.from),oldest=Number(state.chartHistoryOldestOpenMs),intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
-  if(!Number.isFinite(from)||!Number.isFinite(oldest)||!intervalMs)return;
-  const visibleTo=Number(event.payload?.to),span=Number.isFinite(visibleTo)?Math.max(intervalMs,visibleTo-from):intervalMs*80;
+  const fromIndex=Number(event.payload?.from),toIndex=Number(event.payload?.to),oldest=Number(state.chartHistoryOldestOpenMs),intervalMs=CHART_HISTORY_INTERVAL_MS[interval];
+  if(!Number.isFinite(fromIndex)||!Number.isFinite(oldest)||!intervalMs)return;
+  const bars=chart.getData(),safeIndex=Math.max(0,Math.min(bars.length-1,Math.floor(fromIndex)));
+  const fromTime=fromIndex<0?oldest+fromIndex*intervalMs:Number(bars[safeIndex]?.time);
+  const span=Number.isFinite(toIndex)?Math.max(intervalMs,(toIndex-fromIndex)*intervalMs):intervalMs*80;
   const threshold=Math.max(intervalMs*120,span*.75);
-  if(from<=oldest+threshold)loadOlderTradeCanvasHistory(chart,coin,interval,request);
+  if(Number.isFinite(fromTime)&&fromTime<=oldest+threshold)loadOlderTradeCanvasHistory(chart,coin,interval,request);
  });
 }
 function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
