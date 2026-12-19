@@ -63,7 +63,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertNotIn("chart.scrollBars(23)", HTML)
         self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
-        self.assertIn("locale:'uk',messages:window.TradeCanvasBundle.uk", HTML)
+        self.assertIn("locale:'uk-UA',messages:window.TradeCanvasBundle.uk", HTML)
         self.assertIn("toolbar.symbol", HTML)
         self.assertIn("toolbar.indicators", HTML)
         self.assertIn("indicatorLegend:false,statusBar:false,selectionToolbar:false", HTML)
