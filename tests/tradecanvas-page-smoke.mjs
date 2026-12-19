@@ -34,7 +34,7 @@ const now = Date.now();
 const lastOpen = Math.floor(now / intervalMs) * intervalMs - intervalMs;
 const makeRows = (count, step, last) => Array.from({ length: count }, (_, index) => {
   const openTime = last - (count - 1 - index) * step;
-  const open = 90000 + index * 17;
+  const open = 45000 + index * 17;
   const close = open + (index % 2 ? 23 : -11);
   const high = Math.max(open, close) + 37;
   const low = Math.min(open, close) - 29;
@@ -57,8 +57,8 @@ const signalStateFor = rows => ({
   entry_price: Number(rows.at(-1)[4]),
   last_closed_at: Number(rows.at(-1)[0]),
   signal_history: [
-    { side: 'LONG', time: Number(rows[40][0]), price: Number(rows[40][4]) },
-    { side: 'EXIT', time: Number(rows[80][0]), price: Number(rows[80][4]) }
+    { side: 'LONG', time: Number(rows[40][0]), price: Number(rows[40][4]) + 35000 },
+    { side: 'EXIT', time: Number(rows[80][0]), price: Number(rows[80][4]) + 35000 }
   ]
 });
 const signalState = signalStateFor(fourHourRows);
@@ -92,7 +92,7 @@ try {
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
   });
   const tickerRows = ['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'].map((coin,index)=>({
-    symbol: coin+'USDT', lastPrice: String(90000+index), priceChangePercent: '1.25', quoteVolume: '1000000'
+    symbol: coin+'USDT', lastPrice: String(45000+index), priceChangePercent: '1.25', quoteVolume: '1000000'
   }));
   for (const host of ['https://api.binance.com','https://api1.binance.com']) {
     await page.route(host+'/api/v3/ticker/24hr?*', route => route.fulfill({
@@ -113,6 +113,15 @@ try {
       chart?.getSignalMarkers?.().length === 3;
   }, null, { timeout: 45000 });
   await page.waitForFunction(() => !!document.querySelector('[data-strategy-select].active'), null, { timeout: 15000 });
+  const tabLabels = await page.locator('.strong-tab').allTextContents();
+  for (const label of ['Стратегії','Ринок','Графік','Кити','Новини']) assert.ok(tabLabels.some(item => item.trim().includes(label)), 'Missing site tab: ' + label);
+  for (const label of ['Стратегії','Ринок','Графік','Кити','Новини']) {
+    await page.locator('.strong-tab').filter({ hasText: label }).first().click();
+    await page.waitForFunction(expected => document.querySelector('.strong-tab.active')?.textContent?.includes(expected), label, { timeout: 5000 });
+  }
+  await page.locator('.strong-tab').filter({ hasText: 'Графік' }).first().click();
+  await page.waitForFunction(() => document.querySelector('.strong-tab.active')?.textContent?.includes('Графік'), null, { timeout: 5000 });
+  await page.waitForFunction(() => window.tradeCanvasMirrorChart?.getData?.().length === 260, null, { timeout: 10000 });
 
   const result = await page.evaluate(() => ({
     timeZone: window.tradeCanvasMirrorChart.getTimeZone(),
@@ -151,6 +160,7 @@ try {
     }
   }
   assert.equal(result.markers.length, 3);
+  assert.ok(result.markers.every(marker => Number(marker.price) < 50000), 'Signal marker prices must use their Binance candle close, not stale strategy price');
   assert.deepEqual(result.markers.map(marker => marker.direction), ['long', 'short', 'neutral']);
   assert.ok(result.indicatorsActive);
   assert.ok(result.legacyRsiHidden);
