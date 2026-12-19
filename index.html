@@ -2842,7 +2842,7 @@ function setCoinScreenTab(tab){
  state.coinScreenTab=tab;
  const isPrice=tab==='price';
  document.querySelectorAll('.coin-screen-tab').forEach(button=>{const active=button.id==='coin-tab-'+tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
- const priceParts=['.charthead','#binanceIntervals','.indicator-controls','#chartMessage','.chartbox','#swingChartLegend','#rsiPanel','#macdPanel','#extraIndicatorPanel','#binanceIndicators','#adxPanel','#candleInfo','#indicatorReadout'];
+ const priceParts=['.charthead','#binanceIntervals','.indicator-controls','#chartMessage','.chartbox','.tradecanvas-compare-grid','#swingChartLegend','#rsiPanel','#macdPanel','#extraIndicatorPanel','#binanceIndicators','#adxPanel','#candleInfo','#indicatorReadout'];
  priceParts.forEach(selector=>document.querySelectorAll(selector).forEach(el=>{el.hidden=!isPrice;}));
  const aside=document.querySelector('.chart-detail');if(aside)aside.hidden=!isPrice;
  const info=$('coin-info-panel'),data=$('coin-data-panel'),summary=$('coinPriceSummary');
@@ -3493,6 +3493,7 @@ function selectChartPanel(type){
  playCoinClick();syncLowerIndicatorPanelVisibility();syncIndicatorVisibility(false);resizeChartPanels();
 }
 function clearChartForPendingLoad(){
+ destroyTradeCanvasMirror();
  state.chartRequest++;state.chartTimeScaleCharts=[];state.chartCrosshairCharts=[];state.chartCrosshairSyncing=false;state.chartTimeAnchors=new Map();state.chartAnchorSignature=null;state.sharedTimeAxisChart=null;
  if(state.chartKlineSocket){try{state.chartKlineSocket.close()}catch(_){}state.chartKlineSocket=null;}
  for(const key of ['priceChart','rsiChart','macdChart','adxChart'])if(state[key]){state[key].remove();state[key]=null}
@@ -3504,6 +3505,7 @@ function clearChartForPendingLoad(){
 function drawChart(){
  clearChartForPendingLoad();
  const active=state.activeStrategyId;
+ const compareGrid=document.querySelector('.tradecanvas-compare-grid');if(compareGrid)compareGrid.hidden=active==='intraday';
  document.body.classList.toggle('strategy-medium-mode',active==='classic_4h');
  if(active==='intraday'){
   document.body.classList.remove('swing-chart-mode');
