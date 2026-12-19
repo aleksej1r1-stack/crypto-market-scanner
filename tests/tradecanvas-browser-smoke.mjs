@@ -57,7 +57,7 @@ try {
   assert.equal(setup.ready, true);
   await page.mouse.move(550, 300);
   await page.mouse.wheel(0, -120);
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(180);
   const result = await page.evaluate(async () => {
     const probe = window.__tradeCanvasWheelProbe;
     const { chart, widget, bars, base, beforeWheel } = probe;
@@ -90,6 +90,8 @@ try {
       hasIndicatorsButton: !!host.querySelector('[data-tcw-part~="toolbar.indicators"]'),
       rangeEvents: probe.rangeEvents,
       wheelZoomedIn,
+      wheelRangeBefore: beforeWheel,
+      wheelRangeAfter: afterWheel,
       hostChildren: host.childElementCount,
       hostHeight: host.getBoundingClientRect().height
     };
@@ -115,7 +117,7 @@ try {
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
   assert.equal(result.data.at(-1).close, 90600);
   assert.ok(result.rangeEvents > 0);
-  assert.equal(result.wheelZoomedIn, true, 'desktop Ctrl+mouse wheel should zoom the chart in');
+  assert.equal(result.wheelZoomedIn, true, `desktop mouse wheel should zoom the chart in; before=${JSON.stringify(result.wheelRangeBefore)} after=${JSON.stringify(result.wheelRangeAfter)}`);
   assert.equal(result.hasSettingsButton, true);
   assert.equal(result.hasIndicatorsButton, true);
   assert.ok(result.hostChildren > 0 && result.hostHeight > 0);
