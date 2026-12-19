@@ -3637,6 +3637,8 @@ function ensureTradeCanvasBundle(){
 function destroyTradeCanvasMirror(){
  const observer=window.tradeCanvasViewportObserver;
  if(observer){try{observer.disconnect()}catch(_){}window.tradeCanvasViewportObserver=null;}
+ const mutation=window.tradeCanvasViewportMutationObserver;
+ if(mutation){try{mutation.disconnect()}catch(_){}window.tradeCanvasViewportMutationObserver=null;}
  if(window.tradeCanvasViewportTimer){clearTimeout(window.tradeCanvasViewportTimer);window.tradeCanvasViewportTimer=null;}
  const widget=window.tradeCanvasMirrorWidget;
  if(widget){try{widget.destroy()}catch(error){console.warn('TradeCanvas mirror destroy',error)}}
@@ -3676,36 +3678,58 @@ function resizeTradeCanvasHost(){
   window.addEventListener('resize',()=>resizeTradeCanvasHost(),{passive:true});
  }
 }
+function tradeCanvasHostIsVisible(host){
+ if(!host?.isConnected||!host.getClientRects().length)return false;
+ for(let node=host;node&&node!==document.documentElement;node=node.parentElement){
+  const style=getComputedStyle(node);
+  if(node.hidden||style.display==='none'||style.visibility==='hidden')return false;
+ }
+ const rect=host.getBoundingClientRect();
+ return rect.width>=180&&rect.height>=120;
+}
 function applyTradeCanvasDefaultViewport(chart,host,request){
  let scheduled=false;
  const schedule=()=>{
-  if(request!==state.chartRequest||!host?.isConnected)return false;
-  const rect=host.getBoundingClientRect();
-  if(rect.width<180||rect.height<120)return false;
+  if(request!==state.chartRequest||window.tradeCanvasMirrorChart!==chart||!tradeCanvasHostIsVisible(host))return false;
   if(scheduled)return true;
   scheduled=true;
   window.tradeCanvasViewportTimer=setTimeout(()=>{
    window.tradeCanvasViewportTimer=null;
-   if(request!==state.chartRequest||!host.isConnected||host.getBoundingClientRect().width<180)return;
+   if(request!==state.chartRequest||window.tradeCanvasMirrorChart!==chart||!tradeCanvasHostIsVisible(host))return;
    const bars=chart?.getData?.()||[];
    if(!bars.length)return;
    const count=Math.min(60,bars.length),first=bars[bars.length-count],last=bars[bars.length-1];
    chart.setAutoScale(true);
    chart.setVisibleRange(Number(first.time),Number(last.time));
-   window.tradeCanvasDefaultViewport={count,from:Number(first.time),to:Number(last.time),range:chart.getVisibleTimeRange?.()||null};
-  },120);
+   const range=chart.getVisibleTimeRange?.()||null;
+   const visible=range?bars.filter(bar=>Number(bar.time)>=Number(range.from)&&Number(bar.time)<=Number(range.to)): [];
+   window.tradeCanvasDefaultViewport={count,from:Number(first.time),to:Number(last.time),range,visibleCount:visible.length};
+  },160);
   return true;
  };
  if(schedule())return;
- if(typeof ResizeObserver!=='function')return;
- const observer=new ResizeObserver(()=>{
-  if(schedule()){
-   observer.disconnect();
-   if(window.tradeCanvasViewportObserver===observer)window.tradeCanvasViewportObserver=null;
-  }
- });
- window.tradeCanvasViewportObserver=observer;
- observer.observe(host);
+ if(typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(()=>{
+   if(schedule()){
+    observer.disconnect();
+    if(window.tradeCanvasViewportObserver===observer)window.tradeCanvasViewportObserver=null;
+   }
+  });
+  window.tradeCanvasViewportObserver=observer;
+  observer.observe(host);
+ }
+ if(typeof MutationObserver==='function'){
+  const mutation=new MutationObserver(()=>{
+   if(schedule()){
+    mutation.disconnect();
+    if(window.tradeCanvasViewportMutationObserver===mutation)window.tradeCanvasViewportMutationObserver=null;
+    const observer=window.tradeCanvasViewportObserver;
+    if(observer){observer.disconnect();window.tradeCanvasViewportObserver=null;}
+   }
+  });
+  window.tradeCanvasViewportMutationObserver=mutation;
+  mutation.observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','style','hidden']});
+ }
 }
 function syncTradeCanvasIndicators(){
  const chart=window.tradeCanvasMirrorChart,bundle=window.TradeCanvasBundle;
