@@ -271,7 +271,7 @@ try {
   if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
 
   // Close the settings dialog before testing strategy and coin controls behind it.
-  await page.keyboard.press('Escape');
+  await page.locator('.tcw-modal-close').click();
   await page.waitForFunction(() => !document.querySelector('.tcw-modal-backdrop'), null, { timeout: 5000 });
 
   for (const scenario of [
