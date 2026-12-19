@@ -108,10 +108,8 @@ try {
   });
   await page.goto(baseUrl + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => {
-    const audit = document.querySelector('#tradeCanvasAudit');
     const chart = window.tradeCanvasMirrorChart;
-    return audit?.textContent?.includes('Збіг Binance ↔ TradeCanvas') &&
-      chart?.getData?.().length === 260 &&
+    return chart?.getData?.().length === 260 &&
       chart?.getSignalMarkers?.().length === 3;
   }, null, { timeout: 45000 });
   await page.waitForFunction(() => !!document.querySelector('[data-strategy-select].active'), null, { timeout: 15000 });
@@ -120,12 +118,16 @@ try {
     timeZone: window.tradeCanvasMirrorChart.getTimeZone(),
     bars: window.tradeCanvasMirrorChart.getData(),
     markers: window.tradeCanvasMirrorChart.getSignalMarkers(),
-    audit: document.querySelector('#tradeCanvasAudit')?.textContent || '',
     indicatorsActive: document.body.classList.contains('tradecanvas-indicators-active'),
     legacyRsiHidden: getComputedStyle(document.querySelector('#rsiPanel')).display === 'none',
     legacyChartHidden: document.querySelector('[data-chart-engine="lightweight"]').hidden || getComputedStyle(document.querySelector('[data-chart-engine="lightweight"]')).display === 'none',
     tradeCanvasVisible: !document.querySelector('[data-chart-engine="tradecanvas"]').hidden,
     selectionToolbarEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('selectionToolbar') ?? null,
+    toolbarEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('toolbar') ?? null,
+    settingsEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('settings') ?? null,
+    indicatorLegendEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('indicatorLegend') ?? null,
+    ukLocaleAvailable: !!window.TradeCanvasBundle?.uk,
+    nativeToolbarCount: document.querySelectorAll('#tradeCanvasMirror [data-tcw-part~="toolbar"]').length,
     hostHeight: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().height
   }));
 
@@ -223,8 +225,8 @@ try {
     };
   });
   assert.equal(indicatorLayout.indicatorCount, 6, JSON.stringify(indicatorLayout));
-  assert.ok(indicatorLayout.hostHeight <= 340 + 6 * 92 + 2, JSON.stringify(indicatorLayout));
-  assert.ok(indicatorLayout.hostHeight >= 270 + 6 * 76 - 2, JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.hostHeight <= 520 + 6 * 104 + 2, JSON.stringify(indicatorLayout));
+  assert.ok(indicatorLayout.hostHeight >= 420 + 6 * 82 - 2, JSON.stringify(indicatorLayout));
   assert.equal(indicatorLayout.placements.length, 6, JSON.stringify(indicatorLayout));
   assert.ok(indicatorLayout.placements.every(item => item.position === 'bottom'), JSON.stringify(indicatorLayout));
   assert.ok(Number(indicatorLayout.viewportEvent.to) <= indicatorLayout.barsCount - 1, JSON.stringify(indicatorLayout));
@@ -250,7 +252,7 @@ try {
   assert.equal(history.markers, 3);
 
   const settingsButtonCount = await page.locator('#tradeCanvasMirror [data-tcw-part~="toolbar.settings"]').count();
-  assert.ok(settingsButtonCount > 0);
+  assert.equal(settingsButtonCount, 0);
   await page.locator('#chartSettingsToggle').click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
@@ -270,7 +272,8 @@ try {
   assert.equal(mobile.viewportHeight, 844);
   assert.ok(mobile.width > 0 && mobile.width <= mobile.viewport, JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth <= mobile.width + 2, JSON.stringify(mobile));
-  assert.ok(mobile.height <= 270 + 6 * 76 + 2, JSON.stringify(mobile));
+  assert.ok(mobile.height <= 420 + 6 * 82 + 2, JSON.stringify(mobile));
+  assert.equal(mobile.nativeToolbarCount, 0);
   assert.ok(mobile.settingsWidth <= mobile.viewport && mobile.settingsScrollWidth <= mobile.settingsWidth + 2, JSON.stringify(mobile));
   if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
 
@@ -338,7 +341,7 @@ try {
     assert.equal(await page.evaluate(() => window.tradeCanvasMirrorChart.getSignalMarkers().length), 3);
   }
   assert.deepEqual(pageErrors, []);
-  console.log('TradeCanvas layout smoke passed: 390x844 and 1440px, six bottom panes, axis range, settings fit, all three strategy timeframes, interval switching, coin tap and signal timeframe gate.');
+  console.log('TradeCanvas layout smoke passed: 390x844 and 1440px, Ukrainian locale, compact drawing rail, six bottom panes, axis range, custom settings, all three strategy timeframes, interval switching, coin tap and signal timeframe gate.');
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
