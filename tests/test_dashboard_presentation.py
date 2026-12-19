@@ -45,6 +45,18 @@ class DashboardPresentationTests(unittest.TestCase):
         self.assertIn("Swing", HTML)
         self.assertIn("Scalping", HTML)
 
+    def test_strategy_cards_use_ukrainian_supporting_text_and_keep_strategy_names(self):
+        for label in (
+            "4 год · Medium-term", "1 день · Swing", "30 хв · Scalping",
+            "15 хв / 1 год · Заплановано", "Сигнали за день · Donchian 55/20 + SMA200",
+            "Сигнали за 30 хв · BTC / ETH / SOL",
+        ):
+            self.assertIn(label, HTML)
+        for leftover in ("Daily signals", "30-minute signals", "PLANNED", "MEDIUM-TERM"):
+            self.assertNotIn(leftover, HTML)
+        for strategy in ("<strong>Medium-term</strong>", "<strong>Swing</strong>", "<strong>Scalping</strong>", "<strong>Intraday</strong>"):
+            self.assertIn(strategy, HTML)
+
 
 if __name__ == "__main__":
     unittest.main()
