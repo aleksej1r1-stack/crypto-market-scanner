@@ -26,7 +26,7 @@ def daily_bar(i, close=100.0, high=101.0, low=99.0):
     return {"close_time": (i + 1) * DAY - 1, "close": close, "high": high, "low": low}
 
 def scalping_bar(stamp, close=100.0, high=101.0, low=99.0):
-    return {"open_time": stamp - HALF_HOUR + 1, "close_time": stamp, "open": close,
+    return {"open_time": stamp - HALF_HOUR + 1, "close_time": stamp, "open": close, "close": close,
             "high": high, "low": low, "volume": 10.0}
 
 class SignalExplanationTests(unittest.TestCase):
