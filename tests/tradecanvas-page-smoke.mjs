@@ -193,8 +193,8 @@ try {
       window.tradeCanvasViewportEvent = event.payload || event;
     });
     chart.setVisibleRange(firstTime, lastTime);
-    chart.goToTime(lastTime);
-    chart.scrollBars(-4);
+    const barStep = bars.at(-1).time - bars.at(-2).time;
+    chart.goToTime(lastTime - barStep * 5);
   });
   await page.waitForFunction(() => {
     const range = window.tradeCanvasViewportEvent;
