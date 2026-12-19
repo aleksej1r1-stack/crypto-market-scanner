@@ -17,6 +17,8 @@ on:
       - ".github/workflows/ai_market.yml"
       - ".github/workflows/deploy-pages-hotfix.yml"
       - "index.html"
+      - "package.json"
+      - "src/tradecanvas-entry.js"
       - ".github/workflows/pages.yml"
 permissions:
   actions: read
@@ -32,6 +34,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Set up Node for the TradeCanvas static bundle
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Build TradeCanvas static bundle
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:tradecanvas
+          test -s dist/tradecanvas.bundle.js
       - name: Restore news translation cache
         uses: actions/cache@v6
         with:
