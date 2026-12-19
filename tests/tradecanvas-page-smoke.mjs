@@ -255,7 +255,7 @@ try {
     const settings = document.querySelector('#chartSettingsPanel');
     const sidebar = host.querySelector('[data-tcw-part~="sidebar"]');
     return {
-      viewport: innerWidth, width: host.getBoundingClientRect().width,
+      viewport: innerWidth, viewportHeight: innerHeight, width: host.getBoundingClientRect().width,
       scrollWidth: host.scrollWidth, height: host.getBoundingClientRect().height,
       settingsWidth: settings.getBoundingClientRect().width,
       settingsScrollWidth: settings.scrollWidth,
@@ -263,11 +263,16 @@ try {
     };
   });
   assert.equal(mobile.viewport, 390);
+  assert.equal(mobile.viewportHeight, 844);
   assert.ok(mobile.width > 0 && mobile.width <= mobile.viewport, JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth <= mobile.width + 2, JSON.stringify(mobile));
   assert.ok(mobile.height >= 480 + 6 * 128, JSON.stringify(mobile));
   assert.ok(mobile.settingsWidth <= mobile.viewport && mobile.settingsScrollWidth <= mobile.settingsWidth + 2, JSON.stringify(mobile));
   if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
+
+  // Close the settings dialog before testing strategy and coin controls behind it.
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.tcw-modal-backdrop'), null, { timeout: 5000 });
 
   for (const scenario of [
     { id: 'swing', name: 'Swing', interval: '1d', rows: dailyRows, count: 260 },
