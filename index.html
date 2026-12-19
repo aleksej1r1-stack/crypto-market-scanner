@@ -1934,11 +1934,16 @@ body{
 .chart-engine-panel{min-width:0;padding:10px;border:1px solid rgba(120,158,220,.2);border-radius:13px;background:rgba(5,12,24,.34)}
 .chart-engine-label{font-size:11px;font-weight:750;color:#a8bedc;padding:2px 3px 8px;letter-spacing:.25px}
 .chart-engine-label.tradecanvas{color:#b9fbff}
-#tradeCanvasMirror{height:340px;min-height:340px;width:100%;overflow:hidden;border-radius:9px;background:#05070c}
-#tradeCanvasMirror .tcw-root{--tcw-accent:#42e5f5;--tcw-accent-rgb:66,229,245;--tcw-bg:#05070c;--tcw-panel:#07111d;--tcw-text:#eafaff;--tcw-muted:#8daeb9}
+.chart-primary.panel{overflow:visible}
+.chart-engine-panel{overflow:visible}
+#tradeCanvasMirror{height:var(--tradecanvas-host-height,480px);min-height:var(--tradecanvas-host-height,480px);width:100%;min-width:0;max-width:100%;overflow:visible;border-radius:9px;background:#05070c}
+#tradeCanvasMirror .tcw-root{width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;--tcw-accent:#42e5f5;--tcw-accent-rgb:66,229,245;--tcw-bg:#05070c;--tcw-panel:#07111d;--tcw-text:#eafaff;--tcw-muted:#8daeb9}
+#tradeCanvasMirror [data-tcw-part~="sidebar"]{width:34px!important;min-width:34px!important;max-width:34px!important}
+#tradeCanvasMirror [data-tcw-part~="sidebar"] button{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;padding:4px!important;border-radius:8px!important}
 #tradeCanvasAudit{font-size:10px;line-height:1.45;min-height:28px;padding:7px 3px 0;overflow-wrap:anywhere}
-@media(max-width:850px){.chart-engine-comparison{grid-template-columns:minmax(0,1fr)}#tradeCanvasMirror{height:280px;min-height:280px}}
-@media(max-width:520px){.chart-engine-panel{padding:7px}#tradeCanvasMirror{height:230px;min-height:230px}}
+@media(max-width:850px){.chart-engine-comparison{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.chart-engine-panel{padding:7px}.chart-engine-label{padding-bottom:6px}}
+
 body.tradecanvas-primary .chart-engine-comparison,body.tradecanvas-fallback .chart-engine-comparison{grid-template-columns:minmax(0,1fr)}
 body.tradecanvas-primary [data-chart-engine="tradecanvas"],body.tradecanvas-fallback [data-chart-engine="lightweight"]{grid-column:1/-1}
 body.tradecanvas-primary [data-chart-engine="lightweight"],body.tradecanvas-fallback [data-chart-engine="tradecanvas"]{display:none!important}
@@ -3580,6 +3585,17 @@ function showLegacyChartFallback(){
  document.body.classList.remove('tradecanvas-primary','tradecanvas-indicators-active');
  document.body.classList.add('tradecanvas-fallback');
 }
+function tradeCanvasEnabledIndicatorCount(){
+ return [...document.querySelectorAll('[data-chart-panel]')].filter(button=>button.getAttribute('aria-pressed')==='true').length;
+}
+function resizeTradeCanvasHost(){
+ const host=$('tradeCanvasMirror');if(!host)return;
+ // Keep a full-height price pane and reserve one fixed-height row for each oscillator.
+ const count=tradeCanvasEnabledIndicatorCount(),height=480+count*128;
+ host.style.setProperty('--tradecanvas-host-height',height+'px');
+ host.style.height=height+'px';host.style.minHeight=height+'px';
+ host.dataset.indicatorPanels=String(count);
+}
 function syncTradeCanvasIndicators(){
  const chart=window.tradeCanvasMirrorChart,bundle=window.TradeCanvasBundle;
  if(!chart||!bundle)return;
@@ -3590,9 +3606,10 @@ function syncTradeCanvasIndicators(){
    const button=document.querySelector('[data-chart-panel="'+type+'"]');
    const enabled=button?.getAttribute('aria-pressed')==='true';
    const current=ids[type];
-   if(enabled&&!current){const id=chart.addIndicator(type==='kdj'?'cspKdj':type);if(id)ids[type]=id;}
+   if(enabled&&!current){const id=chart.addIndicator(type==='kdj'?'cspKdj':type,{},'bottom');if(id)ids[type]=id;}
    else if(!enabled&&current){chart.removeIndicator(current);delete ids[type];}
   }
+  resizeTradeCanvasHost();
  }catch(error){const audit=$('tradeCanvasAudit');if(audit)audit.textContent='Не вдалося синхронізувати індикатори TradeCanvas: '+(error?.message||String(error));console.error('TradeCanvas indicators',error);}
 }
 async function loadTradeCanvasPrimary(){return await mountTradeCanvasMirror(state.chartCoin,state.chartLoadedInterval||state.chartInterval,state.chartCandles,state.chartRaw,state.chartRequest);}
@@ -3606,6 +3623,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   const latestRaw=state.chartCoin===coin&&state.chartLoadedInterval===interval&&Array.isArray(state.chartRaw)&&state.chartRaw.length?state.chartRaw:raw;
   const latestCandles=state.chartCoin===coin&&state.chartLoadedInterval===interval&&Array.isArray(state.chartCandles)&&state.chartCandles.length?state.chartCandles:candles;
   if(latestRaw.length!==latestCandles.length)throw Error('Поточна історія Binance змінилася під час завантаження TradeCanvas');
+  resizeTradeCanvasHost();
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
    features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false}
@@ -3643,10 +3661,14 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
    if(Number.isFinite(time))showChartSignalDetails(time);
   });
   applyChartMarkers();
+  chart.setAutoScale(true);
   chart.fitContent();
   applyChartMarkers();
   const first=Math.max(0,received.length-80);
-  chart.setVisibleRange(Number(received[first].time),Number(received.at(-1).time));
+  const firstTime=Number(received[first].time),lastTime=Number(received.at(-1).time);
+  const visibleSpan=Math.max(1,lastTime-firstTime);
+  // Keep the newest candle just past the midpoint, with future space to its right.
+  chart.setVisibleRange(firstTime,lastTime+visibleSpan*.55);
   // Start paginated history only after the initial viewport is established.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));
