@@ -154,7 +154,7 @@ try {
   mobile.on('pageerror', error => mobileErrors.push(error.message));
   await mobile.setContent('<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body style="margin:0;min-height:2200px;background:#05070c"><div style="height:180px"></div><div id="chart" style="width:390px;height:560px"></div><div style="height:1200px"></div></body></html>');
   await mobile.addScriptTag({ path: 'dist/tradecanvas.bundle.js' });
-  const mobileSetup = await mobile.evaluate(() => {
+  const mobileSetup = await mobile.evaluate(async () => {
     const host = document.querySelector('#chart');
     const widget = new window.TradeCanvasBundle.ChartWidget(host, {
       symbol: 'BTCUSDT', timeframe: '4h', theme: 'dark',
@@ -170,7 +170,10 @@ try {
     }));
     widget.setData(bars);
     chart.setDataTimeframe('4h');
+    chart.fitContent();
+    await new Promise(resolve => setTimeout(resolve, 150));
     chart.setVisibleRange(bars[30].time, bars[70].time);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.__mobileTradeCanvas = { widget, chart, bars };
     return { pageScroll: chart.getPageScroll(), range: chart.getVisibleTimeRange() };
   });
