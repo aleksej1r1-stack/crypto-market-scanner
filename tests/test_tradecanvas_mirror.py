@@ -1,0 +1,47 @@
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+class TradeCanvasMirrorTests(unittest.TestCase):
+    def test_tradecanvas_bundle_is_loaded_alongside_the_live_chart_engine(self):
+        self.assertIn('src="dist/tradecanvas.bundle.js"', HTML)
+        self.assertIn("lightweight-charts@4.2.2", HTML)
+        self.assertIn('id="priceChart"', HTML)
+        self.assertIn('id="tradeCanvasMirror"', HTML)
+
+    def test_all_three_active_strategies_mount_the_same_binance_payload(self):
+        self.assertEqual(HTML.count("mountTradeCanvasMirror(coin,interval,candles,raw)"), 3)
+        self.assertIn("async function loadCandlestickChart()", HTML)
+        self.assertIn("async function loadSwingCandlestickChart()", HTML)
+        self.assertIn("async function loadScalpingCandlestickChart()", HTML)
+
+    def test_tradecanvas_parity_checks_exact_ohlcv_and_prague_timezone(self):
+        self.assertIn("chart.setTimeZone('Europe/Prague')", HTML)
+        self.assertIn("const received=chart.getData(),zone=chart.getTimeZone()", HTML)
+        self.assertIn("Number(actual.time)!==Number(row[0])", HTML)
+        self.assertIn("Number(actual.volume||0)!==Number(row[5]||0)", HTML)
+        for key in ("open", "high", "low", "close"):
+            self.assertIn(key, HTML[HTML.index("function mountTradeCanvasMirror"):HTML.index("function syncTradeCanvasMirrorHistory")])
+        self.assertIn("Збіг Binance ↔ TradeCanvas", HTML)
+
+    def test_tradecanvas_mirror_tracks_live_and_backfilled_binance_bars(self):
+        self.assertIn("mirror.updateLastBar(mirrorBar)", HTML)
+        self.assertIn("mirror.appendBar(mirrorBar)", HTML)
+        self.assertEqual(HTML.count("syncTradeCanvasMirrorHistory(merged)"), 2)
+
+    def test_tradecanvas_mirror_does_not_replace_the_live_chart_on_failure(self):
+        self.assertIn("поточний графік продовжує працювати", HTML)
+        self.assertIn("поточний графік не змінено", HTML)
+        self.assertIn("function destroyTradeCanvasMirror()", HTML)
+
+    def test_exactly_one_inline_application_script(self):
+        inline = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>", HTML, flags=re.I)
+        self.assertEqual(len(inline), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

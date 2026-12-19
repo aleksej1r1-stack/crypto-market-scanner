@@ -64,7 +64,7 @@ class Task086ChartSettingsTests(unittest.TestCase):
     def test_exactly_one_inline_application_script(self):
         inline = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", HTML, flags=re.I)
         self.assertEqual(len(inline), 1)
-        self.assertEqual(HTML.count("</script>"), 2)  # one external and one inline
+        self.assertEqual(HTML.count("</script>"), 3)  # two external bundles and one inline
 
 
 if __name__ == "__main__":
