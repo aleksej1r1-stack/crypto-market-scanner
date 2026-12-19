@@ -2823,6 +2823,7 @@ function selectCoin(s,focusChart=false){
  if(state.activeStrategyId==='scalping'&&!['BTC','ETH','SOL'].includes(s)){if($('chartCoin'))$('chartCoin').value=state.selected;return;}
  playCoinClick();
  state.selected=s;
+ setStrategyChartInterval(state.activeStrategyId);
  setCoinScreenTab('price');
  if($('chartCoin'))$('chartCoin').value=s;
  drawRows();drawDetails();drawChart();
@@ -3026,6 +3027,13 @@ function connectChartKline(coin,interval,request){
    state.candleMeta.set(time,meta);
    if(state.candleSeries?.__chartLineMode)state.candleSeries.update({time,value:candle.close});else state.candleSeries?.update(candle);
    state.volumeSeries?.update({time,value:+k.v,color:+k.c>=+k.o?'rgba(53,212,154,.48)':'rgba(255,100,124,.48)'});
+   const tradeChart=window.tradeCanvasMirrorWidget?.getChart?.();
+   if(tradeChart){
+    const tradeBar={time,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v},lastTradeBar=tradeChart.getData().at(-1);
+    if(lastTradeBar&&Number(lastTradeBar.time)===time)tradeChart.updateLastBar(tradeBar);
+    else if(lastTradeBar&&Number(lastTradeBar.time)<time)tradeChart.appendBar(tradeBar);
+   }
+   
    refreshLiveChartIndicators(time);
    if(state.selectedCandleTime===time)showCandleInfo(meta);
   }catch(_){}
@@ -3240,6 +3248,8 @@ async function ensureChartHistoryForSignals(){
    if(visible)chart.timeScale().setVisibleLogicalRange({from:visible.from+added,to:visible.to+added});
    setCandleMetaFromKlines(merged);
    updateChartSeriesForHistory();
+   syncTradeCanvasHistoryFromKlines(merged);
+   rebuildActiveChartMarkers();
    appendChartHistoryRange(state.chartCandles);
    const title=$('chartTitle');if(title)title.textContent=title.textContent.replace(/ · \d+ candles$/, ' · '+merged.length+' candles');
   }
@@ -3545,6 +3555,7 @@ function mountTradeCanvasMirror(coin,interval,candles,raw=[]){
   const chart=widget.getChart();
   chart.setTimeZone('Europe/Prague');
   widget.setData(candles.map((c,index)=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close,volume:Number(raw[index]?.[5])||0})));
+  chart.setDataTimeframe(interval);
   const received=chart.getData(),indices=[0,Math.floor((candles.length-1)/2),candles.length-1];
   const mismatch=indices.some(index=>{
    const expected=candles[index],actual=received[index];
@@ -3561,6 +3572,15 @@ function mountTradeCanvasMirror(coin,interval,candles,raw=[]){
   if(audit)audit.textContent='TradeCanvas не зміг відобразити Binance свічки: '+(error?.message||String(error));
   console.error('TradeCanvas mirror failed',error);
  }
+}
+function syncTradeCanvasHistoryFromKlines(raw){
+ const widget=window.tradeCanvasMirrorWidget;
+ if(!widget||!Array.isArray(raw)||!raw.length)return;
+ const chart=widget.getChart(),visible=chart.getVisibleTimeRange();
+ const bars=raw.map(row=>({...binanceKlineToChartCandle(row),volume:Number(row[5])||0}));
+ widget.setData(bars);
+ chart.setDataTimeframe(state.chartLoadedInterval||state.chartInterval);
+ if(visible)chart.setVisibleRange(visible.from,visible.to);
 }
 function binanceKlineToChartCandle(row){
  if(!Array.isArray(row)||row.length<7)throw Error('Binance повернув некоректну свічку');
@@ -3714,6 +3734,8 @@ async function loadOlderChartHistory(chart,coin,interval,request){
   if(selectedTime&&state.candleMeta.has(selectedTime)){state.selectedCandleTime=selectedTime;showCandleInfo(state.candleMeta.get(selectedTime));}
   if(visible)chart.timeScale().setVisibleLogicalRange({from:visible.from+added,to:visible.to+added});
   updateChartSeriesForHistory();
+   syncTradeCanvasHistoryFromKlines(merged);
+   rebuildActiveChartMarkers();
   appendChartHistoryRange(state.chartCandles);
   const title=$('chartTitle');if(title)title.textContent=title.textContent.replace(/ · \d+ candles$/, ' · '+merged.length+' candles');
   requestAnimationFrame(()=>{state.chartHistorySuppress=false;});
