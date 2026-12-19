@@ -3280,6 +3280,20 @@ function attachTradeCanvasHistoryLoader(chart,coin,interval,request){
   if(Number.isFinite(fromTime)&&fromTime<=oldest+threshold)loadOlderTradeCanvasHistory(chart,coin,interval,request);
  });
 }
+function formatTradeCanvasAxisTime(time,context,interval){
+ const date=new Date(Number(time));
+ if(!Number.isFinite(date.getTime()))return '';
+ const zone=typeof context?.timeZone==='string'?context.timeZone:'Europe/Prague';
+ const parts=new Intl.DateTimeFormat('uk-UA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date);
+ const value=type=>parts.find(part=>part.type===type)?.value||'';
+ const day=value('day'),month=value('month'),year=value('year'),hour=value('hour'),minute=value('minute');
+ const dateLabel=day+'.'+month+'.'+year;
+ if(context?.kind==='crosshair')return dateLabel+' '+hour+':'+minute;
+ if(context?.kind==='year')return year;
+ if(interval==='1d')return dateLabel;
+ if(context?.kind==='time')return hour+':'+minute;
+ return day+'.'+month;
+}
 function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
  const chart=window.tradeCanvasMirrorChart;
  if(!chart)return;
@@ -3295,11 +3309,11 @@ function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
   return {
    id:[source,strategy,interval,side,Math.floor(time),index].join('-'),
    time,price,direction,confidence:1,source:strategy,
-   label:side+' · '+fmtPrice(price,source),color,
+   label:side+' '+fmtPrice(price,source),color,
    meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}
   };
  }).filter(Boolean);
- chart.setSignalMarkerStyle({longColor:'#35d49a',shortColor:'#ff647f',neutralColor:'#f6c65b',arrowSize:8,showLabel:true,showConfidence:false});
+ chart.setSignalMarkerStyle({longColor:'#35d49a',shortColor:'#ff647f',neutralColor:'#f6c65b',arrowSize:7,showLabel:true,showConfidence:false});
  chart.setSignalMarkers(markers);
 }
 function applyChartMarkers(){
@@ -3689,15 +3703,24 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   resizeTradeCanvasHost();
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
-   chartOptions:{pageScroll:true},
+   chartOptions:{pageScroll:true,density:'comfortable',barLayout:'golden',rightMargin:2},
    locale:'uk-UA',messages:window.TradeCanvasBundle.uk,
    ui:{density:'compact',scale:0.85},
    features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false,'toolbar.indicators':false,'toolbar.layouts':false,'toolbar.replay':false,'toolbar.bracketOrders':false,'toolbar.depthLadder':false,'toolbar.accountPanel':false,'toolbar.objectTree':false,'toolbar.alerts':false,'toolbar.screenshot':false,'toolbar.themeToggle':false,'toolbar.fullscreen':false,'toolbar.compare':false,'toolbar.undo':false,'toolbar.redo':false,'toolbar.trade':false,indicatorLegend:false,statusBar:false,selectionToolbar:false}
   });
   const chart=widget.getChart();
   chart.setTimeZone('Europe/Prague');
+  chart.setTimeFormatter((time,context)=>formatTradeCanvasAxisTime(time,context,interval));
+  window.tradeCanvasAxisFormat=(time,kind)=>formatTradeCanvasAxisTime(time,{kind,timeZone:'Europe/Prague'},interval);
+  chart.applyOverrides({
+   'grid.horizontal.color':'rgba(145,160,184,.08)',
+   'grid.vertical.color':'rgba(145,160,184,.06)',
+   'grid.horizontal.width':1,
+   'grid.vertical.width':1
+  });
   widget.setData(latestRaw.map(row=>({time:Number(row[0]),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4]),volume:Number(row[5])||0})));
   chart.setDataTimeframe(interval);
+  widget.setSettings({volumeVisible:true});
   const received=chart.getData(),zone=chart.getTimeZone();
   const mismatch=zone!=='Europe/Prague'||received.length!==latestRaw.length||latestRaw.some((row,index)=>{
    const actual=received[index];
@@ -3730,8 +3753,8 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   chart.fitContent();
   const mobile=window.matchMedia('(max-width:520px)').matches;
   const hostWidth=Math.max(280,host.clientWidth||390);
-  // Use a width-aware candle window: newest bar stays at the right edge, not 23 bars into future space.
-  const targetBars=Math.max(42,Math.min(120,Math.floor(hostWidth/(mobile?6.2:8))));
+  // Keep the Binance-style default stable across screen sizes: 60 bars, golden candle bodies and a two-slot right margin.
+  const targetBars=Math.min(60,received.length);
   const first=Math.max(0,received.length-targetBars);
   const firstTime=Number(received[first].time),lastTime=Number(received.at(-1).time);
   // Suppress the initial range-change event: it is layout, not a user request for older history.
