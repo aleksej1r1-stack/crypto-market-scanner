@@ -43,7 +43,9 @@ try {
       source: 'browser-smoke'
     };
     chart.setSignalMarkers([signal]);
-    const indicatorIds = ['rsi', 'macd', 'kdj', 'obv', 'stochrsi', 'cci'].map(id => chart.addIndicator(id));
+    window.TradeCanvasBundle.registerKDJ(chart);
+    const indicatorIds = ['rsi', 'macd', 'obv', 'stochrsi', 'cci'].map(id => chart.addIndicator(id));
+    indicatorIds.push(chart.addIndicator('cspKdj'));
     if (indicatorIds.some(id => !id)) throw new Error('TradeCanvas failed to add one of the six requested indicators');
     for (const id of indicatorIds) chart.removeIndicator(id);
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

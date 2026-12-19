@@ -3185,7 +3185,8 @@ function setTradeCanvasIndicator(type,enabled){
  state.tradeCanvasIndicatorIds=state.tradeCanvasIndicatorIds||{};
  const current=state.tradeCanvasIndicatorIds[type];
  if(enabled&&!current){
-  const instanceId=chart.addIndicator(type);
+  if(type==='kdj'&&!state.tradeCanvasKdjRegistered){window.TradeCanvasBundle.registerKDJ(chart);state.tradeCanvasKdjRegistered=true;}
+  const instanceId=chart.addIndicator(type==='kdj'?'cspKdj':type);
   if(instanceId)state.tradeCanvasIndicatorIds[type]=instanceId;
  }else if(!enabled&&current){
   chart.removeIndicator(current);
@@ -3579,7 +3580,7 @@ function binanceSpotSymbolForCoin(coin){
 }
 function destroyTradeCanvasMirror(){
  if(window.tradeCanvasMirrorWidget){try{window.tradeCanvasMirrorWidget.destroy()}catch(error){console.warn('TradeCanvas destroy',error)}window.tradeCanvasMirrorWidget=null}
- state.tradeCanvasIndicatorIds={};
+ state.tradeCanvasIndicatorIds={};state.tradeCanvasKdjRegistered=false;
 }
 function mountTradeCanvasMirror(coin,interval,candles,raw=[]){
  const host=$('tradeCanvasMirror'),audit=$('tradeCanvasAudit');
@@ -3595,7 +3596,7 @@ function mountTradeCanvasMirror(coin,interval,candles,raw=[]){
   const chart=widget.getChart();
   chart.setTimeZone('Europe/Prague');
   widget.setData(candles.map((c,index)=>({time:Number(raw[index]?.[0]),open:c.open,high:c.high,low:c.low,close:c.close,volume:Number(raw[index]?.[5])||0})));
-  state.tradeCanvasIndicatorIds={};applyTradeCanvasIndicators();
+  state.tradeCanvasIndicatorIds={};state.tradeCanvasKdjRegistered=false;applyTradeCanvasIndicators();
   chart.setDataTimeframe(interval);
   const received=chart.getData();
   const mismatch=received.length!==candles.length||candles.some((expected,index)=>{
