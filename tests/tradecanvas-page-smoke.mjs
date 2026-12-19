@@ -135,14 +135,27 @@ try {
   assert.ok(result.legacyRsiHidden);
   assert.ok(result.hostHeight > 200);
 
-  for (const type of ['rsi', 'kdj', 'obv', 'stochrsi', 'cci']) {
-    await page.locator('[data-chart-panel="' + type + '"]').click();
+  const indicatorConsoleErrors = [];
+  page.on('console', message => { if (message.type() === 'error') indicatorConsoleErrors.push(message.text()); });
+  try {
+    for (const type of ['rsi', 'kdj', 'obv', 'stochrsi', 'cci']) {
+      await page.locator('[data-chart-panel="' + type + '"]').click();
+      await page.waitForFunction(name => !!window.tradeCanvasIndicatorIds?.[name], type, { timeout: 5000 });
+    }
+    await page.waitForFunction(() =>
+      ['rsi', 'macd', 'kdj', 'obv', 'stochrsi', 'cci'].every(type => !!window.tradeCanvasIndicatorIds?.[type]),
+      null,
+      { timeout: 5000 }
+    );
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      ids: window.tradeCanvasIndicatorIds || {},
+      buttons: Object.fromEntries(['rsi','macd','kdj','obv','stochrsi','cci'].map(type => [type, document.querySelector('[data-chart-panel="' + type + '"]')?.getAttribute('aria-pressed')])),
+      audit: document.querySelector('#tradeCanvasAudit')?.textContent || ''
+    }));
+    console.error('TradeCanvas indicator diagnostics', JSON.stringify(diagnostics), indicatorConsoleErrors.join(' | '));
+    throw error;
   }
-  await page.waitForFunction(() =>
-    ['rsi', 'macd', 'kdj', 'obv', 'stochrsi', 'cci'].every(type => !!window.tradeCanvasIndicatorIds?.[type]),
-    null,
-    { timeout: 15000 }
-  );
   await page.locator('#chartSettingsToggle').click();
   assert.deepEqual(pageErrors, []);
   console.log('TradeCanvas full-page Chromium smoke passed: Binance-format OHLCV parity, Europe/Prague, LONG/EXIT/HOLD markers, six indicators, settings control.');
