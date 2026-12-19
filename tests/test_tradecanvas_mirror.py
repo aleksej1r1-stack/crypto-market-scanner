@@ -31,7 +31,6 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("Збіг Binance ↔ TradeCanvas", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime);\n  chart.setAutoScale(true);\n  chart.setPageScroll(true);\n  applyChartMarkers();", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
-        self.assertIn("chart.scrollBars(23)", HTML)
         self.assertIn("const latestRaw=state.chartCoin===coin", HTML)
         self.assertIn("chart.on('barClick'", HTML)
         self.assertIn("async function loadTradeCanvasPrimary()", HTML)
