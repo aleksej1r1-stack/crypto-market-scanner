@@ -29,7 +29,7 @@ class Task087ChartSettingsVisibilityTests(unittest.TestCase):
         self.assertIn("chartSettingsToggle').addEventListener('click'", HTML)
 
     def test_exactly_one_inline_application_script(self):
-        inline = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>", HTML, flags=re.I)
+        inline = re.findall(r"<script(?![^>]*src=)[^>]*>", HTML, flags=re.I)
         self.assertEqual(len(inline), 1)
         self.assertEqual(HTML.count("</script>"), 2)
 
