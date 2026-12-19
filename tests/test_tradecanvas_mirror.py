@@ -8,7 +8,7 @@ HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 
 class TradeCanvasMirrorTests(unittest.TestCase):
     def test_tradecanvas_bundle_is_loaded_alongside_the_live_chart_engine(self):
-        self.assertIn('src="dist/tradecanvas.bundle.js"', HTML)
+        self.assertIn("new URL('dist/tradecanvas.bundle.js',document.baseURI).href", HTML)
         self.assertIn("lightweight-charts@4.2.2", HTML)
         self.assertIn('id="priceChart"', HTML)
         self.assertIn('id="tradeCanvasMirror"', HTML)

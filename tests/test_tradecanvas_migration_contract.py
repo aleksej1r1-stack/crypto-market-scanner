@@ -29,10 +29,12 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("class CryptoScannerKDJ extends IndicatorBase", ENTRY)
         self.assertIn("function registerKDJ(chart)", ENTRY)
 
-    def test_existing_live_chart_is_untouched_in_step_one(self):
+    def test_existing_live_chart_remains_active_beside_the_tradecanvas_mirror(self):
         self.assertIn("cdn.jsdelivr.net/npm/lightweight-charts@4.2.2", HTML)
         self.assertIn('id="priceChart"', HTML)
-        self.assertNotIn("dist/tradecanvas.bundle.js", HTML)
+        self.assertIn('id="tradeCanvasMirror"', HTML)
+        self.assertIn("new URL('dist/tradecanvas.bundle.js',document.baseURI).href", HTML)
+        self.assertIn("function mountTradeCanvasMirror", HTML)
         self.assertIn("function drawChart()", HTML)
 
     def test_exactly_one_inline_application_script(self):
