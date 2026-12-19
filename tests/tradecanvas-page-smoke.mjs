@@ -271,9 +271,9 @@ try {
   if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
 
   // Close the settings dialog before testing strategy and coin controls behind it.
-  await page.evaluate(() => {
-    document.querySelectorAll('.tcw-modal-backdrop .tcw-modal-close').forEach(button => button.click());
-  });
+  for (let attempt = 0; attempt < 5 && await page.locator('.tcw-modal-backdrop').count(); attempt++) {
+    await page.locator('.tcw-modal-backdrop .tcw-modal').last().press('Escape');
+  }
   await page.waitForFunction(() => !document.querySelector('.tcw-modal-backdrop'), null, { timeout: 5000 });
 
   for (const scenario of [
