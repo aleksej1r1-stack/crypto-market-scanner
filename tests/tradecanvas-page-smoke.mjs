@@ -142,7 +142,8 @@ try {
       crosshairTime: window.tradeCanvasAxisFormat?.(last.time, 'crosshair') ?? '',
       gridVertical: chart.getStyleValue?.('grid.vertical.color') ?? null,
       gridHorizontal: chart.getStyleValue?.('grid.horizontal.color') ?? null,
-      appliedDefault: window.tradeCanvasDefaultViewport ?? null
+      appliedDefault: window.tradeCanvasDefaultViewport ?? null,
+      viewportDebug: window.tradeCanvasViewportDebug ?? null
     };
   });
   assert.equal(defaultView.count, 60, JSON.stringify(defaultView));
