@@ -9,6 +9,7 @@ PACKAGE = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
 ENTRY = (ROOT / "src/tradecanvas-entry.js").read_text(encoding="utf-8")
 LICENSE = (ROOT / "THIRD_PARTY_LICENSES/TRADECANVAS-MIT-LICENSE.txt").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+DEPLOY = (ROOT / ".github/workflows/ai_market.yml").read_text(encoding="utf-8")
 
 
 class TradeCanvasStepOneContractTests(unittest.TestCase):
@@ -19,6 +20,9 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("--platform=browser", PACKAGE["scripts"]["build:tradecanvas"])
         self.assertIn("npm run build:tradecanvas", WORKFLOW)
         self.assertIn("test -s dist/tradecanvas.bundle.js", WORKFLOW)
+        self.assertIn("npm run build:tradecanvas", DEPLOY)
+        self.assertIn("test -s dist/tradecanvas.bundle.js", DEPLOY)
+        self.assertIn("tradecanvas-bundle-", DEPLOY)
 
     def test_official_mit_license_text_is_saved(self):
         self.assertIn("Permission is hereby granted, free of charge", LICENSE)
