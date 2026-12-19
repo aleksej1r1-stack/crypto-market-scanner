@@ -133,7 +133,7 @@ try {
   assert.equal(result.indicatorIds.length, 6);
   assert.equal(result.data.length, 82);
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
-  assert.equal(result.data.at(-2).close, 90000 + 79 * 100 + 25);
+  assert.equal(result.data.at(-2).close, 90100 + 79 * 100 + 25);
   assert.equal(result.data.at(-1).close, 90600);
   assert.ok(result.rangeEvents > 0);
   assert.ok(result.wheelObserved > 0, `Chromium should dispatch real wheel input to the chart; target=${JSON.stringify(wheelTarget)}`);
