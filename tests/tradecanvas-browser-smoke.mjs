@@ -42,7 +42,8 @@ try {
       confidence: 1,
       source: 'browser-smoke'
     };
-    chart.setSignalMarkers([signal]);
+    chart.setSignalMarkerStyle({longColor:'#32e0a1',shortColor:'#ff647f',neutralColor:'#79adff',arrowSize:12,showLabel:true,showConfidence:false});
+    chart.setSignalMarkers([signal,{id:'smoke-exit',time:bars[3].time,price:bars[3].close,direction:'short',confidence:1,source:'browser-smoke'},{id:'smoke-hold',time:bars[4].time,price:bars[4].close,direction:'neutral',confidence:1,source:'browser-smoke'}]);
     let rangeEvents = 0;
     chart.on('visibleRangeChange', () => { rangeEvents++; });
     chart.fitContent();
@@ -79,17 +80,19 @@ try {
     return output;
   });
   assert.equal(result.timeZone, 'Europe/Prague');
-  assert.equal(result.data.length, 5);
+  assert.equal(result.data.length, 7);
   for (let i = 0; i < 5; i++) {
     for (const key of ['time', 'open', 'high', 'low', 'close', 'volume']) {
-      assert.equal(Number(result.data[i][key]), Number([
+      let expected = [
         Date.UTC(2026, 11, 19, 0, 0, 0) + i * 4 * 60 * 60 * 1000,
         90000 + i * 100, 90200 + i * 100, 89900 + i * 100, 90100 + i * 100, 12 + i
-      ][['time', 'open', 'high', 'low', 'close', 'volume'].indexOf(key)]), `bar ${i} ${key}`);
+      ][['time', 'open', 'high', 'low', 'close', 'volume'].indexOf(key)];
+      if (i === 4 && key === 'close') expected += 25;
+      assert.equal(Number(result.data[i + 1][key]), Number(expected), `bar ${i} ${key}`);
     }
   }
-  assert.equal(result.markers.length, 1);
-  assert.equal(result.markers[0].time, result.data[2].time);
+  assert.equal(result.markers.length, 3);
+  assert.equal(result.markers[0].time, result.data[3].time);
   assert.equal(result.indicatorIds.length, 6);
   assert.equal(result.data.length, 7);
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
