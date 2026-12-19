@@ -184,14 +184,15 @@ class DashboardContractTests(unittest.TestCase):
         self.assertIn("percent(coin.max_drawdown_pct)", dashboard)
         self.assertIn("money(coin.average_net_pnl_usdt)", dashboard)
         self.assertIn("coin.open_positions", dashboard)
-        self.assertIn("Недостатньо даних", dashboard)
+        self.assertIn("недостатньо даних", dashboard)
         self.assertIn("Статистика за монетами", dashboard)
 
     def test_strategy_statistics_keep_experimental_scalping_disclaimer(self):
         dashboard = Path("index.html").read_text(encoding="utf-8")
         scalping_start = dashboard.index('data-strategy-statistics="scalping"')
-        scalping_end = dashboard.index("</div>", dashboard.index('data-stat-by-symbol', scalping_start))
-        scalping_panel = dashboard[scalping_start:scalping_end + 6]
+        note_start = dashboard.index('class="strategy-stat-note"', scalping_start)
+        scalping_end = dashboard.index("</p>", note_start)
+        scalping_panel = dashboard[scalping_start:scalping_end + 4]
         self.assertIn("ЕКСПЕРИМЕНТАЛЬНА", dashboard[dashboard.index('id="scalpingBoard"'):scalping_start])
         self.assertIn("Бектест", scalping_panel)
         self.assertIn("не реальна прибутковість", scalping_panel)
