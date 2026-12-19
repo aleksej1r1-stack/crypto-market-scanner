@@ -103,5 +103,79 @@ class StrategyStatisticsTests(unittest.TestCase):
         self.assertIsNone(window["max_drawdown_pct"])
 
 
+    def test_per_coin_windows_are_independent_and_do_not_mix_results(self):
+        winning_rows = self.candles()
+        losing_rows = []
+        for index, price in enumerate((100.0, 100.0, 90.0, 85.0, 80.0)):
+            open_time = self.base + index * 1_000
+            losing_rows.append({
+                "open_time": open_time, "close_time": open_time + 999,
+                "open": price, "high": price + 1, "low": price - 1,
+                "close": price,
+            })
+        result = build_strategy_statistics(
+            "swing",
+            {"BTC": winning_rows, "ETH": losing_rows},
+            {
+                "BTC": {"available": True, "signal_history": [
+                    {"time": winning_rows[0]["close_time"], "side": "LONG"},
+                    {"time": winning_rows[2]["close_time"], "side": "EXIT"},
+                ]},
+                "ETH": {"available": True, "signal_history": [
+                    {"time": losing_rows[0]["close_time"], "side": "LONG"},
+                    {"time": losing_rows[2]["close_time"], "side": "EXIT"},
+                ]},
+            },
+            as_of_ms=self.as_of, strategy_version="test-v1", interval="1d",
+        )
+        self.assertEqual(set(result["by_symbol"]), {"BTC", "ETH"})
+        for symbol in ("BTC", "ETH"):
+            self.assertEqual(set(result["by_symbol"][symbol]["windows"]), {"30", "90", "365"})
+        btc = result["by_symbol"]["BTC"]["windows"]["365"]
+        eth = result["by_symbol"]["ETH"]["windows"]["365"]
+        self.assertEqual(btc["trade_count"], 1)
+        self.assertEqual(btc["win_rate_pct"], 100.0)
+        self.assertEqual(btc["profit_factor"], "∞")
+        self.assertEqual(eth["trade_count"], 1)
+        self.assertEqual(eth["win_rate_pct"], 0.0)
+        self.assertIsNone(eth["profit_factor"])
+        self.assertNotEqual(btc["net_pnl_usdt"], eth["net_pnl_usdt"])
+
+    def test_open_positions_are_listed_only_under_their_coin(self):
+        rows = self.candles()
+        result = build_strategy_statistics(
+            "medium_term",
+            {"BTC": rows, "ETH": rows},
+            {
+                "BTC": {"available": True, "signal_history": [
+                    {"time": rows[0]["close_time"], "side": "LONG"},
+                ]},
+                "ETH": {"available": True, "signal_history": []},
+            },
+            as_of_ms=self.as_of, strategy_version="test-v1", interval="4h",
+        )
+        btc = result["by_symbol"]["BTC"]["windows"]["90"]
+        eth = result["by_symbol"]["ETH"]["windows"]["90"]
+        self.assertEqual(btc["open_position_count"], 1)
+        self.assertEqual([p["symbol"] for p in btc["open_positions"]], ["BTC"])
+        self.assertEqual(eth["open_position_count"], 0)
+        self.assertEqual(eth["open_positions"], [])
+
+    def test_insufficient_coin_history_is_not_renderable_as_zero_performance(self):
+        result = build_strategy_statistics(
+            "scalping",
+            {"BTC": self.candles(), "SOL": []},
+            {
+                "BTC": {"available": True, "signal_history": []},
+                "SOL": {"available": False, "signal_history": []},
+            },
+            as_of_ms=self.as_of, strategy_version="test-v1", interval="30m",
+        )
+        self.assertFalse(result["by_symbol"]["SOL"]["available"])
+        self.assertEqual(result["by_symbol"]["SOL"]["windows"], {})
+        self.assertTrue(result["by_symbol"]["BTC"]["available"])
+        self.assertEqual(result["by_symbol"]["BTC"]["windows"]["30"]["trade_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
