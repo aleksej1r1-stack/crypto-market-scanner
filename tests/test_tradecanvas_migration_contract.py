@@ -57,7 +57,10 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
     def test_tradecanvas_oscillators_use_independent_bottom_panes_and_reserved_height(self):
         self.assertIn("chart.addIndicator(type==='kdj'?'cspKdj':type,{},'bottom')", HTML)
         self.assertIn("function tradeCanvasEnabledIndicatorCount()", HTML)
-        self.assertIn("height=480+count*128", HTML)
+        self.assertIn("const priceHeight=mobile?270:340", HTML)
+        self.assertIn("const paneHeight=mobile?76:92", HTML)
+        self.assertIn("chart.setPageScroll(true)", HTML)
+        self.assertNotIn("chart.scrollBars(23)", HTML)
         self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
         self.assertIn("chart.scrollBars(23)", HTML)

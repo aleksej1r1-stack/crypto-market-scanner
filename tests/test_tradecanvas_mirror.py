@@ -29,7 +29,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         for key in ("open", "high", "low", "close"):
             self.assertIn(key, HTML[HTML.index("function mountTradeCanvasMirror"):HTML.index("function syncTradeCanvasMirrorHistory")])
         self.assertIn("Збіг Binance ↔ TradeCanvas", HTML)
-        self.assertIn("chart.setAutoScale(true);\n  chart.fitContent();\n  applyChartMarkers();", HTML)
+        self.assertIn("chart.setVisibleRange(firstTime,lastTime);\n  chart.setAutoScale(true);\n  chart.setPageScroll(true);\n  applyChartMarkers();", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
         self.assertIn("chart.scrollBars(23)", HTML)
         self.assertIn("const latestRaw=state.chartCoin===coin", HTML)
