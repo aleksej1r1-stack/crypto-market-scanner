@@ -3683,7 +3683,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
    chartOptions:{pageScroll:true},
-   locale:'uk',
+   locale:'uk',messages:window.TradeCanvasBundle.uk,
    ui:{density:'compact',scale:0.85},
    features:{toolbar:false,settings:false,indicatorSettings:false,indicatorLegend:false,statusBar:false,selectionToolbar:false}
   });
