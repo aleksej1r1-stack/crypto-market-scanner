@@ -59,6 +59,9 @@ class SignalExplanationTests(unittest.TestCase):
         four_hour = [{"close_time": (i + 1) * 4 * HOUR - 1, "close": 100.0,
                       "high": 101.0, "low": 99.0} for i in range(200)]
         result = calculate_scalping_state(candles, four_hour, current_price=102.5, now_ms=10_000_000_000)
+        self.assertTrue(result["available"], f"Scalping history unavailable: {result}")
+        self.assertEqual(result["history_30m"], 56)
+        self.assertEqual(result["history_4h"], 200)
         explanation = result["explanation"]
         self.assertEqual(result["status"], "LONG")
         self.assertEqual(explanation["timeframe"], "30m")
