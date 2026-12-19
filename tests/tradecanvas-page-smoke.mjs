@@ -88,7 +88,7 @@ try {
   await page.route('https://data-api.binance.vision/api/v3/klines?*', route => {
     const url = new URL(route.request().url());
     const interval = url.searchParams.get('interval');
-    const rows = url.searchParams.has('startTime') ? olderFourHourRows : interval === '1d' ? dailyRows : interval === '30m' ? thirtyMinuteRows : interval === '1h' ? oneHourRows : fourHourRows;
+    const rows = url.searchParams.has('startTime') && interval === '4h' ? olderFourHourRows : interval === '1d' ? dailyRows : interval === '30m' ? thirtyMinuteRows : interval === '1h' ? oneHourRows : fourHourRows;
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
   });
   const tickerRows = ['BTC','TAO','FET','RENDER','VIRTUAL','GRT','ETH','SOL','INJ','NEAR','APT','SEI','ACE','ZEC','APE'].map((coin,index)=>({
@@ -296,7 +296,7 @@ try {
     }));
     assert.match(strategyView.title, new RegExp(scenario.interval));
     assert.equal(strategyView.zone, 'Europe/Prague');
-    assert.deepEqual(strategyView.markers, ['long', 'short', 'neutral']);
+    assert.deepEqual(strategyView.markers, ['long', 'short', 'neutral'], 'signal markers for ' + scenario.id);
 
     await page.locator('[data-chart-interval="1h"]').click();
     await page.waitForFunction(() => document.querySelector('#chartTitle')?.textContent.includes('1h'), null, { timeout: 30000 });
