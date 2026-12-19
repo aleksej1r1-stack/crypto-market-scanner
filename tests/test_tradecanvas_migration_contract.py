@@ -47,7 +47,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
             "chart.setSignalMarkers(markers)",
             "chart.setSignalMarkerStyle",
             "side==='LONG'?'long':side==='EXIT'?'short':side==='HOLD'?'neutral'",
-            "time=Number(signal.time)*1000,price=Number(signal.price)",
+            "time=Number(signal.time)*1000,price=Number(signal.candleClose??signal.price)",
             "strategySignalTimeframeMatches(state.activeStrategyId,interval)",
             "buildStrategySignalMarkers(coin,state.chartCandles,interval);applyChartMarkers();",
             "meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}",
@@ -57,12 +57,18 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
     def test_tradecanvas_oscillators_use_independent_bottom_panes_and_reserved_height(self):
         self.assertIn("chart.addIndicator(type==='kdj'?'cspKdj':type,{},'bottom')", HTML)
         self.assertIn("function tradeCanvasEnabledIndicatorCount()", HTML)
-        self.assertIn("const priceHeight=mobile?270:340", HTML)
-        self.assertIn("const paneHeight=mobile?76:92", HTML)
+        self.assertIn("const priceHeight=mobile?420:520", HTML)
+        self.assertIn("const paneHeight=mobile?82:104", HTML)
         self.assertIn("chart.setPageScroll(true)", HTML)
         self.assertNotIn("chart.scrollBars(23)", HTML)
         self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
+        self.assertIn("locale:'uk-UA',messages:window.TradeCanvasBundle.uk", HTML)
+        self.assertIn("toolbar.symbol", HTML)
+        self.assertIn("toolbar.indicators", HTML)
+        self.assertIn("indicatorLegend:false,statusBar:false,selectionToolbar:false", HTML)
+        self.assertIn("Number(signal.candleClose??signal.price)", HTML)
+        self.assertNotIn('tradeCanvasAudit', HTML)
         self.assertIn("targetBars=Math.max(42,Math.min(120", HTML)
         self.assertIn("const fromIndex=Number(event.payload?.from)", HTML)
         self.assertIn("const fromTime=fromIndex<0?oldest+fromIndex*intervalMs", HTML)
