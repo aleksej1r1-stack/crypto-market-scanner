@@ -559,7 +559,7 @@ function attachSmoothWheelZoom(host, chart) {
     const currentSpan = range.to - range.from;
     const nextSpan = currentSpan + (targetSpan - currentSpan) * 0.28;
     try {
-      await chart.setVisibleRange(anchor - nextSpan / 2, anchor + nextSpan / 2);
+      await chart.setVisibleRange({ from: anchor - nextSpan / 2, to: anchor + nextSpan / 2 });
     } finally {
       animating = false;
     }
