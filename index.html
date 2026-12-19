@@ -1936,10 +1936,21 @@ body{
 .chart-engine-label.tradecanvas{color:#b9fbff}
 .chart-primary.panel{overflow:visible}
 .chart-engine-panel{overflow:visible}
-#tradeCanvasMirror{height:var(--tradecanvas-host-height,480px);min-height:var(--tradecanvas-host-height,480px);width:100%;min-width:0;max-width:100%;overflow:visible;border-radius:9px;background:#05070c}
-#tradeCanvasMirror .tcw-root{width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;--tcw-accent:#42e5f5;--tcw-accent-rgb:66,229,245;--tcw-bg:#05070c;--tcw-panel:#07111d;--tcw-text:#eafaff;--tcw-muted:#8daeb9}
+#tradeCanvasMirror{height:var(--tradecanvas-host-height,360px);min-height:var(--tradecanvas-host-height,360px);width:100%;min-width:0;max-width:100%;overflow:hidden;border-radius:9px;background:#05070c;contain:layout paint}
+#tradeCanvasMirror .tcw-root{width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;overflow:hidden!important;--tcw-accent:#42e5f5;--tcw-accent-rgb:66,229,245;--tcw-bg:#05070c;--tcw-panel:#07111d;--tcw-text:#eafaff;--tcw-muted:#8daeb9;--tcw-legend-ground:#07111d}
 #tradeCanvasMirror [data-tcw-part~="sidebar"]{width:34px!important;min-width:34px!important;max-width:34px!important}
 #tradeCanvasMirror [data-tcw-part~="sidebar"] button{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;padding:4px!important;border-radius:8px!important}
+#tradeCanvasMirror [data-tcw-part~="toolbar"]{min-width:0!important;max-width:100%!important;flex-wrap:wrap}
+#tradeCanvasMirror [data-tcw-part~="legend"]{max-width:calc(100% - 38px)!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#tradeCanvasMirror [data-tcw-part~="pane"]{min-width:0!important;max-width:100%!important}
+#tradeCanvasMirror [data-tcw-part~="sidebar"]{z-index:3!important}
+@media(max-width:520px){
+ #tradeCanvasMirror{border-radius:7px}
+ #tradeCanvasMirror .tcw-root{font-size:11px!important}
+ #tradeCanvasMirror [data-tcw-part~="sidebar"]{width:30px!important;min-width:30px!important;max-width:30px!important}
+ #tradeCanvasMirror [data-tcw-part~="sidebar"] button{width:26px!important;min-width:26px!important;height:26px!important;min-height:26px!important;padding:3px!important}
+ #tradeCanvasMirror [data-tcw-part~="legend"]{font-size:10px!important;line-height:1.25!important}
+}
 #tradeCanvasAudit{font-size:10px;line-height:1.45;min-height:28px;padding:7px 3px 0;overflow-wrap:anywhere}
 @media(max-width:850px){.chart-engine-comparison{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.chart-engine-panel{padding:7px}.chart-engine-label{padding-bottom:6px}}
@@ -3592,11 +3603,17 @@ function tradeCanvasEnabledIndicatorCount(){
 }
 function resizeTradeCanvasHost(){
  const host=$('tradeCanvasMirror');if(!host)return;
- // Keep a full-height price pane and reserve one fixed-height row for each oscillator.
- const count=tradeCanvasEnabledIndicatorCount(),height=480+count*128;
+ // Compact chart area; reserve a predictable row for each independent oscillator pane.
+ const count=tradeCanvasEnabledIndicatorCount();
+ const mobile=window.matchMedia('(max-width:520px)').matches;
+ const priceHeight=mobile?270:340;
+ const paneHeight=mobile?76:92;
+ const height=priceHeight+count*paneHeight;
  host.style.setProperty('--tradecanvas-host-height',height+'px');
  host.style.height=height+'px';host.style.minHeight=height+'px';
  host.dataset.indicatorPanels=String(count);
+ host.dataset.pricePaneHeight=String(priceHeight);
+ host.dataset.indicatorPaneHeight=String(paneHeight);
 }
 function syncTradeCanvasIndicators(){
  const chart=window.tradeCanvasMirrorChart,bundle=window.TradeCanvasBundle;
@@ -3628,7 +3645,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   resizeTradeCanvasHost();
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
-   chartOptions:{freePan:true},
+   chartOptions:{pageScroll:true},
    features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false}
   });
   const chart=widget.getChart();
@@ -3664,15 +3681,17 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
    if(Number.isFinite(time))showChartSignalDetails(time);
   });
   applyChartMarkers();
-  chart.setAutoScale(true);
   chart.fitContent();
-  applyChartMarkers();
-  const first=Math.max(0,received.length-60);
+  const mobile=window.matchMedia('(max-width:520px)').matches;
+  const hostWidth=Math.max(280,host.clientWidth||390);
+  // Use a width-aware candle window: newest bar stays at the right edge, not 23 bars into future space.
+  const targetBars=Math.max(42,Math.min(120,Math.floor(hostWidth/(mobile?6.2:8))));
+  const first=Math.max(0,received.length-targetBars);
   const firstTime=Number(received[first].time),lastTime=Number(received.at(-1).time);
-  const visibleSpan=Math.max(1,lastTime-firstTime);
-  // Keep the newest candle just past the midpoint, with future space to its right.
   chart.setVisibleRange(firstTime,lastTime);
-  chart.scrollBars(23);
+  chart.setAutoScale(true);
+  chart.setPageScroll(true);
+  applyChartMarkers();
   // Start paginated history only after the initial viewport is established.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));
