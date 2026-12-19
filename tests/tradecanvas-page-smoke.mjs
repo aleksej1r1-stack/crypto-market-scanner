@@ -182,12 +182,30 @@ try {
     console.error('TradeCanvas indicator diagnostics', JSON.stringify(diagnostics), indicatorConsoleErrors.join(' | '));
     throw error;
   }
+  await page.evaluate(() => {
+    const chart = window.tradeCanvasMirrorChart;
+    const bars = chart.getData();
+    const firstTime = bars[Math.max(0, bars.length - 80)].time;
+    const lastTime = bars.at(-1).time;
+    const span = lastTime - firstTime;
+    window.tradeCanvasViewportEvent = null;
+    chart.on('visibleRangeChange', event => {
+      window.tradeCanvasViewportEvent = event.payload || event;
+    });
+    chart.setVisibleRange(firstTime, lastTime + span * 0.5);
+    chart.setVisibleRange(firstTime, lastTime + span * 0.55);
+  });
+  await page.waitForFunction(() => {
+    const range = window.tradeCanvasViewportEvent;
+    return range && Number.isFinite(Number(range.from)) && Number.isFinite(Number(range.to)) && Number(range.to) > Number(range.from);
+  }, null, { timeout: 5000 });
   const indicatorLayout = await page.evaluate(() => {
     const host = document.querySelector('#tradeCanvasMirror');
     const chart = window.tradeCanvasMirrorChart;
     const bars = chart.getData();
-    const visible = chart.getVisibleTimeRange();
-    const ratio = visible ? (bars.at(-1).time - visible.from) / (visible.to - visible.from) : 0;
+    const viewport = window.tradeCanvasViewportEvent;
+    // visibleRangeChange reports viewport bar indices, including empty future space.
+    const ratio = viewport ? (bars.length - 1 - Number(viewport.from)) / (Number(viewport.to) - Number(viewport.from)) : 0;
     const sidebar = host.querySelector('[data-tcw-part~="sidebar"]');
     return {
       placements: window.tradeCanvasIndicatorPlacements,
