@@ -41,6 +41,19 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("function mountTradeCanvasMirror", HTML)
         self.assertIn("function drawChart()", HTML)
 
+    def test_strategy_signals_are_mirrored_with_prices_and_timeframe_gate(self):
+        for item in (
+            "function applyTradeCanvasSignalMarkers",
+            "chart.setSignalMarkers(markers)",
+            "chart.setSignalMarkerStyle",
+            "side==='LONG'?'long':side==='EXIT'?'short':side==='HOLD'?'neutral'",
+            "time=Number(signal.time)*1000,price=Number(signal.price)",
+            "strategySignalTimeframeMatches(state.activeStrategyId,interval)",
+            "buildStrategySignalMarkers(coin,state.chartCandles,interval);applyChartMarkers();",
+            "meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}",
+        ):
+            self.assertIn(item, HTML)
+
     def test_exactly_one_inline_application_script(self):
         tags = re.findall(r"<script\b[^>]*>", HTML, flags=re.I)
         inline = [tag for tag in tags if not re.search(r"\bsrc\s*=", tag, flags=re.I)]
