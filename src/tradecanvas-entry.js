@@ -514,7 +514,15 @@ function attachSmoothWheelZoom(host, chart) {
   let targetSpan = null;
   let anchor = null;
   let frame = 0;
+  let animating = false;
   let disposed = false;
+
+  const schedule = () => {
+    if (!frame && !animating && !disposed) frame = requestAnimationFrame(() => {
+      frame = 0;
+      void animate();
+    });
+  };
 
   const onWheel = event => {
     const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
@@ -535,25 +543,32 @@ function attachSmoothWheelZoom(host, chart) {
       anchor = (range.from + range.to) / 2;
     }
     targetSpan = Math.min(span * 100, Math.max(span / 100, targetSpan * Math.exp(delta * 0.00035)));
-    if (!frame) frame = requestAnimationFrame(animate);
+    schedule();
   };
 
-  function animate() {
-    frame = 0;
-    if (disposed || targetSpan === null) return;
+  async function animate() {
+    if (disposed || targetSpan === null || animating) return;
+    animating = true;
     const range = chart.getVisibleTimeRange();
     if (!range || !Number.isFinite(range.from) || !Number.isFinite(range.to)) {
       targetSpan = null;
       anchor = null;
+      animating = false;
       return;
     }
     const currentSpan = range.to - range.from;
-    const nextSpan = currentSpan + (targetSpan - currentSpan) * 0.24;
-    chart.setVisibleRange(anchor - nextSpan / 2, anchor + nextSpan / 2);
-    if (Math.abs(targetSpan - nextSpan) / targetSpan > 0.001) {
-      frame = requestAnimationFrame(animate);
+    const nextSpan = currentSpan + (targetSpan - currentSpan) * 0.28;
+    try {
+      await chart.setVisibleRange(anchor - nextSpan / 2, anchor + nextSpan / 2);
+    } finally {
+      animating = false;
+    }
+    if (disposed) return;
+    const applied = chart.getVisibleTimeRange();
+    const appliedSpan = applied && applied.to - applied.from;
+    if (Number.isFinite(appliedSpan) && targetSpan !== null && Math.abs(targetSpan - appliedSpan) / targetSpan > 0.001) {
+      schedule();
     } else {
-      chart.setVisibleRange(anchor - targetSpan / 2, anchor + targetSpan / 2);
       targetSpan = null;
       anchor = null;
     }
