@@ -1,0 +1,64 @@
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+PACKAGE = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+ENTRY = (ROOT / "src/tradecanvas-entry.js").read_text(encoding="utf-8")
+LICENSE = (ROOT / "THIRD_PARTY_LICENSES/TRADECANVAS-MIT-LICENSE.txt").read_text(encoding="utf-8")
+WORKFLOW = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+DEPLOY = (ROOT / ".github/workflows/ai_market.yml").read_text(encoding="utf-8")
+
+
+class TradeCanvasStepOneContractTests(unittest.TestCase):
+    def test_exact_package_and_static_iife_build(self):
+        self.assertEqual(PACKAGE["dependencies"]["@tradecanvas/chart"], "3.16.0")
+        self.assertIn("esbuild", PACKAGE["devDependencies"])
+        self.assertIn("--format=iife", PACKAGE["scripts"]["build:tradecanvas"])
+        self.assertIn("--platform=browser", PACKAGE["scripts"]["build:tradecanvas"])
+        self.assertIn("npm run build:tradecanvas", WORKFLOW)
+        self.assertIn("test -s dist/tradecanvas.bundle.js", WORKFLOW)
+        self.assertIn("npm run build:tradecanvas", DEPLOY)
+        self.assertIn("test -s dist/tradecanvas.bundle.js", DEPLOY)
+        self.assertIn("tradecanvas-bundle-", DEPLOY)
+
+    def test_official_mit_license_text_is_saved(self):
+        self.assertIn("Permission is hereby granted, free of charge", LICENSE)
+        self.assertIn('THE SOFTWARE IS PROVIDED "AS IS"', LICENSE)
+
+    def test_entry_exports_tradecanvas_widget_and_custom_kdj(self):
+        self.assertIn("import { ChartWidget } from '@tradecanvas/chart/widget'", ENTRY)
+        self.assertIn("class CryptoScannerKDJ extends IndicatorBase", ENTRY)
+        self.assertIn("function registerKDJ(chart)", ENTRY)
+
+    def test_existing_live_chart_remains_active_beside_the_tradecanvas_mirror(self):
+        self.assertIn("cdn.jsdelivr.net/npm/lightweight-charts@4.2.2", HTML)
+        self.assertIn('id="priceChart"', HTML)
+        self.assertIn('id="tradeCanvasMirror"', HTML)
+        self.assertIn("new URL('dist/tradecanvas.bundle.js',document.baseURI).href", HTML)
+        self.assertIn("function mountTradeCanvasMirror", HTML)
+        self.assertIn("function drawChart()", HTML)
+
+    def test_strategy_signals_are_mirrored_with_prices_and_timeframe_gate(self):
+        for item in (
+            "function applyTradeCanvasSignalMarkers",
+            "chart.setSignalMarkers(markers)",
+            "chart.setSignalMarkerStyle",
+            "side==='LONG'?'long':side==='EXIT'?'short':side==='HOLD'?'neutral'",
+            "time=Number(signal.time)*1000,price=Number(signal.price)",
+            "strategySignalTimeframeMatches(state.activeStrategyId,interval)",
+            "buildStrategySignalMarkers(coin,state.chartCandles,interval);applyChartMarkers();",
+            "meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}",
+        ):
+            self.assertIn(item, HTML)
+
+    def test_exactly_one_inline_application_script(self):
+        tags = re.findall(r"<script\b[^>]*>", HTML, flags=re.I)
+        inline = [tag for tag in tags if not re.search(r"\bsrc\s*=", tag, flags=re.I)]
+        self.assertEqual(len(inline), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

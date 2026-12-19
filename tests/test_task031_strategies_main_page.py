@@ -34,8 +34,10 @@ class StrategiesMainPageTests(unittest.TestCase):
         self.assertIn("render();drawChart();", HTML)
         self.assertIn("state.activeStrategyId==='swing'", HTML)
         self.assertIn("state.activeStrategyId==='scalping'", HTML)
-        self.assertIn("loadSwingCandlestickChart();return", HTML)
-        self.assertIn("loadScalpingCandlestickChart();return", HTML)
+        draw = HTML[HTML.index("function drawChart"):HTML.index("function chartSma200Range")]
+        self.assertIn("if(active==='swing'){loadSwingCandlestickChart();return}", draw)
+        self.assertIn("if(active==='scalping'){loadScalpingCandlestickChart();return}", draw)
+        self.assertIn("await loadTradeCanvasPrimary();", HTML)
         self.assertIn("nodes.signals.hidden=true", HTML)
 
     def test_interval_selector_is_visible_and_applies_to_all_active_strategy_charts(self):

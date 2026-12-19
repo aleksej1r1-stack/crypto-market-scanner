@@ -181,7 +181,9 @@ class DashboardContractTests(unittest.TestCase):
                 style,
             )
         marker = "/* Keep the Lightweight Charts TradingView attribution"
-        rule = style[style.index(marker):]
+        rule_start = style.index(marker)
+        rule_end = style.index("/* TASK-031", rule_start)
+        rule = style[rule_start:rule_end]
         self.assertIn("transform:scale(.6)", rule)
         self.assertIn("transform-origin:bottom left", rule)
         self.assertNotIn("display:none", rule)

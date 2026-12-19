@@ -112,7 +112,8 @@ console.log('3 historical signal candles match; wrong latest-candle comparison r
         for body in (medium, swing, scalping):
             self.assertIn("raw.map(binanceKlineToChartCandle)", body)
             self.assertIn("buildStrategySignalMarkers(coin,candles,interval)", body)
-        self.assertEqual(HTML.count("merged.map(binanceKlineToChartCandle)"), 2)
+        self.assertEqual(HTML.count("merged.map(binanceKlineToChartCandle)"), 1)
+        self.assertIn("state.chartRaw.map(binanceKlineToChartCandle)", HTML)
         self.assertIn("return{time:Math.floor(openTime/1000),open,high,low,close}", js_function(HTML, "binanceKlineToChartCandle"))
 
     def test_switching_charts_cannot_leave_signal_history_loading_locked(self):

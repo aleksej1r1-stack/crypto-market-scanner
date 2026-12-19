@@ -64,6 +64,7 @@ class Task060HistoryThreeYearsTests(unittest.TestCase):
         self.assertIn("beforeOpenMs", older)
         self.assertIn("64000*intervalMs", initial)
         self.assertEqual(html.count("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))"), 3)
+        self.assertIn("async function loadTradeCanvasPrimary()", html)
         self.assertNotIn("&limit=500", html)
 
     def test_actual_available_candle_period_is_displayed_for_each_strategy(self):
