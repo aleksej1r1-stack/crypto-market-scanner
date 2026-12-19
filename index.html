@@ -3650,7 +3650,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   if(audit)audit.textContent='Збіг Binance ↔ TradeCanvas: '+received.length+'/'+latestRaw.length+' свічок · OHLCV без розбіжностей · Europe/Prague · '+fmtTime(latestRaw[0][0])+' — '+fmtTime(latestRaw.at(-1)[0])+'.';
   return true;
  }catch(error){
-  if(request===state.chartRequest){destroyTradeCanvasMirror();showLegacyChartFallback();if(audit)audit.textContent='TradeCanvas mirror помилка: '+(error?.message||String(error))+'; показано резервний Lightweight Charts.';}
+  if(request===state.chartRequest){destroyTradeCanvasMirror();activateTradeCanvasPrimary();if(audit)audit.textContent='TradeCanvas mirror помилка: '+(error?.message||String(error))+'; показано резервний Lightweight Charts.';}
   console.error('TradeCanvas mirror failed',error);return false;
  }
 }
@@ -3672,23 +3672,55 @@ function clearChartForPendingLoad(){
  const info=$('candleInfo');if(info)info.innerHTML='<b>Очікування свічок обраної монети</b>';
 
 }
+async function loadTradeCanvasPrimary(){
+ const request=++state.chartRequest,coin=state.selected,interval=state.chartInterval||'4h',message=$('chartMessage');
+ if(message){message.style.display='block';message.textContent='Завантаження Binance Spot · '+coin+' · '+interval+'…';}
+ try{
+  const raw=await fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval));
+  if(request!==state.chartRequest||!raw)return;
+  state.chartRaw=raw.map(row=>row.slice());
+  state.chartCandles=state.chartRaw.map(row=>({time:Math.floor(Number(row[0])/1000),open:Number(row[1]),high:Number(row[2]),low:Number(row[3]),close:Number(row[4])}));
+  state.chartCoin=coin;state.chartLoadedInterval=interval;state.chartHistoryRequest=request;
+  state.chartHistoryOldestOpenMs=Number(state.chartRaw[0][0]);
+  state.chartHistoryExhausted=state.chartHistoryOldestOpenMs<=state.chartHistoryStartMs;
+  setCandleMetaFromKlines(state.chartRaw);
+  state.chartSignalMarkers=buildStrategySignalMarkers(coin,state.chartCandles,interval);
+  const mounted=await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request);
+  if(request!==state.chartRequest)return;
+  if(!mounted||!window.tradeCanvasMirrorChart)throw Error('TradeCanvas не пройшов перевірку Binance OHLCV та Europe/Prague');
+  const chart=window.tradeCanvasMirrorChart;
+  chart.fitContent();
+  const firstVisible=Math.max(0,state.chartRaw.length-80);
+  chart.setVisibleRange(Number(state.chartRaw[firstVisible][0]),Number(state.chartRaw.at(-1)[0]));
+  appendChartHistoryRange(state.chartCandles);
+  const title=$('chartTitle');if(title)title.textContent=coin+'/USDT · '+interval+' · '+state.chartCandles.length+' candles';
+  if(message)message.style.display='none';
+  connectChartKline(coin,interval,request);
+ }catch(error){
+  if(request!==state.chartRequest)return;
+  showLegacyChartFallback();
+  if(message){message.style.display='block';message.textContent='TradeCanvas не завантажив графік: '+(error.message||'невідома помилка')+' · тимчасово показано резервний графік.';}
+  const audit=$('tradeCanvasAudit');if(audit)audit.textContent='TradeCanvas не готовий: '+(error.message||String(error));
+  if(state.activeStrategyId==='swing')loadSwingCandlestickChart();
+  else if(state.activeStrategyId==='scalping')loadScalpingCandlestickChart();
+  else loadCandlestickChart();
+ }
+}
 function drawChart(){
  clearChartForPendingLoad();
  const active=state.activeStrategyId;
  document.body.classList.toggle('strategy-medium-mode',active==='classic_4h');
+ document.body.classList.toggle('swing-chart-mode',active==='swing');
+ const legend=$('swingChartLegend');if(legend)legend.hidden=true;
  if(active==='intraday'){
-  document.body.classList.remove('swing-chart-mode');
-  for(const key of ['priceChart','rsiChart','macdChart','adxChart']){if(state[key]){state[key].remove();state[key]=null}}
-  const msg=$('chartMessage');if(msg){msg.style.display='block';msg.textContent='Intraday готується. Індикатори поки не показуються.'}
+  const msg=$('chartMessage');if(msg){msg.style.display='block';msg.textContent='Intraday готується. TradeCanvas поки не завантажує графік для цього режиму.';}
   return;
  }
- if(active==='scalping'){loadScalpingCandlestickChart();return}
- if(active==='swing'){loadSwingCandlestickChart();return}
- document.body.classList.remove('swing-chart-mode');
- const legend=$('swingChartLegend');if(legend)legend.hidden=true;
- 
- const intervalLabel=({'1m':'1 хв','3m':'3 хв','5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','6h':'6 год','8h':'8 год','12h':'12 год','1d':'1 день','3d':'3 дні','1w':'1 тиждень','1M':'1 місяць'}[state.chartInterval]||'4 год');const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent='Medium-term · daily SMA200 · RSI14 · interval '+state.chartInterval;
- loadCandlestickChart();
+ const interval=state.chartInterval||'4h';
+ const label=({'5m':'5 хв','15m':'15 хв','30m':'30 хв','1h':'1 год','2h':'2 год','4h':'4 год','1d':'1 день','1w':'1 тиждень'}[interval]||interval);
+ const strategy=active==='swing'?'Swing':active==='scalping'?'Scalping':'Medium-term';
+ const subtitle=$('chartSubtitle');if(subtitle)subtitle.textContent=strategy+' · Binance Spot · '+label+' · Europe/Prague';
+ loadTradeCanvasPrimary();
 }
 
 function chartSma200Range(candles,visibleBars,latestValue){
