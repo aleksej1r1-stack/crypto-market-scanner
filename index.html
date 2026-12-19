@@ -3698,10 +3698,9 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   chart.setAutoScale(true);
   chart.setPageScroll(true);
   applyChartMarkers();
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  state.chartHistorySuppress=false;
-  // Older history loads only after a real user pan reaches the left edge.
+  // Ignore any delayed initialization range event; user-driven panning resumes immediately afterwards.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);
+  setTimeout(()=>{if(request===state.chartRequest)state.chartHistorySuppress=false;},250);
   const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));
   if(audit)audit.textContent='Збіг Binance ↔ TradeCanvas: '+received.length+'/'+latestRaw.length+' свічок · OHLCV без розбіжностей · Europe/Prague · '+fmtTime(latestRaw[0][0])+' — '+fmtTime(latestRaw.at(-1)[0])+'.';
   return true;
