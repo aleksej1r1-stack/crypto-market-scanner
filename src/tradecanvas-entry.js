@@ -1,5 +1,6 @@
 // TradeCanvas is bundled as a browser IIFE for the static GitHub Pages site.
 import { ChartWidget } from '@tradecanvas/chart/widget';
+import { uk } from '@tradecanvas/chart/widget/locales';
 import { IndicatorBase, IndicatorValueMap } from '@tradecanvas/chart';
 
 class CryptoScannerKDJ extends IndicatorBase {
@@ -45,4 +46,4 @@ function registerKDJ(chart) {
   chart.registerIndicator(new CryptoScannerKDJ());
 }
 
-export { ChartWidget, registerKDJ };
+export { ChartWidget, registerKDJ, uk };
