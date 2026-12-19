@@ -3642,12 +3642,13 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
    const time=Math.floor(Number(marker?.time)/1000);
    if(Number.isFinite(time))showChartSignalDetails(time);
   });
-  attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   applyChartMarkers();
   chart.fitContent();
   applyChartMarkers();
   const first=Math.max(0,received.length-80);
   chart.setVisibleRange(Number(received[first].time),Number(received.at(-1).time));
+  // Start paginated history only after the initial viewport is established.
+  attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));
   if(audit)audit.textContent='Збіг Binance ↔ TradeCanvas: '+received.length+'/'+latestRaw.length+' свічок · OHLCV без розбіжностей · Europe/Prague · '+fmtTime(latestRaw[0][0])+' — '+fmtTime(latestRaw.at(-1)[0])+'.';
   return true;
