@@ -91,6 +91,13 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("chartOptions:{pageScroll,density:'comfortable',barLayout:'golden',rightMargin:2}", HTML)
         self.assertIn("overflow:visible;border-radius:9px;background:#05070c", HTML)
 
+
+    def test_collapsed_chart_settings_does_not_expand_coin_price_layout(self):
+        self.assertIn("#chartSettingsPanel[hidden]{display:none!important", HTML)
+        self.assertIn("settingsPanel.hidden=!isPrice||settingsToggle?.getAttribute('aria-expanded')!=='true'", HTML)
+        self.assertNotIn("'#chartSettingsPanel'", HTML[HTML.index("const priceParts="):HTML.index("priceParts.forEach")])
+        self.assertIn("b.setAttribute('aria-expanded','false');p.hidden=true;p.classList.remove('is-closing','is-open')", HTML)
+
     def test_exactly_one_inline_application_script(self):
         tags = re.findall(r"<script\b[^>]*>", HTML, flags=re.I)
         inline = [tag for tag in tags if not re.search(r"\bsrc\s*=", tag, flags=re.I)]

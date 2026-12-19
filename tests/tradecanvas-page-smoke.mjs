@@ -119,6 +119,40 @@ try {
     await page.locator('.strong-tab').filter({ hasText: label }).first().click();
     await page.waitForFunction(expected => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes(expected), label, { timeout: 5000 });
   }
+  await page.locator('.strong-tab').filter({ hasText: 'Ринок' }).first().click();
+  for (const coin of ['ETH', 'SOL', 'FET']) {
+    await page.evaluate(symbol => {
+      const rows = document.querySelector('#rows');
+      const row = document.createElement('tr');
+      row.dataset.s = symbol;
+      row.innerHTML = '<td>' + symbol + '</td>';
+      rows.appendChild(row);
+      row.click();
+    }, coin);
+    const settingsState = await page.evaluate(() => {
+      const panel = document.querySelector('#chartSettingsPanel');
+      const toggle = document.querySelector('#chartSettingsToggle');
+      return {
+        hidden: panel.hidden,
+        height: panel.getBoundingClientRect().height,
+        display: getComputedStyle(panel).display,
+        expanded: toggle.getAttribute('aria-expanded')
+      };
+    });
+    assert.equal(settingsState.hidden, true, coin + ' collapsed settings must remain hidden: ' + JSON.stringify(settingsState));
+    assert.equal(settingsState.height, 0, coin + ' collapsed settings must occupy zero height: ' + JSON.stringify(settingsState));
+    assert.equal(settingsState.display, 'none', coin + ' collapsed settings must use display:none: ' + JSON.stringify(settingsState));
+    assert.equal(settingsState.expanded, 'false', coin + ' settings toggle must remain collapsed');
+  }
+  // Restore ETH because this fixture supplies strategy signals only for BTC and ETH.
+  await page.evaluate(() => {
+    const rows = document.querySelector('#rows');
+    const row = document.createElement('tr');
+    row.dataset.s = 'ETH';
+    row.innerHTML = '<td>ETH</td>';
+    rows.appendChild(row);
+    row.click();
+  });
   await page.locator('.strong-tab').filter({ hasText: 'Графік' }).first().click();
   await page.waitForFunction(() => document.querySelector('.strong-tab[aria-selected="true"]')?.textContent?.includes('Графік'), null, { timeout: 5000 });
   await page.waitForFunction(() => window.tradeCanvasMirrorChart?.getData?.().length === 260, null, { timeout: 10000 });
