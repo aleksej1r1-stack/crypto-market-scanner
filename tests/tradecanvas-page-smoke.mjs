@@ -185,7 +185,7 @@ try {
   assert.equal(history.markers, 3);
 
   await page.locator('#chartSettingsToggle').click();
-  await page.waitForSelector('.tcw-modal-backdrop', { timeout: 5000 });
+  await page.locator('.tcw-modal-backdrop:not([hidden])').first().waitFor({ state: 'visible', timeout: 5000 });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
   const mobile = await page.evaluate(() => {
