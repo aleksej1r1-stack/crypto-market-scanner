@@ -3692,16 +3692,21 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   const targetBars=Math.max(42,Math.min(120,Math.floor(hostWidth/(mobile?6.2:8))));
   const first=Math.max(0,received.length-targetBars);
   const firstTime=Number(received[first].time),lastTime=Number(received.at(-1).time);
+  // Suppress the initial range-change event: it is layout, not a user request for older history.
+  state.chartHistorySuppress=true;
   chart.setVisibleRange(firstTime,lastTime);
   chart.setAutoScale(true);
   chart.setPageScroll(true);
   applyChartMarkers();
-  // Start paginated history only after the initial viewport is established.
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  state.chartHistorySuppress=false;
+  // Older history loads only after a real user pan reaches the left edge.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));
   if(audit)audit.textContent='Збіг Binance ↔ TradeCanvas: '+received.length+'/'+latestRaw.length+' свічок · OHLCV без розбіжностей · Europe/Prague · '+fmtTime(latestRaw[0][0])+' — '+fmtTime(latestRaw.at(-1)[0])+'.';
   return true;
  }catch(error){
+  state.chartHistorySuppress=false;
   if(request===state.chartRequest){destroyTradeCanvasMirror();showLegacyChartFallback();if(audit)audit.textContent='TradeCanvas mirror помилка: '+(error?.message||String(error))+'; показано резервний Lightweight Charts.';}
   console.error('TradeCanvas mirror failed',error);return false;
  }
