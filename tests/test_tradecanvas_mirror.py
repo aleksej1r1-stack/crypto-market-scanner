@@ -14,7 +14,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn('id="tradeCanvasMirror"', HTML)
 
     def test_all_three_active_strategies_mount_the_same_binance_payload(self):
-        self.assertEqual(HTML.count("mountTradeCanvasMirror(coin,interval,candles,raw)"), 3)
+        self.assertEqual(HTML.count("state.chartCandles=candles;mountTradeCanvasMirror(coin,interval,candles,raw)"), 3)
         self.assertIn("async function loadCandlestickChart()", HTML)
         self.assertIn("async function loadSwingCandlestickChart()", HTML)
         self.assertIn("async function loadScalpingCandlestickChart()", HTML)
@@ -39,7 +39,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("function destroyTradeCanvasMirror()", HTML)
 
     def test_exactly_one_inline_application_script(self):
-        inline = re.findall(r"<script(?![^>]*\\bsrc=)[^>]*>", HTML, flags=re.I)
+        inline = re.findall(r"<script(?![^>]*src=)[^>]*>", HTML, flags=re.I)
         self.assertEqual(len(inline), 1)
 
 
