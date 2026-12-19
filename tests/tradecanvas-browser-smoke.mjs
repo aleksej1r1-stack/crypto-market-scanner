@@ -43,6 +43,19 @@ try {
       source: 'browser-smoke'
     };
     chart.setSignalMarkers([signal]);
+    let rangeEvents = 0;
+    chart.on('visibleRangeChange', () => { rangeEvents++; });
+    chart.fitContent();
+    chart.setVisibleRange(bars[1].time, bars[4].time);
+    chart.prependBars([{
+      time: base - 4 * 60 * 60 * 1000,
+      open: 89900, high: 90100, low: 89800, close: 90000, volume: 11
+    }]);
+    chart.updateLastBar({ ...bars[4], close: bars[4].close + 25 });
+    chart.appendBar({
+      time: base + 5 * 4 * 60 * 60 * 1000,
+      open: 90500, high: 90700, low: 90400, close: 90600, volume: 18
+    });
     window.TradeCanvasBundle.registerKDJ(chart);
     const indicatorIds = ['rsi', 'macd', 'obv', 'stochrsi', 'cci'].map(id => chart.addIndicator(id));
     indicatorIds.push(chart.addIndicator('cspKdj'));
@@ -56,6 +69,9 @@ try {
       data,
       markers,
       indicatorIds,
+      hasSettingsButton: !!host.querySelector('[data-tcw-part~="toolbar.settings"]'),
+      hasIndicatorsButton: !!host.querySelector('[data-tcw-part~="toolbar.indicators"]'),
+      rangeEvents,
       hostChildren: host.childElementCount,
       hostHeight: host.getBoundingClientRect().height
     };
@@ -75,6 +91,12 @@ try {
   assert.equal(result.markers.length, 1);
   assert.equal(result.markers[0].time, result.data[2].time);
   assert.equal(result.indicatorIds.length, 6);
+  assert.equal(result.data.length, 7);
+  assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
+  assert.equal(result.data.at(-1).close, 90600);
+  assert.ok(result.rangeEvents > 0);
+  assert.equal(result.hasSettingsButton, true);
+  assert.equal(result.hasIndicatorsButton, true);
   assert.ok(result.hostChildren > 0 && result.hostHeight > 0);
   assert.deepEqual(pageErrors, []);
   console.log('TradeCanvas Chromium smoke test passed: OHLCV, millisecond timestamps, Europe/Prague, signal markers, rendered widget.');
