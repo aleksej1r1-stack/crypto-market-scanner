@@ -281,6 +281,8 @@ try {
     { id: 'scalping', name: 'Scalping', interval: '30m', rows: thirtyMinuteRows, count: 240 },
     { id: 'classic_4h', name: 'Medium-term', interval: '4h', rows: fourHourRows, count: 260 }
   ]) {
+    await page.locator('button[aria-controls="strategyChoicePanel"]').click();
+    await page.waitForFunction(() => !document.querySelector('#strategyChoicePanel')?.hidden, null, { timeout: 5000 });
     await page.locator('[data-strategy-select="' + scenario.id + '"]').click();
     await page.waitForFunction(({ name, count }) => {
       const chart = window.tradeCanvasMirrorChart;
@@ -299,6 +301,8 @@ try {
     await page.locator('[data-chart-interval="1h"]').click();
     await page.waitForFunction(() => document.querySelector('#chartTitle')?.textContent.includes('1h'), null, { timeout: 30000 });
     assert.equal(await page.evaluate(() => window.tradeCanvasMirrorChart.getSignalMarkers().length), 0);
+    await page.locator('button[aria-controls="strategyChoicePanel"]').click();
+    await page.waitForFunction(() => !document.querySelector('#strategyChoicePanel')?.hidden, null, { timeout: 5000 });
     await page.locator('[data-strategy-select="' + scenario.id + '"]').click();
     await page.waitForFunction(({ name, interval }) => {
       const chart = window.tradeCanvasMirrorChart;
