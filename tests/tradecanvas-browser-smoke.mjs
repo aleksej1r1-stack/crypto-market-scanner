@@ -51,6 +51,7 @@ try {
     chart.setVisibleRange(bars[1].time, bars[4].time);
     chart.setPageScroll(false);
     probe.beforeWheel = chart.getVisibleTimeRange();
+    probe.wheelCleanup = window.TradeCanvasBundle.attachSmoothWheelZoom(host, chart);
     window.__tradeCanvasWheelProbe = probe;
     return { ready: true };
   });
@@ -60,13 +61,18 @@ try {
   assert.ok(plotBounds && plotBounds.width > 0 && plotBounds.height > 0, 'TradeCanvas plot canvas must be rendered');
   await page.mouse.move(plotBounds.x + plotBounds.width / 2, plotBounds.y + plotBounds.height / 2);
   await page.mouse.wheel(0, -120);
-  await page.waitForTimeout(180);
+  await page.waitForTimeout(400);
+  await page.mouse.wheel(0, 120);
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { window.__tradeCanvasWheelProbe.afterWheelIn = window.__tradeCanvasWheelProbe.chart.getVisibleTimeRange(); });
   const result = await page.evaluate(async () => {
     const probe = window.__tradeCanvasWheelProbe;
     const { chart, widget, bars, base, beforeWheel } = probe;
     const host = document.querySelector('#chart');
-    const afterWheel = chart.getVisibleTimeRange();
+    const afterWheel = probe.afterWheelIn;
+    const afterWheelOut = chart.getVisibleTimeRange();
     const wheelZoomedIn = !!beforeWheel && !!afterWheel && (afterWheel.to - afterWheel.from) < (beforeWheel.to - beforeWheel.from);
+    const wheelZoomedOut = !!afterWheel && !!afterWheelOut && (afterWheelOut.to - afterWheelOut.from) > (afterWheel.to - afterWheel.from);
     chart.prependBars([{
       time: base - 4 * 60 * 60 * 1000,
       open: 89900, high: 90100, low: 89800, close: 90000, volume: 11
@@ -95,9 +101,12 @@ try {
       wheelZoomedIn,
       wheelRangeBefore: beforeWheel,
       wheelRangeAfter: afterWheel,
+      wheelRangeAfterZoomOut: afterWheelOut,
+      wheelZoomedOut,
       hostChildren: host.childElementCount,
       hostHeight: host.getBoundingClientRect().height
     };
+    probe.wheelCleanup();
     widget.destroy();
     return output;
   });
@@ -120,7 +129,8 @@ try {
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
   assert.equal(result.data.at(-1).close, 90600);
   assert.ok(result.rangeEvents > 0);
-  assert.equal(result.wheelZoomedIn, true, `desktop mouse wheel should zoom the chart in; before=${JSON.stringify(result.wheelRangeBefore)} after=${JSON.stringify(result.wheelRangeAfter)}`);
+  assert.equal(result.wheelZoomedIn, true, `desktop mouse wheel should zoom in; before=${JSON.stringify(result.wheelRangeBefore)} after=${JSON.stringify(result.wheelRangeAfter)}`);
+  assert.equal(result.wheelZoomedOut, true, `desktop mouse wheel should zoom out; afterIn=${JSON.stringify(result.wheelRangeAfter)} afterOut=${JSON.stringify(result.wheelRangeAfterZoomOut)}`);
   assert.equal(result.hasSettingsButton, true);
   assert.equal(result.hasIndicatorsButton, true);
   assert.ok(result.hostChildren > 0 && result.hostHeight > 0);
