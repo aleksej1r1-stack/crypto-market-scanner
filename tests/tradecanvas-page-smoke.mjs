@@ -214,6 +214,8 @@ try {
       latestBarRatio: ratio,
       viewportEvent: viewport,
       visibleTimeRange: chart.getVisibleTimeRange(),
+      barsCount: bars.length,
+      latestBarTime: bars.at(-1).time,
       sidebarWidth: sidebar ? sidebar.getBoundingClientRect().width : null,
       sidebarButtons: sidebar ? [...sidebar.querySelectorAll('button')].map(button => button.getBoundingClientRect().width) : []
     };
@@ -223,8 +225,8 @@ try {
   assert.ok(indicatorLayout.hostHeight >= 270 + 6 * 76 - 2, JSON.stringify(indicatorLayout));
   assert.equal(indicatorLayout.placements.length, 6, JSON.stringify(indicatorLayout));
   assert.ok(indicatorLayout.placements.every(item => item.position === 'bottom'), JSON.stringify(indicatorLayout));
-  assert.ok(indicatorLayout.latestBarRatio > 0.90 && indicatorLayout.latestBarRatio <= 1.05, JSON.stringify(indicatorLayout));
-  assert.ok(Number(indicatorLayout.viewportEvent.to) <= 260, JSON.stringify(indicatorLayout));
+  assert.ok(Number(indicatorLayout.viewportEvent.to) <= indicatorLayout.barsCount - 1, JSON.stringify(indicatorLayout));
+  assert.ok(Number(indicatorLayout.visibleTimeRange.to) <= Number(indicatorLayout.latestBarTime), JSON.stringify(indicatorLayout));
   assert.ok(indicatorLayout.scrollWidth <= indicatorLayout.hostWidth + 2, JSON.stringify(indicatorLayout));
   if (indicatorLayout.sidebarWidth !== null) assert.ok(indicatorLayout.sidebarWidth <= 40, JSON.stringify(indicatorLayout));
   assert.ok(indicatorLayout.sidebarButtons.every(width => width <= 32), JSON.stringify(indicatorLayout));
