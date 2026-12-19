@@ -5,6 +5,7 @@ on:
     paths:
       - "index.html"
       - "scanner.py"
+      - "strategy_statistics.py"
       - "data_collector.py"
       - "data_updater.py"
       - "data_watchdog.py"
@@ -30,6 +31,7 @@ on:
     paths:
       - "index.html"
       - "scanner.py"
+      - "strategy_statistics.py"
       - "data_collector.py"
       - "data_updater.py"
       - "data_watchdog.py"
@@ -78,7 +80,7 @@ jobs:
           python-version: "3.12"
       - name: Validate Python and dashboard JavaScript
         run: |
-          python -m py_compile scanner.py ai_market_brief.py wallet_tracker.py strategy_engine.py strategy_catalog.py backtest_core.py historical_data.py audit_historical_coverage.py data_collector.py data_updater.py data_watchdog.py
+          python -m py_compile strategy_statistics.py scanner.py ai_market_brief.py wallet_tracker.py strategy_engine.py strategy_catalog.py backtest_core.py historical_data.py audit_historical_coverage.py data_collector.py data_updater.py data_watchdog.py
           python -m unittest discover -s tests -v
           python - <<'PY'
           import re, subprocess, tempfile
