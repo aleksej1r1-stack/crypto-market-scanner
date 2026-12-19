@@ -60,7 +60,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("height=480+count*128", HTML)
         self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime)", HTML)
-        self.assertIn("chart.scrollBars(10)", HTML)
+        self.assertIn("chart.scrollBars(23)", HTML)
         self.assertIn("received.length-60", HTML)
         self.assertIn("const fromIndex=Number(event.payload?.from)", HTML)
         self.assertIn("const fromTime=fromIndex<0?oldest+fromIndex*intervalMs", HTML)

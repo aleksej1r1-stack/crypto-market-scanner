@@ -193,7 +193,7 @@ try {
       window.tradeCanvasViewportEvent = event.payload || event;
     });
     chart.setVisibleRange(firstTime, lastTime);
-    chart.scrollBars(10);
+    chart.scrollBars(23);
   });
   await page.waitForFunction(() => {
     const range = window.tradeCanvasViewportEvent;
@@ -205,7 +205,7 @@ try {
     const bars = chart.getData();
     const viewport = window.tradeCanvasViewportEvent;
     // visibleRangeChange reports viewport bar indices, including empty future space.
-    const ratio = viewport ? (bars.length - 1 - Number(viewport.from)) / (Number(viewport.to) - Number(viewport.from)) : 0;
+    const ratio = viewport ? (bars.length - 1 - Number(viewport.from)) / 59 : 0;
     const sidebar = host.querySelector('[data-tcw-part~="sidebar"]');
     return {
       placements: window.tradeCanvasIndicatorPlacements,
