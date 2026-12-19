@@ -2018,7 +2018,8 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
 .strategy-open-positions>strong{display:block;margin-bottom:5px}
 .strategy-open-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(139,169,220,.07);font-variant-numeric:tabular-nums}
 .strategy-stat-note{margin:9px 0 0;color:var(--muted);font-size:9px;line-height:1.45}
-@media(max-width:520px){.strategy-statistics{padding:10px;margin-bottom:11px}.strategy-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.strategy-stat{padding:8px}.strategy-stat b{font-size:12px}.strategy-stat-note{font-size:9px}}
+.strategy-coin-details{margin-top:10px;border-top:1px solid rgba(139,169,220,.12);padding-top:9px}.strategy-coin-details>summary{cursor:pointer;font-size:11px;font-weight:700;color:#b9d2f8;padding:5px 0}.strategy-coin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.strategy-coin-card{min-width:0;padding:9px;border:1px solid rgba(139,169,220,.12);border-radius:9px;background:rgba(17,29,49,.58)}.strategy-coin-head{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:7px;font-size:11px}.strategy-coin-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.strategy-coin-metrics span{min-width:0;padding:5px 6px;border-radius:6px;background:rgba(5,12,24,.5);font-size:9px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}.strategy-coin-metrics b{display:block;color:var(--text);font-size:10px;font-variant-numeric:tabular-nums}.strategy-coin-open{margin-top:6px;padding-top:6px;border-top:1px solid rgba(139,169,220,.09);font-size:9px;line-height:1.4;color:var(--muted)}.strategy-coin-unavailable{font-size:10px;color:var(--yellow);line-height:1.4}
+@media(max-width:520px){.strategy-statistics{padding:10px;margin-bottom:11px}.strategy-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.strategy-stat{padding:8px}.strategy-stat b{font-size:12px}.strategy-stat-note{font-size:9px}.strategy-coin-list{grid-template-columns:1fr}.strategy-coin-card{padding:8px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Професійний аналіз крипторинку</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
@@ -2046,6 +2047,7 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
   <div class="strategy-stat"><span>Загальний net · % від обороту</span><b data-stat="net_pnl_usdt">н/д</b></div>
   <div class="strategy-stat"><span>Середній net / угоду · % від номіналу</span><b data-stat="average_net_pnl_usdt">н/д</b></div>
  </div>
+ <details class="strategy-coin-details"><summary>Статистика за монетами</summary><div class="strategy-coin-list" data-stat-by-symbol><span class="strategy-coin-unavailable">Очікування серверних даних…</span></div></details>
  <div class="strategy-open-positions"><strong>Відкриті позиції · окремо</strong><div data-stat-open>Немає відкритих позицій</div></div>
  <p class="strategy-stat-note">Комісія 0,1% на вхід і вихід. Прослизання не оцінено. Просадка — послідовна крива угод, не портфель. Бектест — історична симуляція, не реальна прибутковість.</p>
 </div>
@@ -2070,6 +2072,7 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
   <div class="strategy-stat"><span>Загальний net · % від обороту</span><b data-stat="net_pnl_usdt">н/д</b></div>
   <div class="strategy-stat"><span>Середній net / угоду · % від номіналу</span><b data-stat="average_net_pnl_usdt">н/д</b></div>
  </div>
+ <details class="strategy-coin-details"><summary>Статистика за монетами</summary><div class="strategy-coin-list" data-stat-by-symbol><span class="strategy-coin-unavailable">Очікування серверних даних…</span></div></details>
  <div class="strategy-open-positions"><strong>Відкриті позиції · окремо</strong><div data-stat-open>Немає відкритих позицій</div></div>
  <p class="strategy-stat-note">Комісія 0,1% на вхід і вихід. Прослизання не оцінено. Просадка — послідовна крива угод, не портфель. Бектест — історична симуляція, не реальна прибутковість.</p>
 </div>
@@ -2094,6 +2097,7 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
   <div class="strategy-stat"><span>Загальний net · % від обороту</span><b data-stat="net_pnl_usdt">н/д</b></div>
   <div class="strategy-stat"><span>Середній net / угоду · % від номіналу</span><b data-stat="average_net_pnl_usdt">н/д</b></div>
  </div>
+ <details class="strategy-coin-details"><summary>Статистика за монетами</summary><div class="strategy-coin-list" data-stat-by-symbol><span class="strategy-coin-unavailable">Очікування серверних даних…</span></div></details>
  <div class="strategy-open-positions"><strong>Відкриті позиції · окремо</strong><div data-stat-open>Немає відкритих позицій</div></div>
  <p class="strategy-stat-note">Комісія 0,1% на вхід і вихід. Прослизання не оцінено. Просадка — послідовна крива угод, не портфель. Бектест — історична симуляція, не реальна прибутковість.</p>
 </div>
@@ -2937,19 +2941,22 @@ function renderStrategyStatistics(){
  const number=value=>value===null||value===undefined||value===''?null:(Number.isFinite(Number(value))?Number(value):null);
  const money=value=>{const n=number(value);return n===null?'н/д':(n>0?'+':'')+n.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})+' USDT'};
  const percent=value=>{const n=number(value);return n===null?'н/д':(n>0?'+':'')+n.toFixed(2).replace('.',',')+'%'};
+ const profitFactor=value=>value===null||value===undefined||value===''?'н/д':String(value);
  document.querySelectorAll('[data-strategy-statistics]').forEach(panel=>{
   const key=panel.dataset.strategyStatistics,source=sources[key],statistics=source?.statistics;
   const selector=panel.querySelector('[data-stat-window]'),windowKey=selector?.value||'365';
   const summary=statistics?.windows?.[windowKey];
   const set=(name,value)=>{const node=panel.querySelector('[data-stat="'+name+'"]');if(node)node.textContent=value;};
+  const coinList=panel.querySelector('[data-stat-by-symbol]');
   if(!statistics||statistics.available!==true||!summary){
    set('win_rate_pct','н/д');set('profit_factor','н/д');set('max_drawdown_pct','н/д');
    set('trade_count','н/д');set('net_pnl_usdt','н/д');set('average_net_pnl_usdt','н/д');
    const open=panel.querySelector('[data-stat-open]');if(open)open.textContent='Статистика недоступна: недостатньо синхронної історії.';
+   if(coinList)coinList.innerHTML='<span class="strategy-coin-unavailable">Немає достатньої синхронної історії для розрахунку.</span>';
    return;
   }
   set('win_rate_pct',percent(summary.win_rate_pct));
-  set('profit_factor',summary.profit_factor===null?'н/д':String(summary.profit_factor));
+  set('profit_factor',profitFactor(summary.profit_factor));
   set('max_drawdown_pct',percent(summary.max_drawdown_pct));
   set('trade_count',String(summary.trade_count??0));
   const total=money(summary.net_pnl_usdt),totalPct=percent(summary.net_return_pct_of_traded_notional);
@@ -2964,8 +2971,23 @@ function renderStrategyStatistics(){
    const pnlClass=pnl===null?'muted':pnl>=0?'green':'red';
    const entry=number(item.entry_price),mark=number(item.mark_price);
    const date=item.entry_timestamp?new Date(item.entry_timestamp).toLocaleDateString('uk-UA'):'—';
-   return '<div class="strategy-open-row"><span><b>'+escapeHtml(item.symbol||'—')+'</b> · вхід '+(entry===null?'н/д':entry.toLocaleString('uk-UA',{maximumFractionDigits:6}))+' · '+date+'</span><span class="'+pnlClass+'">'+pnlText+'</span></div>';
+   return '<div class="strategy-open-row"><span><b>'+escapeHtml(item.symbol||'—')+'</b> · вхід '+(entry===null?'н/д':entry.toLocaleString('uk-UA',{maximumFractionDigits:6}))+' · '+date+' · оцінка '+(mark===null?'н/д':mark.toLocaleString('uk-UA',{maximumFractionDigits:6}))+'</span><span class="'+pnlClass+'">'+pnlText+'</span></div>';
   }).join(''):'Немає відкритих позицій';
+  if(coinList){
+   const bySymbol=statistics.by_symbol&&typeof statistics.by_symbol==='object'?statistics.by_symbol:{};
+   const entries=Object.entries(bySymbol).sort((a,b)=>a[0].localeCompare(b[0]));
+   coinList.innerHTML=entries.length?entries.map(([symbol,item])=>{
+    if(item?.available!==true)return '<article class="strategy-coin-card"><div class="strategy-coin-head"><b>'+escapeHtml(symbol)+'</b><span class="strategy-coin-unavailable">недостатньо даних</span></div></article>';
+    const coin=item.windows?.[windowKey];
+    if(!coin)return '<article class="strategy-coin-card"><div class="strategy-coin-head"><b>'+escapeHtml(symbol)+'</b><span class="strategy-coin-unavailable">немає вікна</span></div></article>';
+    const coinOpen=Array.isArray(coin.open_positions)?coin.open_positions:[];
+    const openPnl=coinOpen.reduce((sum,position)=>sum+(number(position.unrealized_net_pnl_usdt_est)||0),0);
+    const openText=coinOpen.length?'Відкрита позиція · '+coinOpen.length+' · нереалізований net ≈ '+money(openPnl):'Відкрита позиція · немає';
+    const net=coin.net_pnl_usdt==null?'н/д':money(coin.net_pnl_usdt)+' · '+percent(coin.net_return_pct_of_traded_notional);
+    const avg=coin.average_net_pnl_usdt==null?'н/д':money(coin.average_net_pnl_usdt)+' · '+percent(coin.average_net_return_pct);
+    return '<article class="strategy-coin-card"><div class="strategy-coin-head"><b>'+escapeHtml(symbol)+'</b><span>'+String(coin.trade_count??0)+' угод</span></div><div class="strategy-coin-metrics"><span>Win rate<b>'+percent(coin.win_rate_pct)+'</b></span><span>Profit factor<b>'+profitFactor(coin.profit_factor)+'</b></span><span>Макс. просадка<b>'+percent(coin.max_drawdown_pct)+'</b></span><span>Загальний net<b>'+net+'</b></span><span>Середній net / угоду<b>'+avg+'</b></span><span>Завершені угоди<b>'+String(coin.trade_count??0)+'</b></span></div><div class="strategy-coin-open">'+openText+'</div></article>';
+   }).join(''):'<span class="strategy-coin-unavailable">Сервер не повернув розріз за монетами.</span>';
+  }
   const note=panel.querySelector('.strategy-stat-note');
   if(note)note.textContent='Вікно '+windowKey+' днів · комісія 0,1% на вхід і вихід · прослизання не оцінено. Просадка — послідовна крива угод, не портфель. Бектест — історична симуляція, не реальна прибутковість.';
  });
