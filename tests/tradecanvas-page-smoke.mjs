@@ -142,15 +142,15 @@ try {
   const indicatorConsoleErrors = [];
   page.on('console', message => { if (message.type() === 'error') indicatorConsoleErrors.push(message.text()); });
   try {
-    for (const type of ['rsi', 'kdj', 'obv', 'stochrsi', 'cci']) {
-      await page.locator('[data-chart-panel="' + type + '"]').click();
+    for (const type of ['rsi', 'macd', 'kdj', 'obv', 'stochrsi', 'cci']) {
+      const button = page.locator('[data-chart-panel="' + type + '"]');
+      const present = await page.evaluate(name => !!window.tradeCanvasIndicatorIds?.[name], type);
+      if (!present) {
+        if (await button.getAttribute('aria-pressed') === 'true') await button.click();
+        await button.click();
+      }
       await page.waitForFunction(name => !!window.tradeCanvasIndicatorIds?.[name], type, { timeout: 5000 });
     }
-    await page.waitForFunction(() =>
-      ['rsi', 'macd', 'kdj', 'obv', 'stochrsi', 'cci'].every(type => !!window.tradeCanvasIndicatorIds?.[type]),
-      null,
-      { timeout: 5000 }
-    );
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       ids: window.tradeCanvasIndicatorIds || {},
