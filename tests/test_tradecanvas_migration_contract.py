@@ -47,7 +47,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
             "chart.setSignalMarkers(markers)",
             "chart.setSignalMarkerStyle",
             "side==='LONG'?'long':side==='EXIT'?'short':side==='HOLD'?'neutral'",
-            "time=Number(signal.time)*1000,price=Number(signal.price)",
+            "time=Number(signal.time)*1000,price=Number(signal.candleClose??signal.price)",
             "strategySignalTimeframeMatches(state.activeStrategyId,interval)",
             "buildStrategySignalMarkers(coin,state.chartCandles,interval);applyChartMarkers();",
             "meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}",
