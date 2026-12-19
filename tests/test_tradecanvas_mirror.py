@@ -66,7 +66,19 @@ class TradeCanvasMirrorTests(unittest.TestCase):
     def test_tradecanvas_mirror_tracks_live_and_backfilled_binance_bars(self):
         self.assertIn("mirror.updateLastBar(mirrorBar)", HTML)
         self.assertIn("mirror.appendBar(mirrorBar)", HTML)
-        self.assertEqual(HTML.count("syncTradeCanvasMirrorHistory(merged)"), 2)
+        self.assertIn("syncTradeCanvasMirrorHistory(state.chartRaw)", HTML)
+        self.assertIn("syncTradeCanvasMirrorHistory(merged)", HTML)
+
+    def test_tradecanvas_scroll_and_signal_backfill_load_older_binance_history(self):
+        self.assertIn("async function loadOlderTradeCanvasHistory", HTML)
+        self.assertIn("function attachTradeCanvasHistoryLoader", HTML)
+        self.assertIn("chart.on('visibleRangeChange'", HTML)
+        self.assertIn("fetchOlderBinanceChartHistory(coin,interval,beforeOpenMs,historyStartMs,request,pageSize)", HTML)
+        self.assertIn("const chart=window.tradeCanvasMirrorChart", HTML)
+        ensure_start = HTML.index("async function ensureChartHistoryForSignals")
+        ensure_end = HTML.index("function rebuildActiveChartMarkers", ensure_start)
+        self.assertNotIn("!state.priceChart", HTML[ensure_start:ensure_end])
+        self.assertIn("syncTradeCanvasMirrorHistory(state.chartRaw)", HTML[ensure_start:ensure_end])
 
     def test_tradecanvas_is_primary_and_lightweight_is_hidden_fallback(self):
         self.assertIn('data-chart-engine="lightweight" hidden', HTML)
