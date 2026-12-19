@@ -3614,6 +3614,10 @@ function resizeTradeCanvasHost(){
  host.dataset.indicatorPanels=String(count);
  host.dataset.pricePaneHeight=String(priceHeight);
  host.dataset.indicatorPaneHeight=String(paneHeight);
+ if(!window.tradeCanvasHostResizeBound){
+  window.tradeCanvasHostResizeBound=true;
+  window.addEventListener('resize',()=>resizeTradeCanvasHost(),{passive:true});
+ }
 }
 function syncTradeCanvasIndicators(){
  const chart=window.tradeCanvasMirrorChart,bundle=window.TradeCanvasBundle;
