@@ -41,6 +41,15 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("strategySignalTimeframeMatches(state.activeStrategyId,interval)", HTML)
         self.assertIn("label:side+' · '+fmtPrice(price,source)", HTML)
 
+    def test_six_indicators_stack_in_tradecanvas_and_use_native_controls(self):
+        self.assertIn('function syncTradeCanvasIndicators()', HTML)
+        self.assertIn('bundle.registerKDJ(chart)', HTML)
+        self.assertIn("chart.addIndicator(type==='kdj'?'cspKdj':type)", HTML)
+        self.assertIn('chart.removeIndicator(current)', HTML)
+        self.assertIn('toolbar.settings', HTML)
+        self.assertIn('toolbar.indicators', HTML)
+        self.assertIn('body.tradecanvas-indicators-active #rsiPanel', HTML)
+
     def test_tradecanvas_mirror_tracks_live_and_backfilled_binance_bars(self):
         self.assertIn("mirror.updateLastBar(mirrorBar)", HTML)
         self.assertIn("mirror.appendBar(mirrorBar)", HTML)
