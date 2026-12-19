@@ -60,6 +60,7 @@ class TradeCanvasStepOneContractTests(unittest.TestCase):
         self.assertIn("height=480+count*128", HTML)
         self.assertIn("host.dataset.indicatorPanels=String(count)", HTML)
         self.assertIn("chart.setVisibleRange(firstTime,lastTime+visibleSpan*.55)", HTML)
+        self.assertIn("received.length-60", HTML)
         self.assertIn("chartOptions:{freePan:true}", HTML)
         self.assertIn("overflow:visible;border-radius:9px;background:#05070c", HTML)
 

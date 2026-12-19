@@ -3665,7 +3665,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   chart.setAutoScale(true);
   chart.fitContent();
   applyChartMarkers();
-  const first=Math.max(0,received.length-80);
+  const first=Math.max(0,received.length-60);
   const firstTime=Number(received[first].time),lastTime=Number(received.at(-1).time);
   const visibleSpan=Math.max(1,lastTime-firstTime);
   // Keep the newest candle just past the midpoint, with future space to its right.

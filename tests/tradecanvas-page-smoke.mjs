@@ -185,7 +185,7 @@ try {
   await page.evaluate(() => {
     const chart = window.tradeCanvasMirrorChart;
     const bars = chart.getData();
-    const firstTime = bars[Math.max(0, bars.length - 80)].time;
+    const firstTime = bars[Math.max(0, bars.length - 60)].time;
     const lastTime = bars.at(-1).time;
     const span = lastTime - firstTime;
     window.tradeCanvasViewportEvent = null;
