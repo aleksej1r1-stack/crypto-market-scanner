@@ -163,7 +163,7 @@ def _summarize(trades, open_positions, *, start_ms, end_ms, skipped):
         "end_at": _iso(end_ms),
         "trade_count": count,
         "win_rate_pct": len(winners) / count * 100.0 if count else None,
-        "profit_factor": sum(winners) / loss_total if loss_total else (None if count == 0 else "∞"),
+        "profit_factor": sum(winners) / loss_total if loss_total else ("∞" if sum(winners) > 0 else None),
         "max_drawdown_pct": max_drawdown * 100.0 if count else None,
         "gross_pnl_usdt": gross if count else None,
         "fees_usdt": fees if count else None,
