@@ -78,7 +78,8 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("function showLegacyChartFallback()", HTML)
 
     def test_tradecanvas_mirror_does_not_replace_the_live_chart_on_failure(self):
-        self.assertIn("поточний графік не змінено", HTML)
+        self.assertIn("показано резервний Lightweight Charts", HTML)
+        self.assertIn("function showLegacyChartFallback()", HTML)
         self.assertIn("if(request===state.chartRequest){destroyTradeCanvasMirror()", HTML)
         self.assertIn("function destroyTradeCanvasMirror()", HTML)
 
