@@ -3544,6 +3544,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
    widget.destroy();return false;
   }
   window.tradeCanvasMirrorWidget=widget;window.tradeCanvasMirrorChart=chart;
+  applyChartMarkers();
   chart.fitContent();
   const first=Math.max(0,received.length-80);
   chart.setVisibleRange(Number(received[first].time),Number(received.at(-1).time));
