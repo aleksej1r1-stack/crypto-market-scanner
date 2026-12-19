@@ -525,6 +525,7 @@ function attachSmoothWheelZoom(host, chart) {
     if (!(span > 0)) return;
 
     event.preventDefault();
+    event.stopPropagation();
     let delta = event.deltaY;
     if (event.deltaMode === 1) delta *= 16;
     else if (event.deltaMode === 2) delta *= Math.max(1, host.clientHeight);
