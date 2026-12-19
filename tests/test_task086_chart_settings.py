@@ -50,6 +50,17 @@ class Task086ChartSettingsTests(unittest.TestCase):
         self.assertIn("if(!strategySignalTimeframeMatches(state.activeStrategyId,interval))return [];", HTML)
         self.assertIn("classic_4h:'4h',swing:'1d',scalping:'30m'", HTML)
 
+
+    def test_existing_strategy_indicator_defaults_are_preserved_before_customization(self):
+        self.assertIn("chartSettingsHasSaved", HTML)
+        self.assertIn("syncChartSettingsToggles(chartSettingsHasSaved)", HTML)
+        self.assertIn("function syncChartSettingsToggles(useSaved=chartSettingsHasSaved)", HTML)
+        self.assertIn("else{const source=b||pb;if(source)c.enabled=source.getAttribute('aria-pressed')==='true'}", HTML)
+
+    def test_line_chart_live_updates_use_line_series_value_shape(self):
+        self.assertIn("if(state.candleSeries.__chartLineMode)state.candleSeries.update({time:candle.time,value:candle.close})", HTML)
+        self.assertIn("if(state.candleSeries?.__chartLineMode)state.candleSeries.update({time,value:candle.close})", HTML)
+
     def test_exactly_one_inline_application_script(self):
         inline = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", HTML, flags=re.I)
         self.assertEqual(len(inline), 1)
