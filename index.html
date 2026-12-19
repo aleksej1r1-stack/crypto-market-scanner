@@ -3268,12 +3268,32 @@ function resizeChartPanels(){
  if(state.chartResizeFrame)cancelAnimationFrame(state.chartResizeFrame);
  state.chartResizeFrame=requestAnimationFrame(()=>{
   state.chartResizeFrame=null;
-  const targets=[['priceChart','priceChart'],['rsiChart','rsiChart'],['macdChart','macdChart'],['adxChart','adxChart'],...Object.entries({kdj:'kdjChart',obv:'obvChart',stochrsi:'stochrsiChart',cci:'cciChart'}).map(([type,id])=>[id,'extraCharts.'+type])];
-  for(const [id,key] of targets){
-   const chart=key.startsWith('extraCharts.')?state.extraCharts[key.slice(11)]:state[key],el=$(id),width=Math.floor(el?.getBoundingClientRect().width||el?.clientWidth||0),height=Math.floor(el?.getBoundingClientRect().height||el?.clientHeight||0),size=width+'x'+height;
-   if(chart&&width>0&&height>0&&state.chartWidths[id]!==size){chart.applyOptions({width,height});state.chartWidths[id]=size;}
-  }
-  syncIndicatorPriceScaleWidths();syncSharedTimeAxisVisibility();syncRsiChartToPrice();syncMacdChartToPrice();syncExtraChartToPrice();
+  const price=state.priceChart,range=price?.timeScale().getVisibleLogicalRange(),wasSyncing=state.chartSyncing;
+  state.chartSyncing=true;
+  try{
+   const targets=[['priceChart','priceChart'],['rsiChart','rsiChart'],['macdChart','macdChart'],['adxChart','adxChart'],...Object.entries({kdj:'kdjChart',obv:'obvChart',stochrsi:'stochrsiChart',cci:'cciChart'}).map(([type,id])=>[id,'extraCharts.'+type])];
+   for(const [id,key] of targets){
+    const chart=key.startsWith('extraCharts.')?state.extraCharts[key.slice(11)]:state[key],el=$(id),width=Math.floor(el?.getBoundingClientRect().width||el?.clientWidth||0),height=Math.floor(el?.getBoundingClientRect().height||el?.clientHeight||0),size=width+'x'+height;
+    if(chart&&width>0&&height>0&&state.chartWidths[id]!==size){chart.applyOptions({width,height});state.chartWidths[id]=size;}
+   }
+   syncIndicatorPriceScaleWidths();syncSharedTimeAxisVisibility();syncRsiChartToPrice();syncMacdChartToPrice();syncExtraChartToPrice();
+   if(range&&state.priceChart===price)for(const chart of state.chartTimeScaleCharts||[])try{chart.timeScale().setVisibleLogicalRange(range)}catch(error){console.warn('Preserve chart viewport after resize:',error)}
+  }finally{state.chartSyncing=wasSyncing;}
+ });
+}
+function runWithPreservedChartViewport(action){
+ const price=state.priceChart,range=price?.timeScale().getVisibleLogicalRange(),wasSyncing=state.chartSyncing;
+ state.chartSyncing=true;
+ try{action()}finally{state.chartSyncing=wasSyncing;}
+ if(!price||!range)return;
+ requestAnimationFrame(()=>{
+  if(state.priceChart!==price)return;
+  resizeChartPanels();
+  requestAnimationFrame(()=>{
+   if(state.priceChart!==price)return;
+   const previous=state.chartSyncing;state.chartSyncing=true;
+   try{for(const chart of state.chartTimeScaleCharts||[])try{chart.timeScale().setVisibleLogicalRange(range)}catch(error){console.warn('Preserve chart viewport after indicator toggle:',error)}}finally{state.chartSyncing=previous;}
+  });
  });
 }
 function observeChartPanels(){
@@ -3387,21 +3407,23 @@ function renderExtraChart(type){
  const candles=state.chartCandles,times=candles.map(c=>c.time),chart=LightweightCharts.createChart(el,chartOptions(el,120));state.extraCharts[type]=chart;addChartTimeAnchor(chart,times);
  const defs=calculateExtraIndicatorValues(type,candles,state.chartRaw);
  state.extraIndicatorSeriesByType[type]=defs.map(item=>{const series=chart.addLineSeries({color:item.color,lineWidth:2,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false});series.setData(chartSeriesLineData(times,item.values));return series;});
- chart.timeScale().fitContent();syncChartTimeScales([state.priceChart,chart]);
+ const priceRange=state.priceChart?.timeScale().getVisibleLogicalRange();if(priceRange)try{chart.timeScale().setVisibleLogicalRange(priceRange)}catch(error){console.warn('Seed indicator viewport:',error)}syncChartTimeScales([state.priceChart,chart]);
  requestAnimationFrame(()=>{if(state.extraCharts[type]!==chart)return;const w=el.clientWidth||600,h=el.clientHeight||120;chart.applyOptions({width:w,height:h});syncIndicatorPriceScaleWidths();syncSharedTimeAxisVisibility();syncExtraChartToPrice(type);});
  caption.textContent=({kdj:'KDJ (9, 3, 3) · K / D / J',obv:'OBV · баланс обсягу',stochrsi:'StochRSI (14) · шкала 0–100',cci:'CCI (20) · товарний індекс'})[type]||type.toUpperCase();
 }
 function selectChartPanel(type){
  if(!['macd','rsi','kdj','obv','stochrsi','cci'].includes(type))return;
- const button=document.querySelector('[data-chart-panel="'+type+'"]');if(!button)return;
- const enabled=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(enabled));
- if(type==='macd'||type==='rsi'){
-  const toggle=document.querySelector('[data-indicator="'+type+'"]');if(toggle)toggle.setAttribute('aria-pressed',String(enabled));
-  const all=readIndicatorPreferences(),current=all[state.activeStrategyId]||{};current[type]=enabled;all[state.activeStrategyId]=current;try{localStorage.setItem('csp_chart_indicators_v2',JSON.stringify(all))}catch(_){}
- }else{
-  try{const all=JSON.parse(localStorage.getItem('csp_chart_panels_v1')||'{}');all[state.activeStrategyId]=all[state.activeStrategyId]||{};all[state.activeStrategyId][type]=enabled;localStorage.setItem('csp_chart_panels_v1',JSON.stringify(all))}catch(_){}
- }
- playCoinClick();syncLowerIndicatorPanelVisibility();syncIndicatorVisibility(false);resizeChartPanels();
+ runWithPreservedChartViewport(()=>{
+  const button=document.querySelector('[data-chart-panel="'+type+'"]');if(!button)return;
+  const enabled=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(enabled));
+  if(type==='macd'||type==='rsi'){
+   const toggle=document.querySelector('[data-indicator="'+type+'"]');if(toggle)toggle.setAttribute('aria-pressed',String(enabled));
+   const all=readIndicatorPreferences(),current=all[state.activeStrategyId]||{};current[type]=enabled;all[state.activeStrategyId]=current;try{localStorage.setItem('csp_chart_indicators_v2',JSON.stringify(all))}catch(_){}
+  }else{
+   try{const all=JSON.parse(localStorage.getItem('csp_chart_panels_v1')||'{}');all[state.activeStrategyId]=all[state.activeStrategyId]||{};all[state.activeStrategyId][type]=enabled;localStorage.setItem('csp_chart_panels_v1',JSON.stringify(all))}catch(_){}
+  }
+  playCoinClick();syncLowerIndicatorPanelVisibility();syncIndicatorVisibility(false);resizeChartPanels();
+ });
 }
 function clearChartForPendingLoad(){
  state.chartRequest++;state.chartTimeScaleCharts=[];state.chartCrosshairCharts=[];state.chartCrosshairSyncing=false;state.chartTimeAnchors=new Map();state.chartAnchorSignature=null;state.sharedTimeAxisChart=null;
@@ -3758,7 +3780,7 @@ document.addEventListener('click',event=>{
 });
 const indicatorMenuToggle=$('indicatorMenuToggle'),indicatorMenu=$('indicatorMenu');
 if(indicatorMenuToggle&&indicatorMenu)indicatorMenuToggle.addEventListener('click',()=>{indicatorMenu.hidden=!indicatorMenu.hidden;indicatorMenuToggle.setAttribute('aria-expanded',String(!indicatorMenu.hidden));playCoinClick()});
-document.querySelectorAll('[data-indicator]').forEach(el=>el.addEventListener('click',()=>{const preserveViewport=el.dataset.indicator==='strategySignals'&&state.priceChart?state.priceChart.timeScale().getVisibleLogicalRange():null,chartBeforeToggle=state.priceChart;el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');if(el.dataset.indicator==='rsi'||el.dataset.indicator==='macd'){const panelToggle=document.querySelector('[data-chart-panel="'+el.dataset.indicator+'"]');if(panelToggle)panelToggle.setAttribute('aria-pressed',el.getAttribute('aria-pressed'));syncLowerIndicatorPanelVisibility();}playCoinClick();syncIndicatorVisibility(true);if(preserveViewport)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.priceChart===chartBeforeToggle)try{state.priceChart.timeScale().setVisibleLogicalRange(preserveViewport)}catch(_){}}))}));
+document.querySelectorAll('[data-indicator]').forEach(el=>el.addEventListener('click',()=>runWithPreservedChartViewport(()=>{el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');if(el.dataset.indicator==='rsi'||el.dataset.indicator==='macd'){const panelToggle=document.querySelector('[data-chart-panel="'+el.dataset.indicator+'"]');if(panelToggle)panelToggle.setAttribute('aria-pressed',el.getAttribute('aria-pressed'));syncLowerIndicatorPanelVisibility();}playCoinClick();syncIndicatorVisibility(true)})));
 document.querySelectorAll('.compact-accordion>summary').forEach(el=>el.addEventListener('click',()=>playCoinClick()));
 ['price','info','data'].forEach(tab=>{const button=$('coin-tab-'+tab);if(button)button.addEventListener('click',()=>{setCoinScreenTab(tab);playCoinClick()});});
 $('soundToggle').addEventListener('click',()=>{
