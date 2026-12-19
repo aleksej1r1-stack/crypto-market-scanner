@@ -48,7 +48,7 @@ class Task085IndicatorToggleViewportTests(unittest.TestCase):
         self.assertIn("state.chartSyncing=true", resize)
         self.assertIn("setVisibleLogicalRange(range)", resize)
         self.assertIn("state.chartTimeScaleCharts", resize)
-        self.assertIn("finally{state.chartSyncing=wasSyncing}", resize)
+        self.assertIn("finally{state.chartSyncing=wasSyncing;}", resize)
 
     def test_new_extra_panel_inherits_price_range_instead_of_fitting_content(self):
         render = function_body("renderExtraChart")
