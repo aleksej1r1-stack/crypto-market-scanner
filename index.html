@@ -3524,7 +3524,7 @@ function mountTradeCanvasMirror(coin,interval,candles){
   const mismatch=indices.some(index=>{
    const expected=candles[index],actual=received[index];
    return !actual||Number(actual.time)!==Number(expected.time)||
-    ['open','high','low','close'].some(key=>Number(actual[key])!==Number(expected[key]));
+    ['open','high','low','close','volume'].some(key=>Number(actual[key]||0)!==Number(expected[key]||0));
   });
   const zone=chart.getTimeZone();
   if(audit)audit.textContent=mismatch?
@@ -3545,7 +3545,7 @@ function binanceKlineToChartCandle(row){
     high<Math.max(open,close,low)||low>Math.min(open,close,high)){
   throw Error('Binance Spot OHLC не пройшов перевірку цілісності');
  }
- return{time:Math.floor(openTime/1000),open,high,low,close};
+ return{time:Math.floor(openTime/1000),open,high,low,close,volume:Number(row[5])||0};
 }
 function signalPriceMatchesCandle(signalPrice,candleClose){
  const signal=Number(signalPrice),close=Number(candleClose);
