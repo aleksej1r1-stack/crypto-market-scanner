@@ -65,7 +65,7 @@ try {
   await page.mouse.move(plotBounds.x + plotBounds.width / 2, plotBounds.y + plotBounds.height / 2);
   for (let tick = 0; tick < 12; tick++) await page.mouse.wheel(0, -120);
   await page.waitForTimeout(500);
-  await page.evaluate(() => { window.__tradeCanvasWheelProbe.afterWheelIn = window.__tradeCanvasWheelProbe.chart.getVisibleTimeRange(); window.__tradeCanvasWheelProbe.wheelObserved = window.__wheelObserved; window.__tradeCanvasWheelProbe.wheelPrevented = window.__wheelPrevented; });
+  await page.evaluate(() => { window.__tradeCanvasWheelProbe.afterWheelIn = window.__tradeCanvasWheelProbe.chart.getVisibleTimeRange(); window.__tradeCanvasWheelProbe.wheelObserved = window.__wheelObserved; window.__tradeCanvasWheelProbe.wheelPrevented = window.__wheelPrevented; window.__tradeCanvasWheelProbe.viewportDebug = { rect: window.__tradeCanvasWheelProbe.chart.viewport?.getState?.().chartRect, barWidth: window.__tradeCanvasWheelProbe.chart.viewport?.getState?.().barWidth, visibleRange: window.__tradeCanvasWheelProbe.chart.viewport?.getState?.().visibleRange }; });
   for (let tick = 0; tick < 12; tick++) await page.mouse.wheel(0, 120);
   await page.waitForTimeout(500);
   const result = await page.evaluate(async () => {
@@ -108,6 +108,7 @@ try {
       wheelZoomedOut,
       wheelObserved: probe.wheelObserved,
       wheelPrevented: probe.wheelPrevented,
+      viewportDebug: probe.viewportDebug,
       hostChildren: host.childElementCount,
       hostHeight: host.getBoundingClientRect().height
     };
@@ -136,7 +137,7 @@ try {
   assert.ok(result.rangeEvents > 0);
   assert.ok(result.wheelObserved > 0, `Chromium should dispatch real wheel input to the chart; target=${JSON.stringify(wheelTarget)}`);
   assert.ok(result.wheelPrevented > 0, `TradeCanvas smooth zoom handler should consume the chart wheel event; target=${JSON.stringify(wheelTarget)}`);
-  assert.equal(result.wheelZoomedIn, true, `desktop mouse wheel should zoom in; target=${JSON.stringify(wheelTarget)} before=${JSON.stringify(result.wheelRangeBefore)} after=${JSON.stringify(result.wheelRangeAfter)}`);
+  assert.equal(result.wheelZoomedIn, true, `desktop mouse wheel should zoom in; target=${JSON.stringify(wheelTarget)} before=${JSON.stringify(result.wheelRangeBefore)} after=${JSON.stringify(result.wheelRangeAfter)} viewport=${JSON.stringify(result.viewportDebug)}`);
   assert.equal(result.wheelZoomedOut, true, `desktop mouse wheel should zoom out; afterIn=${JSON.stringify(result.wheelRangeAfter)} afterOut=${JSON.stringify(result.wheelRangeAfterZoomOut)}`);
   assert.equal(result.hasSettingsButton, true);
   assert.equal(result.hasIndicatorsButton, true);
