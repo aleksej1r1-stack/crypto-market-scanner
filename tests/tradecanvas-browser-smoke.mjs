@@ -8,7 +8,7 @@ try {
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.setContent('<!doctype html><html><body style="margin:0;background:#05070c"><div id="chart" style="width:1100px;height:620px"></div></body></html>');
   await page.addScriptTag({ path: 'dist/tradecanvas.bundle.js' });
-  const result = await page.evaluate(async () => {
+  const setup = await page.evaluate(async () => {
     const host = document.querySelector('#chart');
     const widget = new window.TradeCanvasBundle.ChartWidget(host, {
       symbol: 'BTCUSDT',
