@@ -141,8 +141,11 @@ try {
   }));
 
   assert.equal(result.timeZone, 'Europe/Prague');
-  assert.match(result.audit, /OHLCV без розбіжностей/);
-  assert.match(result.audit, /Europe\/Prague/);
+  assert.equal(result.toolbarEnabled, false);
+  assert.equal(result.settingsEnabled, false);
+  assert.equal(result.indicatorLegendEnabled, false);
+  assert.equal(result.ukLocaleAvailable, true);
+  assert.equal(result.nativeToolbarHidden, true);
   assert.equal(result.bars.length, fourHourRows.length);
   for (let index = 0; index < fourHourRows.length; index++) {
     const row = fourHourRows[index];
@@ -191,7 +194,6 @@ try {
     const diagnostics = await page.evaluate(() => ({
       ids: window.tradeCanvasIndicatorIds || {},
       buttons: Object.fromEntries(['rsi','macd','kdj','obv','stochrsi','cci'].map(type => [type, document.querySelector('[data-chart-panel="' + type + '"]')?.getAttribute('aria-pressed')])),
-      audit: document.querySelector('#tradeCanvasAudit')?.textContent || ''
     }));
     console.error('TradeCanvas indicator diagnostics', JSON.stringify(diagnostics), indicatorConsoleErrors.join(' | '));
     throw error;
@@ -275,6 +277,7 @@ try {
       scrollWidth: host.scrollWidth, height: host.getBoundingClientRect().height,
       settingsWidth: settings.getBoundingClientRect().width,
       settingsScrollWidth: settings.scrollWidth,
+      nativeToolbarHidden: [...host.querySelectorAll('[data-tcw-part~="toolbar"]')].every(node => getComputedStyle(node).display === 'none'),
       sidebarWidth: sidebar ? sidebar.getBoundingClientRect().width : null
     };
   });
