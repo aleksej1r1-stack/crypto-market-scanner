@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ headless: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.setContent('<!doctype html><html><body style="margin:0;background:#05070c"><div id="chart" style="width:1100px;height:620px"></div></body></html>');
+  await page.addScriptTag({ path: 'dist/tradecanvas.bundle.js' });
+  const result = await page.evaluate(async () => {
+    const host = document.querySelector('#chart');
+    const widget = new window.TradeCanvasBundle.ChartWidget(host, {
+      symbol: 'BTCUSDT',
+      timeframe: '4h',
+      theme: 'dark',
+      features: {
+        'toolbar.symbol': false,
+        'toolbar.symbolInfo': false,
+        'toolbar.timeframes': false,
+        'toolbar.timeframeMenu': false
+      }
+    });
+    const chart = widget.getChart();
+    chart.setTimeZone('Europe/Prague');
+    const base = Date.UTC(2026, 11, 19, 0, 0, 0);
+    const bars = Array.from({ length: 5 }, (_, i) => ({
+      time: base + i * 4 * 60 * 60 * 1000,
+      open: 90000 + i * 100,
+      high: 90200 + i * 100,
+      low: 89900 + i * 100,
+      close: 90100 + i * 100,
+      volume: 12 + i
+    }));
+    widget.setData(bars);
+    chart.setDataTimeframe('4h');
+    const signal = {
+      id: 'smoke-long',
+      time: bars[2].time,
+      price: bars[2].close,
+      direction: 'long',
+      confidence: 1,
+      source: 'browser-smoke'
+    };
+    chart.setSignalMarkerStyle({longColor:'#32e0a1',shortColor:'#ff647f',neutralColor:'#79adff',arrowSize:12,showLabel:true,showConfidence:false});
+    chart.setSignalMarkers([signal,{id:'smoke-exit',time:bars[3].time,price:bars[3].close,direction:'short',confidence:1,source:'browser-smoke'},{id:'smoke-hold',time:bars[4].time,price:bars[4].close,direction:'neutral',confidence:1,source:'browser-smoke'}]);
+    let rangeEvents = 0;
+    chart.on('visibleRangeChange', () => { rangeEvents++; });
+    chart.fitContent();
+    chart.setVisibleRange(bars[1].time, bars[4].time);
+    chart.prependBars([{
+      time: base - 4 * 60 * 60 * 1000,
+      open: 89900, high: 90100, low: 89800, close: 90000, volume: 11
+    }]);
+    chart.updateLastBar({ ...bars[4], close: bars[4].close + 25 });
+    chart.appendBar({
+      time: base + 5 * 4 * 60 * 60 * 1000,
+      open: 90500, high: 90700, low: 90400, close: 90600, volume: 18
+    });
+    window.TradeCanvasBundle.registerKDJ(chart);
+    const indicatorIds = ['rsi', 'macd', 'obv', 'stochrsi', 'cci'].map(id => chart.addIndicator(id));
+    indicatorIds.push(chart.addIndicator('cspKdj'));
+    if (indicatorIds.some(id => !id)) throw new Error('TradeCanvas failed to add one of the six requested indicators');
+    for (const id of indicatorIds) chart.removeIndicator(id);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const data = chart.getData();
+    const markers = chart.getSignalMarkers();
+    const output = {
+      timeZone: chart.getTimeZone(),
+      data,
+      markers,
+      indicatorIds,
+      hasSettingsButton: !!host.querySelector('[data-tcw-part~="toolbar.settings"]'),
+      hasIndicatorsButton: !!host.querySelector('[data-tcw-part~="toolbar.indicators"]'),
+      rangeEvents,
+      hostChildren: host.childElementCount,
+      hostHeight: host.getBoundingClientRect().height
+    };
+    widget.destroy();
+    return output;
+  });
+  assert.equal(result.timeZone, 'Europe/Prague');
+  assert.equal(result.data.length, 7);
+  for (let i = 0; i < 5; i++) {
+    for (const key of ['time', 'open', 'high', 'low', 'close', 'volume']) {
+      let expected = [
+        Date.UTC(2026, 11, 19, 0, 0, 0) + i * 4 * 60 * 60 * 1000,
+        90000 + i * 100, 90200 + i * 100, 89900 + i * 100, 90100 + i * 100, 12 + i
+      ][['time', 'open', 'high', 'low', 'close', 'volume'].indexOf(key)];
+      if (i === 4 && key === 'close') expected += 25;
+      assert.equal(Number(result.data[i + 1][key]), Number(expected), `bar ${i} ${key}`);
+    }
+  }
+  assert.equal(result.markers.length, 3);
+  assert.equal(result.markers[0].time, result.data[3].time);
+  assert.equal(result.indicatorIds.length, 6);
+  assert.equal(result.data.length, 7);
+  assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
+  assert.equal(result.data.at(-1).close, 90600);
+  assert.ok(result.rangeEvents > 0);
+  assert.equal(result.hasSettingsButton, true);
+  assert.equal(result.hasIndicatorsButton, true);
+  assert.ok(result.hostChildren > 0 && result.hostHeight > 0);
+  assert.deepEqual(pageErrors, []);
+  console.log('TradeCanvas Chromium smoke test passed: OHLCV, millisecond timestamps, Europe/Prague, signal markers, rendered widget.');
+} finally {
+  await browser.close();
+}

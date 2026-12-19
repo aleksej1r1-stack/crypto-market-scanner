@@ -17,6 +17,8 @@ on:
       - "historical_data.py"
       - "audit_historical_coverage.py"
       - "tests/**"
+      - "package.json"
+      - "src/tradecanvas-entry.js"
       - ".github/workflows/tests.yml"
       - ".github/workflows/ai_market.yml"
       - ".github/workflows/market_refresh_watchdog.yml"
@@ -40,6 +42,8 @@ on:
       - "historical_data.py"
       - "audit_historical_coverage.py"
       - "tests/**"
+      - "package.json"
+      - "src/tradecanvas-entry.js"
       - ".github/workflows/tests.yml"
       - ".github/workflows/market_refresh_watchdog.yml"
       - ".github/workflows/ai_market.yml"
@@ -50,9 +54,25 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install and bundle TradeCanvas for the static site
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:tradecanvas
+          test -s dist/tradecanvas.bundle.js
+          node --input-type=module -e "import { Chart, IndicatorBase, IndicatorValueMap } from '@tradecanvas/chart'; import { ChartWidget } from '@tradecanvas/chart/widget'; for (const name of ['getData','setData','setDataTimeframe','setTimeZone','getTimeZone','setSignalMarkers','addIndicator','removeIndicator','updateLastBar','appendBar','prependBars','setVisibleRange','getVisibleTimeRange','fitContent','on']) if (typeof Chart.prototype[name] !== 'function') throw new Error('Missing TradeCanvas Chart API: ' + name); for (const name of ['getChart','setData','destroy']) if (typeof ChartWidget.prototype[name] !== 'function') throw new Error('Missing TradeCanvas ChartWidget API: ' + name); if (typeof IndicatorBase !== 'function' || typeof IndicatorValueMap !== 'function') throw new Error('TradeCanvas custom indicator API missing');  console.log('TradeCanvas and Lightweight Charts APIs verified')"
+      - name: Install Chromium for TradeCanvas browser verification
+        run: npx playwright install --with-deps chromium
+      - name: Verify TradeCanvas in Chromium
+        run: npm run test:tradecanvas-browser
+      - name: Verify the full dashboard TradeCanvas integration in Chromium
+        run: node tests/tradecanvas-page-smoke.mjs
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

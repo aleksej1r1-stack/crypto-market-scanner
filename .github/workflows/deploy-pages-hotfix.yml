@@ -21,6 +21,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Build TradeCanvas static bundle
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:tradecanvas
+          test -s dist/tradecanvas.bundle.js
       - name: Validate dashboard JavaScript
         run: |
           python - <<'PY'
