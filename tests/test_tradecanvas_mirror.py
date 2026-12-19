@@ -46,6 +46,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn('bundle.registerKDJ(chart)', HTML)
         self.assertIn("chart.addIndicator(type==='kdj'?'cspKdj':type)", HTML)
         self.assertIn('chart.removeIndicator(current)', HTML)
+        self.assertIn('syncIndicatorVisibility(true);syncTradeCanvasIndicators();', HTML)
         self.assertIn('toolbar.settings', HTML)
         self.assertIn('toolbar.indicators', HTML)
         self.assertIn('body.tradecanvas-indicators-active #rsiPanel', HTML)
