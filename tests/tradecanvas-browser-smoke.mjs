@@ -53,7 +53,7 @@ try {
     const beforeWheel = chart.getVisibleTimeRange();
     const plotCanvas = host.querySelector('canvas');
     if (!plotCanvas) throw new Error('TradeCanvas plot canvas was not rendered');
-    plotCanvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -60, deltaMode: 0, bubbles: true, cancelable: true }));
+    plotCanvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -60, deltaMode: 0, ctrlKey: true, bubbles: true, cancelable: true }));
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const afterWheel = chart.getVisibleTimeRange();
     const wheelZoomedIn = !!beforeWheel && !!afterWheel && (afterWheel.to - afterWheel.from) < (beforeWheel.to - beforeWheel.from);
@@ -108,7 +108,7 @@ try {
   assert.equal(result.data[0].time, Date.UTC(2026, 11, 18, 20, 0, 0));
   assert.equal(result.data.at(-1).close, 90600);
   assert.ok(result.rangeEvents > 0);
-  assert.equal(result.wheelZoomedIn, true, 'desktop mouse wheel should smoothly zoom the chart in');
+  assert.equal(result.wheelZoomedIn, true, 'desktop Ctrl+mouse wheel should zoom the chart in');
   assert.equal(result.hasSettingsButton, true);
   assert.equal(result.hasIndicatorsButton, true);
   assert.ok(result.hostChildren > 0 && result.hostHeight > 0);
