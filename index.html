@@ -3206,7 +3206,7 @@ async function loadOlderTradeCanvasHistory(chart,coin,interval,request){
   if(request===state.chartRequest){
    state.chartHistoryLoading=false;
    requestAnimationFrame(()=>{state.chartHistorySuppress=false;});
-   if(state.activeStrategyId!=='scalping')ensureChartHistoryForSignals();
+   ensureChartHistoryForSignals();
   }
  }
 }
@@ -3318,7 +3318,7 @@ function rebuildActiveChartMarkers(){
  if(!Array.isArray(state.chartCandles)||!state.chartCandles.length||state.chartCoin!==state.selected)return 0;
  state.chartSignalMarkers=buildStrategySignalMarkers(state.selected,state.chartCandles,state.chartLoadedInterval||state.chartInterval);
  applyChartMarkers();
- if(state.activeStrategyId!=='scalping'&&(state.chartSignalMarkers.length||earliestStrategySignalTimeMs(state.selected,state.chartLoadedInterval||state.chartInterval)!=null))ensureChartHistoryForSignals();
+ if(state.chartSignalMarkers.length||earliestStrategySignalTimeMs(state.selected,state.chartLoadedInterval||state.chartInterval)!=null)ensureChartHistoryForSignals();
  return state.chartSignalMarkers.length;
 }
 function syncLowerIndicatorPanelVisibility(){
@@ -3688,6 +3688,7 @@ async function loadTradeCanvasPrimary(){
   const mounted=await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request);
   if(request!==state.chartRequest)return;
   if(!mounted||!window.tradeCanvasMirrorChart)throw Error('TradeCanvas не пройшов перевірку Binance OHLCV та Europe/Prague');
+  rebuildActiveChartMarkers();
   const chart=window.tradeCanvasMirrorChart;
   chart.fitContent();
   const firstVisible=Math.max(0,state.chartRaw.length-80);

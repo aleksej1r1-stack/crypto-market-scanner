@@ -70,6 +70,10 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("syncTradeCanvasMirrorHistory(merged)", HTML)
 
     def test_tradecanvas_scroll_and_signal_backfill_load_older_binance_history(self):
+        rebuild_start = HTML.index("function rebuildActiveChartMarkers")
+        rebuild_end = HTML.index("function syncLowerIndicatorPanelVisibility", rebuild_start)
+        self.assertNotIn("activeStrategyId!=='scalping'", HTML[rebuild_start:rebuild_end])
+        self.assertIn("rebuildActiveChartMarkers();\n  const chart=window.tradeCanvasMirrorChart", HTML)
         self.assertIn("async function loadOlderTradeCanvasHistory", HTML)
         self.assertIn("function attachTradeCanvasHistoryLoader", HTML)
         self.assertIn("chart.on('visibleRangeChange'", HTML)
