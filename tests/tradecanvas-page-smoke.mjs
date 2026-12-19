@@ -46,6 +46,7 @@ const makeRows = (count, step, last) => Array.from({ length: count }, (_, index)
   ];
 });
 const fourHourRows = makeRows(260, intervalMs, lastOpen);
+const olderFourHourRows = makeRows(1000, intervalMs, Number(fourHourRows[0][0]) - intervalMs);
 const dayMs = 24 * 60 * 60 * 1000;
 const dailyRows = makeRows(260, dayMs, Math.floor(now / dayMs) * dayMs - dayMs);
 const signalState = {
@@ -81,8 +82,9 @@ try {
     body: JSON.stringify(scannerData)
   }));
   await page.route('https://data-api.binance.vision/api/v3/klines?*', route => {
-    const interval = new URL(route.request().url()).searchParams.get('interval');
-    const rows = interval === '1d' ? dailyRows : fourHourRows;
+    const url = new URL(route.request().url());
+    const interval = url.searchParams.get('interval');
+    const rows = url.searchParams.has('startTime') ? olderFourHourRows : interval === '1d' ? dailyRows : fourHourRows;
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
   });
   if (typeof page.routeWebSocket === 'function') {
@@ -158,6 +160,20 @@ try {
     console.error('TradeCanvas indicator diagnostics', JSON.stringify(diagnostics), indicatorConsoleErrors.join(' | '));
     throw error;
   }
+  await page.evaluate(() => {
+    const bars = window.tradeCanvasMirrorChart.getData();
+    window.tradeCanvasMirrorChart.setVisibleRange(bars[0].time, bars[30].time);
+  });
+  await page.waitForFunction(() => window.tradeCanvasMirrorChart?.getData?.().length === 1260, null, { timeout: 15000 });
+  const history = await page.evaluate(() => ({
+    firstTime: window.tradeCanvasMirrorChart.getData()[0].time,
+    count: window.tradeCanvasMirrorChart.getData().length,
+    markers: window.tradeCanvasMirrorChart.getSignalMarkers().length
+  }));
+  assert.equal(history.count, 1260);
+  assert.equal(history.firstTime, olderFourHourRows[0][0]);
+  assert.equal(history.markers, 3);
+
   await page.locator('#chartSettingsToggle').click();
   await page.locator('#chartSettingsToggle').click();
   await page.setViewportSize({ width: 390, height: 844 });
