@@ -14,7 +14,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn('id="tradeCanvasMirror"', HTML)
 
     def test_all_three_active_strategies_mount_the_same_binance_payload(self):
-        self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,candles,raw,request)"), 3)
+        self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request)"), 3)
         self.assertIn("async function loadCandlestickChart()", HTML)
         self.assertIn("async function loadSwingCandlestickChart()", HTML)
         self.assertIn("async function loadScalpingCandlestickChart()", HTML)
