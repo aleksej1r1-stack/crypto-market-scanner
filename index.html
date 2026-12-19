@@ -1958,7 +1958,40 @@ body{
 body.tradecanvas-primary .chart-engine-comparison,body.tradecanvas-fallback .chart-engine-comparison{grid-template-columns:minmax(0,1fr)}
 body.tradecanvas-primary [data-chart-engine="tradecanvas"],body.tradecanvas-fallback [data-chart-engine="lightweight"]{grid-column:1/-1}
 body.tradecanvas-primary [data-chart-engine="lightweight"],body.tradecanvas-fallback [data-chart-engine="tradecanvas"]{display:none!important}
-body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active #macdPanel,body.tradecanvas-indicators-active #kdjPanel,body.tradecanvas-indicators-active #obvPanel,body.tradecanvas-indicators-active #stochrsiPanel,body.tradecanvas-indicators-active #cciPanel,body.tradecanvas-indicators-active #adxPanel{display:none!important}</style></head>
+body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active #macdPanel,body.tradecanvas-indicators-active #kdjPanel,body.tradecanvas-indicators-active #obvPanel,body.tradecanvas-indicators-active #stochrsiPanel,body.tradecanvas-indicators-active #cciPanel,body.tradecanvas-indicators-active #adxPanel{display:none!important}
+/* TASK-089: own the complete mobile chart layout; keep only the compact drawing rail. */
+.chart-engine-comparison{display:block!important;width:100%;margin:8px 0 0!important}
+.chart-engine-panel{padding:0!important;border:0!important;background:transparent!important;overflow:hidden!important}
+#tradeCanvasMirror{width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;border:1px solid #182536;border-radius:10px;background:#05070c}
+#tradeCanvasMirror .tcw-root{width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;overflow:hidden!important;font-size:11px!important}
+#tradeCanvasMirror [data-tcw-part~="toolbar"]{display:none!important}
+#tradeCanvasMirror [data-tcw-part~="sidebar"]{width:30px!important;min-width:30px!important;max-width:30px!important;overflow-y:auto!important;overflow-x:hidden!important}
+#tradeCanvasMirror [data-tcw-part~="sidebar"] button{width:25px!important;min-width:25px!important;height:25px!important;min-height:25px!important;padding:2px!important;margin:2px auto!important;border-radius:6px!important}
+#tradeCanvasMirror [data-tcw-part~="indicatorLegend.values"]{display:none!important}
+#tradeCanvasMirror [data-tcw-part~="pane.move"]{min-width:0!important;max-width:100%!important}
+#tradeCanvasMirror [data-tcw-part~="pane"]{min-width:0!important;max-width:100%!important}
+#tradeCanvasMirror canvas{max-width:100%!important}
+#tradeCanvasMirror [data-tcw-part~="priceAxis"]{min-width:54px!important}
+#binanceIndicators{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0;padding:0;max-width:100%}
+#binanceIndicators button,.indicator-btn{min-width:0!important;min-height:29px!important;padding:5px 8px!important;font-size:10px!important;line-height:1.15!important;border-radius:7px!important;white-space:nowrap}
+#indicatorMenu{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;padding:8px 0}
+#indicatorMenu[hidden]{display:none!important}
+.chart-action-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.chart-action-buttons .btn{min-height:30px;padding:5px 9px;font-size:10px}
+#chartSettingsPanel{max-width:100%;overflow-x:hidden}
+#chartSettingsPanel .chart-settings-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#chartSettingsPanel label{min-width:0;overflow-wrap:anywhere;font-size:11px}
+#tradeCanvasMirror [data-tcw-part~="sidebar"] button svg{width:15px!important;height:15px!important}
+@media(max-width:520px){
+ #tradeCanvasMirror{border-radius:8px}
+ #tradeCanvasMirror .tcw-root{font-size:10px!important}
+ #tradeCanvasMirror [data-tcw-part~="sidebar"]{width:27px!important;min-width:27px!important;max-width:27px!important}
+ #tradeCanvasMirror [data-tcw-part~="sidebar"] button{width:23px!important;min-width:23px!important;height:23px!important;min-height:23px!important}
+ #tradeCanvasMirror [data-tcw-part~="priceAxis"]{min-width:48px!important}
+ #binanceIndicators button,.indicator-btn{min-height:27px!important;padding:4px 6px!important;font-size:9px!important}
+ #chartSettingsPanel .chart-settings-grid{grid-template-columns:1fr}
+}
+</style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">₿</div><div><h1>CRYPTO SCANNER <span style="color:#ead39b">PRO</span></h1><div class="sub">Професійний аналіз крипторинку</div></div></div><div class="actions"><span id="status" class="status loading">● Підключення…</span><span id="liveStatus" class="status" title="Поточні ціни у реальному часі">LIVE: підключення…</span><span id="clock" class="status" style="font-variant-numeric:tabular-nums;min-width:76px;text-align:center">--:--:--</span><button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Звук увімкнено" aria-pressed="true"></button><button class="btn" id="notifyBtn">🔔 Сигнали браузера</button></div></header>
 <div id="dataHealth" class="data-health" aria-live="polite">Діагностика джерел очікує першого оновлення…</div>
@@ -2051,7 +2084,7 @@ body.tradecanvas-indicators-active #rsiPanel,body.tradecanvas-indicators-active 
 <section class="chart-engine-panel" data-chart-engine="tradecanvas">
 <div class="chart-engine-label tradecanvas">Основний графік · TradeCanvas · Binance Spot · Europe/Prague</div>
 <div id="tradeCanvasMirror" aria-label="TradeCanvas контрольний графік"></div>
-<div id="tradeCanvasAudit" class="muted" aria-live="polite">Очікування однакового Binance набору…</div>
+
 </section>
 </div><div id="chartSignalDetails" class="chart-signal-details" hidden aria-live="polite"></div><div id="swingChartLegend" class="swing-chart-legend" hidden><span><i class="upper"></i>Donchian High 55</span><span><i class="lower"></i>Donchian Low 20</span><span><i class="sma"></i>SMA200</span><b>1D</b></div><div id="rsiPanel" class="indicator-panel" hidden><div class="rsi-caption">RSI (14) · 30 / 70</div><div id="rsiChart" class="indicator-chart rsi-chart"></div></div><div id="macdPanel" class="indicator-panel"><div class="rsi-caption">MACD (12, 26, 9) · гістограма та сигнальна лінія</div><div id="macdChart" class="indicator-chart macd-chart"></div></div><div id="kdjPanel" class="indicator-panel" hidden><div class="rsi-caption" id="kdjCaption">KDJ (9, 3, 3) · K / D / J</div><div id="kdjChart" class="indicator-chart macd-chart"></div></div><div id="obvPanel" class="indicator-panel" hidden><div class="rsi-caption" id="obvCaption">OBV · баланс обсягу</div><div id="obvChart" class="indicator-chart macd-chart"></div></div><div id="stochrsiPanel" class="indicator-panel" hidden><div class="rsi-caption" id="stochrsiCaption">StochRSI (14) · шкала 0–100</div><div id="stochrsiChart" class="indicator-chart macd-chart"></div></div><div id="cciPanel" class="indicator-panel" hidden><div class="rsi-caption" id="cciCaption">CCI (20) · товарний індекс</div><div id="cciChart" class="indicator-chart macd-chart"></div></div><nav class="binance-indicators" id="binanceIndicators" aria-label="Індикатори графіка"><button type="button" data-chart-panel="macd" aria-pressed="true">MACD</button><button type="button" data-chart-panel="rsi" aria-pressed="false">RSI</button><button type="button" data-chart-panel="kdj" aria-pressed="false">KDJ</button><button type="button" data-chart-panel="obv" aria-pressed="false">OBV</button><button type="button" data-chart-panel="stochrsi" aria-pressed="false">StochRSI</button><button type="button" data-chart-panel="cci" aria-pressed="false">CCI</button></nav><div id="adxPanel" class="indicator-panel"><div class="rsi-caption">ADX (14) · сила тренду та DI+ / DI−</div><div id="adxChart" class="indicator-chart adx-chart"></div></div><div id="candleInfo" class="candle-info"><b>Натисни на свічку</b></div><div class="indicator-readout" id="indicatorReadout">ATR (14): — · Bollinger (20, 2): — · VWAP20: —</div></section>
 <aside class="panel chart-detail"><div class="terminal-eyebrow">АНАЛІТИКА АКТИВУ</div><h2 id="detailTitle">Детальний аналіз BTC</h2><div class="stats" id="details"><div class="stat"><span>RSI (14)</span><b>—</b></div></div><h2 style="margin-top:18px">Рівні</h2><div class="stats" id="levels"></div></aside></div>
@@ -3113,7 +3146,7 @@ function applyChartSettings(changeRange=false){
 function openChartSettings(){const p=$('chartSettingsPanel'),b=$('chartSettingsToggle');renderChartIndicatorSettings();p.hidden=false;p.classList.remove('is-closing');b.setAttribute('aria-expanded','true');requestAnimationFrame(()=>p.classList.add('is-open'))}
 function closeChartSettings(){const p=$('chartSettingsPanel'),b=$('chartSettingsToggle');if(p.hidden)return;p.classList.add('is-closing');b.setAttribute('aria-expanded','false');setTimeout(()=>{if(b.getAttribute('aria-expanded')==='false'){p.hidden=true;p.classList.remove('is-closing','is-open')}},260)}
 function syncChartSettingsToggles(useSaved=chartSettingsHasSaved){for(const [n,c] of Object.entries(chartSettings.indicators)){const b=document.querySelector('[data-indicator="'+n+'"]'),pb=document.querySelector('[data-chart-panel="'+n+'"]');if(useSaved){if(b)b.setAttribute('aria-pressed',String(!!c.enabled));if(pb)pb.setAttribute('aria-pressed',String(!!c.enabled))}else{const source=b||pb;if(source)c.enabled=source.getAttribute('aria-pressed')==='true'}(state.extraIndicatorSeriesByType?.[n]||[]).forEach(series=>series.applyOptions({color:c.color,lineWidth:c.width,visible:!!c.enabled}))}syncIndicatorVisibility(false);syncLowerIndicatorPanelVisibility();refreshExtraIndicatorData()}
-function initChartSettings(){fillChartSettingsForm();$('chartSettingsToggle').addEventListener('click',()=>{const settings=$('tradeCanvasMirror')?.querySelector('[data-tcw-part~="toolbar.settings"]');if(settings){settings.click();playCoinClick();return;}$('chartSettingsPanel').hidden?openChartSettings():closeChartSettings()});$('chartSettingsClose').addEventListener('click',closeChartSettings);$('chartSettingsReset').addEventListener('click',()=>{chartSettings=cloneChartSettings(CHART_SETTINGS_DEFAULTS);fillChartSettingsForm();syncChartSettingsToggles();saveChartSettings();applyChartSettings(true)});$('chartSettingsPanel').addEventListener('change',e=>{if(e.target.matches('[data-setting-field]')){readChartSettingsForm();syncChartSettingsToggles(true)}else{readChartSettingsForm()}saveChartSettings();applyChartSettings(e.target.id==='chartSettingVisible'||e.target.id==='chartSettingLastRight')});$('chartSettingSpacing').addEventListener('input',e=>{$('chartSettingSpacingValue').textContent=e.target.value;chartSettings.spacing=Number(e.target.value);saveChartSettings();applyChartSettings(false)})}
+function initChartSettings(){fillChartSettingsForm();$('chartSettingsToggle').addEventListener('click',()=>{$('chartSettingsPanel').hidden?openChartSettings():closeChartSettings()});$('chartSettingsClose').addEventListener('click',closeChartSettings);$('chartSettingsReset').addEventListener('click',()=>{chartSettings=cloneChartSettings(CHART_SETTINGS_DEFAULTS);fillChartSettingsForm();syncChartSettingsToggles();saveChartSettings();applyChartSettings(true)});$('chartSettingsPanel').addEventListener('change',e=>{if(e.target.matches('[data-setting-field]')){readChartSettingsForm();syncChartSettingsToggles(true)}else{readChartSettingsForm()}saveChartSettings();applyChartSettings(e.target.id==='chartSettingVisible'||e.target.id==='chartSettingLastRight')});$('chartSettingSpacing').addEventListener('input',e=>{$('chartSettingSpacingValue').textContent=e.target.value;chartSettings.spacing=Number(e.target.value);saveChartSettings();applyChartSettings(false)})}
 
 const INDICATOR_DEFAULTS={
  classic_4h:{volume:false,strategySignals:true,donchianHigh:false,donchianLow:false,ichiTenkan:false,ichiKijun:false,ichiSpanA:false,ichiSpanB:false,supertrend:false,ma20:false,ma50:false,ma100:false,ma200:false,ema20:false,ema50:false,bollinger:false,vwap:false,rsi:false,macd:true},
@@ -3249,7 +3282,7 @@ function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
  const markers=signals.map((signal,index)=>{
   const side=String(signal.side||'').toUpperCase();
   const direction=side==='LONG'?'long':side==='EXIT'?'short':side==='HOLD'?'neutral':null;
-  const time=Number(signal.time)*1000,price=Number(signal.price);
+  const time=Number(signal.time)*1000,price=Number(signal.candleClose??signal.price);
   if(!direction||!Number.isFinite(time)||!Number.isFinite(price)||price<=0)return null;
   const color=direction==='long'?'#35d49a':direction==='short'?'#ff647f':'#f6c65b';
   return {
@@ -3259,7 +3292,7 @@ function applyTradeCanvasSignalMarkers(showSignals,timeframeMatches,interval){
    meta:{strategy,interval,side,candleClose:Number(signal.candleClose),priceMatchesCandle:!!signal.priceMatchesCandle}
   };
  }).filter(Boolean);
- chart.setSignalMarkerStyle({longColor:'#35d49a',shortColor:'#ff647f',neutralColor:'#f6c65b',arrowSize:12,showLabel:true,showConfidence:false});
+ chart.setSignalMarkerStyle({longColor:'#35d49a',shortColor:'#ff647f',neutralColor:'#f6c65b',arrowSize:8,showLabel:true,showConfidence:false});
  chart.setSignalMarkers(markers);
 }
 function applyChartMarkers(){
@@ -3606,8 +3639,8 @@ function resizeTradeCanvasHost(){
  // Compact chart area; reserve a predictable row for each independent oscillator pane.
  const count=tradeCanvasEnabledIndicatorCount();
  const mobile=window.matchMedia('(max-width:520px)').matches;
- const priceHeight=mobile?270:340;
- const paneHeight=mobile?76:92;
+ const priceHeight=mobile?420:520;
+ const paneHeight=mobile?82:104;
  const height=priceHeight+count*paneHeight;
  host.style.setProperty('--tradecanvas-host-height',height+'px');
  host.style.height=height+'px';host.style.minHeight=height+'px';
@@ -3638,7 +3671,7 @@ function syncTradeCanvasIndicators(){
 async function loadTradeCanvasPrimary(){return await mountTradeCanvasMirror(state.chartCoin,state.chartLoadedInterval||state.chartInterval,state.chartCandles,state.chartRaw,state.chartRequest);}
 async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
  destroyTradeCanvasMirror();
- const host=$('tradeCanvasMirror'),audit=$('tradeCanvasAudit');
+ const host=$('tradeCanvasMirror');
  if(!host||!Array.isArray(candles)||!candles.length||!Array.isArray(raw)||raw.length!==candles.length){showLegacyChartFallback();return false;}
  try{
   await ensureTradeCanvasBundle();
@@ -3650,7 +3683,9 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   const widget=new window.TradeCanvasBundle.ChartWidget(host,{
    symbol:coin+'USDT',timeframe:interval,theme:'dark',
    chartOptions:{pageScroll:true},
-   features:{'toolbar.symbol':false,'toolbar.symbolInfo':false,'toolbar.timeframes':false,'toolbar.timeframeMenu':false,selectionToolbar:false}
+   locale:'uk',
+   ui:{density:'compact',scale:0.85},
+   features:{toolbar:false,settings:false,indicatorSettings:false,indicatorLegend:false,statusBar:false,selectionToolbar:false}
   });
   const chart=widget.getChart();
   chart.setTimeZone('Europe/Prague');
@@ -3664,7 +3699,7 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
     Number(actual.volume||0)!==Number(row[5]||0);
   });
   if(mismatch){
-   if(audit)audit.textContent='ПОМИЛКА ПАРИТЕТУ: Binance та TradeCanvas відрізняються за OHLCV або часовою зоною.';
+   console.error('TradeCanvas parity mismatch', { zone, received:received.length, expected:latestRaw.length });
    widget.destroy();showLegacyChartFallback();return false;
   }
   window.tradeCanvasMirrorWidget=widget;window.tradeCanvasMirrorChart=chart;
@@ -3697,16 +3732,17 @@ async function mountTradeCanvasMirror(coin,interval,candles,raw,request){
   chart.setVisibleRange(firstTime,lastTime);
   chart.setAutoScale(true);
   chart.setPageScroll(true);
+  chart.setPageScroll(true);
   applyChartMarkers();
   // Ignore any delayed initialization range event; user-driven panning resumes immediately afterwards.
   attachTradeCanvasHistoryLoader(chart,coin,interval,request);
   setTimeout(()=>{if(request===state.chartRequest)state.chartHistorySuppress=false;},250);
   const fmtTime=ms=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'medium'}).format(new Date(Number(ms)));
-  if(audit)audit.textContent='Збіг Binance ↔ TradeCanvas: '+received.length+'/'+latestRaw.length+' свічок · OHLCV без розбіжностей · Europe/Prague · '+fmtTime(latestRaw[0][0])+' — '+fmtTime(latestRaw.at(-1)[0])+'.';
+  void fmtTime;
   return true;
  }catch(error){
   state.chartHistorySuppress=false;
-  if(request===state.chartRequest){destroyTradeCanvasMirror();showLegacyChartFallback();if(audit)audit.textContent='TradeCanvas mirror помилка: '+(error?.message||String(error))+'; показано резервний Lightweight Charts.';}
+  if(request===state.chartRequest){destroyTradeCanvasMirror();showLegacyChartFallback();console.error('TradeCanvas fallback',error);}
   console.error('TradeCanvas mirror failed',error);return false;
  }
 }
@@ -4090,7 +4126,7 @@ document.addEventListener('click',event=>{
  if(COINS.includes(symbol))selectCoin(symbol,true);
 });
 const indicatorMenuToggle=$('indicatorMenuToggle'),indicatorMenu=$('indicatorMenu');
-if(indicatorMenuToggle&&indicatorMenu)indicatorMenuToggle.addEventListener('click',()=>{const picker=$('tradeCanvasMirror')?.querySelector('[data-tcw-part~="toolbar.indicators"]');if(picker){picker.click();playCoinClick();return;}indicatorMenu.hidden=!indicatorMenu.hidden;indicatorMenuToggle.setAttribute('aria-expanded',String(!indicatorMenu.hidden));playCoinClick()});
+if(indicatorMenuToggle&&indicatorMenu)indicatorMenuToggle.addEventListener('click',()=>{indicatorMenu.hidden=!indicatorMenu.hidden;indicatorMenuToggle.setAttribute('aria-expanded',String(!indicatorMenu.hidden));playCoinClick()});
 document.querySelectorAll('[data-indicator]').forEach(el=>el.addEventListener('click',()=>{const preserveViewport=el.dataset.indicator==='strategySignals'&&state.priceChart?state.priceChart.timeScale().getVisibleLogicalRange():null,chartBeforeToggle=state.priceChart;el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true'?'true':'false');if(el.dataset.indicator==='rsi'||el.dataset.indicator==='macd'){const panelToggle=document.querySelector('[data-chart-panel="'+el.dataset.indicator+'"]');if(panelToggle)panelToggle.setAttribute('aria-pressed',el.getAttribute('aria-pressed'));syncLowerIndicatorPanelVisibility();}playCoinClick();syncIndicatorVisibility(true);syncTradeCanvasIndicators();if(preserveViewport)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.priceChart===chartBeforeToggle)try{state.priceChart.timeScale().setVisibleLogicalRange(preserveViewport)}catch(_){}}))}));
 document.querySelectorAll('.compact-accordion>summary').forEach(el=>el.addEventListener('click',()=>playCoinClick()));
 ['price','info','data'].forEach(tab=>{const button=$('coin-tab-'+tab);if(button)button.addEventListener('click',()=>{setCoinScreenTab(tab);playCoinClick()});});
