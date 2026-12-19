@@ -3029,9 +3029,9 @@ function connectChartKline(coin,interval,request){
    state.volumeSeries?.update({time,value:+k.v,color:+k.c>=+k.o?'rgba(53,212,154,.48)':'rgba(255,100,124,.48)'});
    const tradeChart=window.tradeCanvasMirrorWidget?.getChart?.();
    if(tradeChart){
-    const tradeBar={time,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v},lastTradeBar=tradeChart.getData().at(-1);
-    if(lastTradeBar&&Number(lastTradeBar.time)===time)tradeChart.updateLastBar(tradeBar);
-    else if(lastTradeBar&&Number(lastTradeBar.time)<time)tradeChart.appendBar(tradeBar);
+    const tradeBar={time:Number(k.t),open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v},lastTradeBar=tradeChart.getData().at(-1);
+    if(lastTradeBar&&Number(lastTradeBar.time)===Number(k.t))tradeChart.updateLastBar(tradeBar);
+    else if(lastTradeBar&&Number(lastTradeBar.time)<Number(k.t))tradeChart.appendBar(tradeBar);
    }
    
    refreshLiveChartIndicators(time);
@@ -3175,7 +3175,7 @@ function applyTradeCanvasMarkers(){
  const strategy=state.activeStrategyId;
  const markers=(state.chartSignalDetails||[]).map((signal,index)=>({
   id:[strategy,state.selected,signal.side,signal.time,index].join(':'),
-  time:signal.time,
+  time:signal.time*1000,
   price:signal.price,
   direction:signal.side==='LONG'?'long':signal.side==='EXIT'?'short':'neutral',
   confidence:1,
@@ -3556,12 +3556,12 @@ function mountTradeCanvasMirror(coin,interval,candles,raw=[]){
   window.tradeCanvasMirrorWidget=widget;
   const chart=widget.getChart();
   chart.setTimeZone('Europe/Prague');
-  widget.setData(candles.map((c,index)=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close,volume:Number(raw[index]?.[5])||0})));
+  widget.setData(candles.map((c,index)=>({time:Number(raw[index]?.[0]),open:c.open,high:c.high,low:c.low,close:c.close,volume:Number(raw[index]?.[5])||0})));
   chart.setDataTimeframe(interval);
   const received=chart.getData();
   const mismatch=received.length!==candles.length||candles.some((expected,index)=>{
    const actual=received[index];
-   return !actual||Number(actual.time)!==Number(expected.time)||
+   return !actual||Number(actual.time)!==Number(raw[index]?.[0])||
     ['open','high','low','close'].some(key=>Number(actual[key])!==Number(expected[key]))||Number(actual.volume||0)!==Number(raw[index]?.[5]||0);
   });
   const zone=chart.getTimeZone();
@@ -3579,7 +3579,7 @@ function syncTradeCanvasHistoryFromKlines(raw){
  const widget=window.tradeCanvasMirrorWidget;
  if(!widget||!Array.isArray(raw)||!raw.length)return;
  const chart=widget.getChart(),visible=chart.getVisibleTimeRange();
- const bars=raw.map(row=>({...binanceKlineToChartCandle(row),volume:Number(row[5])||0}));
+ const bars=raw.map(row=>({...binanceKlineToChartCandle(row),time:Number(row[0]),volume:Number(row[5])||0}));
  widget.setData(bars);
  chart.setDataTimeframe(state.chartLoadedInterval||state.chartInterval);
  if(visible)chart.setVisibleRange(visible.from,visible.to);

@@ -4,13 +4,15 @@
   "private": true,
   "description": "Static Crypto Scanner Pro dashboard with a locally bundled TradeCanvas chart engine",
   "scripts": {
-    "build:tradecanvas": "esbuild src/tradecanvas-entry.js --bundle --format=iife --global-name=TradeCanvasBundle --platform=browser --target=es2020 --minify --outfile=dist/tradecanvas.bundle.js"
+    "build:tradecanvas": "esbuild src/tradecanvas-entry.js --bundle --format=iife --global-name=TradeCanvasBundle --platform=browser --target=es2020 --minify --outfile=dist/tradecanvas.bundle.js",
+    "test:tradecanvas-browser": "node tests/tradecanvas-browser-smoke.mjs"
   },
   "dependencies": {
     "@tradecanvas/chart": "3.16.0",
     "lightweight-charts": "4.2.2"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
   }
 }

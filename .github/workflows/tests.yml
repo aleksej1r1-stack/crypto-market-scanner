@@ -66,6 +66,10 @@ jobs:
           npm install --no-audit --no-fund
           npm run build:tradecanvas
           test -s dist/tradecanvas.bundle.js
+      - name: Install Chromium for TradeCanvas browser verification
+        run: npx playwright install --with-deps chromium
+      - name: Verify TradeCanvas in Chromium
+        run: npm run test:tradecanvas-browser
           node --input-type=module -e "import { Chart } from '@tradecanvas/chart'; import { ChartWidget } from '@tradecanvas/chart/widget'; import * as LightweightCharts from 'lightweight-charts'; for (const name of ['getData','setData','setDataTimeframe','setTimeZone','getTimeZone','setSignalMarkers','updateLastBar','appendBar']) if (typeof Chart.prototype[name] !== 'function') throw new Error('Missing TradeCanvas Chart API: ' + name); for (const name of ['getChart','setData','destroy']) if (typeof ChartWidget.prototype[name] !== 'function') throw new Error('Missing TradeCanvas ChartWidget API: ' + name); if (typeof LightweightCharts.createChart !== 'function') throw new Error('Lightweight Charts compatibility export missing'); console.log('TradeCanvas and Lightweight Charts APIs verified')"
       - uses: actions/setup-python@v7
         with:
