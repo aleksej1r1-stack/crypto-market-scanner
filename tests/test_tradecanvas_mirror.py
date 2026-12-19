@@ -9,7 +9,9 @@ HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 class TradeCanvasMirrorTests(unittest.TestCase):
     def test_tradecanvas_bundle_is_loaded_alongside_the_live_chart_engine(self):
         self.assertIn("new URL('dist/tradecanvas.bundle.js',document.baseURI).href", HTML)
-        self.assertIn("lightweight-charts@4.2.2", HTML)
+        self.assertNotIn('src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2', HTML)
+        self.assertIn("function ensureLightweightCharts()", HTML)
+        self.assertIn("await ensureLightweightCharts()", HTML)
         self.assertIn('id="priceChart"', HTML)
         self.assertIn('id="tradeCanvasMirror"', HTML)
 
@@ -29,7 +31,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("applyChartMarkers();\n  chart.fitContent();", HTML)
         self.assertIn("const latestRaw=state.chartCoin===coin", HTML)
         self.assertIn("chart.on('barClick'", HTML)
-        self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request)"), 3)
+        self.assertEqual(HTML.count("await mountTradeCanvasMirror(coin,interval,state.chartCandles,state.chartRaw,request)"), 1)
 
     def test_tradecanvas_signal_and_candle_taps_open_price_details(self):
         self.assertIn("chart.on('barClick'", HTML)
