@@ -7,7 +7,8 @@
     "build:tradecanvas": "esbuild src/tradecanvas-entry.js --bundle --format=iife --global-name=TradeCanvasBundle --platform=browser --target=es2020 --minify --outfile=dist/tradecanvas.bundle.js"
   },
   "dependencies": {
-    "@tradecanvas/chart": "3.16.0"
+    "@tradecanvas/chart": "3.16.0",
+    "lightweight-charts": "4.2.2"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
