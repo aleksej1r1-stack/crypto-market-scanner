@@ -12,7 +12,7 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("script.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js'", HTML)
         self.assertIn('data-chart-engine="lightweight" hidden', HTML)
         self.assertIn("function ensureLightweightCharts()", HTML)
-        self.assertIn("await ensureLightweightCharts()", HTML)
+        self.assertRegex(HTML, r'<script src="https://cdn\.jsdelivr\.net/npm/lightweight-charts@4\.2\.2/dist/lightweight-charts\.standalone\.production\.js" integrity="sha384-[^"]+" crossorigin="anonymous">')
         self.assertIn('id="priceChart"', HTML)
         self.assertIn('id="tradeCanvasMirror"', HTML)
 
