@@ -38,6 +38,7 @@ class Task061HistoryArrowsTests(unittest.TestCase):
         self.assertIn("Number(row[0])>=historyStartMs", body)
         self.assertIn("return [...unique.values()].sort", body)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_history_is_loaded_for_all_three_strategy_charts_and_actual_range_is_shown(self):
         self.assertEqual(HTML.count("fetchBinanceChartHistory(coin,interval,request,earliestStrategySignalTimeMs(coin,interval))"), 3)
         self.assertEqual(HTML.count("appendChartHistoryRange(candles)"), 4)

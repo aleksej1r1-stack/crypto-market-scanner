@@ -46,6 +46,7 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
         self.assertIn("scalping:'30m'", interval)
         self.assertIn("localStorage.setItem('csp_chart_interval',interval)", interval)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_medium_term_subtitle_has_no_ma20_ma50_label(self):
         draw = js_function(HTML, "drawChart")
         self.assertNotIn("MA20 / MA50", draw)
@@ -60,12 +61,14 @@ class Task064ArrowsPhoneTests(unittest.TestCase):
         self.assertNotIn("compactLabels", builder)
         self.assertIn("function showChartSignalDetails(time)", HTML)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_signal_markers_are_drawn_directly_without_a_jump_hint(self):
         apply = js_function(HTML, "applyChartMarkers")
         self.assertIn("setMarkers(showSignals&&timeframeMatches?", apply)
         for stale in ("syncChartSignalHint", "jumpToLatestChartSignal", "chartSignalHint", "chartSignalJump", "Показати стрілку"):
             self.assertNotIn(stale, HTML)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_signal_visibility_toggle_still_controls_chart_markers(self):
         apply = js_function(HTML, "applyChartMarkers")
         self.assertIn("showSignals", apply)

@@ -31,6 +31,7 @@ class Task058StrategyArrowsStepTwoTests(unittest.TestCase):
         self.assertNotIn("Math.floor(stamp/step)*step", HTML)
         self.assertIn("return markers.sort((a,b)=>a.time-b.time||(a.position===b.position?0:a.position==='belowBar'?-1:1))", HTML)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_all_three_active_chart_modes_render_the_selected_strategy_history(self):
         self.assertEqual(HTML.count("state.chartSignalMarkers=buildStrategySignalMarkers(coin,candles,interval)"), 3)
         self.assertIn("state.candleSeries.setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[])", HTML)

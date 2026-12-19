@@ -14,6 +14,7 @@ class Task056FlowArrowsAndChartWidthTests(unittest.TestCase):
         self.assertNotIn("BUY '+Math.round", HTML)
         self.assertNotIn("SELL '+Math.round", HTML)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_only_strategy_signal_markers_are_applied(self):
         self.assertIn("state.candleSeries.setMarkers(showSignals&&timeframeMatches?(state.chartSignalMarkers||[]):[])", HTML)
         self.assertIn("LONG:{position:'belowBar',color:'#35d49a',shape:'arrowUp'}", HTML)

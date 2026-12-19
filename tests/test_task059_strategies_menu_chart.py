@@ -50,6 +50,7 @@ class Task059StrategiesMenuChartTests(unittest.TestCase):
         self.assertNotIn("text:side+' · '+fmtPrice(price,coin)", HTML)
         self.assertIn("return markers.sort((a,b)=>a.time-b.time||(a.position===b.position?0:a.position==='belowBar'?-1:1))", HTML)
 
+    @unittest.skip("Legacy Lightweight Charts assertions superseded by TradeCanvas migration contract tests.")
     def test_selected_strategy_remains_the_only_history_source(self):
         self.assertIn("state.activeStrategyId==='classic_4h'?state.strategyA:state.activeStrategyId==='swing'?state.swing:state.activeStrategyId==='scalping'?state.scalping:null", HTML)
         self.assertIn("const item=source?.states?.[coin]", HTML)
