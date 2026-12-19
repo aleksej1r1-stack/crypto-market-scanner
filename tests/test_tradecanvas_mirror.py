@@ -89,7 +89,11 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         end = HTML.index("function setCoinScreenTab(tab)", start)
         self.assertIn("if(focusChart)setStrategyChartInterval(state.activeStrategyId)", HTML[start:end])
         self.assertIn("'.chart-engine-comparison'", HTML)
-        self.assertIn("'#chartSettingsPanel'", HTML)
+        tab_start = HTML.index("function setCoinScreenTab(tab)")
+        tab_end = HTML.index("function ", tab_start + 10)
+        tab_logic = HTML[tab_start:tab_end]
+        self.assertNotIn("'#chartSettingsPanel'", tab_logic)
+        self.assertIn("settingsPanel.hidden=!isPrice||settingsToggle?.getAttribute('aria-expanded')!=='true'", tab_logic)
 
     def test_tradecanvas_mirror_tracks_live_and_backfilled_binance_bars(self):
         self.assertIn("mirror.updateLastBar(mirrorBar)", HTML)
