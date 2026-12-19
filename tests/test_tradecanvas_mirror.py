@@ -63,6 +63,15 @@ class TradeCanvasMirrorTests(unittest.TestCase):
         self.assertIn("mirror.appendBar(mirrorBar)", HTML)
         self.assertEqual(HTML.count("syncTradeCanvasMirrorHistory(merged)"), 2)
 
+    def test_tradecanvas_is_primary_and_lightweight_is_hidden_fallback(self):
+        self.assertIn('data-chart-engine="lightweight" hidden', HTML)
+        self.assertIn('function activateTradeCanvasPrimary()', HTML)
+        self.assertIn('function showLegacyChartFallback()', HTML)
+        self.assertIn("document.body.classList.add('tradecanvas-primary','tradecanvas-indicators-active')", HTML)
+        self.assertIn("document.body.classList.add('tradecanvas-fallback')", HTML)
+        self.assertIn('Основний графік · TradeCanvas', HTML)
+        self.assertIn('Резервний графік · Lightweight Charts', HTML)
+
     def test_tradecanvas_mirror_does_not_replace_the_live_chart_on_failure(self):
         self.assertIn("поточний графік не змінено", HTML)
         self.assertIn("if(request===state.chartRequest){destroyTradeCanvasMirror()", HTML)
