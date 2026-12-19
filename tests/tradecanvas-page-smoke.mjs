@@ -136,6 +136,8 @@ try {
     settingsEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('settings') ?? null,
     indicatorLegendEnabled: window.tradeCanvasMirrorWidget?.isFeatureOn?.('indicatorLegend') ?? null,
     ukLocaleAvailable: !!window.TradeCanvasBundle?.uk,
+    ukChartType: window.TradeCanvasBundle?.uk?.['chartType.bar'],
+    ukSettingsTitle: window.TradeCanvasBundle?.uk?.['settings.title'],
     nativeToolbarCompact: !!document.querySelector('#tradeCanvasMirror [data-tcw-part~="toolbar.chartType"]') && !!document.querySelector('#tradeCanvasMirror [data-tcw-part~="toolbar.settings"]') && [...document.querySelectorAll('#tradeCanvasMirror [data-tcw-part~="toolbar.indicators"]')].every(node => getComputedStyle(node).display === 'none'),
     hostHeight: document.querySelector('#tradeCanvasMirror').getBoundingClientRect().height
   }));
@@ -145,6 +147,8 @@ try {
   assert.equal(result.settingsEnabled, true);
   assert.equal(result.indicatorLegendEnabled, false);
   assert.equal(result.ukLocaleAvailable, true);
+  assert.equal(result.ukChartType, 'Стовпці');
+  assert.equal(result.ukSettingsTitle, 'Налаштування графіка');
   assert.equal(result.nativeToolbarCompact, true);
   assert.equal(result.bars.length, fourHourRows.length);
   for (let index = 0; index < fourHourRows.length; index++) {
