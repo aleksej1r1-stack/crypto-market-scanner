@@ -62,7 +62,6 @@ try {
     const probe = window.__tradeCanvasWheelProbe;
     const { chart, widget, bars, base, beforeWheel } = probe;
     const host = document.querySelector('#chart');
-    const rangeEvents = probe.rangeEvents;
     const afterWheel = chart.getVisibleTimeRange();
     const wheelZoomedIn = !!beforeWheel && !!afterWheel && (afterWheel.to - afterWheel.from) < (beforeWheel.to - beforeWheel.from);
     chart.prependBars([{
@@ -89,7 +88,7 @@ try {
       indicatorIds,
       hasSettingsButton: !!host.querySelector('[data-tcw-part~="toolbar.settings"]'),
       hasIndicatorsButton: !!host.querySelector('[data-tcw-part~="toolbar.indicators"]'),
-      rangeEvents,
+      rangeEvents: probe.rangeEvents,
       wheelZoomedIn,
       hostChildren: host.childElementCount,
       hostHeight: host.getBoundingClientRect().height
