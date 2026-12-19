@@ -2810,7 +2810,7 @@ function renderServerSignalHistory(){
   const side=String(item.side||''),sideClass=side==='LONG'?'green':side==='EXIT'?'red':'yellow';
   const stamp=item.signal_time?new Date(item.signal_time):null;
   const time=stamp&&Number.isFinite(stamp.getTime())?timeFormat.format(stamp):'час недоступний';
-  const price=Number.isFinite(Number(item.signal_price))?Number(item.signal_price).toLocaleString('uk-UA',{maximumFractionDigits:8}):'н/д';
+  const price=item.signal_price!=null&&Number.isFinite(Number(item.signal_price))?Number(item.signal_price).toLocaleString('uk-UA',{maximumFractionDigits:8}):'н/д';
   const status=item.status==='active'?'Активний':'Завершений',statusClass=item.status==='active'?'active':'completed';
   return '<article class="server-signal-card"><div class="server-signal-head"><span class="server-signal-name">'+escapeHtml(item.symbol||'—')+'/USDT · '+escapeHtml(item.strategy||'—')+'</span><span class="server-signal-state '+statusClass+'">'+status+'</span></div><div class="server-signal-meta"><b class="server-signal-side '+sideClass+'">'+escapeHtml(side)+'</b><span>'+escapeHtml(item.timeframe||'—')+'</span><span>'+time+'</span><span>'+price+' USDT</span></div></article>';
  }).join(''):'<div class="server-signal-empty">Серверна історія поки порожня.</div>';

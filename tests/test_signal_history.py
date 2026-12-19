@@ -37,6 +37,7 @@ class SignalHistoryTests(unittest.TestCase):
             "swing": {"statistics": active},
         }, self.path)
         medium = [x for x in history if x["strategy_id"] == "medium_term"]
+        self.assertEqual(len(completed["trade_history"]), completed["windows"]["365"]["trade_count"])
         self.assertEqual({x["side"] for x in medium}, {"LONG", "EXIT"})
         self.assertTrue(all(x["status"] == "completed" for x in medium))
         self.assertEqual(next(x for x in medium if x["side"] == "LONG")["signal_price"], 100.0)
