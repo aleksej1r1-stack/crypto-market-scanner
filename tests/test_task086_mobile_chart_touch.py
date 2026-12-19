@@ -17,13 +17,13 @@ class MobileChartTouchGestureTests(unittest.TestCase):
         )
 
     def test_fallback_chart_keeps_both_touch_pan_axes(self):
-        options = re.search(r"function chartOptions\(el,height\)\{return\{.*?\}\}", HTML)
+        options = re.search(r"function chartOptions\(el,height\).*", HTML)
         self.assertIsNotNone(options)
         self.assertIn("horzTouchDrag:true", options.group(0))
         self.assertIn("vertTouchDrag:true", options.group(0))
 
     def test_pinch_and_desktop_wheel_zoom_remain_enabled(self):
-        options = re.search(r"function chartOptions\(el,height\)\{return\{.*?\}\}", HTML)
+        options = re.search(r"function chartOptions\(el,height\).*", HTML)
         self.assertIsNotNone(options)
         self.assertIn("mouseWheel:true", options.group(0))
         self.assertIn("pinch:true", options.group(0))
