@@ -137,9 +137,9 @@ try {
   assert.ok(Number(defaultView.lastVisibleTime) <= Number(defaultView.latestTime), JSON.stringify(defaultView));
   assert.equal(defaultView.timeZone, 'Europe/Prague');
   assert.equal(defaultView.volumeVisible, true, JSON.stringify(defaultView));
-  assert.match(defaultView.axisDate, /^\d{2}\\.\d{2}$/);
+  assert.match(defaultView.axisDate, /^\d{2}\.\d{2}$/);
   assert.match(defaultView.axisTime, /^\d{2}:\d{2}$/);
-  assert.match(defaultView.crosshairTime, /^\d{2}\\.\d{2}\\.\d{4} \d{2}:\d{2}$/);
+  assert.match(defaultView.crosshairTime, /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$/);
   assert.equal(defaultView.gridVertical, 'rgba(145,160,184,.06)');
   assert.equal(defaultView.gridHorizontal, 'rgba(145,160,184,.08)');
   const tabLabels = await page.locator('.strong-tab').allTextContents();
@@ -342,7 +342,7 @@ try {
   assert.ok(Number(mobile.visibleTo) <= Number(mobile.latestTime), JSON.stringify(mobile));
   assert.equal(mobile.volumeVisible, true, JSON.stringify(mobile));
   assert.equal(mobile.timeZone, 'Europe/Prague');
-  assert.match(mobile.axisDate, /^\d{2}\\.\d{2}$/);
+  assert.match(mobile.axisDate, /^\d{2}\.\d{2}$/);
   assert.match(mobile.axisTime, /^\d{2}:\d{2}$/);
   assert.ok(mobile.settingsWidth <= mobile.viewport && mobile.settingsScrollWidth <= mobile.settingsWidth + 2, JSON.stringify(mobile));
   if (mobile.sidebarWidth !== null) assert.ok(mobile.sidebarWidth <= 40, JSON.stringify(mobile));
@@ -386,9 +386,9 @@ try {
     assert.deepEqual(strategyView.markers, ['long', 'short', 'neutral'], 'signal markers for ' + scenario.id + ': ' + JSON.stringify(strategyView));
     assert.ok(strategyView.markerLabels.every(label => /^(LONG|EXIT|HOLD)\s/.test(label)), JSON.stringify(strategyView));
     assert.ok(!strategyView.markerLabels.some(label => label.includes(' · ')), JSON.stringify(strategyView));
-    if (scenario.id === 'swing') assert.match(strategyView.axisDate, /^\d{2}\\.\d{2}\\.\d{4}$/);
+    if (scenario.id === 'swing') assert.match(strategyView.axisDate, /^\d{2}\.\d{2}\.\d{4}$/);
     else {
-      assert.match(strategyView.axisDate, /^\d{2}\\.\d{2}$/);
+      assert.match(strategyView.axisDate, /^\d{2}\.\d{2}$/);
       assert.match(strategyView.axisTime, /^\d{2}:\d{2}$/);
     }
 
