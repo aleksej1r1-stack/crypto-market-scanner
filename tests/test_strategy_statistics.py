@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from strategy_statistics import build_strategy_statistics
+from strategy_statistics import _summarize, build_strategy_statistics
 
 
 def stamp(value):
@@ -79,6 +79,21 @@ class StrategyStatisticsTests(unittest.TestCase):
             {"time": rows[2]["close_time"], "side": "EXIT"},
         ], rows)
         self.assertEqual(result["windows"]["365"]["profit_factor"], "∞")
+
+    def test_profit_factor_is_unavailable_for_only_zero_net_trades(self):
+        trade = {
+            "symbol": "BTC",
+            "exit_timestamp": self.base + 4_000,
+            "gross_pnl_usdt": 2.0,
+            "fees_usdt": 2.0,
+            "net_pnl_usdt": 0.0,
+            "notional_usdt": 1_000.0,
+        }
+        summary = _summarize(
+            [trade], [], start_ms=self.base, end_ms=self.as_of, skipped=0,
+        )
+        self.assertEqual(summary["win_rate_pct"], 0.0)
+        self.assertIsNone(summary["profit_factor"])
 
     def test_empty_window_is_not_reported_as_zero_performance(self):
         result = self.build([])
